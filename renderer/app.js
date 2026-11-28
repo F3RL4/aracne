@@ -19,10 +19,12 @@
     setCursor: null,
   };
   let lastSetCursor = null;
+  let cursorHideT = -1; // > -1: o ponteiro do sistema está escondido enquanto ela o morde
   let fakeCursor = null; // demo: o navegador não move o ponteiro de verdade, então desenhamos um
   let lastUserT = 0;
   let spider = null;
-  let attraction = 0;
+  // próximo inseto que aparece sozinho (segundos do relógio do mundo)
+  let nextBugT = 0;
   let lastInputT = -99;
   let showStatus = false;
   let hidden = false;
@@ -166,7 +168,9 @@
     }
     if (dragging) spider.drag(x, y);
   });
+  if (demo) addEventListener('mousedown', (e) => { if (e.button === 0) world.cursor.down = true; });
   addEventListener('mouseup', (e) => {
+    if (demo && e.button === 0) world.cursor.down = false;
     if (!press) return;
     const [x, y] = toWorld(e);
     if (dragging) spider.release();
@@ -183,13 +187,11 @@
   function onInput(kind) {
     lastInputT = world.t;
     lastUserT = world.t;
-    attraction += kind === 'click' ? 3 : kind === 'wheel' ? 0.4 : 1;
     if (spider && kind !== 'wheel') spider.stimulus('vibration', null, null, 1, world);
   }
   if (demo) {
     addEventListener('keydown', (e) => {
-      if (e.key === 'i') spawnInsect();
-      else onInput('key');
+      onInput('key');
     });
   }
 
@@ -202,11 +204,12 @@
     const y = edge === 2 ? -30 : edge === 3 ? H + 30 : U.rand(0, H);
     world.insects.push(new Insect(type, x, y, W, H));
   }
-  function updateAttraction(dt) {
-    // tempo de uso também atrai (enquanto há atividade recente)
-    if (world.t - lastInputT < 10) attraction += dt * 0.25;
-    if (attraction >= 45) {
-      attraction -= 45;
+  // insetos: só pelo menu ("Soltar um inseto agora") ou sozinhos, de tempos em tempos
+  function bugInterval() { return demo ? U.rand(15, 35) : U.rand(150, 420); }
+  function updateAttraction() {
+    if (!nextBugT) nextBugT = world.t + bugInterval();
+    if (world.t >= nextBugT) {
+      nextBugT = world.t + bugInterval();
       spawnInsect();
     }
   }
@@ -335,18 +338,20 @@
     c.speed = world.t - c.lastMove > 0.1 ? c.speed * 0.8 : Math.hypot(c.vx, c.vy);
 
     if (spider && !hidden) {
-      updateAttraction(dt);
+      updateAttraction();
       for (const ins of world.insects) ins.update(dt, world);
       world.insects = world.insects.filter((i) => i.alive);
       if (demo) world.idleSec = world.t - lastUserT;
       world.pressing = !!press;
-      checkWebTear(dt);
+      checkWebTear();
       spider.update(dt, world);
       // arrastando o ponteiro: ele fica preso nas quelíceras
       if (spider.state === 'tow' && world.cursorCarry) {
         const [mx, my] = spider.mouthScreen();
         world.setCursor(mx, my);
+        if (api && world.t - cursorHideT > 0.2) { cursorHideT = world.t; api.hideCursor(true); }
       } else {
+        if (api && cursorHideT > -1) { cursorHideT = -1; api.hideCursor(false); }
         // saiu do arrasto por qualquer motivo (pegaram a aranha, susto...): solta o ponteiro
         world.cursorCarry = false;
         fakeCursor = null;
@@ -374,30 +379,29 @@
     if (spider && !hidden) {
       if (world.web && !smallWin) world.web.draw(ctx, dpr);
       for (const ins of world.insects) if (ins.state !== 'fly') ins.draw(ctx);
+      // seta "mordida": desenhada antes da aranha, então fica embaixo das quelíceras
+      if (fakeCursor) drawFakeCursor(fakeCursor[0], fakeCursor[1]);
+      else if (smallWin && cursorHideT > -1) drawFakeCursor(world.cursor.x, world.cursor.y);
       spider.draw(ctx, dpr);
       for (const ins of world.insects) if (ins.state === 'fly') ins.draw(ctx);
-      if (fakeCursor) drawFakeCursor(fakeCursor[0], fakeCursor[1]);
       if (showStatus || demo) drawStatus();
     }
     requestAnimationFrame(frame);
   }
 
-  // ponteiro passando rápido pela teia rompe os fios que ele cruza
+  // a teia só rasga com clique: o clique abre um furo; clicando e arrastando, rasga pelo caminho
   let tearFrom = null;
-  function checkWebTear(dt) {
+  function checkWebTear() {
     const c = world.cursor, web = world.web;
-    if (!c.present || world.cursorCarry || !web) { tearFrom = null; return; }
-    if (tearFrom) {
-      const d = Math.hypot(c.x - tearFrom[0], c.y - tearFrom[1]);
-      if (d / Math.max(dt, 1e-3) > 250) {
-        const hits = web.tear(tearFrom[0], tearFrom[1], c.x, c.y);
-        if (hits) {
-          spider.webTorn(world, hits);
-          // estrago grande: ela abandona a teia e, mais tarde, tece outra
-          if (web.damage() > 0.55) world.web = null;
-          save();
-        }
-      }
+    if (!c.present || !c.down || world.cursorCarry || !web || dragging || press) { tearFrom = null; return; }
+    let hits = 0;
+    if (!tearFrom) hits = web.tearAt(c.x, c.y, 9);
+    else if (c.x !== tearFrom[0] || c.y !== tearFrom[1]) hits = web.tear(tearFrom[0], tearFrom[1], c.x, c.y);
+    if (hits) {
+      spider.webTorn(world, hits);
+      // estrago grande: ela abandona a teia e, mais tarde, tece outra
+      if (web.damage() > 0.55) world.web = null;
+      save();
     }
     tearFrom = [c.x, c.y];
   }
@@ -420,7 +424,7 @@
       `nível ${spider.level} · ${spider.eaten} presas · fome ${Math.round(spider.hunger * 100)}%`,
     ];
     if (world.web && !world.web.done) lines.push(`teia ${Math.round(world.web.progress * 100)}%`);
-    if (demo) lines.push('demo: mova o mouse devagar · "i" solta um inseto · teclas = vibração');
+    if (demo) lines.push('demo: mova o mouse devagar · de tempos em tempos aparece um inseto · teclas = vibração');
     ctx.font = '12px Segoe UI, sans-serif';
     const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 16;
     const h = lines.length * 16 + 8;
@@ -445,7 +449,7 @@
       // o mundo é a área de trabalho inteira, mesmo com a janela pequena
       if (init.area) { world.W = init.area.w; world.H = init.area.h; }
       api.on('area', (a) => { if (a) { world.W = a.w; world.H = a.h; winRect = null; } });
-      api.on('cursor', (p) => onCursor(p.x, p.y, performance.now() / 1000));
+      api.on('cursor', (p) => { world.cursor.down = !!p.b; onCursor(p.x, p.y, performance.now() / 1000); });
       api.on('idle', (s) => { world.idleSec = s; });
       if (init.canMoveCursor) {
         world.setCursor = (x, y) => {

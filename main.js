@@ -21,10 +21,43 @@ try { ({ uIOhook } = require('uiohook-napi')); } catch { uIOhook = null; }
 
 // mover o ponteiro de verdade (brincadeira da aranha) — chamada nativa do Windows via koffi
 let SetCursorPos = null;
+let leftDown = () => false; // botão esquerdo pressionado agora?
+// esconder o ponteiro do sistema enquanto ela o "morde" (a página desenha uma seta embaixo dela)
+let sysCursor = null;
 try {
   const koffi = require('koffi');
-  SetCursorPos = koffi.load('user32.dll').func('int __stdcall SetCursorPos(int x, int y)');
-} catch { SetCursorPos = null; }
+  const u32 = koffi.load('user32.dll');
+  SetCursorPos = u32.func('int __stdcall SetCursorPos(int x, int y)');
+  const GetAsyncKeyState = u32.func('int16 __stdcall GetAsyncKeyState(int vk)');
+  leftDown = () => (GetAsyncKeyState(0x01) & 0x8000) !== 0;
+  const CreateCursor = u32.func('void * __stdcall CreateCursor(void *inst, int x, int y, int w, int h, const uint8 *andMask, const uint8 *xorMask)');
+  const CopyIcon = u32.func('void * __stdcall CopyIcon(void *icon)');
+  const SetSystemCursor = u32.func('bool __stdcall SetSystemCursor(void *cur, uint32 id)');
+  const SystemParametersInfoW = u32.func('bool __stdcall SystemParametersInfoW(uint32 action, uint32 param, void *pv, uint32 flags)');
+  // cursor 32×32 totalmente transparente
+  const blank = CreateCursor(null, 0, 0, 32, 32, Buffer.alloc(128, 0xff), Buffer.alloc(128, 0));
+  // seta, texto, mão, "trabalhando em segundo plano", cruz, ocupado
+  const IDS = [32512, 32513, 32649, 32650, 32515, 32514];
+  sysCursor = {
+    hidden: false, beat: 0,
+    hide() {
+      if (this.hidden || !blank) return;
+      for (const id of IDS) SetSystemCursor(CopyIcon(blank), id); // o sistema assume a cópia
+      this.hidden = true;
+    },
+    // recarrega o esquema de ponteiros do usuário (desfaz a troca)
+    restore() {
+      if (!this.hidden) return;
+      SystemParametersInfoW(0x57 /* SPI_SETCURSORS */, 0, null, 0);
+      this.hidden = false;
+    },
+  };
+} catch { SetCursorPos = null; sysCursor = null; }
+function restoreSystemCursor() { try { if (sysCursor) sysCursor.restore(); } catch { /* ignora */ } }
+// o ponteiro nunca pode ficar sumido: se a página parar de pedir, volta sozinho
+setInterval(() => { if (sysCursor && sysCursor.hidden && Date.now() - sysCursor.beat > 800) restoreSystemCursor(); }, 300);
+process.on('exit', restoreSystemCursor);
+process.on('uncaughtException', (e) => { restoreSystemCursor(); console.error(e); });
 
 const DEFAULTS = {
   name: 'Ferlinha',
@@ -105,7 +138,7 @@ function createWindow() {
   win.webContents.on('console-message', (e) => {
     if (e.level === 'error' || e.level === 'warning') logLine(`[pagina] ${e.message} (${path.basename(e.sourceId || '')}:${e.lineNumber})`);
   });
-  win.webContents.on('render-process-gone', (_e, d) => logLine(`[pagina] processo encerrou: ${d.reason}`));
+  win.webContents.on('render-process-gone', (_e, d) => { restoreSystemCursor(); logLine(`[pagina] processo encerrou: ${d.reason}`); });
 }
 
 function showWinIfReady() {
@@ -171,13 +204,15 @@ function onDisplaysChanged() {
 }
 
 // ---------- cursor global ----------
-let lastCursor = { x: NaN, y: NaN };
+let lastCursor = { x: NaN, y: NaN, b: false };
 function pollCursor() {
   if (!win || store.settings.hidden) return;
   const p = screen.getCursorScreenPoint();
-  if (p.x === lastCursor.x && p.y === lastCursor.y) return;
-  lastCursor = p;
-  send('cursor', { x: p.x - area.x, y: p.y - area.y });
+  let b = false;
+  try { b = leftDown(); } catch { /* ignora */ }
+  if (p.x === lastCursor.x && p.y === lastCursor.y && b === lastCursor.b) return;
+  lastCursor = { x: p.x, y: p.y, b };
+  send('cursor', { x: p.x - area.x, y: p.y - area.y, b });
 }
 
 // ---------- teclado / cliques globais (só sabe que algo aconteceu, nunca qual tecla) ----------
@@ -279,6 +314,7 @@ function setHidden(h, minutes) {
   if (!win) return;
   if (h) {
     send('command', 'hide'); win.hide();
+    restoreSystemCursor();
     if (webWin && !webWin.isDestroyed()) webWin.hide();
   } else {
     send('command', 'show');
@@ -358,6 +394,12 @@ ipcMain.on('set-cursor', (_e, p) => {
 });
 ipcMain.on('interactive', (_e, on) => { lastBeat = Date.now(); setInteractive(on); });
 ipcMain.on('beat', () => { lastBeat = Date.now(); });
+// esconder (true, repetido como batimento) / devolver (false) o ponteiro do sistema
+ipcMain.on('hide-cursor', (_e, on) => {
+  if (!sysCursor) return;
+  if (on && store.settings.playCursor) { sysCursor.beat = Date.now(); try { sysCursor.hide(); } catch { /* ignora */ } }
+  else restoreSystemCursor();
+});
 ipcMain.on('save-pet', (_e, data) => {
   if (!data || typeof data !== 'object') return;
   const prevLevel = levelOf(store.pet);
@@ -410,6 +452,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.on('before-quit', () => {
+    restoreSystemCursor();
     send('command', 'save');
     saveStore(true);
     if (uIOhook) { try { uIOhook.stop(); } catch { /* ignora */ } }

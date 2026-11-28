@@ -225,6 +225,23 @@
       if (hits) this.cache = null;
       return hits;
     }
+    // clique: rompe os fios tecidos que passam a até r pixels do ponto
+    tearAt(x, y, r) {
+      const b = this.bbox;
+      if (x < b.x - r || x > b.x + b.w + r || y < b.y - r || y > b.y + b.h + r) return 0;
+      let hits = 0;
+      const upTo = Math.min(this.idx, this.segs.length);
+      for (let i = 0; i < upTo; i++) {
+        const s = this.segs[i];
+        if (!s[5] || this.broken.has(i)) continue;
+        const ex = s[2] - s[0], ey = s[3] - s[1];
+        const L2 = ex * ex + ey * ey || 1;
+        const t = clamp(((x - s[0]) * ex + (y - s[1]) * ey) / L2, 0, 1);
+        if (Math.hypot(s[0] + ex * t - x, s[1] + ey * t - y) <= r) { this.broken.set(i, t); hits++; }
+      }
+      if (hits) this.cache = null;
+      return hits;
+    }
     // fração dos fios tecidos que estão rompidos
     damage() {
       let silk = 0;

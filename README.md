@@ -23,14 +23,14 @@ Não é um GIF em loop. **Cada perna é simulada**: os pés ficam cravados no ch
 o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como uma aranha de verdade:
 
 - 🦵 **Anda aos trancos**: arrancadas curtas e nervosas, pausas para "pensar" e giros secos no próprio eixo.
-- 🎯 **Caça de verdade**: os insetos aparecem conforme você usa o PC (teclado, cliques, tempo de tela).
+- 🎯 **Caça de verdade**: de tempos em tempos aparece um inseto (ou solte um pelo menu).
   Ela espreita, se agacha, **salta em ~0,1 s** e pousa amortecendo.
 - 🕸️ **Tece a própria teia** encaixada num canto da tela (aleatório ou o que você escolher), fio a fio:
   raios em leque, espiral de captura de fora para dentro e aquelas imperfeições de teia de verdade.
-  Passe o ponteiro rápido por ela e os fios **arrebentam**: ela leva um susto e depois volta para **consertar**.
+  Clique na teia (ou clique e arraste) e os fios **arrebentam**: ela leva um susto e depois volta para **consertar**.
 - 🐛 **Cresce com você**: a cada nível ela **troca de pele**, deixa a casca velha no chão e volta maior.
 - 🖱️ **Arteira**: com o PC parado por alguns minutos, ela vai até o ponteiro, morde e sai arrastando.
-  Mexeu o mouse? Ela solta na hora.
+  Ela morde a pontinha da seta, de verdade. Mexeu o mouse? Ela solta na hora.
 - 🏃 **Difícil de pegar**: tente agarrá-la com o mouse e ela desvia ou foge. Às vezes, distraída, dá para pegar.
   Erguida, ela encolhe as pernas, e cai esperneando quando você solta.
 - 👀 **Percebe o que acontece na tela**: se assusta com mudanças bruscas, olha para o que se mexe e se acostuma com o que se repete.
@@ -52,19 +52,19 @@ npm start
 
 Se o Electron não abrir depois do `npm install`, rode `node node_modules/electron/install.js`.
 
-**Só quer espiar?** Abra `renderer/index.html` no navegador (modo demonstração; a tecla `i` solta um inseto).
+**Só quer espiar?** Abra `renderer/index.html` no navegador (modo demonstração).
 
 ## 🎮 Como interagir
 
 | Você faz | A Ferlinha… |
 |---|---|
-| Usa o PC normalmente | atrai insetos e caça |
+| Usa o PC normalmente | caça os insetos que aparecem de tempos em tempos |
 | Mexe o mouse devagar perto dela | acha que é um inseto e dá o bote |
 | Vai rápido com o mouse para cima dela | desvia ou foge |
 | Clica nela | se assusta e encara você |
 | Arrasta | é erguida, encolhe as pernas e cai quando você solta |
 | Deixa o cursor parado em cima dela | se incomoda e sai andando |
-| Passa o ponteiro rápido pela teia | os fios arrebentam; ela se assusta e depois conserta |
+| Clica na teia (ou clica e arrasta) | os fios arrebentam; ela se assusta e depois conserta |
 | Fica uns minutos sem usar o PC | vem buscar o seu ponteiro 😏 |
 
 **Ícone na bandeja** (perto do relógio): clique para esconder/mostrar; botão direito abre o menu com
