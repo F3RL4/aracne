@@ -2,9 +2,13 @@
 // cursor global, teclado/cliques globais (uiohook) e percepção de mudanças na tela.
 const {
   app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage,
-  globalShortcut, desktopCapturer, Notification, powerMonitor,
+  globalShortcut, desktopCapturer, Notification, powerMonitor, nativeTheme,
 } = require('electron');
 const path = require('path');
+const I18N = require('./i18n');
+// idioma do sistema (português → pt; outros → en); definido quando o app fica pronto
+let LANG = 'en';
+let T = I18N.make(LANG);
 const fs = require('fs');
 
 if (process.platform === 'win32') {
@@ -274,44 +278,64 @@ ipcMain.handle('screen-source', async () => {
 });
 
 // ---------- ícone da bandeja (desenhado por código, com supersampling) ----------
-function makeIcon(size) {
-  const buf = Buffer.alloc(size * size * 4);
-  const s = size / 32;
-  const legs = [];
-  for (const side of [-1, 1]) {
-    for (const [a, b] of [[[16, 13], [6, 3]], [[16, 14], [3, 11]], [[16, 17], [3, 22]], [[16, 18], [7, 30]]]) {
-      legs.push([16 + (a[0] - 16) * side, a[1], 16 + (b[0] - 16) * side, b[1]]);
-    }
+// Ícone "clássica angular": cabeça pequena, abdômen grande com losango vazado e pernas
+// abertas com joelhos em ângulo. Desenhado numa grade de 32 unidades, com supersampling.
+// cor = [r,g,b] da silhueta; contorno = [r,g,b] opcional (aparece em qualquer fundo)
+const ICON_LEGS = [
+  [[18, 11], [24, 4.5], [23, 0.8]], [[19, 13], [27, 9], [30, 4]],
+  [[20, 17], [28, 16], [31, 22]], [[19, 20], [25, 24], [26, 31]],
+];
+function makeIcon(size, cor = [24, 22, 21], contorno = null) {
+  const segs = [];
+  for (const s of [1, -1]) for (const [p, q, r] of ICON_LEGS) {
+    const X = (v) => 16 + (v - 16) * s;
+    segs.push([X(p[0]), p[1], X(q[0]), q[1]], [X(q[0]), q[1], X(r[0]), r[1]]);
   }
   const segDist = (x, y, [ax, ay, bx, by]) => {
     const dx = bx - ax, dy = by - ay;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
     return Math.hypot(x - (ax + dx * t), y - (ay + dy * t));
   };
-  const inside = (x, y) => {
-    if (((x - 16) / 5.5) ** 2 + ((y - 13) / 5) ** 2 < 1) return true;
-    if (((x - 16) / 6.5) ** 2 + ((y - 22) / 7) ** 2 < 1) return true;
-    return legs.some((l) => segDist(x, y, l) < 1.1);
+  // grow > 0 engorda a forma (para o contorno)
+  const inside = (x, y, grow) => {
+    if (Math.hypot(x - 16, y - 10.2) < 3.3 + grow) return true;
+    if (((x - 16) / (7 + grow)) ** 2 + ((y - 19) / (7.6 + grow)) ** 2 < 1) return true;
+    return segs.some((sg) => segDist(x, y, sg) < 1.15 + grow);
   };
+  const losango = (x, y) => Math.abs(x - 16) / 1.6 + Math.abs(y - 18.8) / 2.6 <= 1;
+  const halo = contorno ? 1.4 : 0;
+  const sc = (32 + halo * 2) / size; // com contorno, sobra margem para ele
+  const buf = Buffer.alloc(size * size * 4);
+  const N = 4;
   for (let py = 0; py < size; py++) {
     for (let px = 0; px < size; px++) {
-      let cov = 0;
-      for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) {
-        if (inside((px + (sx + 0.5) / 4) / s, (py + (sy + 0.5) / 4) / s)) cov++;
+      let fg = 0, hl = 0;
+      for (let sy = 0; sy < N; sy++) for (let sx = 0; sx < N; sx++) {
+        const x = (px + (sx + 0.5) / N) * sc - halo, y = (py + (sy + 0.5) / N) * sc - halo;
+        if (inside(x, y, 0) && !losango(x, y)) fg++;
+        else if (contorno && inside(x, y, halo)) hl++;
       }
-      const i = (py * size + px) * 4;
-      const eye = Math.hypot(px / s - 16, py / s - 10) < 2.2;
-      buf[i] = eye ? 220 : 30; buf[i + 1] = eye ? 220 : 26; buf[i + 2] = eye ? 220 : 24;
-      buf[i + 3] = Math.round((cov / 16) * 255);
+      const i = (py * size + px) * 4, n = N * N;
+      const a = (fg + hl) / n;
+      const c = fg + hl ? (k) => Math.round((cor[k] * fg + (contorno ? contorno[k] : 0) * hl) / (fg + hl)) : () => 0;
+      // bitmap nativo do Windows: BGRA
+      buf[i] = c(2); buf[i + 1] = c(1); buf[i + 2] = c(0); buf[i + 3] = Math.round(a * 255);
     }
   }
   return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
+// bandeja: branca em barra escura, preta em barra clara
+function trayIcon() {
+  const dark = nativeTheme.shouldUseDarkColorsForSystemIntegratedUI ?? nativeTheme.shouldUseDarkColors;
+  return makeIcon(32, dark ? [242, 242, 242] : [24, 22, 21]);
+}
+// ícone grande (janelas): preto com contorno branco
+function appIcon(size = 64) { return makeIcon(size, [24, 22, 21], [250, 250, 248]); }
 
 function levelOf(pet) { return Math.floor(Math.sqrt(((pet && pet.xp) || 0) / 4)); }
 function trayLabel() {
   const pet = store.pet || {};
-  return (store.settings.name || 'Ferlinha') + ' · nível ' + levelOf(pet) + ' · ' + (pet.eaten || 0) + ' presas';
+  return T('trayLabel', { name: store.settings.name || 'Ferlinha', level: levelOf(pet), prey: pet.eaten || 0 });
 }
 
 function setSetting(key, value) {
@@ -345,35 +369,36 @@ function buildMenu() {
   const radio = (key, options) => options.map(([value, label]) => ({
     label, type: 'radio', checked: S[key] === value, click: () => setSetting(key, value),
   }));
+  const opts = (key, dict) => Object.keys(dict).map((k) => [isNaN(+k) ? k : +k, dict[k]]);
   const menu = Menu.buildFromTemplate([
     { label: trayLabel(), enabled: false },
-    { label: 'Abrir o Ninho (perfil e ajustes)', click: openNest },
+    { label: T('openNest'), click: openNest },
     { type: 'separator' },
-    { label: S.hidden ? 'Mostrar aranha' : 'Esconder aranha', click: () => setHidden(!S.hidden) },
-    { label: 'Esconder por', submenu: [10, 30, 60, 120].map((m) => ({ label: m < 60 ? m + ' minutos' : (m / 60) + ' hora(s)', click: () => setHidden(true, m) })) },
+    { label: S.hidden ? T('showSpider') : T('hideSpider'), click: () => setHidden(!S.hidden) },
+    { label: T('hideFor'), submenu: [10, 30, 60, 120].map((n) => ({ label: n < 60 ? T('minutes', { n }) : T('hours', { n: n / 60 }), click: () => setHidden(true, n) })) },
     { type: 'separator' },
-    { label: 'Tamanho', submenu: radio('size', [['pequena', 'Pequena'], ['media', 'Média'], ['grande', 'Grande'], ['gigante', 'Gigante']]) },
-    { label: 'Espécie', submenu: radio('palette', [['noturna', 'Pernalta preta'], ['preta', 'Papa-moscas preta de pintas'], ['listrada', 'Listrada'], ['zebra', 'Zebra']]) },
-    { label: 'Teia', submenu: [
-      ...radio('webCorner', [['random', 'Canto aleatório'], ['auto', 'Canto mais próximo dela'], ['tl', 'Canto superior esquerdo'], ['tr', 'Canto superior direito'], ['bl', 'Canto inferior esquerdo'], ['br', 'Canto inferior direito'], ['off', 'Não tecer']]),
+    { label: T('size'), submenu: radio('size', opts('size', T('sizes'))) },
+    { label: T('species'), submenu: radio('palette', opts('palette', T('palettes'))) },
+    { label: T('web'), submenu: [
+      ...radio('webCorner', opts('webCorner', T('corners'))),
       { type: 'separator' },
-      { label: 'Limpar teia', click: () => { store.web = null; saveStore(); send('command', 'clear-web'); } },
+      { label: T('clearWeb'), click: () => { store.web = null; saveStore(); send('command', 'clear-web'); } },
     ] },
-    { label: 'Soltar um inseto agora', click: () => send('command', 'spawn-insect') },
+    { label: T('spawnInsect'), click: () => send('command', 'spawn-insect') },
     { type: 'separator' },
-    { label: 'Andar por todos os monitores', type: 'checkbox', checked: S.allMonitors !== false, click: (i) => { setSetting('allMonitors', i.checked); onDisplaysChanged(); } },
-    { label: 'Caçar o cursor do mouse', type: 'checkbox', checked: S.huntCursor, click: (i) => setSetting('huntCursor', i.checked) },
-    { label: 'Brincar com o ponteiro quando o PC está parado' + (SetCursorPos ? '' : ' (indisponível)'), enabled: !!SetCursorPos, submenu: [
-      { label: 'Ligado', type: 'checkbox', checked: S.playCursor, click: (i) => setSetting('playCursor', i.checked) },
+    { label: T('allMonitors'), type: 'checkbox', checked: S.allMonitors !== false, click: (i) => { setSetting('allMonitors', i.checked); onDisplaysChanged(); } },
+    { label: T('huntCursor'), type: 'checkbox', checked: S.huntCursor, click: (i) => setSetting('huntCursor', i.checked) },
+    { label: T('playCursor') + (SetCursorPos ? '' : T('unavailable')), enabled: !!SetCursorPos, submenu: [
+      { label: T('on'), type: 'checkbox', checked: S.playCursor, click: (i) => setSetting('playCursor', i.checked) },
       { type: 'separator' },
-      ...radio('playIdleMin', [[1, 'Depois de 1 minuto parado'], [2, 'Depois de 2 minutos'], [5, 'Depois de 5 minutos'], [10, 'Depois de 10 minutos']]),
+      ...radio('playIdleMin', opts('playIdleMin', T('playAfter'))),
     ] },
-    { label: 'Perceber mudanças na tela', type: 'checkbox', checked: S.senseScreen, click: (i) => setSetting('senseScreen', i.checked) },
-    { label: 'Perceber teclado e cliques' + (uIOhook ? '' : ' (indisponível)'), type: 'checkbox', enabled: !!uIOhook, checked: S.senseInput, click: (i) => setSetting('senseInput', i.checked) },
-    { label: 'Mostrar caixa de informações (o que ela está fazendo)', type: 'checkbox', checked: S.showStatus, click: (i) => setSetting('showStatus', i.checked) },
-    { label: 'Iniciar com o Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }) },
+    { label: T('senseScreen'), type: 'checkbox', checked: S.senseScreen, click: (i) => setSetting('senseScreen', i.checked) },
+    { label: T('senseInput') + (uIOhook ? '' : T('unavailable')), type: 'checkbox', enabled: !!uIOhook, checked: S.senseInput, click: (i) => setSetting('senseInput', i.checked) },
+    { label: T('showStatus'), type: 'checkbox', checked: S.showStatus, click: (i) => setSetting('showStatus', i.checked) },
+    { label: T('startWithWindows'), type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }) },
     { type: 'separator' },
-    { label: 'Sair', click: () => app.quit() },
+    { label: T('quit'), click: () => app.quit() },
   ]);
   if (tray) {
     tray.setContextMenu(menu);
@@ -388,8 +413,8 @@ function openNest() {
   if (nestWin && !nestWin.isDestroyed()) { nestWin.show(); nestWin.focus(); return; }
   send('command', 'save'); // dados frescos
   nestWin = new BrowserWindow({
-    width: 660, height: 780, minWidth: 520, minHeight: 520, title: 'Ninho',
-    icon: makeIcon(32), autoHideMenuBar: true, backgroundColor: '#f4f1ea', show: false,
+    width: 660, height: 780, minWidth: 520, minHeight: 520, title: T('nest'),
+    icon: appIcon(64), autoHideMenuBar: true, backgroundColor: '#f4f1ea', show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   nestWin.setMenu(null);
@@ -408,7 +433,7 @@ const NEST_KEYS = {
   huntCursor: (v) => typeof v === 'boolean',
   showStatus: (v) => typeof v === 'boolean',
 };
-ipcMain.handle('nest-data', () => ({ settings: store.settings, pet: store.pet }));
+ipcMain.handle('nest-data', () => ({ settings: store.settings, pet: store.pet, lang: LANG }));
 ipcMain.on('nest-set', (_e, key, value) => {
   if (!NEST_KEYS[key] || !NEST_KEYS[key](value)) return;
   setSetting(key, key === 'name' ? value.trim() : value);
@@ -417,7 +442,7 @@ ipcMain.on('nest-set', (_e, key, value) => {
 
 // ---------- IPC ----------
 ipcMain.handle('init', () => ({
-  settings: store.settings, pet: store.pet, web: store.web, hasInputHook: !!uIOhook, canMoveCursor: !!SetCursorPos,
+  settings: store.settings, pet: store.pet, web: store.web, hasInputHook: !!uIOhook, canMoveCursor: !!SetCursorPos, lang: LANG,
   area: areaInfo,
 }));
 // janela da aranha segue a aranha
@@ -466,14 +491,18 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => {
     if (store.settings.hidden) setHidden(false);
-    else if (Notification.isSupported()) new Notification({ title: 'Aracne', body: 'Ela já está na sua tela. Use o ícone da bandeja para configurar.' }).show();
+    else if (Notification.isSupported()) new Notification({ title: T('alreadyRunningTitle'), body: T('alreadyRunning') }).show();
   });
 
   app.whenReady().then(() => {
     app.setAppUserModelId('aracne.desktop');
+    LANG = I18N.pick(app.getPreferredSystemLanguages()[0] || app.getLocale());
+    T = I18N.make(LANG);
     loadStore();
     createWindow();
-    tray = new Tray(makeIcon(32));
+    tray = new Tray(trayIcon());
+    // tema do Windows mudou: troca a cor do ícone da bandeja
+    nativeTheme.on('updated', () => { if (tray) tray.setImage(trayIcon()); });
     tray.on('click', () => setHidden(!store.settings.hidden));
     tray.on('double-click', openNest);
     buildMenu();
@@ -497,7 +526,7 @@ if (!app.requestSingleInstanceLock()) {
     setInterval(() => keepOnTop(true), 1000);
 
     if (!store.pet && Notification.isSupported()) {
-      new Notification({ title: 'Aracne chegou', body: 'Clique no ícone da bandeja para esconder/mostrar. Botão direito nela abre o menu. Ctrl+Alt+Shift+Q sai.' }).show();
+      new Notification({ title: T('arrivedTitle'), body: T('arrived') }).show();
     }
   });
 

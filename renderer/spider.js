@@ -1943,17 +1943,14 @@
       }
     }
 
-    statusText() {
-      const map = {
-        idle: 'observando', walk: 'passeando', stalk: 'espreitando', crouch: 'preparando o salto',
-        leap: 'saltando!', hold: 'pegou o cursor', eat: 'comendo', build: 'tecendo a teia',
-        home: 'voltando para a teia', rest: 'descansando na teia', flee: 'fugindo', freeze: 'paralisada, olhando',
-        carried: 'sendo carregada', fall: 'caindo', stunned: 'atordoada',
-        molt: 'trocando de pele', fetch: 'indo pegar o ponteiro', tow: 'arrastando o ponteiro, arteira!',
-      };
-      let s = map[this.state] || this.state;
-      if (this.state === 'stalk' && this.sd.prey) s += this.sd.prey === 'cursor' ? ' o cursor' : ` ${this.sd.prey.label || 'um inseto'}`;
-      if (this.state === 'eat' && this.sd.prey) s += ` ${this.sd.prey.label || ''}`;
+    // texto da caixa de informações; t = tradutor (I18N.make), opcional
+    statusText(t) {
+      const tr = t || ((k) => k);
+      const states = t ? t('states') : {};
+      let s = states[this.state] || this.state;
+      const bug = (p) => (t && p.type && t('bugs.' + p.type)) || p.label || tr('anInsect');
+      if (this.state === 'stalk' && this.sd.prey) s += ' ' + (this.sd.prey === 'cursor' ? tr('theCursor') : bug(this.sd.prey));
+      if (this.state === 'eat' && this.sd.prey && this.sd.prey !== 'cursor') s += ' ' + bug(this.sd.prey);
       return `${this.name}: ${s}`;
     }
 

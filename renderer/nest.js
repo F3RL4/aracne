@@ -3,6 +3,17 @@
   const api = window.aracne;
   const $ = (id) => document.getElementById(id);
   let data = null, retrato = null;
+  let T = (k) => k, langAplicado = null;
+  // aplica o idioma aos textos fixos da página (marcados com data-i18n)
+  function traduzir(lang) {
+    if (!window.I18N || lang === langAplicado) return;
+    langAplicado = lang; T = I18N.make(lang);
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+    for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
+    for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.dataset.i18nTitle);
+    const preencherOpcoes = (id, dict) => { for (const o of $(id).options) if (dict[o.value]) o.textContent = dict[o.value]; };
+    preencherOpcoes('palette', T('palettes')); preencherOpcoes('size', T('sizes')); preencherOpcoes('webCorner', T('corners'));
+  }
 
   const nivelDe = (xp) => Math.floor(Math.sqrt((xp || 0) / 4));
   const tempo = (s) => {
@@ -19,34 +30,36 @@
     const st = p.stats || {};
     const horas = Math.max(0.25, (st.together || 0) / 3600);
     const t = [];
-    if ((p.eaten || 0) >= 8) t.push(['Comilona', `Já comeu ${p.eaten} insetos`]);
-    if ((st.leaps || 0) >= 15 && (p.eaten || 0) / st.leaps >= 0.35) t.push(['Caçadora certeira', `Acerta ${Math.round((p.eaten / st.leaps) * 100)}% dos botes`]);
-    if ((st.tows || 0) >= 2) t.push(['Arteira', `Roubou seu ponteiro ${st.tows} vezes`]);
-    if ((st.dodges || 0) >= 10) t.push(['Esquiva', `Escapou do mouse ${st.dodges} vezes`]);
-    if ((st.startles || 0) / horas >= 15) t.push(['Medrosa', `Leva ${Math.round(st.startles / horas)} sustos por hora`]);
-    else if ((st.together || 0) > 3600 && (st.startles || 0) / horas < 4) t.push(['Tranquila', 'Quase nada a assusta']);
-    if ((st.webs || 0) >= 2) t.push(['Tecelã', `Já teceu ${st.webs} teias`]);
-    if (!t.length) t.push(['Recém-chegada', 'Ainda está conhecendo a sua tela']);
+    const tr = (k, n) => { const [a, b] = T('n.traits.' + k); return [a, b.replace('{n}', n)]; };
+    if ((p.eaten || 0) >= 8) t.push(tr('glutton', p.eaten));
+    if ((st.leaps || 0) >= 15 && (p.eaten || 0) / st.leaps >= 0.35) t.push(tr('sharp', Math.round((p.eaten / st.leaps) * 100)));
+    if ((st.tows || 0) >= 2) t.push(tr('mischief', st.tows));
+    if ((st.dodges || 0) >= 10) t.push(tr('dodgy', st.dodges));
+    if ((st.startles || 0) / horas >= 15) t.push(tr('jumpy', Math.round(st.startles / horas)));
+    else if ((st.together || 0) > 3600 && (st.startles || 0) / horas < 4) t.push(tr('calm', 0));
+    if ((st.webs || 0) >= 2) t.push(tr('weaver', st.webs));
+    if (!t.length) t.push(tr('newbie', 0));
     return t.slice(0, 4);
   }
 
   function preencher() {
+    traduzir(data.lang || 'pt');
     const p = data.pet || {}, s = data.settings || {}, st = p.stats || {};
     const nome = s.name || 'Ferlinha';
-    document.title = 'Ninho · ' + nome;
+    document.title = T('nest') + ' · ' + nome;
     if (document.activeElement !== $('nome')) $('nome').value = nome;
     const nv = nivelDe(p.xp);
-    $('nivel').textContent = 'nível ' + nv;
+    $('nivel').textContent = T('level') + ' ' + nv;
     const dias = st.born ? Math.max(0, Math.floor((Date.now() - st.born) / 86400000)) : 0;
     const mudas = p.molted || 0;
-    $('sub').textContent = `${dias === 0 ? 'Chegou hoje' : dias === 1 ? '1 dia com você' : dias + ' dias com você'} · ${mudas === 1 ? '1 troca de pele' : mudas + ' trocas de pele'}`;
+    $('sub').textContent = `${dias === 0 ? T('n.today') : dias === 1 ? T('n.oneDay') : T('n.days', { n: dias })} · ${mudas === 1 ? T('n.oneMolt') : T('n.molts', { n: mudas })}`;
     const base = 4 * nv * nv, prox = 4 * (nv + 1) * (nv + 1);
     const frac = Math.max(0, Math.min(1, ((p.xp || 0) - base) / (prox - base)));
     $('barra').style.width = Math.round(frac * 100) + '%';
     $('tracos').innerHTML = personalidade(p).map(([a, b]) => `<div class="traco"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
     const nums = [
-      [p.eaten || 0, 'presas'], [st.leaps || 0, 'saltos'], [st.dodges || 0, 'fugas do mouse'], [st.startles || 0, 'sustos'],
-      [st.tows || 0, 'ponteiros roubados'], [st.webs || 0, 'teias'], [mudas, 'trocas de pele'], [tempo(st.together), 'juntos'],
+      [p.eaten || 0, T('n.stats.prey')], [st.leaps || 0, T('n.stats.leaps')], [st.dodges || 0, T('n.stats.dodges')], [st.startles || 0, T('n.stats.startles')],
+      [st.tows || 0, T('n.stats.tows')], [st.webs || 0, T('n.stats.webs')], [mudas, T('n.stats.molts')], [tempo(st.together), T('n.stats.together')],
     ];
     $('numeros').innerHTML = nums.map(([v, l]) => `<div class="num"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
     for (const k of ['palette', 'size', 'webCorner']) if (document.activeElement !== $(k)) $(k).value = s[k] || $(k).options[0].value;

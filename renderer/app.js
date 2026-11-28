@@ -43,6 +43,8 @@
     world.rects = a.rects && a.rects.length ? a.rects : [{ x: 0, y: 0, w: a.w, h: a.h }];
     world.primary = a.primary || world.rects[0];
   }
+  // textos (pt/en): o app informa o idioma do sistema; no demo, o do navegador
+  let T = window.I18N ? I18N.make(I18N.pick(navigator.language)) : (k) => k;
   let lastSetCursor = null;
   let cursorHideT = -1; // > -1: o ponteiro do sistema está escondido enquanto ela o morde
   let fakeCursor = null; // demo: o navegador não move o ponteiro de verdade, então desenhamos um
@@ -451,11 +453,11 @@
 
   function drawStatus() {
     const lines = [
-      spider.statusText(),
-      `nível ${spider.level} · ${spider.eaten} presas · fome ${Math.round(spider.hunger * 100)}%`,
+      spider.statusText(T),
+      `${T('level')} ${spider.level} · ${spider.eaten} ${T('prey')} · ${T('hunger')} ${Math.round(spider.hunger * 100)}%`,
     ];
-    if (world.web && !world.web.done) lines.push(`teia ${Math.round(world.web.progress * 100)}%`);
-    if (demo) lines.push('demo: mova o mouse devagar · de tempos em tempos aparece um inseto · teclas = vibração');
+    if (world.web && !world.web.done) lines.push(`${T('webProgress')} ${Math.round(world.web.progress * 100)}%`);
+    if (demo) lines.push(T('demoHint'));
     ctx.font = '12px Segoe UI, sans-serif';
     const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 16;
     const h = lines.length * 16 + 8;
@@ -477,6 +479,7 @@
     let init = { settings: {}, pet: null, web: null };
     if (api) {
       init = await api.init();
+      if (init.lang && window.I18N) T = I18N.make(init.lang);
       // o mundo é a área de trabalho inteira, mesmo com a janela pequena
       if (init.area) setArea(init.area);
       api.on('area', (a) => {

@@ -2,48 +2,59 @@
 
 # 🕷️ Aracne
 
-### Conheça a **Ferlinha**: a parceira arteira que vai morar no seu desktop
+**English** · [Português](README.pt-BR.md)
 
-<img src="docs/ferlinha.gif" alt="A Ferlinha espreitando, saltando numa mosca e arrastando o ponteiro do mouse" width="560">
+### Meet **Ferlinha**: the mischievous little spider who moves into your desktop
 
-*Ela espreita, salta, come, tece a teia num canto da tela, cresce trocando de pele…
-e, quando você larga o PC, vem buscar o seu ponteiro.*
+<img src="docs/ferlinha.gif" alt="Ferlinha stalking and pouncing on a fly, then dragging the mouse pointer" width="560">
+
+*She stalks, pounces, eats, weaves her web in a corner of the screen, grows by shedding her skin…
+and when you step away from your PC, she comes for your mouse pointer.*
 
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
-![Electron](https://img.shields.io/badge/feito%20com-Electron-47848F?logo=electron&logoColor=white)
-![Licença](https://img.shields.io/badge/licen%C3%A7a-PolyForm%20Noncommercial-blue)
+![Electron](https://img.shields.io/badge/built%20with-Electron-47848F?logo=electron&logoColor=white)
+![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)
 
 </div>
 
 ---
 
-## ✨ Por que você vai querer a Ferlinha
+## ✨ Why you'll want Ferlinha around
 
-Não é um GIF em loop. **Cada perna é simulada**: os pés ficam cravados no chão, os joelhos se dobram,
-o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como uma aranha de verdade:
+It isn't a looping GIF. **Every leg is simulated**: feet stay planted, knees bend, the body dips with each
+step and the abdomen sways with momentum. She moves like a real spider:
 
-- 🦵 **Anda aos trancos**: arrancadas curtas e nervosas, pausas para "pensar" e giros secos no próprio eixo.
-- 🎯 **Caça de verdade**: de tempos em tempos aparece um inseto (ou solte um pelo menu).
-  Ela espreita, se agacha, **salta em ~0,1 s** e pousa amortecendo.
-- 🕸️ **Tece a própria teia** encaixada num canto da tela (aleatório ou o que você escolher), fio a fio:
-  raios em leque, espiral de captura de fora para dentro e aquelas imperfeições de teia de verdade.
-  Clique na teia (ou clique e arraste) e os fios **arrebentam**: ela leva um susto e depois volta para **consertar**.
-- 🐛 **Cresce com você**: a cada nível ela **troca de pele**, deixa a casca velha no chão e volta maior.
-- 🖱️ **Arteira**: com o PC parado por alguns minutos, ela vai até o ponteiro, morde e sai arrastando.
-  Ela morde a pontinha da seta, de verdade. Mexeu o mouse? Ela solta na hora.
-- 🏃 **Difícil de pegar**: chegue perto com o mouse e ela desvia; clique nela e, quase sempre, ela escapa com um pulo. Distraída comendo, dá para pegar.
-  Erguida, ela encolhe as pernas, e cai esperneando quando você solta.
-- 👀 **Percebe o que acontece na tela**: se assusta com mudanças bruscas, olha para o que se mexe e se acostuma com o que se repete.
-- 🪺 **Ninho**: o perfil dela, com nível, idade, trocas de pele, a personalidade que ela foi mostrando (comilona, arteira, esquiva, medrosa…), os números da convivência e os ajustes. Dá até para trocar o nome.
-- 🖥️ **Vários monitores**: ela passeia por todas as telas (dá para limitar ao monitor principal).
-- 🎨 **Visuais diferentes**: pernalta preta (padrão), papa-moscas preta de pintas, listrada e zebra, em 4 tamanhos.
+- 🦵 **Jerky, nervous walking**: short bursts, little pauses to "think" and snappy turns on the spot.
+- 🎯 **Real hunting**: every now and then a bug shows up (or release one from the menu).
+  She stalks it, crouches, **pounces in ~0.1 s** and lands softly.
+- 🕸️ **Weaves her own web** tucked into a corner of the screen (random, or the one you pick), thread by thread:
+  radial spokes, a capture spiral from the outside in, and the little imperfections of a real web.
+  Click the web (or click and drag) and the threads **snap**: she gets startled, then comes back to **repair** it.
+- 🐛 **Grows with you**: at every level she **molts**, leaves the old skin on the floor and comes back bigger.
+- 🖱️ **Mischievous**: if the PC sits idle for a few minutes, she walks to your pointer, bites the tip of the
+  arrow and drags it away. Move the mouse and she lets go right away.
+- 🏃 **Hard to catch**: get close with the mouse and she dodges; click on her and she usually escapes with a jump.
+  While she's busy eating, you might get lucky. Picked up, she tucks her legs in and drops when you let go.
+- 👀 **Notices what happens on screen**: she startles at sudden changes, watches what moves and gets used to what repeats.
+- 🪺 **The Nest**: her profile, with level, age, molts, the personality she has shown (glutton, mischievous,
+  elusive, jumpy…), your stats together and all the settings. You can even rename her.
+- 🖥️ **Multiple monitors**: she roams across all your screens (or stays on the main one, if you prefer).
+- 🎨 **Different looks**: black long-legs (default), black spotted jumper, striped and zebra jumping spiders, in 4 sizes.
+- 🌍 **English and Portuguese**, following your Windows language.
 
-Tudo é **desenhado por código**, sem nenhuma imagem.
+Everything is **drawn in code**, no images.
 
-## 📦 Instalar
+## 📦 Install
 
-> Um instalador `.exe` está a caminho nos [Releases](https://github.com/F3RL4/aracne/releases).
-> Enquanto isso, dá para rodar a partir do código (precisa do [Node.js](https://nodejs.org) 20+):
+Download it from the [**Releases**](https://github.com/F3RL4/aracne/releases/latest) page:
+
+- **Aracne-Instalador-x.y.z.exe**: installer (creates shortcuts, uninstalls through Windows).
+- **Aracne-Portatil-x.y.z.exe**: portable, just run it.
+
+> Windows may show "Windows protected your PC" because the app isn't signed with a paid certificate.
+> Click **More info → Run anyway**.
+
+Or run it from source (requires [Node.js](https://nodejs.org) 20+):
 
 ```bash
 git clone https://github.com/F3RL4/aracne.git
@@ -52,70 +63,69 @@ npm install
 npm start
 ```
 
-Se o Electron não abrir depois do `npm install`, rode `node node_modules/electron/install.js`.
+If Electron doesn't start after `npm install`, run `node node_modules/electron/install.js`.
 
-**Só quer espiar?** Abra `renderer/index.html` no navegador (modo demonstração).
+**Just want a peek?** Open `renderer/index.html` in your browser (demo mode).
 
-## 🎮 Como interagir
+## 🎮 How to play with her
 
-| Você faz | A Ferlinha… |
+| You… | Ferlinha… |
 |---|---|
-| Usa o PC normalmente | caça os insetos que aparecem de tempos em tempos |
-| Mexe o mouse devagar perto dela | acha que é um inseto e dá o bote |
-| Vai rápido com o mouse para cima dela | desvia ou foge |
-| Clica nela | se assusta e encara você |
-| Arrasta | é erguida, encolhe as pernas e cai quando você solta |
-| Deixa o cursor parado em cima dela | se incomoda e sai andando |
-| Clica na teia (ou clica e arrasta) | os fios arrebentam; ela se assusta e depois conserta |
-| Fica uns minutos sem usar o PC | vem buscar o seu ponteiro 😏 |
+| Use your PC normally | hunts the bugs that show up every now and then |
+| Move the mouse slowly near her | thinks it's a bug and pounces |
+| Rush at her with the mouse | dodges or runs away |
+| Click on her | usually escapes with a jump |
+| Drag her | gets lifted, tucks her legs in and drops when you let go |
+| Leave the cursor resting on her | gets annoyed and walks off |
+| Click the web (or click and drag) | the threads snap; she gets startled, then repairs them |
+| Leave the PC idle for a few minutes | comes to steal your pointer 😏 |
 
-**Ícone na bandeja** (perto do relógio): clique para esconder/mostrar; clique duplo abre o **Ninho**; botão direito abre o menu com
-tamanho, visual, teia, brincadeira com o ponteiro, sensores e iniciar com o Windows.
+**Tray icon** (next to the clock): click to hide/show; double-click opens the **Nest**; right-click opens the
+menu with size, look, web, pointer play, sensors and start with Windows.
 
-Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
+Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 
-## 🔒 Privacidade
+## 🔒 Privacy
 
-- **Tela**: um vídeo de baixíssima resolução da tela vira uma grade de 32×18 brilhos, comparada com a anterior 4 vezes por segundo, só na memória. Nada é salvo nem enviado.
-- **Teclado e cliques**: ela só sabe *que* algo foi pressionado, **nunca qual tecla**.
-- **Ponteiro**: só é movido na brincadeira, com o PC parado, e é devolvido no instante em que você mexe o mouse.
-  Dá para desligar no menu.
-- Sem internet, sem conta, sem telemetria.
+- **Screen**: a very low-resolution video of the screen becomes a 32×18 grid of brightness values, compared with the
+  previous one 4 times per second, in memory only. Nothing is saved or sent anywhere.
+- **Keyboard and clicks**: she only knows *that* something was pressed, **never which key**.
+- **Pointer**: only moved during the idle-time game, and handed back the instant you move the mouse.
+  You can turn it off in the menu.
+- No internet, no account, no telemetry.
 
-## 🗺️ Próximos passos
+## 🗺️ Roadmap
 
-- [ ] Instalador `.exe` nos Releases
-- [ ] Janela de configurações (nome, cor livre, comportamento)
-- [ ] Várias aranhas ao mesmo tempo
-- [ ] Teia elástica, que cede quando ela pisa
-- [ ] Teia em tela cheia (opcional)
+- [ ] Elastic web that gives a little when she steps on it
+- [ ] Full-screen web (optional)
+- [ ] Several spiders at once
 
-Ideias? Abra uma [issue](https://github.com/F3RL4/aracne/issues).
+Ideas? Open an [issue](https://github.com/F3RL4/aracne/issues).
 
-## 💛 Apoie
+## 💛 Support
 
-Se a Ferlinha te arrancou um sorriso:
+If Ferlinha made you smile:
 
-- ⭐ Dê uma **estrela** no repositório: ajuda muito a divulgar.
-- 📣 Mostre para os amigos (marcando o projeto 😉).
+- ⭐ **Star** the repository: it really helps spread the word.
+- 📣 Show it to your friends.
 
-## 📄 Licença
+## 📄 License
 
-**PolyForm Noncommercial 1.0.0**: veja [LICENSE](LICENSE). Em linguagem simples:
+**PolyForm Noncommercial 1.0.0**: see [LICENSE](LICENSE). In plain words:
 
-- ✅ Pode baixar, usar no seu PC, estudar, modificar e compartilhar, **sem fins comerciais**.
-- ✅ Ao compartilhar, mantenha os créditos: `Copyright (c) 2026 Edimar Ferla (https://github.com/F3RL4)`.
-- ❌ Não pode vender, embutir em produto pago ou usar comercialmente sem autorização.
-- 💼 Quer usar comercialmente? Fale comigo pelo [GitHub](https://github.com/F3RL4) para uma licença comercial.
+- ✅ You may download, use on your PC, study, modify and share it, **for noncommercial purposes**.
+- ✅ When sharing, keep the credit: `Copyright (c) 2026 Edimar Ferla (https://github.com/F3RL4)`.
+- ❌ You may not sell it, bundle it into a paid product or use it commercially without permission.
+- 💼 Want to use it commercially? Reach me on [GitHub](https://github.com/F3RL4) for a commercial license.
 
-Os nomes **Aracne** e **Ferlinha** não fazem parte da licença do código.
+The names **Aracne** and **Ferlinha** are not covered by the code license.
 
 ---
 
 <div align="center">
 
-Criado por **Edimar Ferla** · [@F3RL4](https://github.com/F3RL4)
+Created by **Edimar Ferla** · [@F3RL4](https://github.com/F3RL4)
 
-*Ferlinha, de Ferla. A aranha da família.* 🕷️
+*Ferlinha, from Ferla. The family spider.* 🕷️
 
 </div>

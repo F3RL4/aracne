@@ -2,7 +2,7 @@
   "name": "aracne",
   "productName": "Aracne",
   "version": "0.1.0",
-  "description": "A Ferlinha: uma aranha realista que vive na sua área de trabalho, caça os insetos atraídos pelo seu uso do PC, tece a própria teia e cresce com você.",
+  "description": "Ferlinha: a realistic little spider that lives on your desktop. She hunts, weaves her web in a corner of the screen, grows by molting and, when you step away, steals your mouse pointer.",
   "author": "Edimar Ferla (https://github.com/F3RL4)",
   "license": "PolyForm-Noncommercial-1.0.0",
   "homepage": "https://github.com/F3RL4/aracne#readme",
@@ -13,18 +13,63 @@
   "bugs": {
     "url": "https://github.com/F3RL4/aracne/issues"
   },
-  "keywords": ["desktop-pet", "spider", "aranha", "electron", "windows"],
+  "keywords": [
+    "desktop-pet",
+    "spider",
+    "aranha",
+    "electron",
+    "windows"
+  ],
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "demo": "start renderer/index.html"
+    "demo": "start renderer/index.html",
+    "dist": "electron-builder --win nsis portable"
   },
   "devDependencies": {
-    "electron": "^45.0.0"
+    "electron": "^45.0.0",
+    "electron-builder": "^26.18.0"
   },
   "optionalDependencies": {
     "koffi": "^3.3.8",
     "uiohook-napi": "^1.5.4"
+  },
+  "build": {
+    "appId": "io.github.f3rl4.aracne",
+    "productName": "Aracne",
+    "copyright": "Copyright (c) 2026 Edimar Ferla",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "i18n.js",
+      "renderer/**/*",
+      "LICENSE",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Aracne",
+      "license": "LICENSE",
+      "artifactName": "Aracne-Instalador-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Aracne-Portatil-${version}.${ext}"
+    }
   }
 }

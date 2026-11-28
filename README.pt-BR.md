@@ -1,0 +1,128 @@
+<div align="center">
+
+# 🕷️ Aracne
+
+[English](README.md) · **Português**
+
+### Conheça a **Ferlinha**: a parceira arteira que vai morar no seu desktop
+
+<img src="docs/ferlinha.gif" alt="A Ferlinha espreitando, saltando numa mosca e arrastando o ponteiro do mouse" width="560">
+
+*Ela espreita, salta, come, tece a teia num canto da tela, cresce trocando de pele…
+e, quando você larga o PC, vem buscar o seu ponteiro.*
+
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
+![Electron](https://img.shields.io/badge/feito%20com-Electron-47848F?logo=electron&logoColor=white)
+![Licença](https://img.shields.io/badge/licen%C3%A7a-PolyForm%20Noncommercial-blue)
+
+</div>
+
+---
+
+## ✨ Por que você vai querer a Ferlinha
+
+Não é um GIF em loop. **Cada perna é simulada**: os pés ficam cravados no chão, os joelhos se dobram,
+o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como uma aranha de verdade:
+
+- 🦵 **Anda aos trancos**: arrancadas curtas e nervosas, pausas para "pensar" e giros secos no próprio eixo.
+- 🎯 **Caça de verdade**: de tempos em tempos aparece um inseto (ou solte um pelo menu).
+  Ela espreita, se agacha, **salta em ~0,1 s** e pousa amortecendo.
+- 🕸️ **Tece a própria teia** encaixada num canto da tela (aleatório ou o que você escolher), fio a fio:
+  raios em leque, espiral de captura de fora para dentro e aquelas imperfeições de teia de verdade.
+  Clique na teia (ou clique e arraste) e os fios **arrebentam**: ela leva um susto e depois volta para **consertar**.
+- 🐛 **Cresce com você**: a cada nível ela **troca de pele**, deixa a casca velha no chão e volta maior.
+- 🖱️ **Arteira**: com o PC parado por alguns minutos, ela vai até o ponteiro, morde e sai arrastando.
+  Ela morde a pontinha da seta, de verdade. Mexeu o mouse? Ela solta na hora.
+- 🏃 **Difícil de pegar**: chegue perto com o mouse e ela desvia; clique nela e, quase sempre, ela escapa com um pulo. Distraída comendo, dá para pegar.
+  Erguida, ela encolhe as pernas, e cai esperneando quando você solta.
+- 👀 **Percebe o que acontece na tela**: se assusta com mudanças bruscas, olha para o que se mexe e se acostuma com o que se repete.
+- 🪺 **Ninho**: o perfil dela, com nível, idade, trocas de pele, a personalidade que ela foi mostrando (comilona, arteira, esquiva, medrosa…), os números da convivência e os ajustes. Dá até para trocar o nome.
+- 🖥️ **Vários monitores**: ela passeia por todas as telas (dá para limitar ao monitor principal).
+- 🎨 **Visuais diferentes**: pernalta preta (padrão), papa-moscas preta de pintas, listrada e zebra, em 4 tamanhos.
+
+Tudo é **desenhado por código**, sem nenhuma imagem.
+
+## 📦 Instalar
+
+Baixe na página de [**Releases**](https://github.com/F3RL4/aracne/releases/latest):
+
+- **Aracne-Instalador-x.y.z.exe**: instala, cria atalho e pode ser desinstalado pelo Windows.
+- **Aracne-Portatil-x.y.z.exe**: roda direto, sem instalar.
+
+> O Windows pode mostrar o aviso "O Windows protegeu o computador" porque o app não tem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**.
+
+Ou rode a partir do código (precisa do [Node.js](https://nodejs.org) 20+):
+
+```bash
+git clone https://github.com/F3RL4/aracne.git
+cd aracne
+npm install
+npm start
+```
+
+Se o Electron não abrir depois do `npm install`, rode `node node_modules/electron/install.js`.
+
+**Só quer espiar?** Abra `renderer/index.html` no navegador (modo demonstração).
+
+## 🎮 Como interagir
+
+| Você faz | A Ferlinha… |
+|---|---|
+| Usa o PC normalmente | caça os insetos que aparecem de tempos em tempos |
+| Mexe o mouse devagar perto dela | acha que é um inseto e dá o bote |
+| Vai rápido com o mouse para cima dela | desvia ou foge |
+| Clica nela | se assusta e encara você |
+| Arrasta | é erguida, encolhe as pernas e cai quando você solta |
+| Deixa o cursor parado em cima dela | se incomoda e sai andando |
+| Clica na teia (ou clica e arrasta) | os fios arrebentam; ela se assusta e depois conserta |
+| Fica uns minutos sem usar o PC | vem buscar o seu ponteiro 😏 |
+
+**Ícone na bandeja** (perto do relógio): clique para esconder/mostrar; clique duplo abre o **Ninho**; botão direito abre o menu com
+tamanho, visual, teia, brincadeira com o ponteiro, sensores e iniciar com o Windows.
+
+Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
+
+## 🔒 Privacidade
+
+- **Tela**: um vídeo de baixíssima resolução da tela vira uma grade de 32×18 brilhos, comparada com a anterior 4 vezes por segundo, só na memória. Nada é salvo nem enviado.
+- **Teclado e cliques**: ela só sabe *que* algo foi pressionado, **nunca qual tecla**.
+- **Ponteiro**: só é movido na brincadeira, com o PC parado, e é devolvido no instante em que você mexe o mouse.
+  Dá para desligar no menu.
+- Sem internet, sem conta, sem telemetria.
+
+## 🗺️ Próximos passos
+
+- [ ] Janela de configurações (nome, cor livre, comportamento)
+- [ ] Várias aranhas ao mesmo tempo
+- [ ] Teia elástica, que cede quando ela pisa
+- [ ] Teia em tela cheia (opcional)
+
+Ideias? Abra uma [issue](https://github.com/F3RL4/aracne/issues).
+
+## 💛 Apoie
+
+Se a Ferlinha te arrancou um sorriso:
+
+- ⭐ Dê uma **estrela** no repositório: ajuda muito a divulgar.
+- 📣 Mostre para os amigos (marcando o projeto 😉).
+
+## 📄 Licença
+
+**PolyForm Noncommercial 1.0.0**: veja [LICENSE](LICENSE). Em linguagem simples:
+
+- ✅ Pode baixar, usar no seu PC, estudar, modificar e compartilhar, **sem fins comerciais**.
+- ✅ Ao compartilhar, mantenha os créditos: `Copyright (c) 2026 Edimar Ferla (https://github.com/F3RL4)`.
+- ❌ Não pode vender, embutir em produto pago ou usar comercialmente sem autorização.
+- 💼 Quer usar comercialmente? Fale comigo pelo [GitHub](https://github.com/F3RL4) para uma licença comercial.
+
+Os nomes **Aracne** e **Ferlinha** não fazem parte da licença do código.
+
+---
+
+<div align="center">
+
+Criado por **Edimar Ferla** · [@F3RL4](https://github.com/F3RL4)
+
+*Ferlinha, de Ferla. A aranha da família.* 🕷️
+
+</div>
