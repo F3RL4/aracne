@@ -363,7 +363,17 @@
 
   // ---------- loop ----------
   let last = performance.now();
+  // ritmo de quadros: monitores de 144–165 Hz chamariam o desenho (e o reposicionamento da
+  // janela) mais de 2× por quadro necessário. 60 qps em movimento; 30 qps quando ela está parada.
+  const CALMOS = ['idle', 'rest', 'freeze', 'eat', 'molt', 'stunned', 'hold'];
+  function ritmo() {
+    if (!spider || hidden) return 10;
+    const parada = CALMOS.includes(spider.state) && Math.abs(spider.speed) < 0.5 * spider.u && Math.abs(spider.angVel) < 0.5;
+    const insetoVoando = world.insects.some((i) => i.state === 'fly');
+    return parada && !insetoVoando && !dragging ? 30 : 60;
+  }
   function frame(now) {
+    if (now - last < 1000 / ritmo() - 2) { requestAnimationFrame(frame); return; }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     world.t += dt;
