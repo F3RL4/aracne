@@ -17,7 +17,32 @@
     playCursor: true, playIdle: 120, idleSec: 0,
     cursorCarry: false, pressing: false, screenBusyT: -999,
     setCursor: null,
+    // áreas de trabalho válidas (uma por monitor) e o monitor principal, em coordenadas do mundo
+    rects: [{ x: 0, y: 0, w: innerWidth, h: innerHeight }],
+    primary: { x: 0, y: 0, w: innerWidth, h: innerHeight },
   };
+  // mantém um ponto dentro das áreas válidas; na costura entre dois monitores não há margem
+  world.clampPoint = (x, y, m) => {
+    const rs = world.rects;
+    for (const r of rs) {
+      if (x >= r.x + m && x <= r.x + r.w - m && y >= r.y + m && y <= r.y + r.h - m) return [x, y];
+    }
+    // dentro de um monitor mas perto da borda que encosta em outro: pode passar
+    const inside = rs.filter((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+    if (inside.length && rs.some((r) => !inside.includes(r) && x >= r.x - m && x <= r.x + r.w + m && y >= r.y - m && y <= r.y + r.h + m)) return [x, y];
+    let best = [x, y], bd = Infinity;
+    for (const r of rs) {
+      const cx = U.clamp(x, r.x + m, r.x + r.w - m), cy = U.clamp(y, r.y + m, r.y + r.h - m);
+      const d = (cx - x) ** 2 + (cy - y) ** 2;
+      if (d < bd) { bd = d; best = [cx, cy]; }
+    }
+    return best;
+  };
+  function setArea(a) {
+    world.W = a.w; world.H = a.h;
+    world.rects = a.rects && a.rects.length ? a.rects : [{ x: 0, y: 0, w: a.w, h: a.h }];
+    world.primary = a.primary || world.rects[0];
+  }
   let lastSetCursor = null;
   let cursorHideT = -1; // > -1: o ponteiro do sistema está escondido enquanto ela o morde
   let fakeCursor = null; // demo: o navegador não move o ponteiro de verdade, então desenhamos um
@@ -39,7 +64,7 @@
 
   function resize() {
     dpr = window.devicePixelRatio || 1;
-    if (!smallWin) { world.W = innerWidth; world.H = innerHeight; }
+    if (!smallWin) setArea({ w: innerWidth, h: innerHeight });
     canvas.width = Math.round(innerWidth * dpr);
     canvas.height = Math.round(innerHeight * dpr);
     canvas.style.width = innerWidth + 'px';
@@ -78,10 +103,10 @@
   let webSentId = null, webSentKey = '', webSentT = -1;
   function syncWebWindow() {
     const web = world.web;
-    const id = web ? `${web.seed != null ? web.seed : 'antiga'}:${web.corner}:${world.W}x${world.H}` : null;
+    const id = web ? `${web.seed != null ? web.seed : 'antiga'}:${web.corner}:${web.W}x${web.H}@${web.ox},${web.oy}` : null;
     if (id !== webSentId) {
       webSentId = id; webSentKey = '';
-      api.webSet(web ? { data: web.serialize(), W: world.W, H: world.H, bbox: web.bbox } : null);
+      api.webSet(web ? { data: web.serialize(), W: web.W, H: web.H, bbox: web.bbox } : null);
     }
     if (!web) return;
     const key = `${web.idx}:${web.frac.toFixed(3)}:${web.broken.size}:${web.rfrac.toFixed(3)}`;
@@ -95,14 +120,17 @@
 
   // ---------- teia ----------
   function nearestCorner(x, y) {
-    return x < world.W / 2 ? (y < world.H / 2 ? 'tl' : 'bl') : (y < world.H / 2 ? 'tr' : 'br');
+    const p = world.primary;
+    const left = x < p.x + p.w / 2, top = y < p.y + p.h / 2;
+    return left ? (top ? 'tl' : 'bl') : (top ? 'tr' : 'br');
   }
   world.requestWeb = (sp) => {
     const pref = world.settings.webCorner || 'random';
     if (pref === 'off') return null;
     const corner = pref === 'auto' ? nearestCorner(sp.x, sp.y)
       : pref === 'random' ? U.pick(['tl', 'tr', 'bl', 'br']) : pref;
-    world.web = Web.create(corner, world.W, world.H, sp.u);
+    const p = world.primary;
+    world.web = Web.create(corner, p.w, p.h, sp.u, undefined, p.x, p.y);
     return world.web;
   };
   world.onWebDone = () => save();
@@ -156,6 +184,7 @@
   canvas.addEventListener('mousedown', (e) => {
     const [x, y] = toWorld(e);
     if (e.button !== 0 || !spider || !spider.hitTest(x, y)) return;
+    if (spider.tryEscapeGrab(world)) return;
     press = { x, y };
     dragging = false;
   });
@@ -198,11 +227,12 @@
   // ---------- insetos ----------
   function spawnInsect(type) {
     if (world.insects.filter((i) => i.alive).length >= 6) return;
+    // entra pela borda do monitor onde a aranha está
+    const R = spider ? spider.rectHere(world) : world.primary;
     const edge = (Math.random() * 4) | 0;
-    const W = world.W, H = world.H;
-    const x = edge === 0 ? -30 : edge === 1 ? W + 30 : U.rand(0, W);
-    const y = edge === 2 ? -30 : edge === 3 ? H + 30 : U.rand(0, H);
-    world.insects.push(new Insect(type, x, y, W, H));
+    const x = edge === 0 ? R.x - 30 : edge === 1 ? R.x + R.w + 30 : R.x + U.rand(0, R.w);
+    const y = edge === 2 ? R.y - 30 : edge === 3 ? R.y + R.h + 30 : R.y + U.rand(0, R.h);
+    world.insects.push(new Insect(type, x, y, world.W, world.H));
   }
   // insetos: só pelo menu ("Soltar um inseto agora") ou sozinhos, de tempos em tempos
   function bugInterval() { return demo ? U.rand(15, 35) : U.rand(150, 420); }
@@ -447,8 +477,13 @@
     if (api) {
       init = await api.init();
       // o mundo é a área de trabalho inteira, mesmo com a janela pequena
-      if (init.area) { world.W = init.area.w; world.H = init.area.h; }
-      api.on('area', (a) => { if (a) { world.W = a.w; world.H = a.h; winRect = null; } });
+      if (init.area) setArea(init.area);
+      api.on('area', (a) => {
+        if (!a) return;
+        setArea(a); winRect = null;
+        // monitor principal mudou: a teia é recriada (pela semente) no mesmo canto
+        if (world.web) { const p = world.primary; world.web = Web.from(world.web.serialize(), p.w, p.h, p.x, p.y); }
+      });
       api.on('cursor', (p) => { world.cursor.down = !!p.b; onCursor(p.x, p.y, performance.now() / 1000); });
       api.on('idle', (s) => { world.idleSec = s; });
       if (init.canMoveCursor) {
@@ -471,16 +506,16 @@
       };
     }
     applySettings(Object.assign({ size: 'media', palette: 'noturna', webCorner: 'random', name: 'Ferlinha' }, init.settings));
-    const W = world.W, H = world.H;
-    spider = new Spider(U.chance(0.5) ? 20 : W - 20, U.rand(H * 0.3, H * 0.7), {
+    const P = world.primary;
+    // entra pela borda do monitor principal
+    spider = new Spider(U.chance(0.5) ? P.x + 20 : P.x + P.w - 20, P.y + U.rand(P.h * 0.3, P.h * 0.7), {
       ...(init.pet || {}), size: world.settings.size, palette: world.settings.palette, name: world.settings.name,
     });
     world.spiders = [spider];
-    world.web = Web.from(init.web, W, H);
-    // entra pela borda da tela
-    spider.heading = spider.x < W / 2 ? 0 : Math.PI;
+    world.web = Web.from(init.web, P.w, P.h, P.x, P.y);
+    spider.heading = spider.x < P.x + P.w / 2 ? 0 : Math.PI;
     spider.snapFeet();
-    spider.setState('walk', { tx: U.rand(W * 0.3, W * 0.7), ty: U.rand(H * 0.3, H * 0.7), speed: spider.walkSpeed() });
+    spider.setState('walk', { tx: P.x + U.rand(P.w * 0.3, P.w * 0.7), ty: P.y + U.rand(P.h * 0.3, P.h * 0.7), speed: spider.walkSpeed() });
     hidden = !!world.settings.hidden;
     if (demo) document.body.classList.add('demo');
     else {

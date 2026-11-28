@@ -63,7 +63,7 @@ const DEFAULTS = {
   name: 'Ferlinha',
   size: 'media', palette: 'noturna', webCorner: 'random',
   senseScreen: true, senseInput: true, huntCursor: true,
-  playCursor: true, playIdleMin: 2,
+  playCursor: true, playIdleMin: 2, allMonitors: true,
   showStatus: false, hidden: false,
 };
 const store = { settings: { ...DEFAULTS }, pet: null, web: null };
@@ -126,8 +126,21 @@ function overlayWindow(extra = {}) {
   return w;
 }
 
+// mundo = retângulo que envolve as áreas de trabalho usadas; "rects" diz onde ela pode pisar
+function computeArea() {
+  const prim = screen.getPrimaryDisplay();
+  const ds = store.settings.allMonitors !== false ? screen.getAllDisplays() : [prim];
+  const was = ds.map((d) => d.workArea);
+  const x0 = Math.min(...was.map((w) => w.x)), y0 = Math.min(...was.map((w) => w.y));
+  const x1 = Math.max(...was.map((w) => w.x + w.width)), y1 = Math.max(...was.map((w) => w.y + w.height));
+  area = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+  const rel = (w) => ({ x: w.x - x0, y: w.y - y0, w: w.width, h: w.height });
+  return { w: area.width, h: area.height, rects: was.map(rel), primary: rel(prim.workArea) };
+}
+let areaInfo = null;
+
 function createWindow() {
-  area = screen.getPrimaryDisplay().workArea;
+  areaInfo = computeArea();
   win = overlayWindow();
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   // só aparece depois do primeiro quadro E já no lugar da aranha (senão pisca no canto)
@@ -199,8 +212,9 @@ setInterval(() => { if (interactive && Date.now() - lastBeat > 1000) setInteract
 
 // monitor mudou (resolução, monitor ligado/desligado): nova área de trabalho
 function onDisplaysChanged() {
-  area = screen.getPrimaryDisplay().workArea;
-  send('area', { w: area.width, h: area.height });
+  areaInfo = computeArea();
+  send('area', areaInfo);
+  if (lastWebMsg) applyWebMsg(lastWebMsg);
 }
 
 // ---------- cursor global ----------
@@ -346,6 +360,7 @@ function buildMenu() {
     ] },
     { label: 'Soltar um inseto agora', click: () => send('command', 'spawn-insect') },
     { type: 'separator' },
+    { label: 'Andar por todos os monitores', type: 'checkbox', checked: S.allMonitors !== false, click: (i) => { setSetting('allMonitors', i.checked); onDisplaysChanged(); } },
     { label: 'Caçar o cursor do mouse', type: 'checkbox', checked: S.huntCursor, click: (i) => setSetting('huntCursor', i.checked) },
     { label: 'Brincar com o ponteiro quando o PC está parado' + (SetCursorPos ? '' : ' (indisponível)'), enabled: !!SetCursorPos, submenu: [
       { label: 'Ligado', type: 'checkbox', checked: S.playCursor, click: (i) => setSetting('playCursor', i.checked) },
@@ -369,7 +384,7 @@ function buildMenu() {
 // ---------- IPC ----------
 ipcMain.handle('init', () => ({
   settings: store.settings, pet: store.pet, web: store.web, hasInputHook: !!uIOhook, canMoveCursor: !!SetCursorPos,
-  area: { w: area.width, h: area.height },
+  area: areaInfo,
 }));
 // janela da aranha segue a aranha
 ipcMain.on('win-rect', (_e, r) => {

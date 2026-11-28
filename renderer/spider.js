@@ -587,10 +587,8 @@
       this.st = 0;
       this.sd = data || {};
       // nenhum destino fora da tela (evita "andar contra a parede")
-      if (this.W && this.sd.tx != null) {
-        const m = 3 * this.u;
-        this.sd.tx = clamp(this.sd.tx, m, this.W - m);
-        this.sd.ty = clamp(this.sd.ty, m, this.H - m);
+      if (this.world && this.sd.tx != null) {
+        [this.sd.tx, this.sd.ty] = this.keepIn(this.world, this.sd.tx, this.sd.ty, 3 * this.u);
       }
     }
 
@@ -832,15 +830,16 @@
         let tx, ty;
         if (chance(0.5)) {
           // perto de uma borda (aranhas gostam de beiradas)
+          const R = this.pickRect(world);
           const edge = (Math.random() * 4) | 0;
-          tx = edge === 0 ? rand(m, m * 6) : edge === 1 ? rand(world.W - m * 6, world.W - m) : rand(m, world.W - m);
-          ty = edge === 2 ? rand(m, m * 6) : edge === 3 ? rand(world.H - m * 6, world.H - m) : rand(m, world.H - m);
+          tx = edge === 0 ? R.x + rand(m, m * 6) : edge === 1 ? R.x + R.w - rand(m, m * 6) : R.x + rand(m, R.w - m);
+          ty = edge === 2 ? R.y + rand(m, m * 6) : edge === 3 ? R.y + R.h - rand(m, m * 6) : R.y + rand(m, R.h - m);
         } else {
           const a = rand(0, TAU), d = rand(8, 30) * this.u;
           tx = this.x + Math.cos(a) * d;
           ty = this.y + Math.sin(a) * d;
         }
-        return this.setState('walk', { tx: clamp(tx, m, world.W - m), ty: clamp(ty, m, world.H - m), speed: this.walkSpeed() });
+        return this.setState('walk', { tx, ty, speed: this.walkSpeed() });
       }
       this.setState('idle', { dur: rand(1.5, 5) });
     }
@@ -865,7 +864,7 @@
       this.sacHold = Math.max(0, this.sacHold - dt);
       this.playCD = Math.max(0, this.playCD - dt);
       this.teneral = Math.max(0, (this.teneral || 0) - dt / 90);
-      this.W = world.W; this.H = world.H;
+      this.W = world.W; this.H = world.H; this.world = world;
       for (const e of this.exuviae) e.life -= dt;
       this.exuviae = this.exuviae.filter((e) => e.life > 0);
       this.checkThreat(dt, world);
@@ -1085,8 +1084,7 @@
       if (st !== 'carried') {
         const m = 1.5 * u;
         const bx = this.x, by = this.y;
-        this.x = clamp(this.x, m, world.W - m);
-        this.y = clamp(this.y, m, world.H - m);
+        [this.x, this.y] = this.keepIn(world, this.x, this.y, m);
         // empacou na borda (tenta andar e a borda segura): vira e vai para dentro da tela
         const pushed = Math.hypot(bx - this.x, by - this.y);
         if (Math.abs(this.speed) > 2 * u && pushed > 0.3 * Math.abs(this.speed) * dt) this.stuckT += dt;
@@ -1094,7 +1092,8 @@
         if (this.stuckT > 0.25 && ['walk', 'flee', 'stalk', 'home', 'fetch', 'tow'].includes(this.state)) {
           this.stuckT = 0;
           if (this.state === 'tow') this.endTow(world, 0.3);
-          const cx = world.W / 2 + rand(-0.25, 0.25) * world.W, cy = world.H / 2 + rand(-0.25, 0.25) * world.H;
+          const R = this.rectHere(world);
+          const cx = R.x + R.w / 2 + rand(-0.25, 0.25) * R.w, cy = R.y + R.h / 2 + rand(-0.25, 0.25) * R.h;
           const a = Math.atan2(cy - this.y, cx - this.x);
           const d = rand(6, 14) * u;
           this.setState('walk', { tx: this.x + Math.cos(a) * d, ty: this.y + Math.sin(a) * d, speed: this.walkSpeed() });
@@ -1254,22 +1253,58 @@
     }
 
     // ----- tentar pegá-la: o cursor vindo rápido na direção dela -----
+    // ----- áreas válidas (um ou vários monitores) -----
+    // mantém um ponto dentro das áreas de trabalho; com vários monitores, nunca num vão entre eles
+    keepIn(world, x, y, m) {
+      if (world.clampPoint) return world.clampPoint(x, y, m);
+      return [clamp(x, m, world.W - m), clamp(y, m, world.H - m)];
+    }
+    rectHere(world) {
+      const rs = world.rects || [{ x: 0, y: 0, w: world.W, h: world.H }];
+      return rs.find((r) => this.x >= r.x && this.x <= r.x + r.w && this.y >= r.y && this.y <= r.y + r.h) || rs[0];
+    }
+    // monitor para passear: quase sempre o atual; às vezes vai explorar outro
+    pickRect(world) {
+      const rs = world.rects || [{ x: 0, y: 0, w: world.W, h: world.H }];
+      const here = this.rectHere(world);
+      return rs.length > 1 && chance(0.25) ? U.pick(rs.filter((r) => r !== here)) : here;
+    }
+
+    // ----- difícil de pegar -----
+    // ponteiro vindo na direção dela: desvia quase sempre (rápido de longe; perto, até devagar)
     checkThreat(dt, world) {
       this.dodgeCD = Math.max(0, this.dodgeCD - dt);
       const c = world.cursor;
       if (this.dodgeCD > 0 || !c.present || world.pressing || world.cursorCarry) return;
-      if (!['idle', 'walk', 'rest', 'freeze', 'build', 'home', 'fetch'].includes(this.state)) return;
-      if (world.t - c.lastMove > 0.1) return;
+      if (!['idle', 'walk', 'rest', 'freeze', 'build', 'home', 'fetch', 'stalk'].includes(this.state)) return;
+      if (this.state === 'stalk' && this.sd.prey === 'cursor') return; // caçando o cursor: quem ataca é ela
+      if (world.t - c.lastMove > 0.15) return;
       const dx = this.x - c.x, dy = this.y - c.y;
       const d = Math.hypot(dx, dy);
-      if (d > 11 * this.u || d < 1e-3) return;
+      const reach = (13 + 4 * (this.legScale() - 1)) * this.u;
+      if (d > reach || d < 1e-3) return;
       const sp = Math.hypot(c.vx, c.vy);
-      if (sp < 280) return;
-      if ((c.vx * dx + c.vy * dy) / (sp * d) < 0.75) return;
-      this.dodgeCD = 1.5;
-      // às vezes ela se distrai e dá para pegar
-      if (!chance(this.state === 'rest' ? 0.45 : 0.7)) return;
+      const close = d < 6 * this.u * this.legScale();
+      // de longe só foge de movimento brusco (movimento lento parece presa); de perto, de quase tudo
+      if (sp < (close ? 70 : 350)) return;
+      if ((c.vx * dx + c.vy * dy) / (sp * d) < (close ? 0.3 : 0.6)) return;
+      this.dodgeCD = 0.6;
+      if (!chance(this.state === 'rest' ? 0.65 : 0.9)) return;
       this.dodge(c, world);
+    }
+    // clicaram em cima dela: quase sempre escapa no último instante (comendo ou atordoada, não)
+    tryEscapeGrab(world) {
+      if (['eat', 'molt', 'stunned', 'carried', 'fall', 'leap'].includes(this.state)) return false;
+      if (!chance(this.state === 'rest' ? 0.6 : 0.8)) return false;
+      const c = world.cursor;
+      const a = Math.atan2(this.y - c.y, this.x - c.x) + rand(-0.6, 0.6);
+      this.heading = a;
+      this.fear = Math.min(1, this.fear + 0.3);
+      this.palpT = 0.5;
+      const d = rand(6, 10) * this.u * Math.sqrt(this.legScale());
+      this.startLeap(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, null, world);
+      this.dodgeCD = 0.8;
+      return true;
     }
     dodge(c, world) {
       const u = this.u;
@@ -1314,7 +1349,7 @@
       // o alvo é limitado à mesma faixa em que o corpo pode ficar (senão ela empaca na borda)
       const m = 1.5 * u;
       const [wx0, wy0] = web.cursor();
-      const wx = clamp(wx0, m, world.W - m), wy = clamp(wy0, m, world.H - m);
+      const [wx, wy] = this.keepIn(world, wx0, wy0, m);
       const d = U.dist(this.x, this.y, wx, wy);
       if (d > 1.0 * u) {
         // caminha até onde parou de tecer
@@ -1327,7 +1362,7 @@
         const su = this.su();
         const sp = seg && seg.silk ? (seg.kind === 'spiral' ? 5.5 : 8) * su : 12 * su;
         const [nx, ny, dir] = web.advance(sp * dt);
-        this.x = clamp(nx, m, world.W - m); this.y = clamp(ny, m, world.H - m);
+        [this.x, this.y] = this.keepIn(world, nx, ny, m);
         this.speed = sp; // só alimenta a marcha (a posição vem da teia)
         if (dir != null) this.heading += clamp(angDiff(this.heading, dir), -10 * dt, 10 * dt);
         if (web.done && world.onWebDone) world.onWebDone(web);
@@ -1353,9 +1388,10 @@
       const dk = d * k;
       const dur = clamp(dk / (120 * u), 0.07, 0.17);
       this.trail = [];
+      const [lx1, ly1] = this.keepIn(world, x1, y1, 2 * u);
       this.setState('leap', {
         prey, x0: this.x, y0: this.y, z0: this.z,
-        x1: clamp(x1, 2 * u, world.W - 2 * u), y1: clamp(y1, 2 * u, world.H - 2 * u),
+        x1: lx1, y1: ly1,
         dur, t: 0,
         peak: clamp(dk * 0.13, 0.6 * u, 2.6 * u),
       });

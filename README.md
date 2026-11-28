@@ -31,9 +31,10 @@ o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como
 - 🐛 **Cresce com você**: a cada nível ela **troca de pele**, deixa a casca velha no chão e volta maior.
 - 🖱️ **Arteira**: com o PC parado por alguns minutos, ela vai até o ponteiro, morde e sai arrastando.
   Ela morde a pontinha da seta, de verdade. Mexeu o mouse? Ela solta na hora.
-- 🏃 **Difícil de pegar**: tente agarrá-la com o mouse e ela desvia ou foge. Às vezes, distraída, dá para pegar.
+- 🏃 **Difícil de pegar**: chegue perto com o mouse e ela desvia; clique nela e, quase sempre, ela escapa com um pulo. Distraída comendo, dá para pegar.
   Erguida, ela encolhe as pernas, e cai esperneando quando você solta.
 - 👀 **Percebe o que acontece na tela**: se assusta com mudanças bruscas, olha para o que se mexe e se acostuma com o que se repete.
+- 🖥️ **Vários monitores**: ela passeia por todas as telas (dá para limitar ao monitor principal).
 - 🎨 **Visuais diferentes**: pernalta preta (padrão), papa-moscas preta de pintas, listrada e zebra, em 4 tamanhos.
 
 Tudo é **desenhado por código**, sem nenhuma imagem.
@@ -83,7 +84,6 @@ Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
 ## 🗺️ Próximos passos
 
 - [ ] Instalador `.exe` nos Releases
-- [ ] Andar por **todos os monitores**
 - [ ] Janela de configurações (nome, cor livre, comportamento)
 - [ ] Várias aranhas ao mesmo tempo
 - [ ] Teia elástica, que cede quando ela pisa

@@ -27,6 +27,7 @@
       this.corner = data.corner;
       this.W = data.W; this.H = data.H;
       this.u = data.u; this.seed = data.seed;
+      this.ox = data.ox || 0; this.oy = data.oy || 0;
       this.hub = data.hub;
       this.frame = data.frame;
       this.segs = data.segs;
@@ -50,13 +51,14 @@
     // outro trecho faltando e cada fio com sua própria folga (curva).
     // A forma inteira sai da semente: salvar { canto, semente, u } basta para recriar a mesma
     // teia (inclusive se a resolução mudar: ela continua presa ao mesmo canto).
-    static create(corner, W, H, u, seed) {
+    // (ox, oy): onde fica o monitor da teia dentro do mundo (vários monitores)
+    static create(corner, W, H, u, seed, ox = 0, oy = 0) {
       seed = seed != null ? seed >>> 0 : (Math.random() * 4294967295) >>> 0;
       const rnd = U.rng(seed || 1);
       const rand = (a, b) => a + rnd() * (b - a);
       const left = corner === 'tl' || corner === 'bl';
       const top = corner === 'tl' || corner === 'tr';
-      const Cx = left ? 0 : W, Cy = top ? 0 : H;
+      const Cx = ox + (left ? 0 : W), Cy = oy + (top ? 0 : H);
       const sxn = left ? 1 : -1, syn = top ? 1 : -1;
       const R = clamp(95 * (u / 6.2), 80, 230);
       // umas teias saem caprichadas, outras nem tanto (× nível de bagunça geral)
@@ -176,14 +178,16 @@
       }
       seg(pos[0], pos[1], hub.x, hub.y, 'move', false);
 
-      return new Web({ corner, W, H, u, seed, hub, frame, segs, idx: 0, frac: 0, spiralStart });
+      return new Web({ corner, W, H, u, seed, ox, oy, hub, frame, segs, idx: 0, frac: 0, spiralStart });
     }
 
-    static from(data, W, H) {
+    static from(data, W, H, ox, oy) {
       if (!data || !data.corner) return null;
+      if (ox == null) ox = data.ox || 0;
+      if (oy == null) oy = data.oy || 0;
       // formato atual: recria pela semente (mesma teia, presa ao canto, mesmo se a tela mudou)
       if (data.seed != null && data.u) {
-        const w = Web.create(data.corner, W, H, data.u, data.seed);
+        const w = Web.create(data.corner, W, H, data.u, data.seed, ox, oy);
         const n = w.segs.length;
         w.idx = clamp(data.idx | 0, 0, n);
         w.frac = w.idx < n ? clamp(+data.frac || 0, 0, 1) : 0;
@@ -198,7 +202,7 @@
 
     serialize() {
       const base = { corner: this.corner, W: this.W, H: this.H, idx: this.idx, frac: this.frac, broken: [...this.broken] };
-      if (this.seed != null && this.u) return { ...base, u: this.u, seed: this.seed };
+      if (this.seed != null && this.u) return { ...base, u: this.u, seed: this.seed, ox: this.ox, oy: this.oy };
       // teia antiga (sem semente): guarda a geometria inteira, como antes
       return { ...base, hub: this.hub, frame: this.frame, segs: this.segs, spiralStart: this.spiralStart };
     }
