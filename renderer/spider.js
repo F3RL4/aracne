@@ -470,6 +470,8 @@
       this.eaten = opts.eaten || 0;
       // nível já "vestido": ela só cresce depois de trocar de pele (ecdise)
       this.molted = opts.molted != null ? opts.molted : Math.floor(Math.sqrt(this.xp / 4));
+      // diário de bordo (Ninho): quando nasceu e o que já fez
+      this.stats = Object.assign({ born: Date.now(), leaps: 0, dodges: 0, startles: 0, tows: 0, webs: 0, together: 0 }, opts.stats || {});
       this.hunger = opts.hunger != null ? opts.hunger : 0.5;
       this.fear = 0;
       this.vibHab = 0;
@@ -616,6 +618,7 @@
         return;
       }
       if (kind === 'scare' || kind === 'panic') {
+        this.stats.startles++;
         this.fear = Math.min(1, this.fear + 0.35 * mag + (kind === 'panic' ? 0.5 : 0));
         this.flee(x, y, world, kind === 'panic' ? 1.4 : 1);
       }
@@ -642,6 +645,7 @@
     }
     poke(cx, cy) {
       if (!this.canReact()) return;
+      this.stats.startles++;
       this.twitch = 0.25;
       this.setState('freeze', { dur: rand(0.6, 1.2), lx: cx, ly: cy });
       this.palpT = 0.8;
@@ -856,6 +860,7 @@
     update(dt, world) {
       this.t += dt;
       this.st += dt;
+      this.stats.together += dt;
       this.hunger = clamp(this.hunger + dt / 480, 0, 1);
       this.fear = approach(this.fear, 0, dt * 0.06);
       this.vibHab = approach(this.vibHab, 0, dt * 0.01);
@@ -1221,6 +1226,7 @@
         tx = this.x + Math.cos(a) * d; ty = this.y + Math.sin(a) * d;
       }
       world.cursorCarry = true;
+      this.stats.tows++;
       this.setState('tow', { tx, ty, dur: rand(8, 16) });
     }
     updateTow(dt, world) {
@@ -1292,6 +1298,11 @@
       if (!chance(this.state === 'rest' ? 0.65 : 0.9)) return;
       this.dodge(c, world);
     }
+    // depois de um susto com o mouse, ela não volta a caçar o cursor tão cedo
+    shaken(world) {
+      this.cursorCooldown = Math.max(this.cursorCooldown, rand(10, 20));
+      if (this.state === 'stalk' && this.sd.prey === 'cursor') this.setState('idle', { dur: 0.2 });
+    }
     // clicaram em cima dela: quase sempre escapa no último instante (comendo ou atordoada, não)
     tryEscapeGrab(world) {
       if (['eat', 'molt', 'stunned', 'carried', 'fall', 'leap'].includes(this.state)) return false;
@@ -1299,9 +1310,12 @@
       const c = world.cursor;
       const a = Math.atan2(this.y - c.y, this.x - c.x) + rand(-0.6, 0.6);
       this.heading = a;
+      this.stats.dodges++;
       this.fear = Math.min(1, this.fear + 0.3);
       this.palpT = 0.5;
-      const d = rand(6, 10) * this.u * Math.sqrt(this.legScale());
+      this.shaken(world);
+      const d = rand(10, 16) * this.u * Math.sqrt(this.legScale());
+      this.fleeAfterLeap = true;
       this.startLeap(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, null, world);
       this.dodgeCD = 0.8;
       return true;
@@ -1314,12 +1328,17 @@
       const a = va + side * rand(1.2, 1.9);
       this.fear = Math.min(1, this.fear + 0.2);
       this.palpT = 0.5;
+      this.stats.dodges++;
+      this.shaken(world);
+      const k = Math.sqrt(this.legScale());
       if (chance(0.55)) {
         this.heading = a;
-        const d = rand(5, 9) * u;
+        const d = rand(9, 15) * u * k;
+        this.fleeAfterLeap = true;
         this.startLeap(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, null, world);
       } else {
-        this.setState('flee', { tx: this.x + Math.cos(a) * rand(8, 14) * u, ty: this.y + Math.sin(a) * rand(8, 14) * u, dur: rand(0.6, 1.2) });
+        const d = rand(16, 26) * u * k;
+        this.setState('flee', { tx: this.x + Math.cos(a) * d, ty: this.y + Math.sin(a) * d, dur: rand(1.0, 1.8) });
       }
     }
 
@@ -1388,6 +1407,7 @@
       const dk = d * k;
       const dur = clamp(dk / (120 * u), 0.07, 0.17);
       this.trail = [];
+      this.stats.leaps++;
       const [lx1, ly1] = this.keepIn(world, x1, y1, 2 * u);
       this.setState('leap', {
         prey, x0: this.x, y0: this.y, z0: this.z,
@@ -1410,6 +1430,11 @@
       this.abdZv = -12 * u;
       const vx = (sd.x1 - sd.x0) / sd.dur, vy = (sd.y1 - sd.y0) / sd.dur;
       this.skidX = vx * 0.06; this.skidY = vy * 0.06;
+      if (!prey && this.fleeAfterLeap) {
+        this.fleeAfterLeap = false;
+        this.flee(world.cursor.x, world.cursor.y, world, 1.2);
+        return;
+      }
       const [mx, my] = this.mouth();
       if (prey === 'cursor') {
         const c = world.cursor;
@@ -1933,7 +1958,7 @@
     }
 
     serialize() {
-      return { xp: this.xp, eaten: this.eaten, hunger: this.hunger, seed: this.seed, molted: this.molted };
+      return { xp: this.xp, eaten: this.eaten, hunger: this.hunger, seed: this.seed, molted: this.molted, stats: this.stats };
     }
   }
 

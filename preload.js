@@ -8,6 +8,9 @@ contextBridge.exposeInMainWorld('aracne', {
   setCursor: (x, y) => ipcRenderer.send('set-cursor', { x: Number(x), y: Number(y) }),
   screenSource: () => ipcRenderer.invoke('screen-source'),
   beat: () => ipcRenderer.send('beat'),
+  // Ninho
+  nestData: () => ipcRenderer.invoke('nest-data'),
+  nestSet: (key, value) => ipcRenderer.send('nest-set', key, value),
   hideCursor: (on) => ipcRenderer.send('hide-cursor', !!on),
   // janela pequena que acompanha a aranha
   setWinRect: (r) => ipcRenderer.send('win-rect', r),

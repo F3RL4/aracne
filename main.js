@@ -347,6 +347,7 @@ function buildMenu() {
   }));
   const menu = Menu.buildFromTemplate([
     { label: trayLabel(), enabled: false },
+    { label: 'Abrir o Ninho (perfil e ajustes)', click: openNest },
     { type: 'separator' },
     { label: S.hidden ? 'Mostrar aranha' : 'Esconder aranha', click: () => setHidden(!S.hidden) },
     { label: 'Esconder por', submenu: [10, 30, 60, 120].map((m) => ({ label: m < 60 ? m + ' minutos' : (m / 60) + ' hora(s)', click: () => setHidden(true, m) })) },
@@ -380,6 +381,39 @@ function buildMenu() {
   }
   return menu;
 }
+
+// ---------- Ninho (janela normal com o perfil da aranha e os ajustes) ----------
+let nestWin = null;
+function openNest() {
+  if (nestWin && !nestWin.isDestroyed()) { nestWin.show(); nestWin.focus(); return; }
+  send('command', 'save'); // dados frescos
+  nestWin = new BrowserWindow({
+    width: 660, height: 780, minWidth: 520, minHeight: 520, title: 'Ninho',
+    icon: makeIcon(32), autoHideMenuBar: true, backgroundColor: '#f4f1ea', show: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
+  });
+  nestWin.setMenu(null);
+  nestWin.loadFile(path.join(__dirname, 'renderer', 'nest.html'));
+  nestWin.once('ready-to-show', () => nestWin.show());
+  nestWin.on('closed', () => { nestWin = null; });
+}
+// o que o Ninho pode mudar (e com que valores)
+const NEST_KEYS = {
+  name: (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 24,
+  palette: (v) => ['noturna', 'preta', 'listrada', 'zebra'].includes(v),
+  size: (v) => ['pequena', 'media', 'grande', 'gigante'].includes(v),
+  webCorner: (v) => ['random', 'auto', 'tl', 'tr', 'bl', 'br', 'off'].includes(v),
+  allMonitors: (v) => typeof v === 'boolean',
+  playCursor: (v) => typeof v === 'boolean',
+  huntCursor: (v) => typeof v === 'boolean',
+  showStatus: (v) => typeof v === 'boolean',
+};
+ipcMain.handle('nest-data', () => ({ settings: store.settings, pet: store.pet }));
+ipcMain.on('nest-set', (_e, key, value) => {
+  if (!NEST_KEYS[key] || !NEST_KEYS[key](value)) return;
+  setSetting(key, key === 'name' ? value.trim() : value);
+  if (key === 'allMonitors') onDisplaysChanged();
+});
 
 // ---------- IPC ----------
 ipcMain.handle('init', () => ({
@@ -441,6 +475,7 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
     tray = new Tray(makeIcon(32));
     tray.on('click', () => setHidden(!store.settings.hidden));
+    tray.on('double-click', openNest);
     buildMenu();
 
     globalShortcut.register('Control+Alt+Shift+S', () => setHidden(!store.settings.hidden));

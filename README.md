@@ -34,6 +34,7 @@ o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como
 - 🏃 **Difícil de pegar**: chegue perto com o mouse e ela desvia; clique nela e, quase sempre, ela escapa com um pulo. Distraída comendo, dá para pegar.
   Erguida, ela encolhe as pernas, e cai esperneando quando você solta.
 - 👀 **Percebe o que acontece na tela**: se assusta com mudanças bruscas, olha para o que se mexe e se acostuma com o que se repete.
+- 🪺 **Ninho**: o perfil dela, com nível, idade, trocas de pele, a personalidade que ela foi mostrando (comilona, arteira, esquiva, medrosa…), os números da convivência e os ajustes. Dá até para trocar o nome.
 - 🖥️ **Vários monitores**: ela passeia por todas as telas (dá para limitar ao monitor principal).
 - 🎨 **Visuais diferentes**: pernalta preta (padrão), papa-moscas preta de pintas, listrada e zebra, em 4 tamanhos.
 
@@ -68,7 +69,7 @@ Se o Electron não abrir depois do `npm install`, rode `node node_modules/electr
 | Clica na teia (ou clica e arrasta) | os fios arrebentam; ela se assusta e depois conserta |
 | Fica uns minutos sem usar o PC | vem buscar o seu ponteiro 😏 |
 
-**Ícone na bandeja** (perto do relógio): clique para esconder/mostrar; botão direito abre o menu com
+**Ícone na bandeja** (perto do relógio): clique para esconder/mostrar; clique duplo abre o **Ninho**; botão direito abre o menu com
 tamanho, visual, teia, brincadeira com o ponteiro, sensores e iniciar com o Windows.
 
 Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
@@ -88,7 +89,6 @@ Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
 - [ ] Várias aranhas ao mesmo tempo
 - [ ] Teia elástica, que cede quando ela pisa
 - [ ] Teia em tela cheia (opcional)
-- [ ] "Ninho": página com nível, idade, trocas de pele e personalidade da sua aranha
 
 Ideias? Abra uma [issue](https://github.com/F3RL4/aracne/issues).
 

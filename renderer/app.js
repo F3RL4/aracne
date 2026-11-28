@@ -133,7 +133,8 @@
     world.web = Web.create(corner, p.w, p.h, sp.u, undefined, p.x, p.y);
     return world.web;
   };
-  world.onWebDone = () => save();
+  // conta cada teia uma vez só (o aviso também vem depois de um conserto)
+  world.onWebDone = (web) => { if (spider && web && !web.counted) { web.counted = true; spider.stats.webs++; } save(); };
   world.onEat = () => save();
 
   // ---------- configurações ----------
@@ -513,6 +514,7 @@
     });
     world.spiders = [spider];
     world.web = Web.from(init.web, P.w, P.h, P.x, P.y);
+    if (world.web && world.web.done) world.web.counted = true; // já contada antes
     spider.heading = spider.x < P.x + P.w / 2 ? 0 : Math.PI;
     spider.snapFeet();
     spider.setState('walk', { tx: P.x + U.rand(P.w * 0.3, P.w * 0.7), ty: P.y + U.rand(P.h * 0.3, P.h * 0.7), speed: spider.walkSpeed() });
