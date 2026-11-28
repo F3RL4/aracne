@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+*.log
+
+# estado local da aranha
+aracne-state.json
+.vscode/

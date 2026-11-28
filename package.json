@@ -1,0 +1,30 @@
+{
+  "name": "aracne",
+  "productName": "Aracne",
+  "version": "0.1.0",
+  "description": "A Ferlinha: uma aranha realista que vive na sua área de trabalho, caça os insetos atraídos pelo seu uso do PC, tece a própria teia e cresce com você.",
+  "author": "Edimar Ferla (https://github.com/F3RL4)",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "homepage": "https://github.com/F3RL4/aracne#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/F3RL4/aracne.git"
+  },
+  "bugs": {
+    "url": "https://github.com/F3RL4/aracne/issues"
+  },
+  "keywords": ["desktop-pet", "spider", "aranha", "electron", "windows"],
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "demo": "start renderer/index.html"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0"
+  },
+  "optionalDependencies": {
+    "koffi": "^3.3.8",
+    "uiohook-napi": "^1.5.4"
+  }
+}

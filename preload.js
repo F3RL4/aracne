@@ -1,0 +1,23 @@
+// Ponte segura entre o processo principal e a página da aranha.
+const { contextBridge, ipcRenderer } = require('electron');
+
+const CHANNELS = ['cursor', 'input', 'screen', 'settings', 'command', 'idle', 'area', 'web-set', 'web-progress'];
+
+contextBridge.exposeInMainWorld('aracne', {
+  init: () => ipcRenderer.invoke('init'),
+  setCursor: (x, y) => ipcRenderer.send('set-cursor', { x: Number(x), y: Number(y) }),
+  screenSource: () => ipcRenderer.invoke('screen-source'),
+  beat: () => ipcRenderer.send('beat'),
+  // janela pequena que acompanha a aranha
+  setWinRect: (r) => ipcRenderer.send('win-rect', r),
+  // janela da teia
+  webSet: (m) => ipcRenderer.send('web-set', m),
+  webProgress: (p) => ipcRenderer.send('web-progress', p),
+  setInteractive: (on) => ipcRenderer.send('interactive', !!on),
+  savePet: (data) => ipcRenderer.send('save-pet', data),
+  openMenu: () => ipcRenderer.send('menu'),
+  on: (channel, fn) => {
+    if (!CHANNELS.includes(channel)) return;
+    ipcRenderer.on(channel, (_e, data) => fn(data));
+  },
+});

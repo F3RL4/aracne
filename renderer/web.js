@@ -1,0 +1,411 @@
+// Teia orbicular construída passo a passo pela aranha (moldura → raios → espiral).
+// Segmentos já tecidos são desenhados uma única vez num canvas de cache.
+(function () {
+  const { rand, clamp, lerp, TAU } = U;
+  const KIND = ['frame', 'radial', 'hub', 'spiral', 'move'];
+  // nível de bagunça das teias: 0 = geometria perfeita, 1 = padrão, 2 = bem desleixada
+  const BAGUNCA = 1;
+
+  function rayPolygon(hx, hy, ang, poly) {
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    let best = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const [ax, ay] = poly[i];
+      const [bx, by] = poly[(i + 1) % poly.length];
+      const ex = bx - ax, ey = by - ay;
+      const den = dx * ey - dy * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const t = ((ax - hx) * ey - (ay - hy) * ex) / den;
+      const s = ((ax - hx) * dy - (ay - hy) * dx) / den;
+      if (t > 0 && s >= 0 && s <= 1 && t < best) best = t;
+    }
+    return best === Infinity ? null : best;
+  }
+
+  class Web {
+    constructor(data) {
+      this.corner = data.corner;
+      this.W = data.W; this.H = data.H;
+      this.u = data.u; this.seed = data.seed;
+      this.hub = data.hub;
+      this.frame = data.frame;
+      this.segs = data.segs;
+      this.idx = data.idx || 0;
+      this.frac = data.frac || 0;
+      this.spiralStart = data.spiralStart || 0;
+      // fios rompidos: índice do segmento -> ponto (0..1) onde partiu
+      this.broken = new Map(Array.isArray(data.broken) ? data.broken : []);
+      this.rfrac = 0; // progresso do conserto do fio atual
+      this.cache = null;
+      this.cachedUpTo = 0;
+      this.bbox = null;
+      this.computeBBox();
+    }
+
+    // Teia de canto. As duas bordas da tela são as "paredes"; um fio-ponte diagonal,
+    // levemente caído, fecha o triângulo. O centro fica no incentro (ponto equidistante
+    // das três paredes), um pouco deslocado. Teia real nunca é perfeita, então:
+    // raios com espaçamento irregular (e raios secundários onde abre buraco), espiral
+    // mais larga por fora e mais densa por dentro, voltas de largura variável, um ou
+    // outro trecho faltando e cada fio com sua própria folga (curva).
+    // A forma inteira sai da semente: salvar { canto, semente, u } basta para recriar a mesma
+    // teia (inclusive se a resolução mudar: ela continua presa ao mesmo canto).
+    static create(corner, W, H, u, seed) {
+      seed = seed != null ? seed >>> 0 : (Math.random() * 4294967295) >>> 0;
+      const rnd = U.rng(seed || 1);
+      const rand = (a, b) => a + rnd() * (b - a);
+      const left = corner === 'tl' || corner === 'bl';
+      const top = corner === 'tl' || corner === 'tr';
+      const Cx = left ? 0 : W, Cy = top ? 0 : H;
+      const sxn = left ? 1 : -1, syn = top ? 1 : -1;
+      const R = clamp(95 * (u / 6.2), 80, 230);
+      // umas teias saem caprichadas, outras nem tanto (× nível de bagunça geral)
+      const capricho = rand(0.6, 1.3) * BAGUNCA;
+      const Lx = R * rand(1.9, 2.35), Ly = R * rand(1.7, 2.15);
+      const A = [Cx + sxn * Lx, Cy];
+      const B = [Cx, Cy + syn * Ly];
+      const sagB = rand(0.05, 0.1);
+      const Mb = [lerp(A[0], B[0], 0.5) - sxn * Lx * sagB, lerp(A[1], B[1], 0.5) - syn * Ly * sagB];
+      const frame = [[Cx, Cy], A, Mb, B];
+      // incentro do triângulo retângulo: r = (catetos − hipotenusa) / 2, a partir do canto
+      const hyp = Math.hypot(Lx, Ly);
+      const rin = (Lx + Ly - hyp) / 2;
+      const hub = {
+        x: Cx + sxn * rin * rand(0.92, 1.12),
+        y: Cy + syn * rin * rand(0.92, 1.12),
+      };
+
+      // raios principais: volta completa, espaçamento irregular
+      const n = 14 + ((rnd() * 6) | 0);
+      const rays = [];
+      const b0 = rand(0, TAU);
+      for (let j = 0; j < n; j++) {
+        const a = b0 + ((j + rand(-0.32, 0.32) * capricho) / n) * TAU;
+        rays.push({ a: ((a % TAU) + TAU) % TAU, f0: 0 });
+      }
+      // raios de ancoragem: miram perto das pontas da ponte, para o leque cobrir o triângulo todo
+      for (const t of [rand(0.1, 0.16), rand(0.84, 0.9)]) {
+        const px = lerp(A[0], B[0], t), py = lerp(A[1], B[1], t);
+        const a = Math.atan2(py - hub.y, px - hub.x);
+        const na = ((a % TAU) + TAU) % TAU;
+        // substitui o raio mais próximo (mantém a contagem)
+        let k = 0, best = Infinity;
+        rays.forEach((r, i) => { const d = Math.abs(Math.atan2(Math.sin(r.a - na), Math.cos(r.a - na))); if (d < best) { best = d; k = i; } });
+        rays[k].a = na;
+      }
+      rays.sort((p, q) => p.a - q.a);
+      // raios secundários: onde dois vizinhos ficaram muito afastados, nasce um no meio do caminho
+      const mean = TAU / n;
+      const extra = [];
+      for (let j = 0; j < rays.length; j++) {
+        const a1 = rays[j].a, a2 = j + 1 < rays.length ? rays[j + 1].a : rays[0].a + TAU;
+        if (a2 - a1 > mean * 1.45) extra.push({ a: (a1 + (a2 - a1) * rand(0.42, 0.58)) % TAU, f0: rand(0.35, 0.55) });
+      }
+      const all = rays.concat(extra).sort((p, q) => p.a - q.a);
+      for (const r of all) {
+        r.len = rayPolygon(hub.x, hub.y, r.a, frame) || R;
+        r.sag = rand(0.008, 0.03);
+      }
+      const M = all.length;
+      const maxLen = Math.max(...all.map((r) => r.len));
+
+      const segs = [];
+      let pos = A;
+      const seg = (ax, ay, bx, by, kind, silk, sag = 0) => {
+        segs.push([ax, ay, bx, by, KIND.indexOf(kind), silk ? 1 : 0, sag]);
+        pos = [bx, by];
+      };
+
+      // 1) ponte entre as paredes
+      seg(A[0], A[1], Mb[0], Mb[1], 'frame', true, rand(0.01, 0.03));
+      seg(Mb[0], Mb[1], B[0], B[1], 'frame', true, rand(0.01, 0.03));
+      // 2) raios (os secundários partem de onde o vizinho já passou)
+      for (const r of all) {
+        const sx0 = hub.x + Math.cos(r.a) * r.len * r.f0, sy0 = hub.y + Math.sin(r.a) * r.len * r.f0;
+        seg(pos[0], pos[1], hub.x, hub.y, 'move', false);
+        if (r.f0) seg(hub.x, hub.y, sx0, sy0, 'move', false);
+        seg(sx0, sy0, hub.x + Math.cos(r.a) * r.len, hub.y + Math.sin(r.a) * r.len, 'radial', true, r.sag);
+      }
+      // ponto da espiral no raio j, no raio-alvo "want"; marca se encostaria na parede
+      // ou se o raio ainda não existe ali (secundário)
+      const at = (j, want) => {
+        const rr = all[j];
+        const lim = rr.len * 0.94;
+        const r = Math.min(want, lim);
+        const off = want > lim || want < rr.len * rr.f0;
+        // o raio é desenhado caído (curva); o ponto da espiral acompanha a curva, não a reta
+        const L = rr.len * (1 - rr.f0);
+        const t = clamp((r - rr.len * rr.f0) / (L || 1), 0, 1);
+        const drop = 4 * t * (1 - t) * L * rr.sag;
+        return [hub.x + Math.cos(rr.a) * r, hub.y + Math.sin(rr.a) * r + drop, off];
+      };
+      // 3) espiral do centro, pequena e apertada
+      const hubR = R * 0.17, hubStep = R * 0.032;
+      seg(pos[0], pos[1], hub.x, hub.y, 'move', false);
+      let hp = null;
+      hubLoop: for (let k = 0; k < 6; k++) {
+        for (let j = 0; j < M; j++) {
+          const want = hubR - (k + j / M) * hubStep;
+          if (want < R * 0.03) break hubLoop;
+          const q = at(j, want);
+          if (hp) seg(hp[0], hp[1], q[0], q[1], 'hub', true);
+          else seg(pos[0], pos[1], q[0], q[1], 'move', false);
+          hp = q;
+        }
+      }
+      // 4) espiral de captura, de fora para dentro: espaçamento maior por fora (curva),
+      // voltas de largura variável, trechos sobre a parede pulados e falhas ocasionais
+      const rOut = maxLen * 0.93, rIn = R * 0.3;
+      const turns = Math.round(clamp((rOut - rIn) / (R * 0.075), 8, 40));
+      const ph1 = rand(0, TAU), ph2 = rand(0, TAU);
+      const spiralStart = segs.length;
+      let prev = null;
+      for (let k = 0; k < turns; k++) {
+        for (let j = 0; j < M; j++) {
+          const s = (k + j / M) / turns;
+          if (s > 1) break;
+          const wob = 1 + 0.08 * capricho * (Math.sin(s * 23 + ph1) + 0.6 * Math.sin(s * 57 + ph2));
+          const want = rIn + (rOut - rIn) * Math.pow(1 - s, 1.25) * wob;
+          const q = at(j, want);
+          if (prev && !(prev[2] && q[2]) && !(rnd() < 0.015 * capricho)) {
+            if (pos[0] !== prev[0] || pos[1] !== prev[1]) seg(pos[0], pos[1], prev[0], prev[1], 'move', false);
+            seg(prev[0], prev[1], q[0], q[1], 'spiral', true, rand(0, 0.02));
+          }
+          prev = q;
+        }
+      }
+      seg(pos[0], pos[1], hub.x, hub.y, 'move', false);
+
+      return new Web({ corner, W, H, u, seed, hub, frame, segs, idx: 0, frac: 0, spiralStart });
+    }
+
+    static from(data, W, H) {
+      if (!data || !data.corner) return null;
+      // formato atual: recria pela semente (mesma teia, presa ao canto, mesmo se a tela mudou)
+      if (data.seed != null && data.u) {
+        const w = Web.create(data.corner, W, H, data.u, data.seed);
+        const n = w.segs.length;
+        w.idx = clamp(data.idx | 0, 0, n);
+        w.frac = w.idx < n ? clamp(+data.frac || 0, 0, 1) : 0;
+        w.broken = new Map((Array.isArray(data.broken) ? data.broken : []).filter(([i]) => i < w.idx));
+        return w;
+      }
+      // formato antigo (lista de segmentos): só serve se a tela não mudou
+      if (!Array.isArray(data.segs) || !data.hub) return null;
+      if (Math.abs(data.W - W) > 2 || Math.abs(data.H - H) > 2) return null;
+      return new Web(data);
+    }
+
+    serialize() {
+      const base = { corner: this.corner, W: this.W, H: this.H, idx: this.idx, frac: this.frac, broken: [...this.broken] };
+      if (this.seed != null && this.u) return { ...base, u: this.u, seed: this.seed };
+      // teia antiga (sem semente): guarda a geometria inteira, como antes
+      return { ...base, hub: this.hub, frame: this.frame, segs: this.segs, spiralStart: this.spiralStart };
+    }
+
+    // ---------- estragos e conserto ----------
+    // Ponteiro atravessando a teia rápido: rompe os fios tecidos que cruzam o caminho dele.
+    tear(x0, y0, x1, y1) {
+      const b = this.bbox;
+      const minX = Math.min(x0, x1), maxX = Math.max(x0, x1), minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
+      if (maxX < b.x || minX > b.x + b.w || maxY < b.y || minY > b.y + b.h) return 0;
+      const dx = x1 - x0, dy = y1 - y0;
+      let hits = 0;
+      const upTo = Math.min(this.idx, this.segs.length);
+      for (let i = 0; i < upTo; i++) {
+        const s = this.segs[i];
+        if (!s[5] || this.broken.has(i)) continue;
+        const ex = s[2] - s[0], ey = s[3] - s[1];
+        const den = dx * ey - dy * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((s[0] - x0) * ey - (s[1] - y0) * ex) / den; // ao longo do ponteiro
+        const v = ((s[0] - x0) * dy - (s[1] - y0) * dx) / den; // ao longo do fio
+        if (t >= 0 && t <= 1 && v >= 0 && v <= 1) { this.broken.set(i, v); hits++; }
+      }
+      if (hits) this.cache = null;
+      return hits;
+    }
+    // fração dos fios tecidos que estão rompidos
+    damage() {
+      let silk = 0;
+      const upTo = Math.min(this.idx, this.segs.length);
+      for (let i = 0; i < upTo; i++) if (this.segs[i][5]) silk++;
+      return silk ? this.broken.size / silk : 0;
+    }
+    get repairing() { return this.broken.size > 0; }
+    // há trabalho: terminar de tecer ou consertar
+    get needsWork() { return !this.done || this.repairing; }
+    // próximo fio a consertar: na mesma ordem em que a teia foi tecida
+    repairIdx() {
+      let best = Infinity;
+      for (const k of this.broken.keys()) if (k < best) best = k;
+      return best;
+    }
+
+    computeBBox() {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const s of this.segs) {
+        x0 = Math.min(x0, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]);
+        x1 = Math.max(x1, s[0], s[2]); y1 = Math.max(y1, s[1], s[3]);
+      }
+      const m = 8;
+      this.bbox = { x: Math.floor(x0 - m), y: Math.floor(y0 - m), w: Math.ceil(x1 - x0 + 2 * m), h: Math.ceil(y1 - y0 + 2 * m) };
+    }
+
+    get done() { return this.idx >= this.segs.length; }
+    get progress() { return this.segs.length ? (this.idx + this.frac) / this.segs.length : 1; }
+    // a teia só "gruda" insetos depois que a espiral de captura começou
+    get sticky() { return this.idx > this.spiralStart + 20 || this.done; }
+
+    current() {
+      const s = this.repairing ? this.segs[this.repairIdx()] : this.segs[this.idx];
+      if (!s) return null;
+      return { kind: KIND[s[4]], silk: !!s[5] };
+    }
+
+    cursor() {
+      if (this.repairing) {
+        const s = this.segs[this.repairIdx()];
+        return [s[0] + (s[2] - s[0]) * this.rfrac, s[1] + (s[3] - s[1]) * this.rfrac];
+      }
+      if (this.done) return [this.hub.x, this.hub.y];
+      const s = this.segs[this.idx];
+      return [s[0] + (s[2] - s[0]) * this.frac, s[1] + (s[3] - s[1]) * this.frac];
+    }
+
+    advance(dist) {
+      // conserto primeiro: refaz o fio rompido de ponta a ponta
+      if (this.repairing) {
+        const ri = this.repairIdx();
+        const s = this.segs[ri];
+        const L = Math.hypot(s[2] - s[0], s[3] - s[1]) || 1;
+        this.rfrac += dist / L;
+        const dirR = Math.atan2(s[3] - s[1], s[2] - s[0]);
+        if (this.rfrac >= 1) { this.broken.delete(ri); this.rfrac = 0; this.cache = null; }
+        const [x, y] = this.cursor();
+        return [x, y, dirR];
+      }
+      let dir = null;
+      while (dist > 0 && !this.done) {
+        const s = this.segs[this.idx];
+        const L = Math.hypot(s[2] - s[0], s[3] - s[1]);
+        dir = Math.atan2(s[3] - s[1], s[2] - s[0]);
+        const remaining = L * (1 - this.frac);
+        if (L < 1e-6 || dist >= remaining) {
+          dist -= remaining;
+          this.idx++;
+          this.frac = 0;
+        } else {
+          this.frac += dist / L;
+          dist = 0;
+        }
+      }
+      const [x, y] = this.cursor();
+      return [x, y, dir];
+    }
+
+    contains(x, y) {
+      const poly = this.frame;
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i], [xj, yj] = poly[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    }
+
+    styleFor(kind) {
+      if (kind === 'spiral') return { c: 'rgba(232,235,240,0.62)', w: 1.0 };
+      if (kind === 'hub') return { c: 'rgba(232,235,240,0.68)', w: 0.9 };
+      if (kind === 'frame') return { c: 'rgba(236,239,244,0.82)', w: 1.6 };
+      return { c: 'rgba(236,239,244,0.75)', w: 1.25 };
+    }
+
+    // fio com folga: curva que cede para baixo (gravidade), proporcional ao comprimento
+    strokeThread(g, ax, ay, bx, by, sagK, dx = 0, dy = 0) {
+      const L = Math.hypot(bx - ax, by - ay);
+      g.beginPath();
+      g.moveTo(ax + dx, ay + dy);
+      if (sagK > 0 && L > 4) g.quadraticCurveTo((ax + bx) / 2 + dx, (ay + by) / 2 + L * sagK * 2 + dy, bx + dx, by + dy);
+      else g.lineTo(bx + dx, by + dy);
+      g.stroke();
+    }
+
+    drawSeg(g, s, upTo = 1, offX = 0, offY = 0, brokenAt = null) {
+      if (!s[5]) return;
+      if (brokenAt != null) {
+        // fio rompido: as duas pontas ficam penduradas, encolhidas e caídas
+        const st = this.styleFor(KIND[s[4]]);
+        const ax = s[0] - offX, ay = s[1] - offY, bx = s[2] - offX, by = s[3] - offY;
+        const mx = lerp(ax, bx, brokenAt), my = lerp(ay, by, brokenAt);
+        g.lineWidth = st.w * 0.85;
+        g.strokeStyle = 'rgba(236,239,244,0.45)';
+        const pa = [lerp(ax, mx, 0.7), lerp(ay, my, 0.7) + Math.hypot(mx - ax, my - ay) * 0.25];
+        const pb = [lerp(bx, mx, 0.7), lerp(by, my, 0.7) + Math.hypot(mx - bx, my - by) * 0.25];
+        this.strokeThread(g, ax, ay, pa[0], pa[1], 0.12);
+        this.strokeThread(g, bx, by, pb[0], pb[1], 0.12);
+        return;
+      }
+      const kind = KIND[s[4]];
+      const sag = (s[6] || 0) * upTo;
+      const ax = s[0] - offX, ay = s[1] - offY;
+      const bx = ax + (s[2] - s[0]) * upTo, by = ay + (s[3] - s[1]) * upTo;
+      const st = this.styleFor(kind);
+      g.lineWidth = st.w;
+      // sombra sutil (o fio fica um pouco acima da "parede")
+      g.strokeStyle = 'rgba(0,0,0,0.13)';
+      this.strokeThread(g, ax, ay, bx, by, sag, 2, 3);
+      g.strokeStyle = st.c;
+      this.strokeThread(g, ax, ay, bx, by, sag);
+      if (kind === 'spiral') {
+        // gotículas de cola ao longo do fio
+        const L = Math.hypot(bx - ax, by - ay);
+        const n = Math.floor(L / 7);
+        g.fillStyle = 'rgba(242,245,250,0.55)';
+        for (let i = 1; i <= n; i++) {
+          const t = i / (n + 1);
+          const yb = 4 * t * (1 - t) * L * sag; // segue a curva
+          g.beginPath();
+          g.arc(ax + (bx - ax) * t, ay + (by - ay) * t + yb, 0.75, 0, TAU);
+          g.fill();
+        }
+      }
+    }
+
+    draw(ctx, dpr) {
+      const b = this.bbox;
+      if (!this.cache || this.cacheDpr !== dpr) {
+        this.cache = document.createElement('canvas');
+        this.cache.width = Math.max(1, b.w * dpr);
+        this.cache.height = Math.max(1, b.h * dpr);
+        this.cacheDpr = dpr;
+        this.cachedUpTo = 0;
+      }
+      if (this.cachedUpTo < this.idx) {
+        const g = this.cache.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.lineCap = 'round';
+        for (let i = this.cachedUpTo; i < Math.min(this.idx, this.segs.length); i++) {
+          this.drawSeg(g, this.segs[i], 1, b.x, b.y, this.broken.has(i) ? this.broken.get(i) : null);
+        }
+        this.cachedUpTo = this.idx;
+      }
+      ctx.drawImage(this.cache, b.x, b.y, b.w, b.h);
+      // fio sendo refeito agora
+      if (this.repairing && this.rfrac > 0) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        this.drawSeg(ctx, this.segs[this.repairIdx()], this.rfrac);
+        ctx.restore();
+      }
+      if (!this.done && this.frac > 0) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        this.drawSeg(ctx, this.segs[this.idx], this.frac);
+        ctx.restore();
+      }
+    }
+  }
+
+  window.Web = Web;
+})();

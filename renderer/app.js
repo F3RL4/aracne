@@ -1,0 +1,490 @@
+// Loop principal: entradas (cursor, teclado, tela), mundo, desenho e persistência.
+// Sem Electron (abrindo index.html no navegador) roda em modo demonstração.
+(function () {
+  const api = window.aracne || null;
+  const demo = !api;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let dpr = 1;
+
+  const world = {
+    t: 0, W: innerWidth, H: innerHeight,
+    cursor: { x: -9999, y: -9999, vx: 0, vy: 0, speed: 0, lastMove: -99, present: false },
+    insects: [], spiders: [], web: null,
+    webEnabled: true, huntCursor: true,
+    settings: {},
+    // brincar com o ponteiro quando o PC está ocioso
+    playCursor: true, playIdle: 120, idleSec: 0,
+    cursorCarry: false, pressing: false, screenBusyT: -999,
+    setCursor: null,
+  };
+  let lastSetCursor = null;
+  let fakeCursor = null; // demo: o navegador não move o ponteiro de verdade, então desenhamos um
+  let lastUserT = 0;
+  let spider = null;
+  let attraction = 0;
+  let lastInputT = -99;
+  let showStatus = false;
+  let hidden = false;
+
+  // No app, a janela é pequena e acompanha a aranha: uma janela transparente do tamanho da
+  // tela inteira custa muita CPU para o Windows compor a cada quadro. O mundo continua nas
+  // coordenadas da área de trabalho; "off" é onde a janela está dentro dela.
+  const smallWin = !!api;
+  const off = { x: 0, y: 0 };
+  let winRect = null;
+  const toWorld = (e) => [e.clientX + off.x, e.clientY + off.y];
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    if (!smallWin) { world.W = innerWidth; world.H = innerHeight; }
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+    canvas.style.width = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+  }
+
+  // retângulo da janela: tudo que precisa ser desenhado (aranha, insetos, caixa de informações),
+  // com folga; o tamanho muda em degraus (redimensionar apaga a tela), a posição acompanha 1 px por vez
+  const WIN_PAD = 96, WIN_STEP = 128;
+  function updateWinRect() {
+    const b = spider.bounds();
+    let { x0, y0, x1, y1 } = b;
+    for (const ins of world.insects) {
+      if (!ins.alive) continue;
+      x0 = Math.min(x0, ins.x - 24); x1 = Math.max(x1, ins.x + 24);
+      y0 = Math.min(y0, ins.y - (ins.z || 0) * 0.3 - 24); y1 = Math.max(y1, ins.y + (ins.z || 0) * 0.75 + 24);
+    }
+    if (showStatus) y1 += 70;
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(world.W, x1); y1 = Math.min(world.H, y1);
+    const size = (need, cur, max) => {
+      if (cur && need <= cur && cur - need < WIN_STEP * 2) return cur;
+      return Math.min(max, Math.ceil(need / WIN_STEP) * WIN_STEP);
+    };
+    const w = size(x1 - x0 + WIN_PAD * 2, winRect && winRect.w, world.W);
+    const h = size(y1 - y0 + WIN_PAD * 2, winRect && winRect.h, world.H);
+    const x = Math.round(U.clamp((x0 + x1) / 2 - w / 2, 0, world.W - w));
+    const y = Math.round(U.clamp((y0 + y1) / 2 - h / 2, 0, world.H - h));
+    if (winRect && x === winRect.x && y === winRect.y && w === winRect.w && h === winRect.h) return;
+    winRect = { x, y, w, h };
+    // desenha já com a posição pedida: o descompasso com a janela fica em no máximo um quadro
+    off.x = x; off.y = y;
+    api.setWinRect(winRect);
+  }
+
+  // a teia mora numa janela própria (só do tamanho do canto dela), redesenhada só quando muda
+  let webSentId = null, webSentKey = '', webSentT = -1;
+  function syncWebWindow() {
+    const web = world.web;
+    const id = web ? `${web.seed != null ? web.seed : 'antiga'}:${web.corner}:${world.W}x${world.H}` : null;
+    if (id !== webSentId) {
+      webSentId = id; webSentKey = '';
+      api.webSet(web ? { data: web.serialize(), W: world.W, H: world.H, bbox: web.bbox } : null);
+    }
+    if (!web) return;
+    const key = `${web.idx}:${web.frac.toFixed(3)}:${web.broken.size}:${web.rfrac.toFixed(3)}`;
+    if (key !== webSentKey && world.t - webSentT > 1 / 20) {
+      webSentKey = key; webSentT = world.t;
+      api.webProgress({ idx: web.idx, frac: web.frac, rfrac: web.rfrac, broken: [...web.broken] });
+    }
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  // ---------- teia ----------
+  function nearestCorner(x, y) {
+    return x < world.W / 2 ? (y < world.H / 2 ? 'tl' : 'bl') : (y < world.H / 2 ? 'tr' : 'br');
+  }
+  world.requestWeb = (sp) => {
+    const pref = world.settings.webCorner || 'random';
+    if (pref === 'off') return null;
+    const corner = pref === 'auto' ? nearestCorner(sp.x, sp.y)
+      : pref === 'random' ? U.pick(['tl', 'tr', 'bl', 'br']) : pref;
+    world.web = Web.create(corner, world.W, world.H, sp.u);
+    return world.web;
+  };
+  world.onWebDone = () => save();
+  world.onEat = () => save();
+
+  // ---------- configurações ----------
+  function applySettings(s) {
+    world.settings = Object.assign({}, world.settings, s);
+    world.webEnabled = world.settings.webCorner !== 'off';
+    world.huntCursor = world.settings.huntCursor !== false;
+    showStatus = !!world.settings.showStatus;
+    world.playCursor = world.settings.playCursor !== false;
+    world.playIdle = (world.settings.playIdleMin || 2) * 60;
+    if (spider) { if (world.settings.senseScreen) startScreenSampler(); else stopScreenSampler(); }
+    if (spider) {
+      spider.name = world.settings.name || 'Ferlinha';
+      spider.setSize(world.settings.size);
+      spider.setPalette(world.settings.palette);
+    }
+  }
+
+  // ---------- cursor ----------
+  function onCursor(x, y, now) {
+    const c = world.cursor;
+    // ela está arrastando o ponteiro e ele apareceu longe de onde ela pôs: foi o usuário
+    if (world.cursorCarry && lastSetCursor && Math.hypot(x - lastSetCursor[0], y - lastSetCursor[1]) > 8) {
+      world.cursorCarry = false;
+      lastSetCursor = null;
+      fakeCursor = null;
+      if (spider) spider.cursorTakenBack(world);
+    }
+    if (c.t != null) {
+      const dt = Math.max(1 / 240, now - c.t);
+      c.vx = c.vx * 0.6 + ((x - c.x) / dt) * 0.4;
+      c.vy = c.vy * 0.6 + ((y - c.y) / dt) * 0.4;
+      if (x !== c.x || y !== c.y) c.lastMove = world.t;
+    }
+    c.x = x; c.y = y; c.t = now;
+    c.present = x >= -2 && y >= -2 && x <= world.W + 2 && y <= world.H + 2;
+  }
+
+  let interactive = false;
+  function setInteractive(on) {
+    if (on === interactive || demo) return;
+    interactive = on;
+    api.setInteractive(on);
+  }
+
+  // arrastar / cutucar a aranha
+  let press = null, dragging = false, hoverT = 0;
+  canvas.addEventListener('mousedown', (e) => {
+    const [x, y] = toWorld(e);
+    if (e.button !== 0 || !spider || !spider.hitTest(x, y)) return;
+    press = { x, y };
+    dragging = false;
+  });
+  addEventListener('mousemove', (e) => {
+    const [x, y] = toWorld(e);
+    if (demo) { lastUserT = world.t; onCursor(x, y, performance.now() / 1000); }
+    if (press && !dragging && Math.hypot(x - press.x, y - press.y) > 5) {
+      dragging = true;
+      spider.grab(x, y);
+    }
+    if (dragging) spider.drag(x, y);
+  });
+  addEventListener('mouseup', (e) => {
+    if (!press) return;
+    const [x, y] = toWorld(e);
+    if (dragging) spider.release();
+    else spider.poke(x, y);
+    press = null; dragging = false;
+  });
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const [x, y] = toWorld(e);
+    if (api && spider && spider.hitTest(x, y)) api.openMenu();
+  });
+
+  // ---------- teclado / cliques globais ----------
+  function onInput(kind) {
+    lastInputT = world.t;
+    lastUserT = world.t;
+    attraction += kind === 'click' ? 3 : kind === 'wheel' ? 0.4 : 1;
+    if (spider && kind !== 'wheel') spider.stimulus('vibration', null, null, 1, world);
+  }
+  if (demo) {
+    addEventListener('keydown', (e) => {
+      if (e.key === 'i') spawnInsect();
+      else onInput('key');
+    });
+  }
+
+  // ---------- insetos ----------
+  function spawnInsect(type) {
+    if (world.insects.filter((i) => i.alive).length >= 6) return;
+    const edge = (Math.random() * 4) | 0;
+    const W = world.W, H = world.H;
+    const x = edge === 0 ? -30 : edge === 1 ? W + 30 : U.rand(0, W);
+    const y = edge === 2 ? -30 : edge === 3 ? H + 30 : U.rand(0, H);
+    world.insects.push(new Insect(type, x, y, W, H));
+  }
+  function updateAttraction(dt) {
+    // tempo de uso também atrai (enquanto há atividade recente)
+    if (world.t - lastInputT < 10) attraction += dt * 0.25;
+    if (attraction >= 45) {
+      attraction -= 45;
+      spawnInsect();
+    }
+  }
+
+  // ---------- percepção de mudanças na tela ----------
+  let habit = null;
+  let lastScreenReact = 0;
+  function onScreen(d) {
+    if (!spider || hidden || !d || !d.cells) return;
+    const { gw, gh, cells, ox, oy, dw, dh } = d;
+    if (!habit || habit.length !== cells.length) habit = new Float32Array(cells.length);
+    const cw = dw / gw, ch = dh / gh;
+    // ignora as regiões onde nós mesmos desenhamos
+    const masks = [[spider.x, spider.y, spider.u * 9]];
+    for (const ins of world.insects) masks.push([ins.x, ins.y, 30]);
+    if (world.web && !world.web.done) {
+      const b = world.web.bbox;
+      masks.push([b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h) / 2]);
+    }
+
+    let changed = 0, busyCells = 0, best = null, bestV = 0, near = null, nearV = 0;
+    for (let j = 0; j < gh; j++) {
+      for (let i = 0; i < gw; i++) {
+        const k = j * gw + i;
+        const raw = cells[k];
+        habit[k] = habit[k] * 0.97 + raw * 0.03; // habituação
+        if (raw > 18) changed++;
+        if (raw > 10) busyCells++;
+        const v = raw - habit[k] * 1.5;
+        if (v < 22) continue;
+        const cx = ox + (i + 0.5) * cw, cy = oy + (j + 0.5) * ch;
+        if (cx < 0 || cy < 0 || cx > world.W || cy > world.H) continue;
+        if (masks.some(([mx, my, r]) => Math.hypot(cx - mx, cy - my) < r + cw)) continue;
+        const dist = Math.hypot(cx - spider.x, cy - spider.y);
+        if (dist < spider.u * 22 && v > nearV) { nearV = v; near = [cx, cy]; }
+        if (v > bestV) { bestV = v; best = [cx, cy]; }
+      }
+    }
+    // tela mudando de forma contínua (vídeo, jogo): ela não brinca com o ponteiro
+    if (busyCells / cells.length > 0.04) world.screenBusyT = world.t;
+    if (world.t - lastScreenReact < 1.2) return;
+    if (changed / cells.length > 0.55) {
+      lastScreenReact = world.t;
+      spider.stimulus('panic', null, null, 1, world);
+    } else if (near && nearV > 35) {
+      lastScreenReact = world.t;
+      spider.stimulus('scare', near[0], near[1], Math.min(1.5, nearV / 60), world);
+    } else if (best && bestV > 45 && U.chance(0.5)) {
+      lastScreenReact = world.t;
+      spider.stimulus('look', best[0], best[1], 1, world);
+    }
+  }
+
+  // ---------- amostragem da tela: fluxo de vídeo leve do monitor principal ----------
+  // (nada é gravado nem enviado; só uma grade 32×18 de brilho, 4 vezes por segundo)
+  let sampler = null;
+  async function startScreenSampler() {
+    if (!api || sampler || !world.settings.senseScreen) return;
+    sampler = { starting: true };
+    try {
+      const info = await api.screenSource();
+      if (!info || !info.id) { sampler = null; return; }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: info.id, maxWidth: 128, maxHeight: 72, maxFrameRate: 5 } },
+      });
+      const video = document.createElement('video');
+      video.muted = true;
+      video.srcObject = stream;
+      await video.play();
+      const GW = 32, GH = 18;
+      const c = document.createElement('canvas');
+      c.width = GW; c.height = GH;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      let prev = null;
+      const timer = setInterval(() => {
+        if (hidden || video.readyState < 2) return;
+        g.drawImage(video, 0, 0, GW, GH);
+        const d = g.getImageData(0, 0, GW, GH).data;
+        const lum = new Float32Array(GW * GH);
+        for (let k = 0; k < lum.length; k++) lum[k] = d[k * 4] * 0.3 + d[k * 4 + 1] * 0.59 + d[k * 4 + 2] * 0.11;
+        if (prev) {
+          const cells = new Array(lum.length);
+          for (let k = 0; k < lum.length; k++) cells[k] = Math.round(Math.abs(lum[k] - prev[k]));
+          onScreen({ gw: GW, gh: GH, cells, ox: info.ox, oy: info.oy, dw: info.dw, dh: info.dh });
+        }
+        prev = lum;
+      }, 250);
+      sampler = { stream, timer };
+    } catch (e) {
+      console.error('captura de tela indisponível: ' + e.message);
+      sampler = null;
+    }
+  }
+  function stopScreenSampler() {
+    if (!sampler || sampler.starting) return;
+    clearInterval(sampler.timer);
+    sampler.stream.getTracks().forEach((t) => t.stop());
+    sampler = null;
+  }
+
+  // ---------- persistência ----------
+  function save() {
+    if (!api || !spider) return;
+    api.savePet({ pet: spider.serialize(), web: world.web ? world.web.serialize() : null });
+  }
+  setInterval(save, 15000);
+  addEventListener('beforeunload', save);
+
+  function onCommand(cmd) {
+    if (cmd === 'clear-web') { world.web = null; if (spider && spider.state === 'build') spider.setState('idle', { dur: 1 }); save(); }
+    else if (cmd === 'spawn-insect') spawnInsect();
+    else if (cmd === 'hide') { hidden = true; save(); }
+    else if (cmd === 'show') hidden = false;
+    else if (cmd === 'save') save();
+    else if (cmd === 'screen-changed') { stopScreenSampler(); setTimeout(startScreenSampler, 1500); }
+  }
+
+  // ---------- loop ----------
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    world.t += dt;
+    const c = world.cursor;
+    c.speed = world.t - c.lastMove > 0.1 ? c.speed * 0.8 : Math.hypot(c.vx, c.vy);
+
+    if (spider && !hidden) {
+      updateAttraction(dt);
+      for (const ins of world.insects) ins.update(dt, world);
+      world.insects = world.insects.filter((i) => i.alive);
+      if (demo) world.idleSec = world.t - lastUserT;
+      world.pressing = !!press;
+      checkWebTear(dt);
+      spider.update(dt, world);
+      // arrastando o ponteiro: ele fica preso nas quelíceras
+      if (spider.state === 'tow' && world.cursorCarry) {
+        const [mx, my] = spider.mouthScreen();
+        world.setCursor(mx, my);
+      } else {
+        // saiu do arrasto por qualquer motivo (pegaram a aranha, susto...): solta o ponteiro
+        world.cursorCarry = false;
+        fakeCursor = null;
+      }
+
+      // cursor parado em cima dela por muito tempo: ela se incomoda
+      const over = c.present && spider.hitTest(c.x, c.y);
+      if (over && world.t - c.lastMove > 0.3) hoverT += dt; else hoverT = 0;
+      if (hoverT > 1.8) { spider.annoy(c.x, c.y); hoverT = 0; }
+      setInteractive(over || dragging || !!press);
+    } else {
+      setInteractive(false);
+    }
+
+    // arrastando a aranha: segue o ponteiro global (vale mesmo se o mouse sair da janelinha)
+    if (smallWin && dragging && c.present) spider.drag(c.x, c.y);
+
+    if (smallWin && spider) {
+      if (!hidden) updateWinRect();
+      syncWebWindow();
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, -off.x * dpr, -off.y * dpr);
+    if (spider && !hidden) {
+      if (world.web && !smallWin) world.web.draw(ctx, dpr);
+      for (const ins of world.insects) if (ins.state !== 'fly') ins.draw(ctx);
+      spider.draw(ctx, dpr);
+      for (const ins of world.insects) if (ins.state === 'fly') ins.draw(ctx);
+      if (fakeCursor) drawFakeCursor(fakeCursor[0], fakeCursor[1]);
+      if (showStatus || demo) drawStatus();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ponteiro passando rápido pela teia rompe os fios que ele cruza
+  let tearFrom = null;
+  function checkWebTear(dt) {
+    const c = world.cursor, web = world.web;
+    if (!c.present || world.cursorCarry || !web) { tearFrom = null; return; }
+    if (tearFrom) {
+      const d = Math.hypot(c.x - tearFrom[0], c.y - tearFrom[1]);
+      if (d / Math.max(dt, 1e-3) > 250) {
+        const hits = web.tear(tearFrom[0], tearFrom[1], c.x, c.y);
+        if (hits) {
+          spider.webTorn(world, hits);
+          // estrago grande: ela abandona a teia e, mais tarde, tece outra
+          if (web.damage() > 0.55) world.web = null;
+          save();
+        }
+      }
+    }
+    tearFrom = [c.x, c.y];
+  }
+
+  // demo: seta do mouse desenhada (no app de verdade o ponteiro real é movido)
+  function drawFakeCursor(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(0, 17); ctx.lineTo(4.5, 13); ctx.lineTo(7.5, 19.5);
+    ctx.lineTo(10, 18.5); ctx.lineTo(7, 12); ctx.lineTo(12.5, 12); ctx.closePath();
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStatus() {
+    const lines = [
+      spider.statusText(),
+      `nível ${spider.level} · ${spider.eaten} presas · fome ${Math.round(spider.hunger * 100)}%`,
+    ];
+    if (world.web && !world.web.done) lines.push(`teia ${Math.round(world.web.progress * 100)}%`);
+    if (demo) lines.push('demo: mova o mouse devagar · "i" solta um inseto · teclas = vibração');
+    ctx.font = '12px Segoe UI, sans-serif';
+    const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 16;
+    const h = lines.length * 16 + 8;
+    // no app a caixa acompanha a aranha (logo abaixo dela); no demo fica no canto
+    let bx = 10, by = world.H - h - 10;
+    if (smallWin) {
+      const b = spider.bounds();
+      bx = U.clamp((b.x0 + b.x1) / 2 - w / 2, 4, world.W - w - 4);
+      by = U.clamp(b.y1 - 4, 4, world.H - h - 4);
+    }
+    ctx.fillStyle = 'rgba(20,20,22,0.7)';
+    ctx.fillRect(bx, by, w, h);
+    ctx.fillStyle = '#f2efe8';
+    lines.forEach((l, i) => ctx.fillText(l, bx + 8, by + 18 + i * 16));
+  }
+
+  // ---------- inicialização ----------
+  async function start() {
+    let init = { settings: {}, pet: null, web: null };
+    if (api) {
+      init = await api.init();
+      // o mundo é a área de trabalho inteira, mesmo com a janela pequena
+      if (init.area) { world.W = init.area.w; world.H = init.area.h; }
+      api.on('area', (a) => { if (a) { world.W = a.w; world.H = a.h; winRect = null; } });
+      api.on('cursor', (p) => onCursor(p.x, p.y, performance.now() / 1000));
+      api.on('idle', (s) => { world.idleSec = s; });
+      if (init.canMoveCursor) {
+        world.setCursor = (x, y) => {
+          lastSetCursor = [Math.round(x), Math.round(y)];
+          api.setCursor(lastSetCursor[0], lastSetCursor[1]);
+        };
+      }
+      api.on('input', onInput);
+      api.on('screen', onScreen);
+      api.on('settings', applySettings);
+      api.on('command', onCommand);
+    } else {
+      // demo: o navegador não move o ponteiro de verdade, então ela arrasta um desenhado
+      world.setCursor = (x, y) => {
+        lastSetCursor = [x, y];
+        fakeCursor = [x, y];
+        const c = world.cursor;
+        c.x = x; c.y = y; c.present = true;
+      };
+    }
+    applySettings(Object.assign({ size: 'media', palette: 'noturna', webCorner: 'random', name: 'Ferlinha' }, init.settings));
+    const W = world.W, H = world.H;
+    spider = new Spider(U.chance(0.5) ? 20 : W - 20, U.rand(H * 0.3, H * 0.7), {
+      ...(init.pet || {}), size: world.settings.size, palette: world.settings.palette, name: world.settings.name,
+    });
+    world.spiders = [spider];
+    world.web = Web.from(init.web, W, H);
+    // entra pela borda da tela
+    spider.heading = spider.x < W / 2 ? 0 : Math.PI;
+    spider.snapFeet();
+    spider.setState('walk', { tx: U.rand(W * 0.3, W * 0.7), ty: U.rand(H * 0.3, H * 0.7), speed: spider.walkSpeed() });
+    hidden = !!world.settings.hidden;
+    if (demo) document.body.classList.add('demo');
+    else {
+      startScreenSampler();
+      // batimento: se a página travar, o principal devolve o clique para as outras janelas
+      setInterval(() => api.beat(), 250);
+    }
+    requestAnimationFrame(frame);
+  }
+  start();
+})();
