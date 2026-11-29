@@ -46,7 +46,7 @@ Tudo é **desenhado por código**, sem nenhuma imagem.
 
 Baixe na página de [**Releases**](https://github.com/F3RL4/aracne/releases/latest):
 
-- **Aracne-Instalador-x.y.z.exe**: instala, cria atalho e pode ser desinstalado pelo Windows.
+- **Aracne-Instalador-x.y.z.exe**: instala, cria atalho, pode ser desinstalado pelo Windows e **se atualiza sozinho**.
 - **Aracne-Portatil-x.y.z.exe**: roda direto, sem instalar.
 
 > O Windows pode mostrar o aviso "O Windows protegeu o computador" porque o app não tem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**.
@@ -88,7 +88,7 @@ Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
 - **Teclado e cliques**: ela só sabe *que* algo foi pressionado, **nunca qual tecla**.
 - **Ponteiro**: só é movido na brincadeira, com o PC parado, e é devolvido no instante em que você mexe o mouse.
   Dá para desligar no menu.
-- Sem internet, sem conta, sem telemetria.
+- **Atualizações**: o único acesso à internet é consultar o GitHub em busca de versões novas (dá para desligar a verificação automática no menu). Sem conta, sem telemetria.
 
 ## 🗺️ Próximos passos
 

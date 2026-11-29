@@ -48,7 +48,7 @@ Everything is **drawn in code**, no images.
 
 Download it from the [**Releases**](https://github.com/F3RL4/aracne/releases/latest) page:
 
-- **Aracne-Instalador-x.y.z.exe**: installer (creates shortcuts, uninstalls through Windows).
+- **Aracne-Instalador-x.y.z.exe**: installer (creates shortcuts, uninstalls through Windows, **updates itself**).
 - **Aracne-Portatil-x.y.z.exe**: portable, just run it.
 
 > Windows may show "Windows protected your PC" because the app isn't signed with a paid certificate.
@@ -92,7 +92,7 @@ Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 - **Keyboard and clicks**: she only knows *that* something was pressed, **never which key**.
 - **Pointer**: only moved during the idle-time game, and handed back the instant you move the mouse.
   You can turn it off in the menu.
-- No internet, no account, no telemetry.
+- **Updates**: the only internet access is checking GitHub for new versions (you can turn automatic checks off in the menu). No account, no telemetry.
 
 ## 🗺️ Roadmap
 

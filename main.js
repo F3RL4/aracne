@@ -2,7 +2,7 @@
 // cursor global, teclado/cliques globais (uiohook) e percepção de mudanças na tela.
 const {
   app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage,
-  globalShortcut, desktopCapturer, Notification, powerMonitor, nativeTheme,
+  globalShortcut, desktopCapturer, Notification, powerMonitor, nativeTheme, dialog, shell, net,
 } = require('electron');
 const path = require('path');
 const I18N = require('./i18n');
@@ -67,7 +67,7 @@ const DEFAULTS = {
   name: 'Ferlinha',
   size: 'media', palette: 'noturna', webCorner: 'random',
   senseScreen: true, senseInput: true, huntCursor: true,
-  playCursor: true, playIdleMin: 2, allMonitors: true,
+  playCursor: true, playIdleMin: 2, allMonitors: true, autoUpdate: true,
   showStatus: false, hidden: false,
 };
 const store = { settings: { ...DEFAULTS }, pet: null, web: null };
@@ -398,6 +398,12 @@ function buildMenu() {
     { label: T('showStatus'), type: 'checkbox', checked: S.showStatus, click: (i) => setSetting('showStatus', i.checked) },
     { label: T('startWithWindows'), type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }) },
     { type: 'separator' },
+    upd.ready
+      ? { label: T('restartToUpdate', { v: upd.ready }), click: installUpdateNow }
+      : { label: upd.checking ? T('checking') : T('checkUpdates'), enabled: !upd.checking, click: () => checkUpdatesNow() },
+    ...(canAutoUpdate() ? [{ label: T('autoUpdate'), type: 'checkbox', checked: S.autoUpdate !== false, click: (i) => setSetting('autoUpdate', i.checked) }] : []),
+    { label: T('version', { v: app.getVersion() }), enabled: false },
+    { type: 'separator' },
     { label: T('quit'), click: () => app.quit() },
   ]);
   if (tray) {
@@ -405,6 +411,69 @@ function buildMenu() {
     tray.setToolTip(trayLabel());
   }
   return menu;
+}
+
+// ---------- atualizações (versões publicadas no GitHub) ----------
+// Instalado: baixa sozinho em segundo plano e instala ao reiniciar (ou ao fechar o app).
+// Portátil / código-fonte: só avisa e abre a página de download.
+let autoUpdater = null;
+try { ({ autoUpdater } = require('electron-updater')); } catch { autoUpdater = null; }
+const RELEASES_URL = 'https://github.com/F3RL4/aracne/releases/latest';
+const isPortable = !!process.env.PORTABLE_EXECUTABLE_DIR;
+const canAutoUpdate = () => app.isPackaged && !isPortable && !!autoUpdater;
+const upd = { ready: null, checking: false };
+const isNewer = (a, b) => {
+  const pa = String(a).replace(/^v/, '').split('.').map(Number), pb = String(b).replace(/^v/, '').split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0); }
+  return false;
+};
+function setupUpdater() {
+  if (!canAutoUpdate()) return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('update-downloaded', (info) => {
+    upd.ready = info.version;
+    buildMenu();
+    if (Notification.isSupported()) new Notification({ title: T('updateReadyTitle'), body: T('updateReady', { v: info.version }) }).show();
+  });
+  autoUpdater.on('error', (e) => logLine('atualização: ' + (e && e.message)));
+  const auto = () => { if (store.settings.autoUpdate !== false && !upd.ready) autoUpdater.checkForUpdates().catch(() => {}); };
+  setTimeout(auto, 30000);
+  setInterval(auto, 6 * 3600 * 1000);
+}
+async function checkUpdatesNow() {
+  if (upd.ready) return installUpdateNow();
+  if (upd.checking) return;
+  upd.checking = true; buildMenu();
+  const box = (message, buttons = [T('ok')]) => dialog.showMessageBox({ type: 'info', title: 'Aracne', message, buttons, icon: appIcon(64) });
+  try {
+    if (canAutoUpdate()) {
+      const r = await autoUpdater.checkForUpdates();
+      const v = r && r.updateInfo && r.updateInfo.version;
+      if (v && isNewer(v, app.getVersion())) {
+        if (!upd.ready) await box(T('updateFound', { v }));
+      } else await box(T('upToDate', { v: app.getVersion() }));
+    } else {
+      const res = await net.fetch('https://api.github.com/repos/F3RL4/aracne/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
+      const v = res.ok ? String((await res.json()).tag_name || '').replace(/^v/, '') : null;
+      if (!v) throw new Error('resposta ' + res.status);
+      if (isNewer(v, app.getVersion())) {
+        const r = await box(T('updatePortable', { v }), [T('download'), T('later')]);
+        if (r.response === 0) shell.openExternal(RELEASES_URL);
+      } else await box(T('upToDate', { v: app.getVersion() }));
+    }
+  } catch (e) {
+    logLine('verificar atualizações: ' + (e && e.message));
+    await box(T('updateError'));
+  } finally {
+    upd.checking = false; buildMenu();
+  }
+}
+function installUpdateNow() {
+  restoreSystemCursor();
+  send('command', 'save');
+  saveStore(true);
+  setTimeout(() => autoUpdater.quitAndInstall(true, true), 400); // instala em silêncio e reabre
 }
 
 // ---------- Ninho (janela normal com o perfil da aranha e os ajustes) ----------
@@ -518,6 +587,7 @@ if (!app.requestSingleInstanceLock()) {
       screen.on(ev, () => { screenSourceId = null; send('command', 'screen-changed'); });
     }
     startInputHook();
+    setupUpdater();
 
     screen.on('display-metrics-changed', onDisplaysChanged);
     screen.on('display-added', onDisplaysChanged);
