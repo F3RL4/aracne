@@ -595,10 +595,10 @@
       this.seed = (opts.seed || Math.random() * 1e9) | 0;
       this.paletteKey = PALETTES[opts.palette] ? opts.palette : 'noturna';
       this.sizeKey = SIZE_MUL[opts.size] ? opts.size : 'media';
-      this.xp = opts.xp || 0;
+      this.xp = Progresso.xpDe(opts); // (escala nova: sobe 3× mais devagar; XP antigo é convertido)
       this.eaten = opts.eaten || 0;
       // nível já "vestido": ela só cresce depois de trocar de pele (ecdise)
-      this.molted = opts.molted != null ? opts.molted : Math.floor(Math.sqrt(this.xp / 4));
+      this.molted = opts.molted != null ? opts.molted : Progresso.nivel(this.xp);
       // diário de bordo (Ninho): quando nasceu e o que já fez
       this.stats = Object.assign({
         born: Date.now(), leaps: 0, dodges: 0, startles: 0, tows: 0, webs: 0, together: 0,
@@ -655,7 +655,7 @@
     }
 
     // ----- tamanho / crescimento -----
-    get level() { return Math.floor(Math.sqrt(this.xp / 4)); }
+    get level() { return Progresso.nivel(this.xp); }
     growth() { return 1 + Math.min(this.molted, 20) * 0.03; }
     // alcance do salto cresce com as trocas de pele
     leapRange() { return (15 + Math.min(this.molted, 20) * 0.35) * this.u; }
@@ -1544,6 +1544,9 @@
       this.stats.molts.push({ level: this.molted, date: Date.now(), type: tipo });
       this.stats.levelBugs = {};
       if (this.world && this.world.onMolt) this.world.onMolt(this);
+      // a cada muda, chance de ganhar um visual novo (a pavão só vem assim)
+      const visual = Progresso.sorteioMuda(this.stats);
+      if (visual && this.world && this.world.onLook) this.world.onLook(this, visual);
       this.teneral = 1; // recém-saída da pele: mais clara, escurece aos poucos
       this.x += Math.cos(this.heading) * 1.2 * u; // dá um passinho para fora da pele velha
       this.y += Math.sin(this.heading) * 1.2 * u;
@@ -2180,7 +2183,7 @@
     }
 
     serialize() {
-      return { xp: this.xp, eaten: this.eaten, hunger: this.hunger, seed: this.seed, molted: this.molted, stats: this.stats };
+      return { xp: this.xp, xpv: Progresso.XP_VERSAO, eaten: this.eaten, hunger: this.hunger, seed: this.seed, molted: this.molted, stats: this.stats };
     }
   }
 

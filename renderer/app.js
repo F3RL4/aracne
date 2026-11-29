@@ -255,6 +255,11 @@
     }
     save();
   };
+  // ganhou um visual novo (meta cumprida ou sorte numa muda)
+  world.onLook = (sp, key) => {
+    save();
+    if (api) api.notify('look', { look: key });
+  };
   // trocou de pele: aviso e foto
   world.onMolt = (sp) => {
     save();
@@ -487,13 +492,18 @@
     api.savePet({ pet: spider.serialize(), web: world.web ? world.web.serialize() : null });
   }
   setInterval(save, 15000);
+  // metas de visuais (comer tantas joaninhas, dias juntos...): confere de tempos em tempos
+  setInterval(() => {
+    if (!spider) return;
+    for (const k of Progresso.novosVisuais(spider.stats)) world.onLook(spider, k);
+  }, 5000);
   addEventListener('beforeunload', save);
 
   function onCommand(cmd) {
     if (cmd === 'clear-web') { world.web = null; if (spider && spider.state === 'build') spider.setState('idle', { dur: 1 }); save(); }
     else if (cmd === 'spawn-insect') spawnInsect();
     else if (cmd === 'spawn-insect-test') spawnInsect(null, true);
-    else if (cmd === 'debug-molt' && spider) { spider.xp = Math.max(spider.xp, 4 * (spider.molted + 1) ** 2); spider.setState('molt', { dur: 6 }); }
+    else if (cmd === 'debug-molt' && spider) { spider.xp = Math.max(spider.xp, Progresso.xpDoNivel(spider.molted + 1)); spider.setState('molt', { dur: 6 }); }
     else if (cmd === 'hide') { hidden = true; save(); }
     else if (cmd === 'show') hidden = false;
     else if (cmd === 'save') save();
@@ -605,10 +615,14 @@
     ctx.restore();
   }
 
+  function xpTexto() {
+    const p = Progresso.progresso(spider.xp);
+    return `${p.de}/${p.para} XP`;
+  }
   function drawStatus() {
     const lines = [
       spider.statusText(T),
-      `${T('level')} ${spider.level} · ${spider.eaten} ${T('prey')} · ${T('hunger')} ${Math.round(spider.hunger * 100)}%`,
+      `${T('level')} ${spider.level} (${xpTexto()}) · ${spider.eaten} ${T('prey')} · ${T('hunger')} ${Math.round(spider.hunger * 100)}%`,
     ];
     if (world.web && !world.web.done) lines.push(`${T('webProgress')} ${Math.round(world.web.progress * 100)}%`);
     if (demo) lines.push(T('demoHint'));
@@ -673,6 +687,11 @@
     world.spiders = [spider];
     world.web = Web.from(init.web, P.w, P.h, P.x, P.y);
     if (world.web && world.web.done) world.web.counted = true; // já contada antes
+    // quem já usava um visual antes da raridade continua com ele
+    if (!demo && !Progresso.liberado(world.settings.palette, spider.stats) && Progresso.VISUAIS[world.settings.palette]) {
+      spider.stats.looks = spider.stats.looks || [];
+      spider.stats.looks.push(world.settings.palette);
+    }
     spider.heading = spider.x < P.x + P.w / 2 ? 0 : Math.PI;
     spider.snapFeet();
     spider.setState('walk', { tx: P.x + U.rand(P.w * 0.3, P.w * 0.7), ty: P.y + U.rand(P.h * 0.3, P.h * 0.7), speed: spider.walkSpeed() });

@@ -6,6 +6,7 @@ const {
 } = require('electron');
 const path = require('path');
 const I18N = require('./i18n');
+const Progresso = require('./progresso');
 // idioma do sistema (português → pt; outros → en); definido quando o app fica pronto
 let LANG = 'en';
 let T = I18N.make(LANG);
@@ -423,11 +424,13 @@ function trayIcon() {
 // ícone grande (janelas): preto com contorno branco
 function appIcon(size = 64) { return makeIcon(size, [24, 22, 21], [250, 250, 248]); }
 
-function levelOf(pet) { return Math.floor(Math.sqrt(((pet && pet.xp) || 0) / 4)); }
+function levelOf(pet) { return Progresso.nivel(Progresso.xpDe(pet)); }
 function trayLabel() {
   const pet = store.pet || {};
-  return T('trayLabel', { name: store.settings.name || 'Ferlinha', level: levelOf(pet), prey: pet.eaten || 0 });
+  const p = Progresso.progresso(Progresso.xpDe(pet));
+  return T('trayLabel', { name: store.settings.name || 'Ferlinha', level: p.nivel, pct: Math.floor(p.frac * 100), prey: pet.eaten || 0 });
 }
+const looksOf = (pet) => (pet && pet.stats) || {};
 
 function setSetting(key, value) {
   store.settings[key] = value;
@@ -462,7 +465,13 @@ function buildMenu() {
     { label: T('hideFor'), submenu: [10, 30, 60, 120].map((n) => ({ label: n < 60 ? T('minutes', { n }) : T('hours', { n: n / 60 }), click: () => setHidden(true, n) })) },
     { type: 'separator' },
     { label: T('size'), submenu: radio('size', opts('size', T('sizes'))) },
-    { label: T('species'), submenu: radio('palette', opts('palette', T('palettes'))) },
+    { label: T('species'), submenu: (() => {
+      // só os visuais liberados; os outros se descobrem no Ninho
+      const st = looksOf(store.pet);
+      const lib = opts('palette', T('palettes')).filter(([k]) => Progresso.liberado(k, st) || k === S.palette);
+      const falta = Progresso.ORDEM_VISUAIS.length - lib.length;
+      return [...radio('palette', lib), ...(falta > 0 ? [{ type: 'separator' }, { label: T('looksLocked', { n: falta }), click: openNest }] : [])];
+    })() },
     { label: T('web'), submenu: [
       ...radio('webCorner', opts('webCorner', T('corners'))),
       { type: 'separator' },
@@ -550,7 +559,10 @@ function notify(title, body, onClick) {
 ipcMain.on('notify', (_e, kind, data) => {
   const name = store.settings.name || 'Ferlinha';
   if (kind === 'molt') notify(T('noteMolt', { name, level: (data && data.level) || '?' }), T('noteMoltBody'), openNest);
-  else if (kind === 'rare' && data) notify(T('noteRare', { name, bug: T('bugs.' + data.type) || data.type, rarity: T('rarities.' + data.rarity) }), T('noteRareBody'), openNest);
+  else if (kind === 'look' && data && Progresso.VISUAIS[data.look]) {
+    notify(T('noteLook', { name, look: T('palettes.' + data.look) || data.look }), T('noteLookBody'), openNest);
+    buildMenu();
+  } else if (kind === 'rare' && data) notify(T('noteRare', { name, bug: T('bugs.' + data.type) || data.type, rarity: T('rarities.' + data.rarity) }), T('noteRareBody'), openNest);
 });
 const albumDir = () => path.join(app.getPath('userData'), 'album');
 let albumVersion = 0;
@@ -777,7 +789,7 @@ function openNest() {
 // o que o Ninho pode mudar (e com que valores)
 const NEST_KEYS = {
   name: (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 24,
-  palette: (v) => ['noturna', 'preta', 'listrada', 'zebra', 'laranja', 'pavao', 'formiga', 'parede', 'limao', 'dourada', 'metalica', 'dorso'].includes(v),
+  palette: (v) => Progresso.liberado(v, looksOf(store.pet)) || (v === store.settings.palette && !!Progresso.VISUAIS[v]),
   size: (v) => ['pequena', 'media', 'grande', 'gigante'].includes(v),
   webCorner: (v) => ['random', 'auto', 'tl', 'tr', 'bl', 'br', 'off'].includes(v),
   allMonitors: (v) => typeof v === 'boolean',
@@ -843,11 +855,11 @@ ipcMain.on('hide-cursor', (_e, on) => {
 });
 ipcMain.on('save-pet', (_e, data) => {
   if (!data || typeof data !== 'object') return;
-  const prevLevel = levelOf(store.pet);
+  const prevLevel = levelOf(store.pet), prevLooks = (looksOf(store.pet).looks || []).length;
   if (data.pet) store.pet = data.pet;
   if (data.web !== undefined) store.web = data.web;
   saveStore();
-  if (levelOf(store.pet) !== prevLevel) buildMenu();
+  if (levelOf(store.pet) !== prevLevel || (looksOf(store.pet).looks || []).length !== prevLooks) buildMenu();
   else if (tray) tray.setToolTip(trayLabel());
 });
 ipcMain.on('menu', () => { if (win) buildMenu().popup({ window: win }); });

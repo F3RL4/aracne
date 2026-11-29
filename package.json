@@ -47,6 +47,7 @@
       "main.js",
       "preload.js",
       "i18n.js",
+      "progresso.js",
       "renderer/**/*",
       "LICENSE",
       "package.json"

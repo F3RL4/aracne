@@ -20,7 +20,7 @@
     acoesChave = '';
   }
 
-  const nivelDe = (xp) => Math.floor(Math.sqrt((xp || 0) / 4));
+  const xpDoPet = (p) => Progresso.xpDe(p);
   const tempo = (s) => {
     s = Math.round(s || 0);
     if (s < 60) return s + ' s';
@@ -159,6 +159,37 @@
     }
   }
 
+  // ---------- visuais (raridade: metas e sorte nas mudas) ----------
+  function visuais(st, atual) {
+    const ordem = Progresso.ORDEM_VISUAIS;
+    const livres = ordem.filter((k) => Progresso.liberado(k, st) || k === atual);
+    $('looksSeen').textContent = T('n.looksSeen', { n: livres.length, t: ordem.length });
+    $('visuais').innerHTML = ordem.map((k) => {
+      const livre = livres.includes(k), r = Progresso.VISUAIS[k].r;
+      let dica;
+      if (livre) dica = k === atual ? T('n.lookInUse') : T('n.lookPick');
+      else if (r === 3) dica = T('n.lookLuck');
+      else {
+        const m = Progresso.meta(k, st);
+        dica = T('n.lookHints.' + k) + (m ? ` (${Math.min(m.tem, m.precisa)}/${m.precisa})` : '') + ' ' + T('n.lookOrLuck');
+      }
+      return `<div class="bicho visual${livre ? ' livre' : ''}${k === atual ? ' ativo' : ''}" data-k="${k}"><canvas width="192" height="144" data-k="${k}" data-v="${livre ? 1 : 0}"></canvas>
+        <b>${esc(livre ? T('palettes.' + k) : T('n.guideUnknown'))}</b><span class="rar${r}">${esc(T('rarities.' + r))}</span>
+        <span class="dica">${esc(dica)}</span></div>`;
+    }).join('');
+    for (const cv of $('visuais').querySelectorAll('canvas')) {
+      const g = cv.getContext('2d');
+      const sp = new Spider(96, 74, { palette: cv.dataset.k, size: 'media', seed: 5 });
+      sp.heading = -Math.PI / 2 + 0.4; sp.abdAngle = sp.heading; sp.snapFeet(1, 0);
+      g.save(); g.translate(96, 74); g.scale(1.8, 1.8); g.translate(-96, -74); sp.draw(g, 3.6); g.restore();
+      if (cv.dataset.v !== '1') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#c9c1b2'; g.fillRect(0, 0, 192, 144); g.globalCompositeOperation = 'source-over'; }
+    }
+  }
+  $('visuais').addEventListener('click', (e) => {
+    const c = e.target.closest('.visual.livre');
+    if (c && !c.classList.contains('ativo')) api.nestSet('palette', c.dataset.k);
+  });
+
   // ---------- guia de insetos ----------
   function guia(st) {
     if (!window.Insect) return;
@@ -229,7 +260,7 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharFoto(); });
 
   // ---------- montagem ----------
-  let ultimoGuia = '', ultimaColecao = '', ultimoCal = '';
+  let ultimoGuia = '', ultimaColecao = '', ultimoCal = '', ultimosVisuais = '';
   function preencher() {
     traduzir(data.lang || 'pt');
     const p = data.pet || {}, s = data.settings || {}, st = p.stats || {};
@@ -238,13 +269,14 @@
     acoes(s, nome);
     $('agora').textContent = data.status || '';
     if (document.activeElement !== $('nome')) $('nome').value = nome;
-    const nv = nivelDe(p.xp);
+    const prog = Progresso.progresso(xpDoPet(p));
+    const nv = prog.nivel;
     $('nivel').textContent = T('level') + ' ' + nv;
     const dias = st.born ? Math.max(0, Math.floor((Date.now() - st.born) / 86400000)) : 0;
     const mudas = p.molted || 0;
     $('sub').textContent = `${dias === 0 ? T('n.today') : dias === 1 ? T('n.oneDay') : T('n.days', { n: dias })} · ${mudas === 1 ? T('n.oneMolt') : T('n.molts', { n: mudas })}`;
-    const base = 4 * nv * nv, prox = 4 * (nv + 1) * (nv + 1);
-    $('barra').style.width = Math.round(Math.max(0, Math.min(1, ((p.xp || 0) - base) / (prox - base))) * 100) + '%';
+    $('barra').style.width = Math.round(Math.max(0, Math.min(1, prog.frac)) * 100) + '%';
+    $('barraLegenda').textContent = T('n.xpProgress', { de: prog.de, para: prog.para, falta: prog.falta, prox: prog.proximo });
     const pers = personalidade(p, nome);
     $('tracos').innerHTML = pers.cedo ? `<div class="nota" style="grid-column:1/-1">${esc(pers.cedo)}</div>`
       : pers.tracos.map(([a, b]) => `<div class="traco"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
@@ -257,9 +289,13 @@
     if (kCal !== ultimoCal) { ultimoCal = kCal; calendario(st); }
     const kCol = langAplicado + JSON.stringify(st.molts || []);
     if (kCol !== ultimaColecao) { ultimaColecao = kCol; colecao(p, nome); }
+    const kVis = langAplicado + (s.palette || '') + JSON.stringify([st.looks || [], st.bugs || {}, st.stings || 0, Object.keys(st.days || {}).length]);
+    if (kVis !== ultimosVisuais) { ultimosVisuais = kVis; visuais(st, s.palette || 'noturna'); }
     const kGuia = langAplicado + JSON.stringify(st.bugs || {});
     if (kGuia !== ultimoGuia) { ultimoGuia = kGuia; guia(st); }
     album(nome);
+    // seletor de visual: só os liberados (e o que estiver em uso)
+    for (const o of $('palette').options) o.hidden = o.disabled = !(Progresso.liberado(o.value, st) || o.value === s.palette);
     for (const k of ['palette', 'size', 'webCorner']) if (document.activeElement !== $(k)) $(k).value = s[k] || $(k).options[0].value;
     $('allMonitors').checked = s.allMonitors !== false;
     $('playCursor').checked = s.playCursor !== false;

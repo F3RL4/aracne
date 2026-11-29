@@ -63,6 +63,13 @@
     .bicho b { display: block; color: var(--texto); font-size: 13px; }
     .bicho canvas { width: 72px; height: 56px; }
     .rar0 { color: #7a7368; } .rar1 { color: #2f7d4f; } .rar2 { color: #2c5fa8; } .rar3 { color: #b07a10; }
+    /* visuais */
+    .visuais { grid-template-columns: repeat(4, 1fr); }
+    .visual.livre { cursor: pointer; }
+    .visual.livre:hover { border-color: var(--acento); }
+    .visual.ativo { border-color: var(--acento); box-shadow: 0 0 0 2px rgba(31,111,99,.18); }
+    .visual .dica { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.3; }
+    .visual canvas { width: 96px; height: 72px; }
     /* álbum */
     .album { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .foto { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 6px; cursor: zoom-in; font-size: 11.5px; color: var(--suave); }
@@ -84,7 +91,7 @@
         <div class="nome"><input id="nome" maxlength="24" data-i18n-title="n.rename" title="Clique para mudar o nome"><span class="nivel" id="nivel"></span></div>
         <div class="sub" id="sub"></div>
         <div class="barra"><div id="barra"></div></div>
-        <div class="barra-legenda" data-i18n="n.untilMolt">até a próxima troca de pele</div>
+        <div class="barra-legenda" id="barraLegenda"></div>
         <div class="agora" id="agora"></div>
       </div>
     </div>
@@ -121,6 +128,9 @@
     <h2 data-i18n="n.colTitle">Coleção de mudas</h2>
     <div id="colecao"></div>
 
+    <h2><span data-i18n="n.looksTitle">Visuais</span> <small id="looksSeen"></small></h2>
+    <div class="guia visuais" id="visuais"></div>
+
     <h2><span data-i18n="n.guideTitle">Guia de insetos</span> <small id="guideSeen"></small></h2>
     <div class="guia" id="guia"></div>
 
@@ -132,6 +142,7 @@
     <div class="rodape" data-i18n="n.footer">Aracne · criado por Edimar Ferla</div>
   </main>
   <script src="../i18n.js"></script>
+  <script src="../progresso.js"></script>
   <script src="util.js"></script>
   <script src="spider.js"></script>
   <script src="insects.js"></script>

@@ -3,7 +3,9 @@
 (function (root) {
   const DICT = {
     pt: {
-      trayLabel: '{name} · nível {level} · {prey} presas',
+      trayLabel: '{name} · nível {level} ({pct}%) · {prey} presas',
+      looksLocked: '🔒 {n} visuais para descobrir (veja no Ninho)',
+      noteLook: '{name} ganhou um visual novo: {look}!', noteLookBody: 'Escolha no Ninho, em Visuais.',
       openNest: 'Abrir o Ninho (perfil e ajustes)',
       hideSpider: 'Esconder aranha', showSpider: 'Mostrar aranha', hideFor: 'Esconder por',
       minutes: '{n} minutos', hours: '{n} hora(s)',
@@ -58,6 +60,10 @@
       // Ninho
       n: {
         rename: 'Clique para mudar o nome', untilMolt: 'até a próxima troca de pele',
+        xpProgress: '{de} / {para} XP · faltam {falta} para o nível {prox} (troca de pele)',
+        looksTitle: 'Visuais', looksSeen: '{n} de {t} liberados', lookInUse: 'em uso', lookPick: 'clique para usar',
+        lookLuck: 'Só por sorte numa troca de pele', lookOrLuck: 'ou por sorte numa troca de pele',
+        lookHints: { laranja: 'Coma 10 joaninhas', limao: 'Coma 3 gafanhotos', dourada: '3 dias de companhia', formiga: 'Coma 15 formigas', dorso: 'Leve 3 ferroadas de abelha', metalica: 'Pegue uma libélula' },
         personality: 'Personalidade', personalityHint: 'pelo jeito que ela se comporta de verdade',
         numbers: 'Em números', settings: 'Ajustes', visual: 'Visual', size: 'Tamanho', web: 'Teia',
         today: 'Chegou hoje', oneDay: '1 dia com você', days: '{n} dias com você', oneMolt: '1 troca de pele', molts: '{n} trocas de pele',
@@ -86,7 +92,9 @@
       },
     },
     en: {
-      trayLabel: '{name} · level {level} · {prey} prey',
+      trayLabel: '{name} · level {level} ({pct}%) · {prey} prey',
+      looksLocked: '🔒 {n} looks to discover (see the Nest)',
+      noteLook: '{name} unlocked a new look: {look}!', noteLookBody: 'Pick it in the Nest, under Looks.',
       openNest: 'Open the Nest (profile and settings)',
       hideSpider: 'Hide spider', showSpider: 'Show spider', hideFor: 'Hide for',
       minutes: '{n} minutes', hours: '{n} hour(s)',
@@ -139,6 +147,10 @@
       bugNames: { mosca: 'Fly', mosquito: 'Mosquito', mariposa: 'Moth', joaninha: 'Ladybug', vagalume: 'Firefly', varejeira: 'Blowfly', formiga: 'Ant', abelha: 'Bee', besouro: 'Beetle', gafanhoto: 'Grasshopper', borboleta: 'Butterfly', libelula: 'Dragonfly' },
       n: {
         rename: 'Click to change the name', untilMolt: 'until the next molt',
+        xpProgress: '{de} / {para} XP · {falta} to level {prox} (molt)',
+        looksTitle: 'Looks', looksSeen: '{n} of {t} unlocked', lookInUse: 'in use', lookPick: 'click to use',
+        lookLuck: 'Only by luck at a molt', lookOrLuck: 'or by luck at a molt',
+        lookHints: { laranja: 'Eat 10 ladybugs', limao: 'Eat 3 grasshoppers', dourada: '3 days together', formiga: 'Eat 15 ants', dorso: 'Get stung by bees 3 times', metalica: 'Catch a dragonfly' },
         personality: 'Personality', personalityHint: 'based on how she actually behaves',
         numbers: 'By the numbers', settings: 'Settings', visual: 'Look', size: 'Size', web: 'Web',
         today: 'Arrived today', oneDay: '1 day with you', days: '{n} days with you', oneMolt: '1 molt', molts: '{n} molts',

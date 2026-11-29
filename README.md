@@ -43,7 +43,7 @@ step and the abdomen sways with momentum. She moves like a real spider:
 - 🕸️ **Elastic web**: threads give under her weight and under struggling bugs.
 - 🙈 **Polite**: hides during fullscreen apps and presentations; optionally hides from screenshots.
 - 🖥️ **Multiple monitors**: she roams across all your screens (or stays on the main one, if you prefer).
-- 🎨 **12 looks**: black long-legs (default), black spotted, striped, zebra, orange regal, peacock spider (she dances when the pointer rests nearby), ant-mimic (walks with her front legs raised like antennae), gray wall, lime-green, golden furry, metallic and red-backed jumpers, in 4 sizes.
+- 🎨 **12 looks**: black long-legs (default), black spotted, striped, zebra, orange regal, peacock spider (she dances when the pointer rests nearby), ant-mimic (walks with her front legs raised like antennae), gray wall, lime-green, golden furry, metallic and red-backed jumpers, in 4 sizes. Common looks come unlocked; the others are earned through goals (eat 10 ladybugs, get stung 3 times, catch a dragonfly…) or by luck at a molt, and the peacock only by luck.
 - 🌍 **English and Portuguese**, following your Windows language.
 
 Everything is **drawn in code**, no images.
