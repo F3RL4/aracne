@@ -14,6 +14,9 @@ and when you step away from your PC, she comes for your mouse pointer.*
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
 ![Electron](https://img.shields.io/badge/built%20with-Electron-47848F?logo=electron&logoColor=white)
 ![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)
+[![CodeQL](https://github.com/F3RL4/aracne/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/F3RL4/aracne/security/code-scanning)
+[![Dependabot](https://img.shields.io/badge/Dependabot-active-025E8C?logo=dependabot&logoColor=white)](https://github.com/F3RL4/aracne/security/dependabot)
+[![Security policy](https://img.shields.io/badge/security-policy-2ea44f?logo=github)](SECURITY.md)
 
 **[🌐 Website](https://f3rl4.github.io/aracne/)** · **[⬇ Download](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Full guide](https://f3rl4.github.io/aracne/guia.html)**
 

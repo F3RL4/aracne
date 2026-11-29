@@ -45,7 +45,7 @@
       faq: [
         ['Ela atrapalha jogos, filmes ou apresentações?', 'Não. Quando algum app fica em tela cheia (jogo, filme, apresentação), ela se esconde sozinha e volta quando você sai.'],
         ['Ela aparece em prints e gravações de tela?', 'Só se você quiser: nos Ajustes dá para escondê-la de prints e gravações.'],
-        ['É seguro? Por que o Windows mostra um aviso?', 'O código é aberto e está no GitHub. O aviso aparece porque o app ainda não tem assinatura digital paga; é só clicar em “Mais informações” e depois em “Executar assim mesmo”.'],
+        ['É seguro? Por que o Windows mostra um aviso?', 'Sim. O código é aberto e está no GitHub, onde é verificado automaticamente a cada mudança (análise de código CodeQL e alertas de segurança do Dependabot). O aviso do Windows aparece só porque o app ainda não tem assinatura digital paga: é só clicar em “Mais informações” e depois em “Executar assim mesmo”.'],
         ['Funciona com mais de um monitor?', 'Sim. Ela pode andar por todos os monitores ou só pelos que você escolher.'],
         ['Ela pode impedir a tela de bloquear?', 'Pode: ligue “Manter o PC acordado” nos Ajustes e ela não deixa a tela apagar nem bloquear enquanto você está longe.'],
         ['Como desinstalar?', 'Em Configurações do Windows → Aplicativos → Aracne. Na versão portátil, é só apagar o arquivo.'],
@@ -117,7 +117,7 @@
       faq: [
         ['Will she get in the way of games, movies or presentations?', 'No. When an app goes fullscreen (a game, a movie, a presentation), she hides by herself and comes back when you leave it.'],
         ['Does she show up in screenshots and screen recordings?', 'Only if you want her to: in Settings you can hide her from screenshots and recordings.'],
-        ['Is it safe? Why does Windows show a warning?', 'The code is open on GitHub. The warning appears because the app does not have a paid code-signing certificate yet; click “More info” and then “Run anyway”.'],
+        ['Is it safe? Why does Windows show a warning?', 'Yes. The code is open on GitHub, where it is checked automatically on every change (CodeQL code scanning and Dependabot security alerts). The Windows warning only appears because the app does not have a paid code-signing certificate yet: click “More info” and then “Run anyway”.'],
         ['Does it work with more than one monitor?', 'Yes. She can walk across all of your monitors or only the ones you choose.'],
         ['Can she keep the screen from locking?', 'Yes: turn on “Keep the PC awake” in Settings and she keeps the screen from turning off or locking while you are away.'],
         ['How do I uninstall it?', 'In Windows Settings → Apps → Aracne. For the portable version, just delete the file.'],

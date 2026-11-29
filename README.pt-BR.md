@@ -14,6 +14,9 @@ e, quando você larga o PC, vem buscar o seu ponteiro.*
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
 ![Electron](https://img.shields.io/badge/feito%20com-Electron-47848F?logo=electron&logoColor=white)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-PolyForm%20Noncommercial-blue)
+[![CodeQL](https://github.com/F3RL4/aracne/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/F3RL4/aracne/security/code-scanning)
+[![Dependabot](https://img.shields.io/badge/Dependabot-ativo-025E8C?logo=dependabot&logoColor=white)](https://github.com/F3RL4/aracne/security/dependabot)
+[![Security policy](https://img.shields.io/badge/seguran%C3%A7a-pol%C3%ADtica-2ea44f?logo=github)](SECURITY.md)
 
 **[🌐 Site](https://f3rl4.github.io/aracne/pt/)** · **[⬇ Baixar](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Guia completo](https://f3rl4.github.io/aracne/pt/guia.html)**
 
