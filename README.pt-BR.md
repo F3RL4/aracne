@@ -95,11 +95,8 @@ Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
 
 ## 🗺️ Próximos passos
 
-- [ ] Janela de configurações (nome, cor livre, comportamento)
-- [ ] Várias aranhas ao mesmo tempo
-- [ ] Teia em tela cheia (opcional)
-
-Ideias? Abra uma [issue](https://github.com/F3RL4/aracne/issues).
+Vêm aí: várias aranhas ao mesmo tempo, crescimento mais claro, teia em tela cheia opcional, versão na Microsoft Store e mais.
+Veja o [ROADMAP](ROADMAP.md#português) completo. Ideias? Abra uma [issue](https://github.com/F3RL4/aracne/issues).
 
 ## 💛 Apoie
 

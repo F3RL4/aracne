@@ -100,10 +100,8 @@ Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 
 ## 🗺️ Roadmap
 
-- [ ] Full-screen web (optional)
-- [ ] Several spiders at once
-
-Ideas? Open an [issue](https://github.com/F3RL4/aracne/issues).
+Coming next: several spiders at once, clearer growth, an optional full-screen web, a Microsoft Store release and more.
+See the full [ROADMAP](ROADMAP.md). Ideas? Open an [issue](https://github.com/F3RL4/aracne/issues).
 
 ## 💛 Support
 
