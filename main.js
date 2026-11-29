@@ -777,7 +777,7 @@ function openNest() {
 // o que o Ninho pode mudar (e com que valores)
 const NEST_KEYS = {
   name: (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 24,
-  palette: (v) => ['noturna', 'preta', 'listrada', 'zebra'].includes(v),
+  palette: (v) => ['noturna', 'preta', 'listrada', 'zebra', 'laranja', 'pavao', 'formiga', 'parede', 'limao', 'dourada', 'metalica', 'dorso'].includes(v),
   size: (v) => ['pequena', 'media', 'grande', 'gigante'].includes(v),
   webCorner: (v) => ['random', 'auto', 'tl', 'tr', 'bl', 'br', 'off'].includes(v),
   allMonitors: (v) => typeof v === 'boolean',

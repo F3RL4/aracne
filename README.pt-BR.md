@@ -37,11 +37,11 @@ o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como
   Erguida, ela encolhe as pernas, e cai esperneando quando você solta.
 - 👀 **Percebe o que acontece na tela**: se assusta com mudanças bruscas, olha para o que se mexe e se acostuma com o que se repete.
 - 🪺 **Ninho**: o perfil dela, com nível, idade, trocas de pele, a personalidade que ela foi mostrando (comilona, arteira, esquiva, medrosa…), os números da convivência e os ajustes. Dá até para trocar o nome.
-- 🐞 **Insetos com raridade**: mosquito, mosca, joaninha, mariposa e o raro **vaga-lume** que brilha, com garantia e bônus por companhia.
+- 🐞 **12 insetos com raridade**: mosquito, mosca, varejeira, formigas que entram andando pela borda da tela, joaninha, abelha (se errar o bote, leva ferroada!), besouro de casca dura, gafanhoto que pula, mariposa, borboleta e os raríssimos **vaga-lume** que brilha e **libélula** que para no ar e dispara, com garantia e bônus por companhia.
 - 🕸️ **Teia elástica**: os fios cedem com o peso dela e dos insetos presos.
 - 🙈 **Educada**: some durante apps em tela cheia e apresentações; opcionalmente, some dos prints.
 - 🖥️ **Vários monitores**: ela passeia por todas as telas (dá para limitar ao monitor principal).
-- 🎨 **Visuais diferentes**: pernalta preta (padrão), papa-moscas preta de pintas, listrada e zebra, em 4 tamanhos.
+- 🎨 **12 visuais**: pernalta preta (padrão), papa-moscas preta de pintas, listrada, zebra, real laranja, aranha-pavão (dança quando o ponteiro fica parado perto), formiga (anda com as pernas da frente erguidas como antenas), cinza de parede, verde-limão, dourada peluda, metálica e de costas vermelhas, em 4 tamanhos.
 
 Tudo é **desenhado por código**, sem nenhuma imagem.
 

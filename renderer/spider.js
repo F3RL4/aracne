@@ -16,6 +16,8 @@
 
   // Proporções por tipo de corpo. "pernalta": aranha preta de pernas longas e finas.
   function pairsFor(pal) {
+    if (pal.morph === 'longas') return PAIRS.map((d) => ({ ...d, restR: d.restR * 1.25, femur: d.femur * 1.35, tibia: d.tibia * 1.4, w: d.w * 0.72, hair: d.hair * 0.4 }));
+    if (pal.morph === 'formiga') return PAIRS.map((d, i) => ({ ...d, restR: d.restR * 1.12, femur: d.femur * 1.15, tibia: d.tibia * 1.2, w: d.w * 0.68, hair: d.hair * 0.25, restA: i === 0 ? 0.3 : d.restA }));
     if (pal.morph !== 'pernalta') return PAIRS;
     const restA = [0.32, 0.95, 2.05, 2.75];
     return PAIRS.map((d, i) => ({
@@ -64,6 +66,129 @@
       eyeRing: '#f0ede5', pattern: 'zebra',
     },
   };
+
+  // ---- variedades novas (inspiradas em papa-moscas reais; nomes do app) ----
+  Object.assign(PALETTES, {
+    laranja: {
+      nome: 'Real laranja', body: '#b8521c', bodyHi: '#f0a060', edge: '#3a1606', hair: ['#b4521e', '#d97a3c', '#8a3c16'],
+      mark: '#fbf3e4', mark2: '#1a1210', leg: '#4a2412', legHi: '#b0683a', band: '#e8c9a8', legHair: 'rgba(90,45,20,0.8)',
+      palp: '#f0dcc4', chel: ['#0a2e2a', '#2fbf96', '#3a6fd8', '#6a3aa8'], eyeRing: '#f3d9b0', pattern: 'preta',
+    },
+    pavao: {
+      nome: 'Pavão', body: '#1a1512', bodyHi: '#4a3a30', hair: ['#2a2220', '#3a302a', '#151110'],
+      mark: '#ff6a2a', mark2: '#2fb8e8', leg: '#2a2220', legHi: '#6a5a50', band: '#f2f0ea', legHair: 'rgba(60,50,45,0.8)',
+      palp: '#f2efe8', chel: ['#151110', '#2a2220', '#3a302a', '#1a1512'], eyeRing: '#ff8a4a', pattern: 'pavao', scale: 0.85, dance: true,
+    },
+    formiga: {
+      nome: 'Formiga', morph: 'formiga', body: '#4a1e12', bodyHi: '#b0583a', edge: '#1a0804', hair: ['#5a2616', '#7a3a22', '#3a160c'],
+      mark: '#c8664a', mark2: '#1a0c08', leg: '#5a2a18', legHi: '#b06a48', band: '#7a3a22', legHair: 'rgba(90,40,25,0.5)',
+      palp: '#6a3020', chel: ['#2a120a', '#5a2616', '#4a1e12', '#3a160c'], eyeRing: '#3a160c', pattern: 'formiga',
+      cephSY: 0.66, abdSY: 0.58, abdLen: 1.1, furK: 0.25, scale: 0.9,
+    },
+    parede: {
+      nome: 'Cinza de parede', body: '#4a4642', bodyHi: '#9a948c', edge: '#151413', hair: ['#6e6963', '#a29c94', '#3c3935'],
+      mark: '#ecebe6', mark2: '#2b2825', leg: '#4e4a45', legHi: '#9a948b', band: '#d9d6cf', legHair: 'rgba(60,56,52,0.8)',
+      palp: '#e6e3dc', chel: ['#2a2826', '#4a4642', '#56524c', '#33302d'], eyeRing: '#e9e6df', pattern: 'listrada',
+    },
+    limao: {
+      nome: 'Verde-limão', morph: 'longas', body: '#9ccc7c', bodyHi: '#eafbd4', edge: '#4c7a36', hair: ['#bfe3a0', '#d8f0be', '#94c474'],
+      mark: '#f39a3c', mark2: '#ffffff', leg: '#b8dc9a', legHi: '#f2fde6', band: '#d6efc0', legHair: 'rgba(150,190,120,0.45)',
+      palp: '#dff3cc', chel: ['#8fc070', '#b8dc9a', '#cfe9b8', '#9ccf7c'], eyeRing: '#e8602a', pattern: 'limao', abdLen: 1.25, furK: 0.35,
+    },
+    dourada: {
+      nome: 'Dourada peluda', body: '#6b5a3e', bodyHi: '#d6b676', edge: '#241b10', hair: ['#a88a55', '#e0c48a', '#5c4a30'],
+      mark: '#f6ead0', mark2: '#3a2c1a', leg: '#5a4a33', legHi: '#c4a874', band: '#e8d6ac', legHair: 'rgba(120,96,60,0.9)',
+      palp: '#f2e6c8', chel: ['#2a2015', '#5a4630', '#7a6040', '#3a2c1c'], eyeRing: '#ecd8a8', pattern: 'dourada', scale: 1.15, furK: 1.5,
+    },
+    metalica: {
+      nome: 'Metálica', body: '#101418', bodyHi: '#3a4450', hair: ['#1a2028', '#2a323c', '#101418'],
+      mark: '#36d1c4', mark2: '#f08a2a', leg: '#24262a', legHi: '#6a6e74', band: '#e8b84a', legHair: 'rgba(40,44,50,0.8)',
+      palp: '#e8b84a', chel: ['#0a2e2a', '#2fbf96', '#3a6fd8', '#6a3aa8'], eyeRing: '#36d1c4', pattern: 'faixas', scale: 0.9,
+    },
+    dorso: {
+      nome: 'Costas vermelhas', body: '#141110', bodyHi: '#3a3430', hair: ['#1c1816', '#2e2824', '#121010'],
+      mark: '#e0381f', mark2: '#141110', leg: '#141110', legHi: '#4a423c', band: '#2e2824', legHair: 'rgba(50,44,40,0.85)',
+      palp: '#2a2522', chel: ['#0a2e2a', '#2fbf96', '#3a6fd8', '#6a3aa8'], eyeRing: '#3a3430', pattern: 'dorso', scale: 1.05,
+    },
+  });
+
+  const VIVID = new Set(['pavao', 'faixas', 'dorso', 'limao', 'formiga']);
+  // marcas vivas (escamas coloridas): desenhadas por cima da pelagem
+  function cephVivid(g, pal) {
+    const p = pal.pattern;
+    if (p === 'pavao') {
+      g.fillStyle = pal.mark; g.globalAlpha = 0.55;
+      g.beginPath(); g.ellipse(-0.35, 0, 0.6, 0.42, 0, 0, TAU); g.fill();
+      g.fillStyle = '#f4f2ec'; g.globalAlpha = 0.85;
+      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(-0.15, sd * 0.86, 0.95, 0.15, 0, 0, TAU); g.fill(); }
+    } else if (p === 'faixas') {
+      const lg = g.createLinearGradient(0, -1.1, 0, 1.1);
+      lg.addColorStop(0, pal.mark2); lg.addColorStop(0.25, pal.mark); lg.addColorStop(0.5, '#3a6fd8');
+      lg.addColorStop(0.75, pal.mark); lg.addColorStop(1, pal.mark2);
+      g.fillStyle = lg; g.globalAlpha = 0.6; g.fillRect(-1.2, -1.2, 1.9, 2.4);
+    } else if (p === 'limao') {
+      g.fillStyle = pal.mark; g.globalAlpha = 0.75;
+      g.beginPath(); g.ellipse(0.55, 0, 0.3, 0.42, 0, 0, TAU); g.fill();
+      g.fillStyle = '#fff'; g.globalAlpha = 0.3;
+      g.beginPath(); g.ellipse(-0.3, -0.2, 0.6, 0.35, 0, 0, TAU); g.fill();
+    } else if (p === 'formiga') {
+      const rg = g.createRadialGradient(-0.1, -0.45, 0, -0.1, -0.45, 0.8);
+      rg.addColorStop(0, 'rgba(255,220,200,0.45)'); rg.addColorStop(1, 'rgba(255,220,200,0)');
+      g.fillStyle = rg; g.globalAlpha = 1; g.fillRect(-1.2, -1.2, 2.6, 2.4);
+    } else if (p === 'dorso') {
+      g.fillStyle = '#e8e2d8'; g.globalAlpha = 0.5;
+      g.beginPath(); g.ellipse(0.75, 0, 0.12, 0.6, 0, 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  function abdVivid(g, pal, rnd, inAbd) {
+    const p = pal.pattern;
+    if (p === 'pavao') {
+      const rg = g.createRadialGradient(-1.2, 0, 0.1, -1.4, 0, 1.7);
+      rg.addColorStop(0, '#ffb04a'); rg.addColorStop(0.6, pal.mark); rg.addColorStop(1, '#a8281a');
+      g.fillStyle = rg; g.globalAlpha = 0.92; g.fillRect(-3.2, -1.4, 3.3, 2.8);
+      g.globalAlpha = 1; g.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        g.strokeStyle = i % 2 ? '#f4f2ec' : pal.mark2; g.lineWidth = 0.2;
+        g.beginPath(); g.ellipse(-0.35, 0, 0.9 + i * 0.62, 0.55 + i * 0.32, 0, Math.PI * 0.62, Math.PI * 1.38); g.stroke();
+      }
+      g.fillStyle = '#c2201a';
+      g.beginPath(); g.moveTo(-0.5, 0); g.lineTo(-1.5, -0.45); g.lineTo(-1.2, 0); g.lineTo(-1.5, 0.45); g.closePath(); g.fill();
+      furStrokes(g, rnd, 260, inAbd, () => Math.PI, [pal.mark, '#ffb04a', pal.mark2], 0.1, 0.03, 0.35);
+    } else if (p === 'faixas') {
+      for (let i = 0; i < 6; i++) {
+        const x = -0.35 - i * 0.46;
+        const c = i % 2 ? pal.mark2 : pal.mark;
+        const lg = g.createLinearGradient(0, -1.2, 0, 1.2);
+        lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(0.35, c); lg.addColorStop(0.65, c); lg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = lg; g.globalAlpha = 0.85; g.fillRect(x - 0.24, -1.3, 0.24, 2.6);
+      }
+      g.globalAlpha = 1;
+    } else if (p === 'dorso') {
+      const rg = g.createRadialGradient(-1.3, -0.3, 0.1, -1.5, 0, 1.4);
+      rg.addColorStop(0, '#ff6a48'); rg.addColorStop(0.7, pal.mark); rg.addColorStop(1, '#8a1a0c');
+      g.fillStyle = rg; g.globalAlpha = 0.95;
+      g.beginPath(); g.ellipse(-1.5, 0, 1.3, 0.92, 0, 0, TAU); g.fill();
+      g.strokeStyle = '#141110'; g.lineWidth = 0.16; g.globalAlpha = 0.9;
+      g.beginPath(); g.moveTo(-0.5, 0); g.lineTo(-2.55, 0); g.stroke();
+      furStrokes(g, rnd, 240, inAbd, () => Math.PI, [pal.mark, '#ff6a48'], 0.12, 0.03, 0.3);
+    } else if (p === 'limao') {
+      const rg = g.createRadialGradient(-1.2, -0.4, 0, -1.4, 0, 1.5);
+      rg.addColorStop(0, 'rgba(255,255,255,0.45)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = rg; g.fillRect(-3.2, -1.4, 3.3, 2.8);
+      g.fillStyle = '#f6fff0'; g.globalAlpha = 0.6;
+      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(-1.5, sd * 0.55, 1.0, 0.07, 0, 0, TAU); g.fill(); }
+    } else if (p === 'formiga') {
+      g.fillStyle = 'rgba(0,0,0,0.55)';
+      g.beginPath(); g.ellipse(-0.75, 0, 0.12, 1.2, 0, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,200,170,0.25)'; g.lineWidth = 0.05;
+      for (const x of [-1.6, -2.1, -2.55]) { g.beginPath(); g.ellipse(x, 0, 0.12, 1.0, 0, -1.3, 1.3); g.stroke(); }
+      const rg = g.createRadialGradient(-1.6, -0.45, 0, -1.6, -0.45, 0.9);
+      rg.addColorStop(0, 'rgba(255,220,200,0.5)'); rg.addColorStop(1, 'rgba(255,220,200,0)');
+      g.fillStyle = rg; g.fillRect(-3.2, -1.4, 3.3, 2.8);
+    }
+    g.globalAlpha = 1;
+  }
 
   const SIZE_MUL = { pequena: 0.75, media: 1.0, grande: 1.4, gigante: 2.0 };
 
@@ -140,13 +265,14 @@
     g.translate(c.width * 0.45, c.height / 2);
     g.scale(k, k);
     const rnd = U.rng(seed);
+    if (pal.cephSY) g.scale(1, pal.cephSY);
 
     // Base com volume (luz de cima/esquerda).
     cephPath(g);
     const grd = g.createRadialGradient(-0.2, -0.45, 0.1, 0, 0, 1.4);
     grd.addColorStop(0, pal.bodyHi);
     grd.addColorStop(0.55, pal.body);
-    grd.addColorStop(1, '#050404');
+    grd.addColorStop(1, pal.edge || '#050404');
     g.fillStyle = grd;
     g.fill();
 
@@ -186,7 +312,7 @@
       g.globalAlpha = 0.3;
       g.lineWidth = 0.14;
       g.beginPath(); g.moveTo(0.85, 0); g.lineTo(-1.05, 0); g.stroke();
-    } else {
+    } else if (!VIVID.has(pal.pattern)) {
       g.globalAlpha = 0.35;
       for (const s of [-1, 1]) {
         g.beginPath();
@@ -213,7 +339,8 @@
       return null;
     };
     const furDir = (x, y) => Math.atan2(y, x - 1.6);
-    furStrokes(g, rnd, 900, inCeph, furDir, pal.hair, 0.16, 0.035, 0.75);
+    furStrokes(g, rnd, 900 * (pal.furK || 1), inCeph, furDir, pal.hair, 0.16, 0.035, 0.75);
+    cephVivid(g, pal);
     furStrokes(g, rnd, 160, inCeph, furDir, [pal.mark], 0.13, 0.025, pal.pattern === 'preta' ? 0.25 : 0.4);
 
     // Fóvea.
@@ -300,6 +427,7 @@
     g.scale(k, k);
     // pernalta: abdômen mais comprido e estreito
     if (pal.morph === 'pernalta') g.scale(al, 0.82);
+    else if (pal.abdSY || al !== 1) g.scale(al, pal.abdSY || 1);
     const rnd = U.rng(seed + 77);
     const cx = -1.55, rx = 1.5, ry = 1.18;
 
@@ -316,7 +444,7 @@
     const grd = g.createRadialGradient(cx + 0.3, -0.45, 0.1, cx, 0, 1.7);
     grd.addColorStop(0, pal.bodyHi);
     grd.addColorStop(0.5, pal.body);
-    grd.addColorStop(1, '#040303');
+    grd.addColorStop(1, pal.edge || '#040303');
     g.fillStyle = grd;
     g.fill();
 
@@ -381,7 +509,7 @@
         g.beginPath(); g.ellipse(-1.4, s * 0.98, 1.1, 0.14, 0, 0, TAU); g.fill();
       }
       g.globalAlpha = 1;
-    } else {
+    } else if (!VIVID.has(pal.pattern)) {
       g.strokeStyle = pal.mark;
       g.lineWidth = 0.22;
       g.globalAlpha = 0.9;
@@ -404,8 +532,9 @@
       return null;
     };
     const furDir = (x, y) => Math.atan2(y * 0.6, -1);
-    furStrokes(g, rnd, 1100, inAbd, furDir, pal.hair, 0.17, 0.035, 0.7);
+    furStrokes(g, rnd, 1100 * (pal.furK || 1), inAbd, furDir, pal.hair, 0.17, 0.035, 0.7);
     furStrokes(g, rnd, 180, inAbd, furDir, [pal.mark], 0.12, 0.025, 0.25);
+    abdVivid(g, pal, rnd, inAbd);
     g.restore();
 
     // Borda felpuda e fiandeiras.
@@ -504,6 +633,7 @@
       // molas: altura do corpo, abdômen (ângulo e altura)
       this.zs = 0; this.zv = 0; this._pz = 0;
       this.abdW = 0; this.abdZ = 0; this.abdZv = 0;
+      this.danceK = 0;
       // giro em sacadas
       this.sacLeft = null; this.sacHold = 0;
       this.burstMul = 1;
@@ -1173,15 +1303,23 @@
       const av = angDiff(h0, this.heading) / Math.max(dt, 1e-3);
       this.angVel = lerp(this.angVel, av, Math.min(1, dt * 20));
 
+      // aranha-pavão: com o cursor parado por perto ela "dança" (ergue o leque e o 3º par de pernas)
+      let querDanca = 0;
+      if (PALETTES[this.paletteKey].dance && this.state === 'idle' && grounded) {
+        const cc = world.cursor;
+        if (cc.present && world.t - cc.lastMove > 0.8 && U.dist(this.x, this.y, cc.x, cc.y) < this.notice() * 0.9) querDanca = 1;
+      }
+      this.danceK = lerp(this.danceK || 0, querDanca, Math.min(1, dt * (querDanca ? 2.5 : 5)));
+
       // abdômen: mola angular presa ao pedicelo (atrasa nas sacadas, passa um pouco e volta)
       // + leve rebolado no ritmo dos passos
-      const wag = walking ? Math.sin(TAU * this.gaitPhase) * 0.06 : 0;
+      const wag = (walking ? Math.sin(TAU * this.gaitPhase) * 0.06 : 0) + this.danceK * Math.sin(this.t * 7) * 0.28;
       const aTarget = this.heading + wag;
       const h4 = dt / 4;
       for (let i = 0; i < 4; i++) {
         this.abdW += (angDiff(this.abdAngle, aTarget) * 380 - this.abdW * 15) * h4;
         this.abdAngle += this.abdW * h4;
-        this.abdZv += ((this.z - this.abdZ) * 480 - this.abdZv * 12) * h4;
+        this.abdZv += ((this.z + this.danceK * 1.3 * this.u - this.abdZ) * 480 - this.abdZv * 12) * h4;
         this.abdZ += this.abdZv * h4;
       }
       const lag = angDiff(this.heading, this.abdAngle);
@@ -1501,13 +1639,20 @@
         this.catchInsect(prey);
         return;
       }
+      if (prey && prey !== 'cursor' && prey.T && prey.T.sting && prey.alive && !prey.taken && U.dist(mx, my, prey.x, prey.y) < 7 * u && chance(0.6)) {
+        this.fear = Math.min(1, this.fear + 0.4);
+        this.stats.stings = (this.stats.stings || 0) + 1;
+        this.setState('stunned', { dur: rand(1.6, 2.6) });
+        if (prey.takeoff) prey.takeoff();
+        return;
+      }
       this.setState('idle', { dur: rand(0.3, 0.9) });
     }
 
     catchInsect(prey) {
       prey.taken = true;
       prey.state = 'caught';
-      this.setState('eat', { prey, dur: rand(4, 7) });
+      this.setState('eat', { prey, dur: rand(4, 7) * (prey.T && prey.T.hard ? 1.7 : 1) });
     }
 
     // ----- pernas -----
@@ -1619,6 +1764,10 @@
           // antes do salto: pernas da frente se erguem e recolhem um pouco
           const kk = clamp(this.st / (this.sd.dur || 0.3), 0, 1);
           pose = [lx * 0.9 + 0.3, ly * 0.78, (0.3 + 0.4 * kk) * u];
+        } else if (this.danceK > 0.25 && L.pair === 2) {
+          pose = [lx * 0.55, ly * 1.1, (1.2 + 0.5 * Math.sin(this.t * 8 + (L.side > 0 ? 0 : Math.PI))) * u * this.danceK];
+        } else if (L.pair === 0 && PALETTES[this.paletteKey].morph === 'formiga' && st !== 'carried') {
+          pose = [lx * 0.8, ly * 0.6, (1.0 + 0.25 * Math.sin(this.t * 5 + L.side)) * u];
         }
         if (pose) {
           const [mx, my] = this.local(pose[0], pose[1]);

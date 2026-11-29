@@ -26,7 +26,7 @@ A web woven in the middle of the screen, hanging from two support threads, as an
 
 - 🏪 **Microsoft Store** release (signed by Microsoft, no "Windows protected your PC" warning, publisher name shown).
 - 🔏 Code signing for the GitHub downloads (paid certificate or a signing service).
-- 🎨 More looks, and a free color picker for her body.
+- 🎨 A free color picker for her body (12 looks are already in).
 - 🌍 More languages (the text lives in `i18n.js`).
 - 🍎 macOS and Linux builds.
 
@@ -51,6 +51,6 @@ Ideias para as próximas versões, mais ou menos em ordem de prioridade.
 **Depois**
 - 🏪 Publicar na **Microsoft Store** (sem o aviso "O Windows protegeu o computador").
 - 🔏 Assinatura digital dos downloads do GitHub.
-- 🎨 Mais visuais e cor livre para o corpo dela.
+- 🎨 Cor livre para o corpo dela (os 12 visuais já entraram).
 - 🌍 Mais idiomas (os textos ficam em `i18n.js`).
 - 🍎 Versões para macOS e Linux.

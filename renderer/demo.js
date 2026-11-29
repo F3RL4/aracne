@@ -28,6 +28,7 @@
     .demo-painel .linha { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
     .demo-painel button, .demo-painel a { font: inherit; font-size: 12px; padding: 5px 9px; border-radius: 8px; border: 1px solid #e0d9cc; background: #fff; cursor: pointer; color: inherit; text-decoration: none; }
     .demo-painel button:hover, .demo-painel a:hover { border-color: #1f6f63; color: #1f6f63; }
+    .demo-painel select { font: inherit; font-size: 12px; padding: 4px 6px; border-radius: 8px; border: 1px solid #e0d9cc; background: #fff; max-width: 210px; }
     .demo-painel .fechar { position: absolute; right: 10px; top: 8px; border: 0; background: none; color: #999; }
     .demo-janela { position: fixed; width: 260px; height: 170px; background: #fff; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.25); font: 13px 'Segoe UI', sans-serif; overflow: hidden; z-index: 4; animation: surgir .18s ease-out; }
     .demo-janela b { display: block; background: #f1f3f6; padding: 8px 12px; border-bottom: 1px solid #e3e6ea; }
@@ -39,11 +40,12 @@
   icones.innerHTML = L.icones.map((n) => `<div>${n}</div>`).join('');
   document.body.appendChild(icones);
 
+  const nomesVisual = (window.I18N && I18N.make(pt ? 'pt' : 'en')('palettes')) || {};
   const painel = document.createElement('div');
   painel.className = 'demo-painel';
   painel.innerHTML = `<button class="fechar" title="${L.esconder}">✕</button><h1>${L.titulo}</h1><p>${L.desc}</p>
     <div class="linha">${L.tamanho}: <button data-s="pequena">P</button><button data-s="media">M</button><button data-s="grande">G</button></div>
-    <div class="linha">${L.visual}: <button data-p="noturna">🕷</button><button data-p="preta">●</button><button data-p="listrada">≡</button><button data-p="zebra">▦</button></div>
+    <div class="linha">${L.visual}: <select data-pal>${Object.keys(Spider.PALETTES).map((k) => `<option value="${k}">${nomesVisual[k] || k}</option>`).join('')}</select></div>
     <div class="linha"><button data-a="tecer">${L.tecer}</button><button data-a="limpar">${L.limpar}</button></div>
     <div class="linha"><button data-a="muda">${L.muda}</button><button data-a="inseto">${L.inseto}</button></div>
     <div class="linha"><button data-a="perto">${L.perto}</button><button data-a="longe">${L.longe}</button></div>
@@ -53,7 +55,7 @@
   painel.addEventListener('mousedown', (e) => e.stopPropagation());
 
   for (const b of painel.querySelectorAll('[data-s]')) b.onclick = () => D.set({ size: b.dataset.s });
-  for (const b of painel.querySelectorAll('[data-p]')) b.onclick = () => D.set({ palette: b.dataset.p });
+  painel.querySelector('[data-pal]').onchange = (e) => D.set({ palette: e.target.value });
   for (const b of painel.querySelectorAll('[data-a]')) {
     b.onclick = () => {
       const a = b.dataset.a;

@@ -39,11 +39,11 @@ step and the abdomen sways with momentum. She moves like a real spider:
 - 🪺 **The Nest**: her profile, with level, age, the personality she has shown (glutton, cursor hunter, night owl…),
   a **time-together calendar**, a **molt collection** (medals tinted with the bug she ate most), a **bug guide**,
   a **photo album** and all the settings. You can even rename her.
-- 🐞 **Bugs with rarity**: mosquito, fly, ladybug, moth and the rare glowing **firefly**, with a pity system and a bonus for keeping her company.
+- 🐞 **12 bugs with rarity**: mosquito, fly, blowfly, ants that walk in from the screen edge, ladybug, bee (miss the pounce and it stings!), hard-shelled beetle, hopping grasshopper, moth, butterfly, and the very rare glowing **firefly** and hover-and-dart **dragonfly**, with a pity system and a bonus for keeping her company.
 - 🕸️ **Elastic web**: threads give under her weight and under struggling bugs.
 - 🙈 **Polite**: hides during fullscreen apps and presentations; optionally hides from screenshots.
 - 🖥️ **Multiple monitors**: she roams across all your screens (or stays on the main one, if you prefer).
-- 🎨 **Different looks**: black long-legs (default), black spotted jumper, striped and zebra jumping spiders, in 4 sizes.
+- 🎨 **12 looks**: black long-legs (default), black spotted, striped, zebra, orange regal, peacock spider (she dances when the pointer rests nearby), ant-mimic (walks with her front legs raised like antennae), gray wall, lime-green, golden furry, metallic and red-backed jumpers, in 4 sizes.
 - 🌍 **English and Portuguese**, following your Windows language.
 
 Everything is **drawn in code**, no images.
