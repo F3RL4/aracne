@@ -87,7 +87,7 @@
         grp: { aparencia: 'Aparência', comportamento: 'Comportamento', telas: 'Telas e privacidade', utilidades: 'Utilidades', sistema: 'Sistema' },
         speciesHint: 'A espécie se escolhe na aba Aranhas.',
         playAfterLabel: 'Começar a brincar',
-        keepAwakeHint: 'Ela mantém a tela ligada e, se o PC ficar parado, aperta uma tecla invisível (F15) de vez em quando para o Windows não bloquear. Quando ela pega o ponteiro, isso também conta como atividade. Vem desligado.',
+        keepAwakeHint: 'Ela mantém a tela ligada e, se o PC ficar parado, aperta uma tecla invisível (F15) de vez em quando para o Windows não bloquear. Quando ela pega o ponteiro, isso também conta como atividade.',
         temperTitle: 'Temperamento',
         temper: {
           noturna: ['Calma', 'Anda devagar, espera a hora certa e adora tecer.'],
@@ -218,7 +218,7 @@
         grp: { aparencia: 'Appearance', comportamento: 'Behavior', telas: 'Screens and privacy', utilidades: 'Utilities', sistema: 'System' },
         speciesHint: 'Pick the species in the Spiders tab.',
         playAfterLabel: 'Start playing',
-        keepAwakeHint: 'She keeps the screen on and, if the PC sits idle, presses an invisible key (F15) now and then so Windows does not lock. When she grabs the pointer, that counts as activity too. Off by default.',
+        keepAwakeHint: 'She keeps the screen on and, if the PC sits idle, presses an invisible key (F15) now and then so Windows does not lock. When she grabs the pointer, that counts as activity too.',
         temperTitle: 'Temperament',
         temper: {
           noturna: ['Calm', 'Walks slowly, waits for the right moment and loves weaving.'],
