@@ -2,6 +2,17 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '0.3.4',
+      pt: [
+        'Novo: “Manter o PC acordado”. Ligue em Ajustes e a aranha não deixa a tela bloquear (e quando ela pega o ponteiro, isso conta como atividade). Vem desligado.',
+        'A aba Ajustes do Ninho agora tem todos os ajustes do menu da bandeja, organizados por grupo.',
+      ],
+      en: [
+        'New: “Keep the PC awake”. Turn it on in Settings and the spider stops the screen from locking (and when she grabs the pointer, that counts as activity). Off by default.',
+        'The Nest Settings tab now has every option from the tray menu, organized in groups.',
+      ],
+    },
+    {
       v: '0.3.3',
       pt: [
         'Cada espécie de aranha agora tem seu temperamento: calma, curiosa, tímida, agitada, corajosa, brava, exibida, dançarina… e isso muda o jeito dela se comportar.',

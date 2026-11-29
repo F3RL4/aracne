@@ -125,7 +125,13 @@
     .caixa-foto img { max-width: 80vw; max-height: 75vh; background: radial-gradient(circle, #fbf9f4, #d9d2c3); border-radius: 12px; }
 
     /* ajustes */
-    .ajustes { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 4px 16px; box-shadow: var(--sombra); max-width: 640px; }
+    .grupos-ajustes { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items: start; }
+    .ajustes { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 6px 16px 8px; box-shadow: var(--sombra); }
+    .ajustes h3 { font-size: 13px; margin: 8px 0 2px; color: var(--acento); text-transform: uppercase; letter-spacing: .4px; }
+    .ajustes .sub-linha { padding-left: 18px; }
+    .ajustes .sub-linha label { color: var(--suave); }
+    .dica-aj { font-size: 12px; color: var(--suave); padding: 6px 0 4px; line-height: 1.45; }
+    .linha label { cursor: pointer; }
     .linha { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--linha); gap: 12px; }
     .linha:last-child { border-bottom: 0; }
     select { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--linha); background: #fff; }
@@ -235,15 +241,44 @@
 
         <div class="painel" data-painel="ajustes">
           <h2 data-i18n="n.settings">Ajustes</h2>
-          <div class="ajustes">
-            <div class="linha"><label for="size" data-i18n="n.size">Tamanho</label>
-              <select id="size"><option value="pequena">Pequena</option><option value="media">Média</option><option value="grande">Grande</option><option value="gigante">Gigante</option></select></div>
-            <div class="linha"><label for="webCorner" data-i18n="n.web">Teia</label>
-              <select id="webCorner"><option value="random">Canto aleatório</option><option value="auto">Canto mais próximo dela</option><option value="tl">Canto superior esquerdo</option><option value="tr">Canto superior direito</option><option value="bl">Canto inferior esquerdo</option><option value="br">Canto inferior direito</option><option value="off">Não tecer</option></select></div>
-            <div class="linha"><label for="allMonitors" data-i18n="allMonitors">Andar por todos os monitores</label><input type="checkbox" id="allMonitors"></div>
-            <div class="linha"><label for="playCursor" data-i18n="playCursor">Brincar com o ponteiro quando o PC está parado</label><input type="checkbox" id="playCursor"></div>
-            <div class="linha"><label for="huntCursor" data-i18n="huntCursor">Caçar o cursor do mouse</label><input type="checkbox" id="huntCursor"></div>
-            <div class="linha"><label for="showStatus" data-i18n="showStatus">Caixa de informações (o que ela está fazendo)</label><input type="checkbox" id="showStatus"></div>
+          <div class="grupos-ajustes">
+            <div class="ajustes">
+              <h3 data-i18n="n.grp.aparencia">Aparência</h3>
+              <div class="linha"><label for="aj-size" data-i18n="n.size">Tamanho</label>
+                <select id="aj-size" data-k="size"><option value="pequena">Pequena</option><option value="media">Média</option><option value="grande">Grande</option><option value="gigante">Gigante</option></select></div>
+              <div class="linha"><label for="aj-webCorner" data-i18n="n.web">Teia</label>
+                <select id="aj-webCorner" data-k="webCorner"><option value="random"></option><option value="auto"></option><option value="tl"></option><option value="tr"></option><option value="bl"></option><option value="br"></option><option value="off"></option></select></div>
+              <div class="dica-aj" data-i18n="n.speciesHint"></div>
+            </div>
+            <div class="ajustes">
+              <h3 data-i18n="n.grp.comportamento">Comportamento</h3>
+              <div class="linha"><label for="aj-huntCursor" data-i18n="huntCursor"></label><input type="checkbox" id="aj-huntCursor" data-k="huntCursor"></div>
+              <div class="linha"><label for="aj-playCursor" data-i18n="playCursor"></label><input type="checkbox" id="aj-playCursor" data-k="playCursor"></div>
+              <div class="linha sub-linha"><label for="aj-playIdleMin" data-i18n="n.playAfterLabel"></label>
+                <select id="aj-playIdleMin" data-k="playIdleMin" data-num="1"><option value="1"></option><option value="2"></option><option value="5"></option><option value="10"></option></select></div>
+              <div class="linha"><label for="aj-senseScreen" data-i18n="senseScreen"></label><input type="checkbox" id="aj-senseScreen" data-k="senseScreen"></div>
+              <div class="linha"><label for="aj-senseInput" data-i18n="senseInput"></label><input type="checkbox" id="aj-senseInput" data-k="senseInput"></div>
+            </div>
+            <div class="ajustes">
+              <h3 data-i18n="n.grp.telas">Telas e privacidade</h3>
+              <div class="linha"><label for="aj-allMonitors" data-i18n="allMonitors"></label><input type="checkbox" id="aj-allMonitors" data-k="allMonitors"></div>
+              <div id="monitores"></div>
+              <div class="linha"><label for="aj-hideFullscreen" data-i18n="hideFullscreen"></label><input type="checkbox" id="aj-hideFullscreen" data-k="hideFullscreen"></div>
+              <div class="linha"><label for="aj-hideFromCapture" data-i18n="hideFromCapture"></label><input type="checkbox" id="aj-hideFromCapture" data-k="hideFromCapture"></div>
+              <div class="linha"><label for="aj-showStatus" data-i18n="showStatus"></label><input type="checkbox" id="aj-showStatus" data-k="showStatus"></div>
+            </div>
+            <div class="ajustes">
+              <h3 data-i18n="n.grp.utilidades">Utilidades</h3>
+              <div class="linha"><label for="aj-keepAwake" data-i18n="keepAwake"></label><input type="checkbox" id="aj-keepAwake" data-k="keepAwake"></div>
+              <div class="dica-aj" data-i18n="n.keepAwakeHint"></div>
+            </div>
+            <div class="ajustes">
+              <h3 data-i18n="n.grp.sistema">Sistema</h3>
+              <div class="linha"><label for="aj-lang" data-i18n="language">Idioma</label>
+                <select id="aj-lang" data-k="lang"><option value="auto"></option><option value="pt">Português</option><option value="en">English</option></select></div>
+              <div class="linha"><label for="aj-startWithWindows" data-i18n="startWithWindows"></label><input type="checkbox" id="aj-startWithWindows" data-k="startWithWindows"></div>
+              <div class="linha" id="linhaAutoUpdate"><label for="aj-autoUpdate" data-i18n="autoUpdate"></label><input type="checkbox" id="aj-autoUpdate" data-k="autoUpdate"></div>
+            </div>
           </div>
           <div class="rodape" data-i18n="n.footer">Aracne · criado por Edimar Ferla</div>
         </div>

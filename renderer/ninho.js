@@ -17,7 +17,8 @@
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
     for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.dataset.i18nTitle);
     const opcoes = (id, dict) => { for (const o of $(id).options) if (dict[o.value]) o.textContent = dict[o.value]; };
-    opcoes('size', T('sizes')); opcoes('webCorner', T('corners'));
+    opcoes('aj-size', T('sizes')); opcoes('aj-webCorner', T('corners')); opcoes('aj-playIdleMin', T('playAfter'));
+    opcoes('aj-lang', { auto: T('langAuto') });
     albumVersao = -1; acoesChave = ''; chaves = {};
   }
 
@@ -427,11 +428,7 @@
     if (mudou('guia', JSON.stringify(st.bugs || {}))) guia(st);
     if (mudou('nov', data.version)) novidades();
     album(nome);
-    for (const k of ['size', 'webCorner']) if (document.activeElement !== $(k)) $(k).value = s[k] || $(k).options[0].value;
-    $('allMonitors').checked = s.allMonitors !== false;
-    $('playCursor').checked = s.playCursor !== false;
-    $('huntCursor').checked = s.huntCursor !== false;
-    $('showStatus').checked = !!s.showStatus;
+    ajustes(s, data.sistema || {});
     if (!retrato || retrato.paletteKey !== (s.palette || 'noturna')) novoRetrato(s.palette || 'noturna', p.seed || 1);
     if (!abaAtual) { let a = 'resumo'; try { a = localStorage.getItem('ninho-aba') || a; } catch { /* ignora */ } mostrarAba(a); }
     if (focoPendente) { const f = focoPendente; focoPendente = null; aplicarFoco(f); }
@@ -443,8 +440,34 @@
 
   $('nome').addEventListener('change', () => { const v = $('nome').value.trim().slice(0, 24); if (v) api.nestSet('name', v); });
   $('nome').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('nome').blur(); });
-  for (const k of ['size', 'webCorner']) $(k).addEventListener('change', () => api.nestSet(k, $(k).value));
-  for (const k of ['allMonitors', 'playCursor', 'huntCursor', 'showStatus']) $(k).addEventListener('change', () => api.nestSet(k, $(k).checked));
+  // ---------- ajustes (os mesmos do menu da bandeja) ----------
+  const PADRAO = { huntCursor: true, playCursor: true, senseScreen: true, senseInput: true, allMonitors: true, hideFullscreen: true, autoUpdate: true };
+  function ajustes(s, sis) {
+    for (const el of document.querySelectorAll('.grupos-ajustes [data-k]')) {
+      if (document.activeElement === el) continue;
+      const k = el.dataset.k;
+      if (el.type === 'checkbox') el.checked = k === 'startWithWindows' ? !!sis.startWithWindows : s[k] != null ? !!s[k] : !!PADRAO[k];
+      else el.value = String(s[k] != null ? s[k] : el.options[0].value);
+    }
+    $('aj-senseInput').disabled = sis.hasInputHook === false;
+    $('aj-playCursor').disabled = $('aj-playIdleMin').disabled = sis.canMoveCursor === false;
+    $('aj-keepAwake').disabled = sis.canKeepAwake === false;
+    $('aj-hideFullscreen').disabled = sis.canFullscreen === false;
+    $('linhaAutoUpdate').hidden = sis.canAutoUpdate === false;
+    // monitores (só aparece com mais de um)
+    const mons = sis.monitores || [];
+    if (mudou('mon', JSON.stringify(mons) + langAplicado)) {
+      $('monitores').innerHTML = mons.length > 1 ? mons.map((m) => `<div class="linha sub-linha"><label for="mon-${m.id}">${esc(m.primary ? T('monitorPrimary', { n: m.n }) : T('monitorN', { n: m.n }))} · ${m.w}×${m.h}</label><input type="checkbox" id="mon-${m.id}" data-mon="${m.id}"${m.on ? ' checked' : ''}${m.primary ? ' disabled' : ''}></div>`).join('') : '';
+      for (const el of $('monitores').querySelectorAll('[data-mon]')) el.addEventListener('change', () => { api.nestSet('monitor', { id: el.dataset.mon, on: el.checked }); setTimeout(atualizar, 300); });
+    }
+  }
+  for (const el of document.querySelectorAll('.grupos-ajustes [data-k]')) {
+    el.addEventListener('change', () => {
+      const v = el.type === 'checkbox' ? el.checked : el.dataset.num ? Number(el.value) : el.value;
+      api.nestSet(el.dataset.k, v);
+      setTimeout(atualizar, 300);
+    });
+  }
 
   // ---------- retrato (lateral): parada, respirando, olhando em volta ----------
   let retrato = null;

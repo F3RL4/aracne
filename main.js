@@ -2,7 +2,7 @@
 // cursor global, teclado/cliques globais (uiohook) e percepção de mudanças na tela.
 const {
   app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage,
-  globalShortcut, desktopCapturer, Notification, powerMonitor, nativeTheme, dialog, shell, net,
+  globalShortcut, desktopCapturer, Notification, powerMonitor, nativeTheme, dialog, shell, net, powerSaveBlocker,
 } = require('electron');
 const path = require('path');
 const I18N = require('./i18n');
@@ -27,6 +27,7 @@ try { ({ uIOhook } = require('uiohook-napi')); } catch { uIOhook = null; }
 
 // mover o ponteiro de verdade (brincadeira da aranha) — chamada nativa do Windows via koffi
 let SetCursorPos = null;
+let toqueFantasma = null; // aperta e solta F15 (tecla que não existe no teclado): conta como atividade no Windows
 let leftDown = () => false; // botão esquerdo pressionado agora?
 // esconder o ponteiro do sistema enquanto ela o "morde" (a página desenha uma seta embaixo dela)
 let sysCursor = null;
@@ -34,6 +35,14 @@ try {
   const koffi = require('koffi');
   const u32 = koffi.load('user32.dll');
   SetCursorPos = u32.func('int __stdcall SetCursorPos(int x, int y)');
+  try {
+    const KEYBDINPUT = koffi.struct('KEYBDINPUT', { wVk: 'uint16', wScan: 'uint16', dwFlags: 'uint32', time: 'uint32', dwExtraInfo: 'uintptr' });
+    const MOUSEINPUT = koffi.struct('MOUSEINPUT', { dx: 'int32', dy: 'int32', mouseData: 'uint32', dwFlags: 'uint32', time: 'uint32', dwExtraInfo: 'uintptr' });
+    const INPUT = koffi.struct('INPUT', { type: 'uint32', u: koffi.union('INPUT_U', { mi: MOUSEINPUT, ki: KEYBDINPUT }) });
+    const SendInput = u32.func('uint32 __stdcall SendInput(uint32 n, INPUT *inputs, int size)');
+    const tecla = (solta) => ({ type: 1, u: { ki: { wVk: 0x7E, wScan: 0, dwFlags: solta ? 2 : 0, time: 0, dwExtraInfo: 0x41524143 } } });
+    toqueFantasma = () => SendInput(2, [tecla(false), tecla(true)], koffi.sizeof(INPUT)) === 2;
+  } catch { toqueFantasma = null; }
   const GetAsyncKeyState = u32.func('int16 __stdcall GetAsyncKeyState(int vk)');
   leftDown = () => (GetAsyncKeyState(0x01) & 0x8000) !== 0;
   const CreateCursor = u32.func('void * __stdcall CreateCursor(void *inst, int x, int y, int w, int h, const uint8 *andMask, const uint8 *xorMask)');
@@ -114,7 +123,7 @@ const DEFAULTS = {
   senseScreen: true, senseInput: true, huntCursor: true,
   playCursor: true, playIdleMin: 2, allMonitors: true, autoUpdate: true,
   lang: 'auto', hideFullscreen: true, hideFromCapture: false, monitors: null,
-  showStatus: false, hidden: false,
+  showStatus: false, hidden: false, keepAwake: false,
 };
 const store = { settings: { ...DEFAULTS }, pet: null, web: null, album: [], lastVersion: null };
 let win = null;
@@ -330,7 +339,7 @@ function pollCursor() {
 // ---------- teclado / cliques globais (só sabe que algo aconteceu, nunca qual tecla) ----------
 function startInputHook() {
   if (!uIOhook) return;
-  uIOhook.on('keydown', () => { if (store.settings.senseInput) send('input', 'key'); });
+  uIOhook.on('keydown', () => { if (store.settings.senseInput && Date.now() - ultimoToque > 400) send('input', 'key'); });
   uIOhook.on('mousedown', () => { if (store.settings.senseInput) send('input', 'click'); });
   uIOhook.on('wheel', () => { if (store.settings.senseInput) send('input', 'wheel'); });
   try { uIOhook.start(); } catch (e) { console.error('uiohook indisponível', e); uIOhook = null; }
@@ -434,6 +443,62 @@ function trayLabel() {
 }
 const looksOf = (pet) => (pet && pet.stats) || {};
 
+// ---------- PC acordado: não deixa a tela apagar nem bloquear ----------
+// 1) pede ao Windows para manter a tela ligada (powerSaveBlocker);
+// 2) se o PC ficar parado por um tempo, aperta a tecla fantasma F15 (zera o contador de inatividade,
+//    que é o que faz a tela bloquear em PCs com política de bloqueio por tempo).
+let bloqueioTela = null, ultimoToque = 0, ociosoAntes = 0, toqueEm = 0;
+function aplicarAcordado() {
+  const on = !!store.settings.keepAwake;
+  if (on && (bloqueioTela == null || !powerSaveBlocker.isStarted(bloqueioTela))) bloqueioTela = powerSaveBlocker.start('prevent-display-sleep');
+  if (!on && bloqueioTela != null) { try { powerSaveBlocker.stop(bloqueioTela); } catch { /* ignora */ } bloqueioTela = null; }
+}
+function tocar() {
+  if (!toqueFantasma) return;
+  ociosoAntes = ociosoReal(); toqueEm = Date.now(); ultimoToque = toqueEm;
+  try { toqueFantasma(); } catch { /* ignora */ }
+}
+// tempo parado de verdade: os toques do app zeram o contador do Windows, então descontamos
+function ociosoReal() {
+  const sis = powerMonitor.getSystemIdleTime();
+  if (toqueEm) {
+    const desde = (Date.now() - toqueEm) / 1000;
+    if (sis >= desde - 1.5) return ociosoAntes + desde;
+    toqueEm = 0; // a pessoa mexeu de verdade depois do toque
+  }
+  return sis;
+}
+setInterval(() => {
+  if (store.settings.keepAwake && powerMonitor.getSystemIdleTime() >= 40) tocar();
+}, 15000);
+
+function marcarMonitor(id, on) {
+  const S = store.settings;
+  const cur = new Set(S.allMonitors !== false ? screen.getAllDisplays().map((x) => String(x.id)) : (S.monitors || []));
+  cur.add(String(screen.getPrimaryDisplay().id));
+  if (on) cur.add(id); else cur.delete(id);
+  store.settings.monitors = [...cur];
+  setSetting('allMonitors', cur.size === screen.getAllDisplays().length);
+  onDisplaysChanged();
+}
+function listaMonitores() {
+  const S = store.settings, prim = screen.getPrimaryDisplay().id;
+  return screen.getAllDisplays().map((dd, i) => ({
+    id: String(dd.id), n: i + 1, primary: dd.id === prim, w: dd.size.width, h: dd.size.height,
+    on: S.allMonitors !== false || dd.id === prim || (Array.isArray(S.monitors) && S.monitors.includes(String(dd.id))),
+  }));
+}
+// um ajuste mudou (pelo menu ou pelo Ninho): grava e aplica o que precisa
+function aplicarAjuste(key, value) {
+  if (key === 'startWithWindows') { app.setLoginItemSettings({ openAtLogin: !!value }); buildMenu(); return; }
+  if (key === 'lang') { store.settings.lang = value; applyLang(); saveStore(); send('lang', LANG); buildMenu(); return; }
+  setSetting(key, value);
+  if (key === 'allMonitors') onDisplaysChanged();
+  else if (key === 'hideFullscreen') pollFullscreen();
+  else if (key === 'hideFromCapture') applyCaptureProtection();
+  else if (key === 'keepAwake') aplicarAcordado();
+}
+
 function setSetting(key, value) {
   store.settings[key] = value;
   saveStore();
@@ -490,14 +555,7 @@ function buildMenu() {
         return {
           label: (prim ? T('monitorPrimary', { n: i + 1 }) : T('monitorN', { n: i + 1 })) + `  ${dd.size.width}×${dd.size.height}`,
           type: 'checkbox', checked: sel, enabled: !prim,
-          click: (it) => {
-            const cur = new Set(S.allMonitors !== false ? screen.getAllDisplays().map((x) => String(x.id)) : (S.monitors || []));
-            cur.add(String(screen.getPrimaryDisplay().id));
-            if (it.checked) cur.add(String(dd.id)); else cur.delete(String(dd.id));
-            store.settings.monitors = [...cur];
-            setSetting('allMonitors', cur.size === screen.getAllDisplays().length);
-            onDisplaysChanged();
-          },
+          click: (it) => marcarMonitor(String(dd.id), it.checked),
         };
       }),
     ] },
@@ -516,6 +574,7 @@ function buildMenu() {
       label: l, type: 'radio', checked: (S.lang || 'auto') === v,
       click: () => { store.settings.lang = v; applyLang(); saveStore(); send('lang', LANG); buildMenu(); },
     })) },
+    { label: T('keepAwake') + (toqueFantasma ? '' : T('unavailable')), type: 'checkbox', checked: !!S.keepAwake, click: (i) => aplicarAjuste('keepAwake', i.checked) },
     { label: T('startWithWindows'), type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }) },
     { type: 'separator' },
     upd.ready
@@ -827,8 +886,25 @@ const NEST_KEYS = {
   playCursor: (v) => typeof v === 'boolean',
   huntCursor: (v) => typeof v === 'boolean',
   showStatus: (v) => typeof v === 'boolean',
+  playIdleMin: (v) => [1, 2, 5, 10].includes(v),
+  senseScreen: (v) => typeof v === 'boolean',
+  senseInput: (v) => typeof v === 'boolean',
+  hideFullscreen: (v) => typeof v === 'boolean',
+  hideFromCapture: (v) => typeof v === 'boolean',
+  autoUpdate: (v) => typeof v === 'boolean',
+  keepAwake: (v) => typeof v === 'boolean',
+  startWithWindows: (v) => typeof v === 'boolean',
+  lang: (v) => ['auto', 'pt', 'en'].includes(v),
 };
-ipcMain.handle('nest-data', () => ({ settings: store.settings, pet: store.pet, lang: LANG, albumVersion, albumCount: store.album.length, version: app.getVersion(), updateReady: upd.ready, status: store.settings.hidden || fsHidden ? '' : lastStatus }));
+ipcMain.handle('nest-data', () => ({
+  settings: store.settings, pet: store.pet, lang: LANG, albumVersion, albumCount: store.album.length, version: app.getVersion(), updateReady: upd.ready,
+  status: store.settings.hidden || fsHidden ? '' : lastStatus,
+  // o que a aba Ajustes precisa mostrar além dos ajustes gravados
+  sistema: {
+    startWithWindows: app.getLoginItemSettings().openAtLogin, canAutoUpdate: canAutoUpdate(), hasInputHook: !!uIOhook,
+    canMoveCursor: !!SetCursorPos, canKeepAwake: !!toqueFantasma, canFullscreen: !!SHQueryUserNotificationState, monitores: listaMonitores(),
+  },
+}));
 // botões de ação do Ninho (os mesmos do menu da bandeja)
 ipcMain.on('nest-action', async (_e, a) => {
   if (a === 'spawn') send('command', 'spawn-insect');
@@ -840,9 +916,9 @@ ipcMain.on('nest-action', async (_e, a) => {
   else if (a === 'logs') shell.openPath(app.getPath('userData'));
 });
 ipcMain.on('nest-set', (_e, key, value) => {
+  if (key === 'monitor' && value && typeof value.id === 'string') { marcarMonitor(value.id, !!value.on); return; }
   if (!NEST_KEYS[key] || !NEST_KEYS[key](value)) return;
-  setSetting(key, key === 'name' ? value.trim() : value);
-  if (key === 'allMonitors') onDisplaysChanged();
+  aplicarAjuste(key, key === 'name' ? value.trim() : value);
 });
 
 // ---------- IPC ----------
@@ -873,6 +949,7 @@ ipcMain.on('set-cursor', (_e, p) => {
   // coordenadas da área de trabalho (DIP) -> pixels físicos da tela
   const pt = screen.dipToScreenPoint({ x: Math.round(area.x + x), y: Math.round(area.y + y) });
   try { SetCursorPos(pt.x, pt.y); } catch { /* ignora */ }
+  if (store.settings.keepAwake && Date.now() - ultimoToque > 20000) tocar();
 });
 ipcMain.on('interactive', (_e, on) => { lastBeat = Date.now(); setInteractive(on); });
 ipcMain.on('beat', (_e, s) => { lastBeat = Date.now(); if (validSpot(s)) spiderSpot = s; });
@@ -939,7 +1016,8 @@ if (!app.requestSingleInstanceLock()) {
 
     setInterval(pollCursor, 16);
     // há quanto tempo o PC está sem uso (segundos) — para a brincadeira com o ponteiro
-    setInterval(() => send('idle', powerMonitor.getSystemIdleTime()), 1000);
+    setInterval(() => send('idle', ociosoReal()), 1000);
+    aplicarAcordado();
     // monitores mudaram: a fonte de captura precisa ser descoberta de novo
     // (só quando muda de verdade: mudar a área útil, p. ex. a barra de tarefas, não conta;
     // e espera assentar, porque reabrir a captura de tela é caro e pode fazer a tela piscar)
