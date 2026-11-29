@@ -6,8 +6,8 @@
     pt: {
       navAranhas: 'Aranhas', navInsetos: 'Insetos', navConquistas: 'Conquistas', navGuia: 'Guia completo', navBaixar: 'Baixar',
       selo: '🕷 Grátis para Windows 10 e 11',
-      titulo: 'Uma aranha <em>de verdade</em> vivendo na sua área de trabalho.',
-      lead: 'Conheça a Ferlinha: uma papa-moscas desenhada 100% por código, que anda aos trancos, caça insetos, tece teia no canto da tela, troca de pele e cresce. E quando você larga o PC, ela vem atrás do seu ponteiro.',
+      titulo: 'Uma <em>aranhinha de estimação</em> na sua área de trabalho.',
+      lead: 'A Ferlinha é uma papa-moscas, a aranha mais simpática que existe: olhos grandes, curiosa e totalmente inofensiva. Ela passeia pela tela, caça insetos, tece a teia num cantinho e cresce com você. E quando você larga o PC, vem brincar com o seu ponteiro.',
       baixar: 'Baixar para Windows', demo: 'Ver no navegador',
       miniVersao: 'Versão {v} · grátis · sem anúncios · código aberto',
       dica: 'mexa o mouse devagar perto dela 🙂',
@@ -54,8 +54,8 @@
     en: {
       navAranhas: 'Spiders', navInsetos: 'Bugs', navConquistas: 'Achievements', navGuia: 'Full guide', navBaixar: 'Download',
       selo: '🕷 Free for Windows 10 and 11',
-      titulo: 'A <em>real</em> spider living on your desktop.',
-      lead: 'Meet Ferlinha: a jumping spider drawn 100% by code. She moves in quick bursts, hunts bugs, weaves a web in the corner of your screen, molts and grows. And when you step away, she comes after your pointer.',
+      titulo: 'A little <em>pet spider</em> for your desktop.',
+      lead: 'Ferlinha is a jumping spider, the friendliest spider there is: big eyes, curious and completely harmless. She wanders around your screen, hunts bugs, weaves her web in a cozy corner and grows with you. And when you step away, she comes to play with your pointer.',
       baixar: 'Download for Windows', demo: 'Try it in your browser',
       miniVersao: 'Version {v} · free · no ads · open source',
       dica: 'move your mouse slowly near her 🙂',
