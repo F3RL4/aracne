@@ -2,6 +2,17 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '0.3.3',
+      pt: [
+        'Cada espécie de aranha agora tem seu temperamento: calma, curiosa, tímida, agitada, corajosa, brava, exibida, dançarina… e isso muda o jeito dela se comportar.',
+        'O temperamento aparece no Resumo do Ninho e na vitrine das Aranhas.',
+      ],
+      en: [
+        'Each spider species now has its own temperament: calm, curious, shy, restless, brave, fierce, show-off, dancer… and it changes how she behaves.',
+        'The temperament shows in the Nest Overview and in the Spiders showcase.',
+      ],
+    },
+    {
       v: '0.3.2',
       pt: [
         'Ninho novo: mais largo, com abas (Resumo, Conquistas, Aranhas, Insetos, Mudas, Álbum, Ajustes e Novidades) e sem precisar rolar tanto.',

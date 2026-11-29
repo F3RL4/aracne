@@ -264,8 +264,8 @@
     if (rec) rec.innerHTML = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
     const ga = $('#galeriaAranhas');
     if (ga) {
-      ga.innerHTML = lista.map((k) => { const r = Progresso.VISUAIS[k].r; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p></div></div>`; }).join('');
-      for (const cv of $$('canvas', ga)) cenaAranha(cv, cv.dataset.k);
+      ga.innerHTML = lista.map((k) => { const r = Progresso.VISUAIS[k].r; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p><p style="color:var(--verde)"><b>${esc(I('n.temper.' + k)[0])}</b> · ${esc(I('n.temper.' + k)[1])}</p></div></div>`; }).join('');
+      for (const cv of $('canvas', ga)) cenaAranha(cv, cv.dataset.k);
     }
     const gi = $('#galeriaInsetos');
     if (gi && window.Insect) {
@@ -293,7 +293,7 @@
         let como = T.jaLiberada;
         if (v.r === 3) como = I('n.lookLuck');
         else if (v.r > 0) como = I('n.lookHints.' + k) + ' ' + T.ouSorte;
-        return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('palettes.' + k))}</b></td><td><span class="tag r${v.r}">${esc(T.raridades[v.r])}</span></td><td>${esc(como)}</td></tr>`;
+        return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('palettes.' + k))}</b><br><span style="color:var(--verde);font-size:13px">${esc(I('n.temper.' + k)[0])}</span></td><td><span class="tag r${v.r}">${esc(T.raridades[v.r])}</span></td><td>${esc(como)}</td></tr>`;
       }).join('');
       gv.innerHTML = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>${linhas}</table>`;
       for (const cv of $$('canvas', gv)) {

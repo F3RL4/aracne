@@ -247,6 +247,8 @@
     $('vitNome').textContent = T('palettes.' + k);
     $('vitRar').innerHTML = `<span class="rar${r}">${esc(T('rarities.' + r))}</span>`;
     $('vitDesc').textContent = T('n.lookDesc.' + k);
+    const tp = T('n.temper.' + k);
+    $('vitTemper').innerHTML = Array.isArray(tp) ? `<b>${esc(T('n.temperTitle'))}: ${esc(tp[0])}</b> · ${esc(tp[1])}` : '';
     const emUso = k === paletaAtual;
     $('vitUsar').textContent = emUso ? T('n.lookInUseCap') : T('n.lookUse');
     $('vitUsar').disabled = emUso;
@@ -408,8 +410,11 @@
     $('barra').style.width = Math.round(Math.max(0, Math.min(1, prog.frac)) * 100) + '%';
     $('barraLegenda').textContent = T('n.xpProgress', { de: prog.de, para: prog.para, falta: prog.falta, prox: prog.proximo });
     const pers = personalidade(p, nome);
-    $('tracos').innerHTML = pers.cedo ? `<div class="nota" style="grid-column:1/-1">${esc(pers.cedo)}</div>`
-      : pers.tracos.map(([a, b]) => `<div class="traco"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+    // o temperamento da espécie vem primeiro; os traços vêm do jeito que ela se comporta de verdade
+    const tp = T('n.temper.' + (s.palette || 'noturna'));
+    const temper = Array.isArray(tp) ? `<div class="traco" style="border-color:#cfe3dc;background:#f4faf8"><b>${esc(T('n.temperTitle'))}: ${esc(tp[0])}</b><span>${esc(tp[1])}</span></div>` : '';
+    $('tracos').innerHTML = temper + (pers.cedo ? `<div class="nota" style="grid-column:1/-1">${esc(pers.cedo)}</div>`
+      : pers.tracos.slice(0, 5).map(([a, b]) => `<div class="traco"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''));
     const nums = [
       [p.eaten || 0, T('n.stats.prey')], [st.leaps || 0, T('n.stats.leaps')], [st.dodges || 0, T('n.stats.dodges')], [st.startles || 0, T('n.stats.startles')],
       [st.tows || 0, T('n.stats.tows')], [st.webs || 0, T('n.stats.webs')], [mudas, T('n.stats.molts')], [tempo(st.together), T('n.stats.together')],

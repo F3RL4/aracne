@@ -190,6 +190,26 @@
     g.globalAlpha = 1;
   }
 
+  // ---- temperamento de cada espécie (multiplicadores; 1 = neutro) ----
+  // vel: velocidade · salto: alcance do bote · medo: o quanto se assusta (<1 = corajosa)
+  // pausa: tempo parada · teia: vontade de tecer · curioso: de quão longe nota as coisas
+  // borda: gosto pelas beiradas (0–1) · passeio: tamanho das andanças · pontaria · gira: chance de dar uma voltinha
+  const TEMPER = {
+    noturna: { vel: 0.85, pausa: 1.3, teia: 1.5, salto: 0.95 },               // calma
+    preta: { curioso: 1.5, pausa: 0.9 },                                       // curiosa
+    listrada: { medo: 1.6, curioso: 0.85, teia: 1.4, borda: 0.7 },             // tímida
+    zebra: { vel: 1.25, pausa: 0.6, passeio: 0.8 },                            // agitada
+    parede: { borda: 0.9, pausa: 1.1 },                                        // caseira
+    laranja: { medo: 0.4, curioso: 1.2 },                                      // corajosa
+    limao: { salto: 1.35, vel: 1.05 },                                         // saltitante
+    dourada: { pausa: 1.8, vel: 0.85, pontaria: 1.25 },                        // preguiçosa e gulosa
+    formiga: { passeio: 0.4, salto: 0.75, medo: 1.2, pausa: 0.8 },             // desconfiada (zigue-zague)
+    dorso: { salto: 1.25, curioso: 1.3, medo: 0.5, vel: 1.1 },                 // brava
+    metalica: { gira: 0.25, pausa: 1.1 },                                      // exibida
+    pavao: { curioso: 1.3, medo: 0.8 },                                        // dançarina (a dança está no update)
+  };
+  for (const k of Object.keys(TEMPER)) if (PALETTES[k]) PALETTES[k].temper = TEMPER[k];
+
   const SIZE_MUL = { pequena: 0.75, media: 1.0, grande: 1.4, gigante: 2.0 };
 
   class Leg {
@@ -658,7 +678,7 @@
     get level() { return Progresso.nivel(this.xp); }
     growth() { return 1 + Math.min(this.molted, 20) * 0.03; }
     // alcance do salto cresce com as trocas de pele
-    leapRange() { return (15 + Math.min(this.molted, 20) * 0.35) * this.u; }
+    leapRange() { return (15 + Math.min(this.molted, 20) * 0.35) * this.u * this.tv('salto'); }
     updateSize(force) {
       // pernalta tem pernas bem maiores: corpo menor para a envergadura não ficar gigante
       const morphK = PALETTES[this.paletteKey].scale || 1;
@@ -757,16 +777,18 @@
         }
         return;
       }
-      if (kind === 'scare' && x != null && mag < 1 && chance(0.5)) {
+      const medo = this.tv('medo');
+      if (kind === 'scare' && medo < 1 && chance(1 - medo)) { this.palpT = 0.5; return; }
+      if (kind === 'scare' && x != null && mag < 1 && chance(Math.min(0.9, 0.5 * medo))) {
         this.stats.startles++;
-        this.fear = Math.min(1, this.fear + 0.2 * mag);
+        this.fear = Math.min(1, this.fear + 0.2 * mag * medo);
         this.setState('retreat', { lx: x, ly: y, dur: rand(0.7, 1.4) });
         this.palpT = 0.6;
         return;
       }
       if (kind === 'scare' || kind === 'panic') {
         this.stats.startles++;
-        this.fear = Math.min(1, this.fear + 0.35 * mag + (kind === 'panic' ? 0.5 : 0));
+        this.fear = Math.min(1, this.fear + 0.35 * mag * medo + (kind === 'panic' ? 0.5 : 0));
         this.flee(x, y, world, kind === 'panic' ? 1.4 : 1);
       }
     }
@@ -823,8 +845,10 @@
     // papa-moscas: arrancadas rápidas e curtas entre pausas
     // unidade de velocidade: não encolhe junto com o corpo da pernalta
     su() { return this.u / (PALETTES[this.paletteKey].scale || 1); }
-    walkSpeed() { return 28 * this.su(); }
-    runSpeed() { return 40 * this.su(); }
+    // traço do temperamento da espécie (1 = neutro)
+    tv(k, d = 1) { const t = PALETTES[this.paletteKey].temper; return t && t[k] != null ? t[k] : d; }
+    walkSpeed() { return 28 * this.su() * this.tv('vel'); }
+    runSpeed() { return 40 * this.su() * this.tv('vel'); }
     stalkSpeed() { return 5 * this.su(); }
 
     // ----- locomoção -----
@@ -921,7 +945,7 @@
     }
 
     // ----- escolha de presa -----
-    notice() { return 30 * this.u; }
+    notice() { return 30 * this.u * this.tv('curioso'); }
     preyPos(prey, world) {
       if (prey === 'cursor') return [world.cursor.x, world.cursor.y];
       return [prey.x, prey.y];
@@ -968,7 +992,7 @@
 
       const web = world.web;
       if (world.webEnabled) {
-        if (!web && world.requestWeb && this.fear < 0.5 && chance(0.35)) {
+        if (!web && world.requestWeb && this.fear < 0.5 && chance(Math.min(0.9, 0.35 * this.tv('teia')))) {
           if (world.requestWeb(this)) return this.setState('build', {});
         } else if (web && web.needsWork && this.fear < 0.6 && chance(0.7)) {
           return this.setState('build', {});
@@ -977,23 +1001,29 @@
         }
       }
 
-      if (chance(0.55)) {
+      // exibida: de vez em quando dá uma voltinha no lugar, brilhando
+      const gira = this.tv('gira', 0);
+      if (gira && chance(gira)) {
+        const a = this.heading + Math.PI * (chance(0.5) ? 1 : -1) * rand(0.6, 1);
+        return this.setState('walk', { tx: this.x + Math.cos(a) * 2 * this.u, ty: this.y + Math.sin(a) * 2 * this.u, speed: this.walkSpeed() * 0.6 });
+      }
+      if (chance(Math.min(0.9, 0.55 / this.tv('pausa')))) {
         const m = 3 * this.u;
         let tx, ty;
-        if (chance(0.5)) {
+        if (chance(this.tv('borda', 0.5))) {
           // perto de uma borda (aranhas gostam de beiradas)
           const R = this.pickRect(world);
           const edge = (Math.random() * 4) | 0;
           tx = edge === 0 ? R.x + rand(m, m * 6) : edge === 1 ? R.x + R.w - rand(m, m * 6) : R.x + rand(m, R.w - m);
           ty = edge === 2 ? R.y + rand(m, m * 6) : edge === 3 ? R.y + R.h - rand(m, m * 6) : R.y + rand(m, R.h - m);
         } else {
-          const a = rand(0, TAU), d = rand(8, 30) * this.u;
+          const a = rand(0, TAU), d = rand(8, 30) * this.u * this.tv('passeio');
           tx = this.x + Math.cos(a) * d;
           ty = this.y + Math.sin(a) * d;
         }
         return this.setState('walk', { tx, ty, speed: this.walkSpeed() });
       }
-      this.setState('idle', { dur: rand(1.5, 5) });
+      this.setState('idle', { dur: rand(1.5, 5) * this.tv('pausa') });
     }
 
     trySpotPrey(world, p) {
@@ -1366,7 +1396,7 @@
       const webPrey = !isCursor && prey.state === 'web';
       if (webPrey && d < 2.2 * u) return this.catchInsect(prey);
 
-      const range = 13 * u;
+      const range = 13 * u * this.tv('salto');
       const diff = this.face(dt, tx, ty, 7);
       const catchable = isCursor ? world.cursor.speed < 420 : (prey.state !== 'fly' || prey.z < 22);
       if (!webPrey && d < range && d > 2.2 * u && catchable && diff < 0.2) {
@@ -1644,7 +1674,7 @@
           if (world.onCatchCursor) world.onCatchCursor(this);
           return;
         }
-      } else if (prey && prey.alive && !prey.taken && U.dist(mx, my, prey.x, prey.y) < 3.2 * u && (prey.state !== 'fly' || prey.z < 26)) {
+      } else if (prey && prey.alive && !prey.taken && U.dist(mx, my, prey.x, prey.y) < 3.2 * u * this.tv('pontaria') && (prey.state !== 'fly' || prey.z < 26)) {
         this.catchInsect(prey);
         return;
       }
