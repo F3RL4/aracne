@@ -57,6 +57,49 @@ try {
     },
   };
 } catch { SetCursorPos = null; sysCursor = null; }
+
+// recorte da tela pelo GDI (BitBlt): copia só um quadradinho, sem abrir uma sessão de captura
+// do monitor inteiro (o desktopCapturer liga a duplicação de tela do Windows, e isso faz a tela
+// toda piscar em alguns notebooks com duas placas de vídeo)
+let gdiGrab = null;
+try {
+  const koffi = require('koffi');
+  const u32 = koffi.load('user32.dll');
+  const g32 = koffi.load('gdi32.dll');
+  const GetDC = u32.func('void * __stdcall GetDC(void *hwnd)');
+  const ReleaseDC = u32.func('int __stdcall ReleaseDC(void *hwnd, void *hdc)');
+  const CreateCompatibleDC = g32.func('void * __stdcall CreateCompatibleDC(void *hdc)');
+  const CreateCompatibleBitmap = g32.func('void * __stdcall CreateCompatibleBitmap(void *hdc, int w, int h)');
+  const SelectObject = g32.func('void * __stdcall SelectObject(void *hdc, void *obj)');
+  const BitBlt = g32.func('bool __stdcall BitBlt(void *dst, int x, int y, int w, int h, void *src, int sx, int sy, uint32 rop)');
+  const GetDIBits = g32.func('int __stdcall GetDIBits(void *hdc, void *bmp, uint32 start, uint32 lines, _Out_ uint8 *bits, uint8 *info, uint32 usage)');
+  const DeleteObject = g32.func('bool __stdcall DeleteObject(void *obj)');
+  const DeleteDC = g32.func('bool __stdcall DeleteDC(void *hdc)');
+  // x, y, w, h em pixels físicos da área de trabalho virtual; devolve BGRA de cima para baixo
+  gdiGrab = (x, y, w, h) => {
+    const scr = GetDC(null);
+    if (!scr) return null;
+    const mem = CreateCompatibleDC(scr);
+    const bmp = CreateCompatibleBitmap(scr, w, h);
+    const old = SelectObject(mem, bmp);
+    let solto = false;
+    try {
+      // CAPTUREBLT inclui as janelas transparentes (a aranha e a teia)
+      if (!BitBlt(mem, 0, 0, w, h, scr, x, y, 0x00CC0020 | 0x40000000)) return null;
+      SelectObject(mem, old); solto = true; // GetDIBits pede o bitmap fora do DC
+      const info = Buffer.alloc(44);
+      info.writeUInt32LE(40, 0); info.writeInt32LE(w, 4); info.writeInt32LE(-h, 8);
+      info.writeUInt16LE(1, 12); info.writeUInt16LE(32, 14);
+      const bits = Buffer.alloc(w * h * 4);
+      if (GetDIBits(mem, bmp, 0, h, bits, info, 0) !== h) return null;
+      for (let i = 3; i < bits.length; i += 4) bits[i] = 255;
+      return bits;
+    } finally {
+      if (!solto) SelectObject(mem, old);
+      DeleteObject(bmp); DeleteDC(mem); ReleaseDC(null, scr);
+    }
+  };
+} catch { gdiGrab = null; }
 function restoreSystemCursor() { try { if (sysCursor) sysCursor.restore(); } catch { /* ignora */ } }
 // o ponteiro nunca pode ficar sumido: se a página parar de pedir, volta sozinho
 setInterval(() => { if (sysCursor && sysCursor.hidden && Date.now() - sysCursor.beat > 800) restoreSystemCursor(); }, 300);
@@ -474,26 +517,21 @@ let albumVersion = 0;
 // foto de verdade: recorte da tela real (~360 px) em volta da aranha, no monitor onde ela está.
 // Se ela estiver escondida das capturas de tela, não aparece no recorte: aí usa só a janela dela.
 async function fotoDaTela() {
-  if (store.settings.hideFromCapture) return null;
+  if (store.settings.hideFromCapture || !gdiGrab) return null;
   try {
     const b = win.getBounds();
     const d = screen.getDisplayMatching(b);
     const sf = d.scaleFactor || 1;
-    const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(d.bounds.width * sf), height: Math.round(d.bounds.height * sf) } });
-    let src = sources.find((s) => s.display_id && String(s.display_id) === String(d.id));
-    if (!src && sources.length) {
-      const want = d.bounds.width / d.bounds.height;
-      const err = (s) => { const z = s.thumbnail.getSize(); return z.height ? Math.abs(z.width / z.height - want) : 9; };
-      src = sources.slice().sort((p, q) => err(p) - err(q))[0];
-    }
-    if (!src || src.thumbnail.isEmpty()) return null;
-    const full = src.thumbnail, tam = full.getSize(), k = tam.width / d.bounds.width;
-    const lado = Math.min(360, d.bounds.width, d.bounds.height);
-    const w = Math.round(lado * k);
-    const cx = (b.x + b.width / 2 - d.bounds.x) * k, cy = (b.y + b.height / 2 - d.bounds.y) * k;
-    const x = Math.max(0, Math.min(tam.width - w, Math.round(cx - w / 2)));
-    const y = Math.max(0, Math.min(tam.height - w, Math.round(cy - w / 2)));
-    return full.crop({ x, y, width: w, height: w }).resize({ width: 360, height: 360, quality: 'best' });
+    // tudo em pixels físicos
+    const db = screen.dipToScreenRect(null, d.bounds);
+    const c = screen.dipToScreenPoint({ x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) });
+    const w = Math.round(Math.min(360, d.bounds.width, d.bounds.height) * sf);
+    const x = Math.max(db.x, Math.min(db.x + db.width - w, Math.round(c.x - w / 2)));
+    const y = Math.max(db.y, Math.min(db.y + db.height - w, Math.round(c.y - w / 2)));
+    const bits = gdiGrab(x, y, w, w);
+    if (!bits) return null;
+    const img = nativeImage.createFromBitmap(bits, { width: w, height: w });
+    return w === 360 ? img : img.resize({ width: 360, height: 360, quality: 'best' });
   } catch (e) { logLine('foto da tela: ' + e.message); return null; }
 }
 // "fotografa" a aranha onde ela está
@@ -774,9 +812,18 @@ if (!app.requestSingleInstanceLock()) {
     // há quanto tempo o PC está sem uso (segundos) — para a brincadeira com o ponteiro
     setInterval(() => send('idle', powerMonitor.getSystemIdleTime()), 1000);
     // monitores mudaram: a fonte de captura precisa ser descoberta de novo
-    for (const ev of ['display-metrics-changed', 'display-added', 'display-removed']) {
-      screen.on(ev, () => { screenSourceId = null; send('command', 'screen-changed'); });
-    }
+    // (só quando muda de verdade: mudar a área útil, p. ex. a barra de tarefas, não conta;
+    // e espera assentar, porque reabrir a captura de tela é caro e pode fazer a tela piscar)
+    let screenChangeT = null;
+    const screenChanged = () => {
+      clearTimeout(screenChangeT);
+      screenChangeT = setTimeout(() => { screenSourceId = null; send('command', 'screen-changed'); }, 2000);
+    };
+    screen.on('display-added', screenChanged);
+    screen.on('display-removed', screenChanged);
+    screen.on('display-metrics-changed', (_e, _d, changed) => {
+      if (!changed || changed.some((k) => k !== 'workArea')) screenChanged();
+    });
     startInputHook();
     setupUpdater();
     applyCaptureProtection();
