@@ -173,7 +173,7 @@
 
   // cena do topo: a aranha passeia, caça os insetos que aparecem e persegue o ponteiro
   function cenaHeroi(cv) {
-    const Z = cv.clientWidth < 700 ? 1.1 : 1.45;
+    const Z = cv.clientWidth < 700 ? 0.85 : 1.0; // tamanho de verdade, como no PC (maior dava medo)
     let W = 0, H = 0, w = null, sp = null, proximo = 2;
     const ajustar = () => {
       const r = cv.getBoundingClientRect();
@@ -181,7 +181,7 @@
       W = r.width / Z; H = r.height / Z;
       if (!w) {
         w = mundo(W, H);
-        sp = new Spider(W * 0.72, H * 0.55, { palette: 'noturna', size: 'grande', seed: 3, xp: 300, xpv: Progresso.XP_VERSAO });
+        sp = new Spider(W * 0.72, H * 0.55, { palette: 'noturna', size: 'media', seed: 3, xp: 300, xpv: Progresso.XP_VERSAO });
         sp.heading = Math.PI * 0.9; sp.snapFeet(); w.spiders = [sp]; sp.hunger = 0.8;
       } else { w.W = W; w.H = H; w.rects = [{ x: 0, y: 0, w: W, h: H }]; w.primary = w.rects[0]; w.clampPoint = mundo(W, H).clampPoint; }
     };
