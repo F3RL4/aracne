@@ -7,6 +7,7 @@ const {
 const path = require('path');
 const I18N = require('./i18n');
 const Progresso = require('./progresso');
+const Conquistas = require('./renderer/conquistas');
 // idioma do sistema (português → pt; outros → en); definido quando o app fica pronto
 let LANG = 'en';
 let T = I18N.make(LANG);
@@ -562,7 +563,17 @@ ipcMain.on('notify', (_e, kind, data) => {
   else if (kind === 'look' && data && Progresso.VISUAIS[data.look]) {
     notify(T('noteLook', { name, look: T('palettes.' + data.look) || data.look }), T('noteLookBody'), openNest);
     buildMenu();
-  } else if (kind === 'rare' && data) notify(T('noteRare', { name, bug: T('bugs.' + data.type) || data.type, rarity: T('rarities.' + data.rarity) }), T('noteRareBody'), openNest);
+  } else if (kind === 'medal' && data) {
+    if (data.id === 'mestra') notify(T('noteMaster', { name }), T('noteMasterBody'), openNest);
+    else {
+      const c = Conquistas.porId(data.id);
+      if (c) {
+        const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : data.tier;
+        notify(T('noteMedal', { name, tier: (T('n.tiers') || [])[metal] || '', medal: c.nome[LANG] || c.nome.pt }), T('noteMedalBody'), openNest);
+      }
+    }
+  } else if (kind === 'medals' && data) notify(T('noteMedals', { name, n: data.n }), T('noteMedalBody'), openNest);
+  else if (kind === 'rare' && data) notify(T('noteRare', { name, bug: T('bugs.' + data.type) || data.type, rarity: T('rarities.' + data.rarity) }), T('noteRareBody'), openNest);
 });
 const albumDir = () => path.join(app.getPath('userData'), 'album');
 let albumVersion = 0;
@@ -626,6 +637,7 @@ async function takePhoto(info = {}) {
     while (store.album.length > 60) { const old = store.album.shift(); try { fs.unlinkSync(path.join(albumDir(), old.file)); } catch { /* ignora */ } }
     albumVersion++;
     saveStore();
+    send('command', 'photo-taken');
     return true;
   } catch (e) { logLine('foto: ' + e.message); return false; }
 }

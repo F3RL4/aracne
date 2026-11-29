@@ -41,6 +41,7 @@ o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como
 - 🕸️ **Teia elástica**: os fios cedem com o peso dela e dos insetos presos.
 - 🙈 **Educada**: some durante apps em tela cheia e apresentações; opcionalmente, some dos prints.
 - 🖥️ **Vários monitores**: ela passeia por todas as telas (dá para limitar ao monitor principal).
+- 🏅 **Conquistas**: 38 conquistas com medalhas de bronze, prata e ouro (caça, teia, ponteiro, convivência, crescimento, travessuras e uma medalha para cada aranha rara), algumas secretas, e a medalha mestra para quem ganhar todas. O progresso de nível (XP) aparece no Ninho, na caixinha de status e no menu da bandeja.
 - 🎨 **12 visuais**: pernalta preta (padrão), papa-moscas preta de pintas, listrada, zebra, real laranja, aranha-pavão (dança quando o ponteiro fica parado perto), formiga (anda com as pernas da frente erguidas como antenas), cinza de parede, verde-limão, dourada peluda, metálica e de costas vermelhas, em 4 tamanhos. Os comuns já vêm liberados; os outros se ganham por metas (comer 10 joaninhas, levar 3 ferroadas, pegar uma libélula…) ou por sorte numa troca de pele, e a pavão só por sorte.
 
 Tudo é **desenhado por código**, sem nenhuma imagem.

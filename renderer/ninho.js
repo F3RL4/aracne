@@ -159,6 +159,44 @@
     }
   }
 
+  // ---------- conquistas ----------
+  function conquistas(p, estados) {
+    const L = langAplicado === 'en' ? 'en' : 'pt';
+    const ganhas = estados.reduce((a, e) => a + e.tem, 0), total = Conquistas.TOTAL;
+    const mestra = ganhas >= total;
+    $('achSeen').textContent = T('n.achSeen', { n: ganhas + (mestra ? 1 : 0), t: total + 1 });
+    const fmt = (v) => (Number.isInteger(v) ? v : v.toLocaleString(locale, { maximumFractionDigits: 1 }));
+    let html = `<div class="mestra"><canvas width="240" height="240" id="medMestra"></canvas><div><b>${esc(Conquistas.MESTRA.nome[L])}</b>
+      ${esc(Conquistas.MESTRA.desc[L].replace('{n}', total))}<br><span class="rar3">${esc(mestra ? T('n.achDone') : T('n.achSeen', { n: ganhas, t: total }))}</span></div></div>`;
+    for (const [gk, G] of Object.entries(Conquistas.GRUPOS)) {
+      html += `<div class="grupo-ach"><i style="background:${G.cor}"></i>${esc(G.nome[L])}</div><div class="conqs">`;
+      Conquistas.LISTA.forEach((c, idx) => {
+        if (c.g !== gk) return;
+        const e = estados[idx];
+        const escondida = !e.tem && (c.secreta || c.oculto);
+        const nome = escondida ? T('n.guideUnknown') : c.nome[L];
+        let linha, frac = e.frac;
+        if (e.tem >= e.total) { linha = T('n.achDone'); frac = 1; }
+        else if (!e.tem && c.secreta) { linha = T('n.achSecret'); frac = 0; }
+        else {
+          const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : e.tem;
+          linha = `${T('n.tiersCap')[metal]}: ${Conquistas.texto(c, e.tem, L)}` + (c.niveis[e.tem] > 1 ? ` (${fmt(Math.min(e.valor, e.prox))}/${e.prox})` : '');
+        }
+        html += `<div class="conq"><div class="meds">`;
+        for (let i = 0; i < c.niveis.length; i++) html += `<canvas width="92" height="92" data-c="${idx}" data-i="${i}" data-g="${i < e.tem ? 1 : 0}" data-f="${i === e.tem && !(c.secreta && !e.tem) ? e.frac : 0}" data-s="${c.secreta && !e.tem ? 1 : 0}"></canvas>`;
+        html += `</div><div style="flex:1"><b>${esc(nome)}</b>${esc(linha)}${e.tem < e.total && !(c.secreta && !e.tem) ? `<div class="mini"><div style="width:${Math.round(frac * 100)}%;background:${G.cor}"></div></div>` : ''}</div></div>`;
+      });
+      html += '</div>';
+    }
+    $('conquistas').innerHTML = html;
+    Conquistas.desenharMestra($('medMestra'), mestra, ganhas / total, 0.6);
+    for (const cv of $('conquistas').querySelectorAll('.conq canvas')) {
+      const c = Conquistas.LISTA[+cv.dataset.c];
+      if (cv.dataset.s === '1') { Conquistas.desenhar(cv, { ...c, icone: 'segredo' }, +cv.dataset.i, false, 0); continue; }
+      Conquistas.desenhar(cv, c, +cv.dataset.i, cv.dataset.g === '1', +cv.dataset.f);
+    }
+  }
+
   // ---------- visuais (raridade: metas e sorte nas mudas) ----------
   function visuais(st, atual) {
     const ordem = Progresso.ORDEM_VISUAIS;
@@ -260,7 +298,7 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharFoto(); });
 
   // ---------- montagem ----------
-  let ultimoGuia = '', ultimaColecao = '', ultimoCal = '', ultimosVisuais = '';
+  let ultimoGuia = '', ultimaColecao = '', ultimoCal = '', ultimosVisuais = '', ultimasConquistas = '';
   function preencher() {
     traduzir(data.lang || 'pt');
     const p = data.pet || {}, s = data.settings || {}, st = p.stats || {};
@@ -289,6 +327,9 @@
     if (kCal !== ultimoCal) { ultimoCal = kCal; calendario(st); }
     const kCol = langAplicado + JSON.stringify(st.molts || []);
     if (kCol !== ultimaColecao) { ultimaColecao = kCol; colecao(p, nome); }
+    const estados = window.Conquistas ? Conquistas.LISTA.map((c) => Conquistas.estado(c, p)) : [];
+    const kConq = langAplicado + JSON.stringify(estados.map((e) => [e.tem, e.valor]));
+    if (kConq !== ultimasConquistas) { ultimasConquistas = kConq; conquistas(p, estados); }
     const kVis = langAplicado + (s.palette || '') + JSON.stringify([st.looks || [], st.bugs || {}, st.stings || 0, Object.keys(st.days || {}).length]);
     if (kVis !== ultimosVisuais) { ultimosVisuais = kVis; visuais(st, s.palette || 'noturna'); }
     const kGuia = langAplicado + JSON.stringify(st.bugs || {});

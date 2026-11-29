@@ -496,7 +496,25 @@
   setInterval(() => {
     if (!spider) return;
     for (const k of Progresso.novosVisuais(spider.stats)) world.onLook(spider, k);
+    conferirMedalhas();
   }, 5000);
+  // medalhas novas: guarda a lista e avisa (na primeira vez, só um resumo do que ela já tinha)
+  function conferirMedalhas() {
+    if (!spider || !window.Conquistas) return;
+    const st = spider.stats;
+    const tem = Conquistas.medalhas(spider.serialize());
+    if (!Array.isArray(st.medals)) {
+      st.medals = tem;
+      if (tem.length && api) api.notify('medals', { n: tem.length });
+      save();
+      return;
+    }
+    const novas = tem.filter((m) => !st.medals.includes(m));
+    if (!novas.length) return;
+    st.medals.push(...novas);
+    save();
+    if (api) for (const m of novas.slice(0, 3)) { const [id, nivel] = m.split(':'); api.notify('medal', { id, tier: +nivel }); }
+  }
   addEventListener('beforeunload', save);
 
   function onCommand(cmd) {
@@ -507,6 +525,7 @@
     else if (cmd === 'hide') { hidden = true; save(); }
     else if (cmd === 'show') hidden = false;
     else if (cmd === 'save') save();
+    else if (cmd === 'photo-taken' && spider) { spider.stats.photos = (spider.stats.photos || 0) + 1; save(); }
     else if (cmd === 'screen-changed') { stopScreenSampler(); setTimeout(startScreenSampler, 1500); }
   }
 

@@ -63,6 +63,19 @@
     .bicho b { display: block; color: var(--texto); font-size: 13px; }
     .bicho canvas { width: 72px; height: 56px; }
     .rar0 { color: #7a7368; } .rar1 { color: #2f7d4f; } .rar2 { color: #2c5fa8; } .rar3 { color: #b07a10; }
+    /* conquistas */
+    .mestra { display: flex; gap: 16px; align-items: center; background: linear-gradient(135deg, #fffaf0, #f6ecd4); border: 1px solid #e8d9b0; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; }
+    .mestra canvas { width: 120px; height: 120px; flex: none; }
+    .mestra b { font-size: 17px; display: block; }
+    .grupo-ach { font-size: 13px; font-weight: 600; margin: 14px 0 6px; display: flex; align-items: center; gap: 7px; }
+    .grupo-ach i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .conqs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .conq { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--suave); }
+    .conq .meds { display: flex; flex: none; }
+    .conq canvas { width: 46px; height: 46px; }
+    .conq b { display: block; color: var(--texto); font-size: 13px; }
+    .conq .mini { height: 5px; border-radius: 5px; background: var(--linha); margin-top: 4px; overflow: hidden; }
+    .conq .mini div { height: 100%; }
     /* visuais */
     .visuais { grid-template-columns: repeat(4, 1fr); }
     .visual.livre { cursor: pointer; }
@@ -128,6 +141,9 @@
     <h2 data-i18n="n.colTitle">Coleção de mudas</h2>
     <div id="colecao"></div>
 
+    <h2><span data-i18n="n.achTitle">Conquistas</span> <small id="achSeen"></small></h2>
+    <div id="conquistas"></div>
+
     <h2><span data-i18n="n.looksTitle">Visuais</span> <small id="looksSeen"></small></h2>
     <div class="guia visuais" id="visuais"></div>
 
@@ -145,6 +161,7 @@
   <script src="../progresso.js"></script>
   <script src="util.js"></script>
   <script src="spider.js"></script>
+  <script src="conquistas.js"></script>
   <script src="insects.js"></script>
   <script src="ninho.js"></script>
 </body>

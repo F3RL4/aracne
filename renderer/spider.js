@@ -1134,6 +1134,12 @@
             const b = this.stats.bugs[tipo] || (this.stats.bugs[tipo] = { n: 0, first: Date.now() });
             b.n++;
             prey.primeira = b.n === 1;
+            // banquete: presas seguidas, cada uma até 2 min depois da anterior
+            const agora = Date.now();
+            this.stats.feastRun = agora - (this.stats.lastEatAt || 0) < 120000 ? (this.stats.feastRun || 1) + 1 : 1;
+            this.stats.lastEatAt = agora;
+            this.stats.bestFeast = Math.max(this.stats.bestFeast || 0, this.stats.feastRun);
+            if (prey.fromWeb) this.stats.webCatches = (this.stats.webCatches || 0) + 1;
             this.stats.levelBugs[tipo] = (this.stats.levelBugs[tipo] || 0) + 1;
             this.hunger = clamp(this.hunger - (prey.food || 0.25), 0, 1);
             if (world.onEat) world.onEat(this, prey);
@@ -1653,6 +1659,7 @@
     }
 
     catchInsect(prey) {
+      prey.fromWeb = prey.state === 'web';
       prey.taken = true;
       prey.state = 'caught';
       this.setState('eat', { prey, dur: rand(4, 7) * (prey.T && prey.T.hard ? 1.7 : 1) });
