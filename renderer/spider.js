@@ -1339,7 +1339,7 @@
       if (sp < (close ? 70 : 350)) return;
       if ((c.vx * dx + c.vy * dy) / (sp * d) < (close ? 0.3 : 0.6)) return;
       this.dodgeCD = 0.6;
-      if (!chance(this.state === 'rest' ? 0.4 : 0.6)) return;
+      if (!chance(this.state === 'rest' ? 0.6 : 0.8)) return;
       this.dodge(c, world);
     }
     // depois de um susto com o mouse, ela não volta a caçar o cursor tão cedo
@@ -1350,7 +1350,7 @@
     // clicaram em cima dela: quase sempre escapa no último instante (comendo ou atordoada, não)
     tryEscapeGrab(world) {
       if (['eat', 'molt', 'stunned', 'carried', 'fall', 'leap'].includes(this.state)) return false;
-      if (!chance(this.state === 'rest' ? 0.25 : 0.45)) return false;
+      if (!chance(this.state === 'rest' ? 0.5 : 0.7)) return false;
       const c = world.cursor;
       const a = Math.atan2(this.y - c.y, this.x - c.x) + rand(-0.6, 0.6);
       this.heading = a;
