@@ -516,19 +516,46 @@ const albumDir = () => path.join(app.getPath('userData'), 'album');
 let albumVersion = 0;
 // foto de verdade: recorte da tela real (~360 px) em volta da aranha, no monitor onde ela está.
 // Se ela estiver escondida das capturas de tela, não aparece no recorte: aí usa só a janela dela.
-async function fotoDaTela() {
-  if (store.settings.hideFromCapture || !gdiGrab) return null;
+let spiderSpot = null; // onde ela está (coordenadas da área), vem com o batimento da página
+const validSpot = (s) => s && Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(s.r);
+async function fotoDaTela(spot) {
+  if (store.settings.hideFromCapture || !gdiGrab || !area) return null;
   try {
-    const b = win.getBounds();
-    const d = screen.getDisplayMatching(b);
+    const s = validSpot(spot) ? spot : spiderSpot;
+    let cx, cy, ladoDip;
+    if (validSpot(s)) {
+      cx = area.x + s.x; cy = area.y + s.y;
+      // enquadra nela: o quadro acompanha o tamanho dela (pequena não vira um pontinho)
+      ladoDip = Math.max(150, Math.min(360, s.r * 5));
+    } else {
+      const b = win.getBounds();
+      cx = b.x + b.width / 2; cy = b.y + b.height / 2; ladoDip = 360;
+    }
+    const d = screen.getDisplayNearestPoint({ x: Math.round(cx), y: Math.round(cy) });
     const sf = d.scaleFactor || 1;
-    // tudo em pixels físicos
-    const db = screen.dipToScreenRect(null, d.bounds);
-    const c = screen.dipToScreenPoint({ x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) });
-    const w = Math.round(Math.min(360, d.bounds.width, d.bounds.height) * sf);
-    const x = Math.max(db.x, Math.min(db.x + db.width - w, Math.round(c.x - w / 2)));
-    const y = Math.max(db.y, Math.min(db.y + db.height - w, Math.round(c.y - w / 2)));
-    const bits = gdiGrab(x, y, w, w);
+    ladoDip = Math.min(ladoDip, d.bounds.width, d.bounds.height);
+    // o Ninho (ou outra janela nossa) na frente dela sai do quadro por um instante
+    const quadro = { x: cx - ladoDip / 2, y: cy - ladoDip / 2, width: ladoDip, height: ladoDip };
+    const cobre = (w) => {
+      if (!w || w.isDestroyed() || !w.isVisible()) return false;
+      const r = w.getBounds();
+      return r.x < quadro.x + quadro.width && quadro.x < r.x + r.width && r.y < quadro.y + quadro.height && quadro.y < r.y + r.height;
+    };
+    const tirar = [nestWin].filter(cobre);
+    for (const w of tirar) w.setOpacity(0);
+    if (tirar.length) await new Promise((ok) => setTimeout(ok, 120));
+    let bits = null, w = 0;
+    try {
+      // tudo em pixels físicos
+      const db = screen.dipToScreenRect(null, d.bounds);
+      const c = screen.dipToScreenPoint({ x: Math.round(cx), y: Math.round(cy) });
+      w = Math.round(ladoDip * sf);
+      const x = Math.max(db.x, Math.min(db.x + db.width - w, Math.round(c.x - w / 2)));
+      const y = Math.max(db.y, Math.min(db.y + db.height - w, Math.round(c.y - w / 2)));
+      bits = gdiGrab(x, y, w, w);
+    } finally {
+      for (const j of tirar) if (!j.isDestroyed()) j.setOpacity(1);
+    }
     if (!bits) return null;
     const img = nativeImage.createFromBitmap(bits, { width: w, height: w });
     return w === 360 ? img : img.resize({ width: 360, height: 360, quality: 'best' });
@@ -538,7 +565,7 @@ async function fotoDaTela() {
 async function takePhoto(info = {}) {
   if (!win || win.isDestroyed() || !win.isVisible()) return false;
   try {
-    const img = (await fotoDaTela()) || (await win.webContents.capturePage());
+    const img = (await fotoDaTela(info.spot)) || (await win.webContents.capturePage());
     if (img.isEmpty()) return false;
     fs.mkdirSync(albumDir(), { recursive: true });
     const file = Date.now() + '.png';
@@ -752,7 +779,7 @@ ipcMain.on('set-cursor', (_e, p) => {
   try { SetCursorPos(pt.x, pt.y); } catch { /* ignora */ }
 });
 ipcMain.on('interactive', (_e, on) => { lastBeat = Date.now(); setInteractive(on); });
-ipcMain.on('beat', () => { lastBeat = Date.now(); });
+ipcMain.on('beat', (_e, s) => { lastBeat = Date.now(); if (validSpot(s)) spiderSpot = s; });
 let lastStatus = '';
 ipcMain.on('status', (_e, t) => { lastStatus = String(t || '').slice(0, 200); });
 // esconder (true, repetido como batimento) / devolver (false) o ponteiro do sistema

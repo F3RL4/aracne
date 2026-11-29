@@ -7,7 +7,7 @@ contextBridge.exposeInMainWorld('aracne', {
   init: () => ipcRenderer.invoke('init'),
   setCursor: (x, y) => ipcRenderer.send('set-cursor', { x: Number(x), y: Number(y) }),
   screenSource: () => ipcRenderer.invoke('screen-source'),
-  beat: () => ipcRenderer.send('beat'),
+  beat: (spot) => ipcRenderer.send('beat', spot || null),
   status: (t) => ipcRenderer.send('status', String(t || '')),
   // Ninho
   nestData: () => ipcRenderer.invoke('nest-data'),

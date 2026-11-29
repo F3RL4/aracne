@@ -182,15 +182,20 @@
     const rar = tipo && Insect.TYPES[tipo] ? Insect.TYPES[tipo].rarity : 0;
     if (api && tipo) {
       if (rar >= 2) api.notify('rare', { type: tipo, rarity: rar });
-      if (prey.primeira) setTimeout(() => api.photo({ reason: 'first', type: tipo }), 300);
+      if (prey.primeira) setTimeout(() => api.photo({ reason: 'first', type: tipo, spot: spotNow() }), 300);
     }
     save();
   };
   // trocou de pele: aviso e foto
   world.onMolt = (sp) => {
     save();
-    if (api) { api.notify('molt', { level: sp.molted }); setTimeout(() => api.photo({ reason: 'molt', level: sp.molted }), 1200); }
+    if (api) { api.notify('molt', { level: sp.molted }); setTimeout(() => api.photo({ reason: 'molt', level: sp.molted, spot: spotNow() }), 1200); }
   };
+  // onde ela está (coordenadas da área) e o raio que ocupa com as pernas
+  function spotNow() {
+    if (!spider) return null;
+    return { x: Math.round(spider.x), y: Math.round(spider.y), r: Math.round((2.6 * spider.legScale() + 2) * spider.u) };
+  }
 
   // ---------- configurações ----------
   function applySettings(s) {
@@ -601,7 +606,8 @@
     else {
       startScreenSampler();
       // batimento: se a página travar, o principal devolve o clique para as outras janelas
-      setInterval(() => api.beat(), 250);
+      // (leva junto onde ela está, para as fotos enquadrarem nela)
+      setInterval(() => api.beat(spotNow()), 250);
       // "o que ela está fazendo" para o Ninho
       setInterval(() => {
         if (!spider) return;
