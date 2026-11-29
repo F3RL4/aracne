@@ -187,16 +187,28 @@ function overlayWindow(extra = {}) {
   return w;
 }
 
-// mundo = retângulo que envolve as áreas de trabalho usadas; "rects" diz onde ela pode pisar
-function computeArea() {
+// monitores onde ela pode andar (todos, ou só os escolhidos; sem escolha válida, o principal)
+function telasUsadas() {
   const prim = screen.getPrimaryDisplay();
   const all = screen.getAllDisplays();
-  let ds = [prim];
-  if (store.settings.allMonitors !== false) ds = all;
-  else if (Array.isArray(store.settings.monitors) && store.settings.monitors.length) {
+  if (store.settings.allMonitors !== false) return all;
+  if (Array.isArray(store.settings.monitors) && store.settings.monitors.length) {
     const sel = all.filter((dd) => store.settings.monitors.includes(String(dd.id)));
-    if (sel.length) ds = sel;
+    if (sel.length) return sel;
   }
+  return [prim];
+}
+// tela de referência (onde ela nasce, tece e de onde vem a percepção da tela):
+// o principal, se estiver entre os escolhidos; senão, o primeiro escolhido
+function telaPrincipal() {
+  const prim = screen.getPrimaryDisplay();
+  const ds = telasUsadas();
+  return ds.some((d) => d.id === prim.id) ? prim : ds[0];
+}
+// mundo = retângulo que envolve as áreas de trabalho usadas; "rects" diz onde ela pode pisar
+function computeArea() {
+  const prim = telaPrincipal();
+  const ds = telasUsadas();
   const was = ds.map((d) => d.workArea);
   const x0 = Math.min(...was.map((w) => w.x)), y0 = Math.min(...was.map((w) => w.y));
   const x1 = Math.max(...was.map((w) => w.x + w.width)), y1 = Math.max(...was.map((w) => w.y + w.height));
@@ -319,8 +331,11 @@ setInterval(() => { if (interactive && Date.now() - lastBeat > 1000) setInteract
 
 // monitor mudou (resolução, monitor ligado/desligado): nova área de trabalho
 function onDisplaysChanged() {
+  const ref = areaInfo && areaInfo.primary ? JSON.stringify(areaInfo.primary) : '';
   areaInfo = computeArea();
   send('area', areaInfo);
+  // a tela de referência mudou: a percepção de tela precisa olhar para a nova
+  if (ref && ref !== JSON.stringify(areaInfo.primary)) { screenSourceId = null; send('command', 'screen-changed'); }
   if (lastWebMsg) applyWebMsg(lastWebMsg);
 }
 
@@ -351,7 +366,7 @@ function startInputHook() {
 // aqui com getSources custava ~0,4 s por chamada e travava o processo (e o ponteiro).
 let screenSourceId = null;
 async function findPrimarySource() {
-  const d = screen.getPrimaryDisplay();
+  const d = telaPrincipal();
   // miniaturas minúsculas: só para comparar a proporção de cada tela
   const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 64, height: 64 } });
   if (!sources.length) return null;
@@ -371,7 +386,7 @@ async function findPrimarySource() {
 ipcMain.handle('screen-source', async () => {
   try {
     if (!screenSourceId) screenSourceId = await findPrimarySource();
-    const d = screen.getPrimaryDisplay();
+    const d = telaPrincipal();
     const b = area || d.workArea;
     return { id: screenSourceId, ox: d.bounds.x - b.x, oy: d.bounds.y - b.y, dw: d.bounds.width, dh: d.bounds.height };
   } catch (e) {
@@ -473,19 +488,19 @@ setInterval(() => {
 }, 15000);
 
 function marcarMonitor(id, on) {
-  const S = store.settings;
-  const cur = new Set(S.allMonitors !== false ? screen.getAllDisplays().map((x) => String(x.id)) : (S.monitors || []));
-  cur.add(String(screen.getPrimaryDisplay().id));
+  const cur = new Set(telasUsadas().map((x) => String(x.id)));
   if (on) cur.add(id); else cur.delete(id);
+  if (!cur.size) { buildMenu(); return; } // precisa ficar em pelo menos um
   store.settings.monitors = [...cur];
   setSetting('allMonitors', cur.size === screen.getAllDisplays().length);
   onDisplaysChanged();
 }
 function listaMonitores() {
-  const S = store.settings, prim = screen.getPrimaryDisplay().id;
+  const prim = screen.getPrimaryDisplay().id;
+  const usadas = new Set(telasUsadas().map((d) => d.id));
   return screen.getAllDisplays().map((dd, i) => ({
     id: String(dd.id), n: i + 1, primary: dd.id === prim, w: dd.size.width, h: dd.size.height,
-    on: S.allMonitors !== false || dd.id === prim || (Array.isArray(S.monitors) && S.monitors.includes(String(dd.id))),
+    on: usadas.has(dd.id), unico: usadas.size === 1 && usadas.has(dd.id),
   }));
 }
 // um ajuste mudou (pelo menu ou pelo Ninho): grava e aplica o que precisa
@@ -551,10 +566,11 @@ function buildMenu() {
       { type: 'separator' },
       ...screen.getAllDisplays().map((dd, i) => {
         const prim = dd.id === screen.getPrimaryDisplay().id;
-        const sel = S.allMonitors !== false || prim || (Array.isArray(S.monitors) && S.monitors.includes(String(dd.id)));
+        const usadas = telasUsadas();
+        const sel = usadas.some((u) => u.id === dd.id);
         return {
           label: (prim ? T('monitorPrimary', { n: i + 1 }) : T('monitorN', { n: i + 1 })) + `  ${dd.size.width}×${dd.size.height}`,
-          type: 'checkbox', checked: sel, enabled: !prim,
+          type: 'checkbox', checked: sel, enabled: !(sel && usadas.length === 1),
           click: (it) => marcarMonitor(String(dd.id), it.checked),
         };
       }),

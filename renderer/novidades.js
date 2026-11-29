@@ -2,6 +2,11 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '0.3.6',
+      pt: ['Monitores: agora dá para escolher qualquer um, até só o segundo monitor, sem precisar incluir o principal.'],
+      en: ['Monitors: you can now pick any of them, even just the second one, without having to include the main monitor.'],
+    },
+    {
       v: '0.3.5',
       pt: ['Ajustes de texto no Ninho (explicação do “Manter o PC acordado”).'],
       en: ['Text tweaks in the Nest (the “Keep the PC awake” explanation).'],

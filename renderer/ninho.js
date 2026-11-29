@@ -457,7 +457,7 @@
     // monitores (só aparece com mais de um)
     const mons = sis.monitores || [];
     if (mudou('mon', JSON.stringify(mons) + langAplicado)) {
-      $('monitores').innerHTML = mons.length > 1 ? mons.map((m) => `<div class="linha sub-linha"><label for="mon-${m.id}">${esc(m.primary ? T('monitorPrimary', { n: m.n }) : T('monitorN', { n: m.n }))} · ${m.w}×${m.h}</label><input type="checkbox" id="mon-${m.id}" data-mon="${m.id}"${m.on ? ' checked' : ''}${m.primary ? ' disabled' : ''}></div>`).join('') : '';
+      $('monitores').innerHTML = mons.length > 1 ? mons.map((m) => `<div class="linha sub-linha"><label for="mon-${m.id}">${esc(m.primary ? T('monitorPrimary', { n: m.n }) : T('monitorN', { n: m.n }))} · ${m.w}×${m.h}</label><input type="checkbox" id="mon-${m.id}" data-mon="${m.id}"${m.on ? ' checked' : ''}${m.unico ? ' disabled' : ''}></div>`).join('') : '';
       for (const el of $('monitores').querySelectorAll('[data-mon]')) el.addEventListener('change', () => { api.nestSet('monitor', { id: el.dataset.mon, on: el.checked }); setTimeout(atualizar, 300); });
     }
   }
