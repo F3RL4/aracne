@@ -2,6 +2,11 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '0.3.5',
+      pt: ['Ajustes de texto no Ninho (explicação do “Manter o PC acordado”).'],
+      en: ['Text tweaks in the Nest (the “Keep the PC awake” explanation).'],
+    },
+    {
       v: '0.3.4',
       pt: [
         'Novo: “Manter o PC acordado”. Ligue em Ajustes e a aranha não deixa a tela bloquear (e quando ela pega o ponteiro, isso conta como atividade). Vem desligado.',
