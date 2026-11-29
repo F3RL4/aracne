@@ -557,8 +557,16 @@ function setupUpdater() {
     askToRestart();
   });
   autoUpdater.on('error', (e) => logLine('atualização: ' + (e && e.message)));
-  const auto = () => { if (store.settings.autoUpdate !== false && !upd.ready) autoUpdater.checkForUpdates().catch(() => {}); };
-  setTimeout(auto, 30000);
+  // automático: no máximo uma vez por semana (o botão "Verificar atualizações" checa na hora)
+  const SEMANA = 7 * 24 * 3600 * 1000;
+  const auto = () => {
+    if (store.settings.autoUpdate === false || upd.ready) return;
+    if (Date.now() - (store.settings.lastUpdateCheck || 0) < SEMANA) return;
+    store.settings.lastUpdateCheck = Date.now();
+    saveStore();
+    autoUpdater.checkForUpdates().catch(() => {});
+  };
+  setTimeout(auto, 60000);
   setInterval(auto, 6 * 3600 * 1000);
 }
 async function checkUpdatesNow() {
