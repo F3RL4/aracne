@@ -471,11 +471,36 @@ ipcMain.on('notify', (_e, kind, data) => {
 });
 const albumDir = () => path.join(app.getPath('userData'), 'album');
 let albumVersion = 0;
-// "fotografa" a janela da aranha (só ela, nunca o resto da tela)
+// foto de verdade: recorte da tela real (~360 px) em volta da aranha, no monitor onde ela está.
+// Se ela estiver escondida das capturas de tela, não aparece no recorte: aí usa só a janela dela.
+async function fotoDaTela() {
+  if (store.settings.hideFromCapture) return null;
+  try {
+    const b = win.getBounds();
+    const d = screen.getDisplayMatching(b);
+    const sf = d.scaleFactor || 1;
+    const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(d.bounds.width * sf), height: Math.round(d.bounds.height * sf) } });
+    let src = sources.find((s) => s.display_id && String(s.display_id) === String(d.id));
+    if (!src && sources.length) {
+      const want = d.bounds.width / d.bounds.height;
+      const err = (s) => { const z = s.thumbnail.getSize(); return z.height ? Math.abs(z.width / z.height - want) : 9; };
+      src = sources.slice().sort((p, q) => err(p) - err(q))[0];
+    }
+    if (!src || src.thumbnail.isEmpty()) return null;
+    const full = src.thumbnail, tam = full.getSize(), k = tam.width / d.bounds.width;
+    const lado = Math.min(360, d.bounds.width, d.bounds.height);
+    const w = Math.round(lado * k);
+    const cx = (b.x + b.width / 2 - d.bounds.x) * k, cy = (b.y + b.height / 2 - d.bounds.y) * k;
+    const x = Math.max(0, Math.min(tam.width - w, Math.round(cx - w / 2)));
+    const y = Math.max(0, Math.min(tam.height - w, Math.round(cy - w / 2)));
+    return full.crop({ x, y, width: w, height: w }).resize({ width: 360, height: 360, quality: 'best' });
+  } catch (e) { logLine('foto da tela: ' + e.message); return null; }
+}
+// "fotografa" a aranha onde ela está
 async function takePhoto(info = {}) {
   if (!win || win.isDestroyed() || !win.isVisible()) return false;
   try {
-    const img = await win.webContents.capturePage();
+    const img = (await fotoDaTela()) || (await win.webContents.capturePage());
     if (img.isEmpty()) return false;
     fs.mkdirSync(albumDir(), { recursive: true });
     const file = Date.now() + '.png';

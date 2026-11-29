@@ -889,7 +889,7 @@
         this.stats.hours[h] += this._diaAcc;
         this._diaAcc = 0;
       }
-      this.hunger = clamp(this.hunger + dt / 480, 0, 1);
+      this.hunger = clamp(this.hunger + dt / 7200, 0, 1);
       this.fear = approach(this.fear, 0, dt * 0.06);
       this.vibHab = approach(this.vibHab, 0, dt * 0.01);
       this.cursorCooldown = Math.max(0, this.cursorCooldown - dt);
@@ -1391,7 +1391,10 @@
         const kx = (hx + rx) / 2 * 1.08, ky = (hy + ry) / 2 * 1.08;
         return [P(hx, hy), P(kx, ky), P(rx * 1.04, ry * 1.04)];
       });
-      this.exuviae.push({ x: this.x, y: this.y, h: this.heading, abd: this.abdAngle, u, sprites: this.sprites, dpr: this.spriteDpr, legs, life: 120 });
+      const ex = { x: this.x, y: this.y, h: this.heading, abd: this.abdAngle, u, sprites: this.sprites, dpr: this.spriteDpr || 1, legs, life: 40 };
+      ex.img = this.renderExuvia(ex);
+      ex.sprites = null; // a imagem pronta basta
+      this.exuviae.push(ex);
       if (this.exuviae.length > 3) this.exuviae.shift();
       this.molted += 1;
       let tipo = null, mais = 0;
@@ -1867,12 +1870,34 @@
       const pad = (2.2 * this.legScale() + 1.5) * u + 6;
       x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
       if (this.dragline) { add(this.dragline.ax, this.dragline.ay); }
-      for (const e of this.exuviae) { const r = 5 * e.u * this.legScale(); add(e.x - r, e.y - r); add(e.x + r, e.y + r); }
       return { x0, y0, x1, y1 };
     }
 
-    // pele velha (exúvia) deixada no chão: translúcida, clara, pernas finas
+    // desenha a pele velha uma única vez numa imagem (o filtro clareador é caro para usar a cada quadro)
+    renderExuvia(e) {
+      if (!e.sprites) return null;
+      const R = Math.ceil(7 * e.u * this.legScale()) + 8;
+      const c = document.createElement('canvas');
+      c.width = c.height = R * 2;
+      const g = c.getContext('2d');
+      g.translate(R - e.x, R - e.y);
+      const salvo = this.exuviae;
+      this.exuviae = [{ ...e, life: 20 }];
+      this.drawExuviaeRaw(g);
+      this.exuviae = salvo;
+      return { canvas: c, ox: R, oy: R };
+    }
     drawExuviae(ctx) {
+      for (const e of this.exuviae) {
+        if (!e.img) continue;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, e.life / 8); // esmaece nos últimos segundos
+        ctx.drawImage(e.img.canvas, e.x - e.img.ox, e.y - e.img.oy);
+        ctx.restore();
+      }
+    }
+    // pele velha (exúvia) deixada no chão: translúcida, clara, pernas finas
+    drawExuviaeRaw(ctx) {
       for (const e of this.exuviae) {
         if (!e.sprites) continue;
         const a = Math.min(1, e.life / 20) * 0.5;
@@ -1948,7 +1973,7 @@
       const su = this.u / this.spriteU;
       ctx.scale(breathe * su, breathe * su);
       // recém-saída da pele: tom mais claro que escurece em ~1,5 min
-      const ten = this.teneral > 0.02 ? `brightness(${(1 + 0.9 * this.teneral).toFixed(2)}) sepia(${(0.35 * this.teneral).toFixed(2)})` : 'none';
+      const ten = 'none';
       ctx.filter = ten;
       const A = this.sprites.abd;
       ctx.drawImage(A.canvas, -A.ox, -A.oy, A.canvas.width / dpr, A.canvas.height / dpr);
