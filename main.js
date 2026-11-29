@@ -197,6 +197,7 @@ let areaInfo = null;
 function createWindow() {
   areaInfo = computeArea();
   win = overlayWindow();
+  setupBugWindows(win);
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   // só aparece depois do primeiro quadro E já no lugar da aranha (senão pisca no canto)
   win.once('ready-to-show', () => { winReady = true; showWinIfReady(); });
@@ -246,8 +247,47 @@ function keepOnTop(force) {
   if (!force && now - lastTop < 250) return;
   lastTop = now;
   try { if (webWin && !webWin.isDestroyed() && webWin.isVisible()) webWin.moveTop(); } catch { /* ignora */ }
+  for (const b of bugWins.values()) { try { if (!b.isDestroyed() && b.isVisible()) b.moveTop(); } catch { /* ignora */ } }
   try { if (win && !win.isDestroyed() && win.isVisible()) win.moveTop(); } catch { /* ignora */ }
 }
+
+// ---------- janelinhas dos insetos ----------
+// Cada inseto voa na sua própria janelinha (abertas pela página com window.open, no mesmo
+// processo, que desenha nelas direto). Antes a janela da aranha crescia até alcançar o inseto:
+// uma janela transparente do tamanho da tela redesenhada 60×/s pesava e fazia a tela piscar.
+const bugWins = new Map();
+function setupBugWindows(w) {
+  w.webContents.setWindowOpenHandler(({ frameName, url }) => {
+    if (!/^bug-\d+$/.test(frameName) || url !== 'about:blank') return { action: 'deny' };
+    return {
+      action: 'allow',
+      overrideBrowserWindowOptions: {
+        x: area.x, y: area.y, width: 64, height: 64,
+        transparent: true, frame: false, resizable: false, movable: false,
+        minimizable: false, maximizable: false, fullscreenable: false,
+        skipTaskbar: true, alwaysOnTop: true, focusable: false, hasShadow: false,
+        show: false, backgroundColor: '#00000000', enableLargerThanScreen: true,
+        webPreferences: { backgroundThrottling: false },
+      },
+    };
+  });
+  w.webContents.on('did-create-window', (child, { frameName }) => {
+    bugWins.set(frameName, child);
+    child.setAlwaysOnTop(true, 'screen-saver');
+    child.setIgnoreMouseEvents(true);
+    try { child.setContentProtection(!!store.settings.hideFromCapture); } catch { /* ignora */ }
+    child.on('closed', () => { if (bugWins.get(frameName) === child) bugWins.delete(frameName); });
+  });
+}
+ipcMain.on('bug-rect', (_e, name, r) => {
+  const b = bugWins.get(String(name));
+  if (!b || b.isDestroyed() || !r || !area) return;
+  const n = (v) => (Number.isFinite(v) ? Math.round(v) : null);
+  const x = n(r.x), y = n(r.y), w = n(r.w), h = n(r.h);
+  if (x === null || y === null || !w || !h || w < 1 || h < 1 || w > 400 || h > 400) return;
+  b.setBounds({ x: area.x + x, y: area.y + y, width: w, height: h });
+  if (!b.isVisible() && !store.settings.hidden && !fsHidden) { b.showInactive(); keepOnTop(true); }
+});
 
 function logLine(s) {
   try { fs.appendFileSync(path.join(app.getPath('userData'), 'aracne.log'), `${new Date().toISOString()} ${s}\n`); } catch { /* ignora */ }
@@ -620,6 +660,7 @@ function applyVisibility() {
     send('command', 'hide'); win.hide();
     restoreSystemCursor();
     if (webWin && !webWin.isDestroyed()) webWin.hide();
+    for (const b of bugWins.values()) if (!b.isDestroyed()) b.hide();
   } else {
     send('command', 'show');
     showWinIfReady();
@@ -630,7 +671,7 @@ function applyVisibility() {
 // esconder das capturas de tela (opção)
 function applyCaptureProtection() {
   const on = !!store.settings.hideFromCapture;
-  for (const w of [win, webWin]) if (w && !w.isDestroyed()) { try { w.setContentProtection(on); } catch { /* ignora */ } }
+  for (const w of [win, webWin, ...bugWins.values()]) if (w && !w.isDestroyed()) { try { w.setContentProtection(on); } catch { /* ignora */ } }
 }
 
 // ---------- atualizações (versões publicadas no GitHub) ----------
@@ -767,7 +808,9 @@ ipcMain.handle('init', () => ({
   area: areaInfo,
 }));
 // janela da aranha segue a aranha
-ipcMain.on('win-rect', (_e, r) => {
+ipcMain.on('win-rect-sync', (e, r) => { placeWin(r); e.returnValue = true; });
+ipcMain.on('win-rect', (_e, r) => placeWin(r));
+function placeWin(r) {
   if (!win || win.isDestroyed() || !r) return;
   const n = (v) => (Number.isFinite(v) ? Math.round(v) : null);
   const x = n(r.x), y = n(r.y), w = n(r.w), h = n(r.h);
@@ -775,7 +818,7 @@ ipcMain.on('win-rect', (_e, r) => {
   win.setBounds({ x: area.x + x, y: area.y + y, width: Math.min(w, area.width), height: Math.min(h, area.height) });
   if (!winPlaced) { winPlaced = true; showWinIfReady(); }
   keepOnTop();
-});
+}
 // janela da teia
 ipcMain.on('web-set', (_e, m) => { lastWebMsg = m || null; applyWebMsg(lastWebMsg); });
 ipcMain.on('web-pull', (_e, p) => { if (webWin && !webWin.isDestroyed()) webWin.webContents.send('web-pull', p); });

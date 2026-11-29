@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('aracne', {
   setCursor: (x, y) => ipcRenderer.send('set-cursor', { x: Number(x), y: Number(y) }),
   screenSource: () => ipcRenderer.invoke('screen-source'),
   beat: (spot) => ipcRenderer.send('beat', spot || null),
+  bugRect: (name, r) => ipcRenderer.send('bug-rect', String(name), r),
   status: (t) => ipcRenderer.send('status', String(t || '')),
   // Ninho
   nestData: () => ipcRenderer.invoke('nest-data'),
@@ -21,6 +22,8 @@ contextBridge.exposeInMainWorld('aracne', {
   nestAlbumDelete: (file) => ipcRenderer.invoke('nest-album-delete', String(file || '')),
   // janela pequena que acompanha a aranha
   setWinRect: (r) => ipcRenderer.send('win-rect', r),
+  // espera a janela ir para o lugar novo (usado só quando ela pula de lugar, durante o arrasto)
+  setWinRectNow: (r) => ipcRenderer.sendSync('win-rect-sync', r),
   // janela da teia
   webSet: (m) => ipcRenderer.send('web-set', m),
   webProgress: (p) => ipcRenderer.send('web-progress', p),

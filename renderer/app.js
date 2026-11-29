@@ -75,7 +75,7 @@
 
   // retângulo da janela: tudo que precisa ser desenhado (aranha, insetos, caixa de informações),
   // com folga; o tamanho muda em degraus (redimensionar apaga a tela), a posição acompanha 1 px por vez
-  const WIN_PAD = 96, WIN_STEP = 128;
+  const WIN_PAD = 96, WIN_STEP = 128, DRAG_WIN = 768;
   let rapidoAte = 0;
   function updateWinRect() {
     const b = spider.bounds();
@@ -87,19 +87,28 @@
       x0 = Math.min(x0, spider.sd.x0 - p, spider.sd.x1 - p); x1 = Math.max(x1, spider.sd.x0 + p, spider.sd.x1 + p);
       y0 = Math.min(y0, spider.sd.y0 - p, spider.sd.y1 - p); y1 = Math.max(y1, spider.sd.y0 + p, spider.sd.y1 + p);
     }
-    // arrastando (ou caindo): a janela cobre o monitor dela até um pouco depois de soltar
+    // arrastando (ou caindo): janela grande e parada, que só pula quando ela chega perto da borda.
+    // (cobrir o monitor inteiro pesava demais: janela transparente enorme redesenhada 60×/s)
     if (st === 'carried' || st === 'fall' || dragging) rapidoAte = world.t + 1.2;
     if (world.t < rapidoAte) {
       const R = spider.rectHere(world);
-      if (!winRect || winRect.x !== R.x || winRect.y !== R.y || winRect.w !== R.w || winRect.h !== R.h) {
-        winRect = { x: R.x, y: R.y, w: R.w, h: R.h };
-        off.x = R.x; off.y = R.y;
-        api.setWinRect(winRect);
+      const w = Math.min(DRAG_WIN, R.w), h = Math.min(DRAG_WIN, R.h);
+      const m = 64;
+      const dentro = winRect && winRect.w === w && winRect.h === h &&
+        x0 >= winRect.x + m && x1 <= winRect.x + w - m && y0 >= winRect.y + m && y1 <= winRect.y + h - m;
+      if (!dentro) {
+        const x = Math.round(U.clamp((x0 + x1) / 2 - w / 2, R.x, R.x + R.w - w));
+        const y = Math.round(U.clamp((y0 + y1) / 2 - h / 2, R.y, R.y + R.h - h));
+        winRect = { x, y, w, h };
+        off.x = x; off.y = y;
+        // espera a janela mudar de lugar antes de desenhar nela (senão aparece um "fantasma")
+        if (api.setWinRectNow) api.setWinRectNow(winRect); else api.setWinRect(winRect);
       }
       return;
     }
+    // insetos têm janelinhas próprias; aqui só o que está nas quelíceras dela
     for (const ins of world.insects) {
-      if (!ins.alive) continue;
+      if (!ins.alive || !naJanelaDela(ins)) continue;
       x0 = Math.min(x0, ins.x - 24); x1 = Math.max(x1, ins.x + 24);
       y0 = Math.min(y0, ins.y - (ins.z || 0) * 0.3 - 24); y1 = Math.max(y1, ins.y + (ins.z || 0) * 0.75 + 24);
     }
@@ -119,6 +128,66 @@
     off.x = x; off.y = y;
     api.setWinRect(winRect);
   }
+
+  // ---------- janelinhas dos insetos ----------
+  // Cada inseto tem uma janela transparente pequena que o acompanha (aberta com window.open: fica
+  // no mesmo processo e desenhamos nela direto, sem mandar nada pelo processo principal).
+  const naJanelaDela = (ins) => ins.state === 'caught';
+  const bugWins = new Map(); // inseto -> { name, w, canvas, g, rect }
+  let bugSeq = 0;
+  function abrirJanelaInseto() {
+    const name = 'bug-' + (++bugSeq);
+    let w = null;
+    try { w = window.open('about:blank', name); } catch { w = null; }
+    if (!w) return null;
+    const d = w.document;
+    d.documentElement.style.background = 'transparent';
+    d.body.style.cssText = 'margin:0;overflow:hidden;background:transparent';
+    const canvas = d.createElement('canvas');
+    canvas.style.cssText = 'position:absolute;left:0;top:0';
+    d.body.appendChild(canvas);
+    return { name, w, canvas, g: canvas.getContext('2d'), rect: null };
+  }
+  // retângulo que o inseto ocupa (corpo, asas e a sombra, que se afasta com a altura)
+  function caixaInseto(ins) {
+    const z = ins.z || 0, a = 30;
+    const bx = U.px(ins.x, z), by = U.py(ins.y, z), hx = U.sx(ins.x, z), hy = U.sy(ins.y, z);
+    return { x0: Math.min(bx, hx) - a, x1: Math.max(bx, hx) + a, y0: Math.min(by, hy) - a, y1: Math.max(by, hy) + a };
+  }
+  function syncBugWindows() {
+    if (!smallWin) return;
+    const vivos = new Set();
+    if (spider && !hidden) {
+      for (const ins of world.insects) {
+        if (!ins.alive || naJanelaDela(ins)) continue;
+        let b = bugWins.get(ins);
+        if (!b) { b = abrirJanelaInseto(); if (!b) continue; bugWins.set(ins, b); }
+        vivos.add(ins);
+        const c = caixaInseto(ins);
+        const w = Math.ceil((c.x1 - c.x0) / 16) * 16, h = Math.ceil((c.y1 - c.y0) / 16) * 16;
+        const x = Math.round((c.x0 + c.x1) / 2 - w / 2), y = Math.round((c.y0 + c.y1) / 2 - h / 2);
+        const r = b.rect;
+        // acompanha o inseto a cada quadro (janela pequena: mover é barato e o descompasso é de poucos px)
+        if (!r || r.x !== x || r.y !== y || r.w !== w || r.h !== h) { b.rect = { x, y, w, h }; api.bugRect(b.name, b.rect); }
+        const k = b.w.devicePixelRatio || 1;
+        const W = Math.round(w * k), H = Math.round(h * k);
+        if (b.canvas.width !== W || b.canvas.height !== H) {
+          b.canvas.width = W; b.canvas.height = H;
+          b.canvas.style.width = w + 'px'; b.canvas.style.height = h + 'px';
+        }
+        b.g.setTransform(1, 0, 0, 1, 0, 0);
+        b.g.clearRect(0, 0, W, H);
+        b.g.setTransform(k, 0, 0, k, -x * k, -y * k);
+        ins.draw(b.g);
+      }
+    }
+    for (const [ins, b] of bugWins) {
+      if (vivos.has(ins)) continue;
+      try { b.w.close(); } catch { /* já fechou */ }
+      bugWins.delete(ins);
+    }
+  }
+  addEventListener('beforeunload', () => { for (const b of bugWins.values()) { try { b.w.close(); } catch { /* ignora */ } } });
 
   // a teia mora numa janela própria (só do tamanho do canto dela), redesenhada só quando muda
   let webSentId = null, webSentKey = '', webSentT = -1;
@@ -361,9 +430,11 @@
 
   // ---------- amostragem da tela: fluxo de vídeo leve do monitor principal ----------
   // (nada é gravado nem enviado; só uma grade 32×18 de brilho, 4 vezes por segundo)
-  let sampler = null;
+  let sampler = null, samplerEsperaAte = 0, samplerRetry = null;
   async function startScreenSampler() {
     if (!api || sampler || !world.settings.senseScreen) return;
+    // falhou há pouco: tentar de novo toda hora religa a captura do Windows à toa (e pode piscar a tela)
+    if (Date.now() < samplerEsperaAte) return;
     sampler = { starting: true };
     try {
       const info = await api.screenSource();
@@ -398,6 +469,9 @@
     } catch (e) {
       console.error('captura de tela indisponível: ' + e.message);
       sampler = null;
+      samplerEsperaAte = Date.now() + 60000;
+      clearTimeout(samplerRetry);
+      samplerRetry = setTimeout(startScreenSampler, 61000);
     }
   }
   function stopScreenSampler() {
@@ -481,6 +555,7 @@
       if (!hidden) updateWinRect();
       syncWebWindow();
     }
+    syncBugWindows();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, -off.x * dpr, -off.y * dpr);
@@ -489,12 +564,12 @@
         const pulls = pesosNaTeia(world.web);
         if (pulls.length) world.web.drawPulled(ctx, pulls); else world.web.draw(ctx, dpr);
       }
-      for (const ins of world.insects) if (ins.state !== 'fly') ins.draw(ctx);
+      for (const ins of world.insects) if (ins.state !== 'fly' && (!smallWin || naJanelaDela(ins))) ins.draw(ctx);
       // seta "mordida": desenhada antes da aranha, então fica embaixo das quelíceras
       if (fakeCursor) drawFakeCursor(fakeCursor[0], fakeCursor[1]);
       else if (smallWin && cursorHideT > -1) drawFakeCursor(world.cursor.x, world.cursor.y);
       spider.draw(ctx, dpr);
-      for (const ins of world.insects) if (ins.state === 'fly') ins.draw(ctx);
+      if (!smallWin) for (const ins of world.insects) if (ins.state === 'fly') ins.draw(ctx);
       if (showStatus || demo) drawStatus();
     }
     requestAnimationFrame(frame);
