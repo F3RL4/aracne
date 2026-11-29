@@ -695,7 +695,19 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.whenReady().then(() => {
-    app.setAppUserModelId('aracne.desktop');
+    // mesmo identificador do instalador (avisos do Windows abrem o app instalado);
+    // em desenvolvimento, outro identificador para não misturar com o instalado
+    const APP_ID = app.isPackaged ? 'io.github.f3rl4.aracne' : 'io.github.f3rl4.aracne.dev';
+    app.setAppUserModelId(APP_ID);
+    // versões antigas registravam o 'Iniciar com o Windows' com outro nome: migra
+    if (app.isPackaged) {
+      try {
+        if (app.getLoginItemSettings({ name: 'aracne.desktop' }).openAtLogin) {
+          app.setLoginItemSettings({ openAtLogin: false, name: 'aracne.desktop' });
+          app.setLoginItemSettings({ openAtLogin: true });
+        }
+      } catch { /* ignora */ }
+    }
     loadStore();
     applyLang();
     createWindow();
