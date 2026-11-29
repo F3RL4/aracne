@@ -578,6 +578,16 @@ async function takePhoto(info = {}) {
   } catch (e) { logLine('foto: ' + e.message); return false; }
 }
 ipcMain.on('photo', (_e, info) => { takePhoto(info || {}); });
+// apaga uma foto do álbum (só as que estão na lista: nada de caminhos vindos de fora)
+ipcMain.handle('nest-album-delete', (_e, file) => {
+  const i = store.album.findIndex((a) => a.file === file);
+  if (i < 0) return false;
+  const [a] = store.album.splice(i, 1);
+  try { fs.unlinkSync(path.join(albumDir(), path.basename(a.file))); } catch { /* já não existia */ }
+  albumVersion++;
+  saveStore();
+  return true;
+});
 ipcMain.handle('nest-album', () => store.album.map((a) => {
   let url = null;
   try { url = 'data:image/png;base64,' + fs.readFileSync(path.join(albumDir(), a.file)).toString('base64'); } catch { /* sem arquivo */ }

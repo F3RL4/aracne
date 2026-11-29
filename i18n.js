@@ -82,6 +82,7 @@
         guideTitle: 'Guia de insetos', guideSeen: 'Vistos {n} de {t}', guideUnknown: '???', guideNotSeen: 'Ainda não visto', guideCaught: 'Pegou {n}', guideFirst: 'Primeira vez: {date}',
         albumTitle: 'Álbum', albumCount: '{n} fotos', albumEmpty: 'A {name} tira uma foto quando troca de pele ou pega um inseto novo. Você também pode tirar uma pelo menu da bandeja.',
         capMolt: 'Muda · nível {level}', capFirst: 'Primeira {bug}', capManual: 'Retrato',
+        photoDelete: '🗑 Apagar foto', photoDeleteSure: 'Apagar mesmo? Clique de novo', photoClose: 'Fechar',
       },
     },
     en: {
@@ -162,6 +163,7 @@
         guideTitle: 'Bug guide', guideSeen: 'Seen {n} of {t}', guideUnknown: '???', guideNotSeen: 'Not seen yet', guideCaught: 'Caught {n}', guideFirst: 'First time: {date}',
         albumTitle: 'Album', albumCount: '{n} photos', albumEmpty: '{name} takes a photo when she molts or catches a new kind of bug. You can also take one from the tray menu.',
         capMolt: 'Molt · level {level}', capFirst: 'First {bug}', capManual: 'Portrait',
+        photoDelete: '🗑 Delete photo', photoDeleteSure: 'Really delete? Click again', photoClose: 'Close',
       },
     },
   };

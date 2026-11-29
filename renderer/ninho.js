@@ -180,7 +180,9 @@
   }
 
   // ---------- álbum ----------
+  let fotoAberta = null, nomeAlbum = '';
   async function album(nome) {
+    nomeAlbum = nome;
     if (!api.nestAlbum || data.albumVersion === albumVersao) return;
     albumVersao = data.albumVersion;
     let fotos = [];
@@ -194,12 +196,37 @@
       el.addEventListener('click', () => {
         const f = lista[+el.dataset.i];
         $('fotoGrande').src = f.url; $('fotoLegenda').textContent = legenda(f) + ' · ' + dataCurta(f.date);
+        fotoAberta = f;
+        desarmarApagar();
+        $('fotoApagar').hidden = !api.nestAlbumDelete;
         $('caixaFoto').hidden = false;
       });
     }
   }
-  $('caixaFoto').addEventListener('click', () => { $('caixaFoto').hidden = true; });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') $('caixaFoto').hidden = true; });
+  function fecharFoto() { $('caixaFoto').hidden = true; fotoAberta = null; desarmarApagar(); }
+  // apagar pede um segundo clique (o botão fica vermelho perguntando se é isso mesmo)
+  let apagarArmado = null;
+  function desarmarApagar() {
+    clearTimeout(apagarArmado); apagarArmado = null;
+    const b = $('fotoApagar');
+    b.classList.remove('certeza'); b.textContent = T('n.photoDelete');
+  }
+  $('fotoApagar').addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const b = $('fotoApagar');
+    if (!apagarArmado) {
+      b.classList.add('certeza'); b.textContent = T('n.photoDeleteSure');
+      apagarArmado = setTimeout(desarmarApagar, 4000);
+      return;
+    }
+    const f = fotoAberta;
+    fecharFoto();
+    if (!f || !api.nestAlbumDelete) return;
+    if (await api.nestAlbumDelete(f.file)) { albumVersao = -1; data.albumVersion = -2; album(nomeAlbum); }
+  });
+  $('fotoFechar').addEventListener('click', (e) => { e.stopPropagation(); fecharFoto(); });
+  $('caixaFoto').addEventListener('click', fecharFoto);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharFoto(); });
 
   // ---------- montagem ----------
   let ultimoGuia = '', ultimaColecao = '', ultimoCal = '';

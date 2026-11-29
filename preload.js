@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('aracne', {
   photo: (info) => ipcRenderer.send('photo', info || {}),
   webPull: (p) => ipcRenderer.send('web-pull', p),
   nestAlbum: () => ipcRenderer.invoke('nest-album'),
+  nestAlbumDelete: (file) => ipcRenderer.invoke('nest-album-delete', String(file || '')),
   // janela pequena que acompanha a aranha
   setWinRect: (r) => ipcRenderer.send('win-rect', r),
   // janela da teia

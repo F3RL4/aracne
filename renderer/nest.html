@@ -69,6 +69,10 @@
     .foto img { width: 100%; aspect-ratio: 1; object-fit: contain; background: radial-gradient(circle, #fbf9f4, #e8e2d5); border-radius: 6px; display: block; }
     .caixa-foto { position: fixed; inset: 0; background: rgba(20,18,15,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #f4f1ea; cursor: zoom-out; }
     .caixa-foto[hidden] { display: none; }
+    .foto-acoes { display: flex; gap: 8px; }
+    .foto-acoes button { font: inherit; font-size: 12.5px; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); color: #f4f1ea; cursor: pointer; }
+    .foto-acoes button:hover { background: rgba(255,255,255,0.18); }
+    .foto-acoes button.certeza { background: #b3261e; border-color: #b3261e; color: #fff; }
     .caixa-foto img { max-width: 80vw; max-height: 75vh; background: radial-gradient(circle, #fbf9f4, #d9d2c3); border-radius: 12px; }
   </style>
 </head>
@@ -122,7 +126,8 @@
 
     <h2><span data-i18n="n.albumTitle">Álbum</span> <small id="albumCount"></small></h2>
     <div class="album" id="album"></div>
-    <div class="caixa-foto" id="caixaFoto" hidden><img id="fotoGrande" alt=""><div id="fotoLegenda"></div></div>
+    <div class="caixa-foto" id="caixaFoto" hidden><img id="fotoGrande" alt=""><div id="fotoLegenda"></div>
+      <div class="foto-acoes"><button id="fotoApagar" data-i18n="n.photoDelete">🗑 Apagar foto</button><button id="fotoFechar" data-i18n="n.photoClose">Fechar</button></div></div>
 
     <div class="rodape" data-i18n="n.footer">Aracne · criado por Edimar Ferla</div>
   </main>
