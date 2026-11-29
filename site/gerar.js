@@ -97,6 +97,8 @@ function cabecalho(lang, pagina) {
     : app;
   return [
     `  <meta name="viewport" content="width=device-width, initial-scale=1">`,
+    // verificação de propriedade no Google Search Console
+    `  <meta name="google-site-verification" content="6002jQhSIijjeU4D3xuiDuPQV1GglEDvKNbUEqJ_32Q">`,
     `  <title>${esc(titulo)}</title>`,
     `  <meta name="description" content="${esc(desc)}">`,
     `  <meta name="robots" content="index, follow, max-image-preview:large">`,
