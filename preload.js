@@ -1,7 +1,7 @@
 // Ponte segura entre o processo principal e a página da aranha.
 const { contextBridge, ipcRenderer } = require('electron');
 
-const CHANNELS = ['cursor', 'input', 'screen', 'settings', 'command', 'idle', 'area', 'web-set', 'web-progress'];
+const CHANNELS = ['cursor', 'input', 'screen', 'settings', 'command', 'idle', 'area', 'web-set', 'web-progress', 'web-pull', 'lang'];
 
 contextBridge.exposeInMainWorld('aracne', {
   init: () => ipcRenderer.invoke('init'),
@@ -11,7 +11,12 @@ contextBridge.exposeInMainWorld('aracne', {
   // Ninho
   nestData: () => ipcRenderer.invoke('nest-data'),
   nestSet: (key, value) => ipcRenderer.send('nest-set', key, value),
+  nestAction: (a) => ipcRenderer.send('nest-action', String(a)),
   hideCursor: (on) => ipcRenderer.send('hide-cursor', !!on),
+  notify: (kind, data) => ipcRenderer.send('notify', String(kind), data || {}),
+  photo: (info) => ipcRenderer.send('photo', info || {}),
+  webPull: (p) => ipcRenderer.send('web-pull', p),
+  nestAlbum: () => ipcRenderer.invoke('nest-album'),
   // janela pequena que acompanha a aranha
   setWinRect: (r) => ipcRenderer.send('win-rect', r),
   // janela da teia

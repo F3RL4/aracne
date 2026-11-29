@@ -103,7 +103,24 @@
 
   // a teia mora numa janela própria (só do tamanho do canto dela), redesenhada só quando muda
   let webSentId = null, webSentKey = '', webSentT = -1;
+  // pesos sobre a teia para a janela da teia (20×/s): a aranha em cima dela e insetos presos se debatendo
+  let pullT = -1, pullAtivo = false;
+  function pesosNaTeia(web) {
+    const pulls = [];
+    if (spider && web.contains(spider.x, spider.y) && !spider.airborne) pulls.push({ x: spider.x, y: spider.y, s: 1 });
+    for (const ins of world.insects) if (ins.state === 'web') pulls.push({ x: ins.x, y: ins.y, s: 0.45 + 0.35 * Math.abs(Math.sin(ins.t * 9)) });
+    return pulls;
+  }
+  function syncWebPull() {
+    const web = world.web;
+    if (!web || world.t - pullT < 0.05) return;
+    pullT = world.t;
+    const pulls = pesosNaTeia(web);
+    if (pulls.length || pullAtivo) api.webPull(pulls);
+    pullAtivo = pulls.length > 0;
+  }
   function syncWebWindow() {
+    syncWebPull();
     const web = world.web;
     const id = web ? `${web.seed != null ? web.seed : 'antiga'}:${web.corner}:${web.W}x${web.H}@${web.ox},${web.oy}` : null;
     if (id !== webSentId) {
@@ -136,8 +153,25 @@
     return world.web;
   };
   // conta cada teia uma vez só (o aviso também vem depois de um conserto)
-  world.onWebDone = (web) => { if (spider && web && !web.counted) { web.counted = true; spider.stats.webs++; } save(); };
-  world.onEat = () => save();
+  world.onWebDone = (web) => {
+    if (spider && web && !web.counted) { web.counted = true; spider.stats.webs++; }
+    else if (spider && web && web.wasTorn) { web.wasTorn = false; spider.stats.rebuilt++; }
+    save();
+  };
+  world.onEat = (sp, prey) => {
+    const tipo = prey && prey.type;
+    const rar = tipo && Insect.TYPES[tipo] ? Insect.TYPES[tipo].rarity : 0;
+    if (api && tipo) {
+      if (rar >= 2) api.notify('rare', { type: tipo, rarity: rar });
+      if (prey.primeira) setTimeout(() => api.photo({ reason: 'first', type: tipo }), 300);
+    }
+    save();
+  };
+  // trocou de pele: aviso e foto
+  world.onMolt = (sp) => {
+    save();
+    if (api) { api.notify('molt', { level: sp.molted }); setTimeout(() => api.photo({ reason: 'molt', level: sp.molted }), 1200); }
+  };
 
   // ---------- configurações ----------
   function applySettings(s) {
@@ -228,8 +262,13 @@
   }
 
   // ---------- insetos ----------
-  function spawnInsect(type) {
+  function spawnInsect(type, teste) {
     if (world.insects.filter((i) => i.alive).length >= 6) return;
+    if (!type) {
+      const pity = (spider && spider.stats.pity) || {};
+      type = Insect.drawKind(pity, world.t);
+      if (!teste) Insect.applyPity(pity, type);
+    }
     // entra pela borda do monitor onde a aranha está
     const R = spider ? spider.rectHere(world) : world.primary;
     const edge = (Math.random() * 4) | 0;
@@ -355,6 +394,8 @@
   function onCommand(cmd) {
     if (cmd === 'clear-web') { world.web = null; if (spider && spider.state === 'build') spider.setState('idle', { dur: 1 }); save(); }
     else if (cmd === 'spawn-insect') spawnInsect();
+    else if (cmd === 'spawn-insect-test') spawnInsect(null, true);
+    else if (cmd === 'debug-molt' && spider) { spider.xp = Math.max(spider.xp, 4 * (spider.molted + 1) ** 2); spider.setState('molt', { dur: 6 }); }
     else if (cmd === 'hide') { hidden = true; save(); }
     else if (cmd === 'show') hidden = false;
     else if (cmd === 'save') save();
@@ -420,7 +461,10 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, -off.x * dpr, -off.y * dpr);
     if (spider && !hidden) {
-      if (world.web && !smallWin) world.web.draw(ctx, dpr);
+      if (world.web && !smallWin) {
+        const pulls = pesosNaTeia(world.web);
+        if (pulls.length) world.web.drawPulled(ctx, pulls); else world.web.draw(ctx, dpr);
+      }
       for (const ins of world.insects) if (ins.state !== 'fly') ins.draw(ctx);
       // seta "mordida": desenhada antes da aranha, então fica embaixo das quelíceras
       if (fakeCursor) drawFakeCursor(fakeCursor[0], fakeCursor[1]);
@@ -441,6 +485,7 @@
     if (!tearFrom) hits = web.tearAt(c.x, c.y, 9);
     else if (c.x !== tearFrom[0] || c.y !== tearFrom[1]) hits = web.tear(tearFrom[0], tearFrom[1], c.x, c.y);
     if (hits) {
+      web.wasTorn = true;
       spider.webTorn(world, hits);
       // estrago grande: ela abandona a teia e, mais tarde, tece outra
       if (web.damage() > 0.55) world.web = null;
@@ -490,6 +535,7 @@
     if (api) {
       init = await api.init();
       if (init.lang && window.I18N) T = I18N.make(init.lang);
+      api.on('lang', (l) => { if (window.I18N) T = I18N.make(l); });
       // o mundo é a área de trabalho inteira, mesmo com a janela pequena
       if (init.area) setArea(init.area);
       api.on('area', (a) => {
@@ -539,6 +585,18 @@
       setInterval(() => api.beat(), 250);
     }
     requestAnimationFrame(frame);
+  }
+  // demo no navegador: botões do painel (renderer/demo.js)
+  if (demo) {
+    window.AracneDemo = {
+      spider: () => spider,
+      set: (s) => applySettings(s),
+      weave: () => { if (!spider) return; world.web = null; if (world.requestWeb(spider)) spider.setState('build', {}); },
+      clearWeb: () => { world.web = null; if (spider && spider.state === 'build') spider.setState('idle', { dur: 1 }); },
+      molt: () => onCommand('debug-molt'),
+      bug: () => spawnInsect(),
+      screenChange: (x, y, perto) => { if (spider) spider.stimulus(perto ? 'scare' : 'look', x, y, perto ? 0.8 : 1, world); },
+    };
   }
   start();
 })();

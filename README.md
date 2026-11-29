@@ -36,8 +36,12 @@ step and the abdomen sways with momentum. She moves like a real spider:
 - 🏃 **Hard to catch**: get close with the mouse and she dodges; click on her and she usually escapes with a jump.
   While she's busy eating, you might get lucky. Picked up, she tucks her legs in and drops when you let go.
 - 👀 **Notices what happens on screen**: she startles at sudden changes, watches what moves and gets used to what repeats.
-- 🪺 **The Nest**: her profile, with level, age, molts, the personality she has shown (glutton, mischievous,
-  elusive, jumpy…), your stats together and all the settings. You can even rename her.
+- 🪺 **The Nest**: her profile, with level, age, the personality she has shown (glutton, cursor hunter, night owl…),
+  a **time-together calendar**, a **molt collection** (medals tinted with the bug she ate most), a **bug guide**,
+  a **photo album** and all the settings. You can even rename her.
+- 🐞 **Bugs with rarity**: mosquito, fly, ladybug, moth and the rare glowing **firefly**, with a pity system and a bonus for keeping her company.
+- 🕸️ **Elastic web**: threads give under her weight and under struggling bugs.
+- 🙈 **Polite**: hides during fullscreen apps and presentations; optionally hides from screenshots.
 - 🖥️ **Multiple monitors**: she roams across all your screens (or stays on the main one, if you prefer).
 - 🎨 **Different looks**: black long-legs (default), black spotted jumper, striped and zebra jumping spiders, in 4 sizes.
 - 🌍 **English and Portuguese**, following your Windows language.
@@ -65,7 +69,7 @@ npm start
 
 If Electron doesn't start after `npm install`, run `node node_modules/electron/install.js`.
 
-**Just want a peek?** Open `renderer/index.html` in your browser (demo mode).
+**Just want a peek?** [Try the online demo](https://f3rl4.github.io/aracne/renderer/) (or open `renderer/index.html`).
 
 ## 🎮 How to play with her
 
@@ -96,7 +100,6 @@ Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 
 ## 🗺️ Roadmap
 
-- [ ] Elastic web that gives a little when she steps on it
 - [ ] Full-screen web (optional)
 - [ ] Several spiders at once
 

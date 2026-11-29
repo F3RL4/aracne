@@ -37,6 +37,9 @@ o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como
   Erguida, ela encolhe as pernas, e cai esperneando quando você solta.
 - 👀 **Percebe o que acontece na tela**: se assusta com mudanças bruscas, olha para o que se mexe e se acostuma com o que se repete.
 - 🪺 **Ninho**: o perfil dela, com nível, idade, trocas de pele, a personalidade que ela foi mostrando (comilona, arteira, esquiva, medrosa…), os números da convivência e os ajustes. Dá até para trocar o nome.
+- 🐞 **Insetos com raridade**: mosquito, mosca, joaninha, mariposa e o raro **vaga-lume** que brilha, com garantia e bônus por companhia.
+- 🕸️ **Teia elástica**: os fios cedem com o peso dela e dos insetos presos.
+- 🙈 **Educada**: some durante apps em tela cheia e apresentações; opcionalmente, some dos prints.
 - 🖥️ **Vários monitores**: ela passeia por todas as telas (dá para limitar ao monitor principal).
 - 🎨 **Visuais diferentes**: pernalta preta (padrão), papa-moscas preta de pintas, listrada e zebra, em 4 tamanhos.
 
@@ -62,7 +65,7 @@ npm start
 
 Se o Electron não abrir depois do `npm install`, rode `node node_modules/electron/install.js`.
 
-**Só quer espiar?** Abra `renderer/index.html` no navegador (modo demonstração).
+**Só quer espiar?** [Experimente a demonstração online](https://f3rl4.github.io/aracne/renderer/) (ou abra `renderer/index.html`).
 
 ## 🎮 Como interagir
 
@@ -94,7 +97,6 @@ Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
 
 - [ ] Janela de configurações (nome, cor livre, comportamento)
 - [ ] Várias aranhas ao mesmo tempo
-- [ ] Teia elástica, que cede quando ela pisa
 - [ ] Teia em tela cheia (opcional)
 
 Ideias? Abra uma [issue](https://github.com/F3RL4/aracne/issues).

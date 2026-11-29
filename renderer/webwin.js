@@ -5,6 +5,9 @@
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d');
   let dpr = 1, web = null, box = null, dirty = true, brokenKey = '';
+  // pesos sobre a teia (aranha, insetos presos): enquanto houver, desenha ao vivo; depois volta ao normal
+  let pulls = [], pullsT = 0, amort = 0, lastPulls = null;
+  api.on('web-pull', (p) => { pulls = Array.isArray(p) ? p : []; pullsT = performance.now(); if (pulls.length) amort = 1; dirty = true; });
 
   function resize() {
     dpr = window.devicePixelRatio || 1;
@@ -38,13 +41,22 @@
   });
 
   function frame() {
-    if (dirty) {
+    // sem notícia dos pesos há um tempo: a teia volta ao lugar devagar
+    if (pulls.length && performance.now() - pullsT > 400) pulls = [];
+    const vivo = web && box && (pulls.length || amort > 0.02);
+    if (dirty || vivo) {
       dirty = false;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (web && box) {
         ctx.setTransform(dpr, 0, 0, dpr, -box.x * dpr, -box.y * dpr);
-        web.draw(ctx, dpr);
+        if (vivo) {
+          if (!pulls.length) amort *= 0.86; // assentando
+          const lista = pulls.length ? pulls : (lastPulls || []).map((p) => ({ ...p, s: p.s * amort }));
+          if (pulls.length) lastPulls = pulls;
+          web.drawPulled(ctx, lista);
+          if (web.repairing && web.rfrac > 0) web.drawSeg(ctx, web.segs[web.repairIdx()], web.rfrac);
+        } else web.draw(ctx, dpr);
       }
     }
     requestAnimationFrame(frame);

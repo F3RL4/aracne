@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
   <title>Ninho</title>
   <style>
     :root { --fundo: #f4f1ea; --cartao: #ffffff; --texto: #26231f; --suave: #7a7368; --linha: #e6e0d4; --acento: #1f6f63; --acento2: #d98b2b; }
@@ -35,6 +35,38 @@
     select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--linha); background: #fff; }
     input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--acento); }
     .rodape { margin-top: 22px; font-size: 12px; color: var(--suave); text-align: center; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0 0; }
+    .acoes button { font: inherit; font-size: 12.5px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--linha); background: #fff; cursor: pointer; }
+    .acoes button:hover { border-color: var(--acento); color: var(--acento); }
+    .versao { margin-left: auto; font-size: 12px; color: var(--suave); }
+    .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 12px; }
+    .nota { color: var(--suave); font-size: 13px; padding: 4px 2px; }
+    /* calendário */
+    #cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 9px); gap: 2px; justify-content: end; }
+    #cal i, .legenda-cal i { width: 9px; height: 9px; border-radius: 2px; display: block; }
+    .c0 { background: #ece6da; } .c1 { background: #bfdcd4; } .c2 { background: #7fbcae; } .c3 { background: #3e9584; } .c4 { background: #1f6f63; }
+    .meses { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--suave); margin-bottom: 4px; }
+    .legenda-cal { display: flex; gap: 3px; align-items: center; justify-content: flex-end; font-size: 11px; color: var(--suave); margin-top: 6px; }
+    .legenda-cal span { margin: 0 4px; }
+    /* coleção de mudas */
+    .conjunto { margin-bottom: 10px; }
+    .conjunto h3 { font-size: 13px; margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; }
+    .conjunto h3 small { font-weight: 400; color: var(--suave); border: 1px solid var(--linha); border-radius: 10px; padding: 0 7px; }
+    .medalhas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .medalhas canvas { width: 100%; aspect-ratio: 1; }
+    /* guia de insetos */
+    .guia { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .bicho { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 8px; text-align: center; font-size: 12px; color: var(--suave); }
+    .bicho b { display: block; color: var(--texto); font-size: 13px; }
+    .bicho canvas { width: 72px; height: 56px; }
+    .rar0 { color: #7a7368; } .rar1 { color: #2f7d4f; } .rar2 { color: #2c5fa8; } .rar3 { color: #b07a10; }
+    /* álbum */
+    .album { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .foto { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 6px; cursor: zoom-in; font-size: 11.5px; color: var(--suave); }
+    .foto img { width: 100%; aspect-ratio: 1; object-fit: contain; background: radial-gradient(circle, #fbf9f4, #e8e2d5); border-radius: 6px; display: block; }
+    .caixa-foto { position: fixed; inset: 0; background: rgba(20,18,15,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #f4f1ea; cursor: zoom-out; }
+    .caixa-foto[hidden] { display: none; }
+    .caixa-foto img { max-width: 80vw; max-height: 75vh; background: radial-gradient(circle, #fbf9f4, #d9d2c3); border-radius: 12px; }
   </style>
 </head>
 <body>
@@ -49,11 +81,30 @@
       </div>
     </div>
 
+    <div class="acoes" id="acoes"></div>
+
     <h2><span data-i18n="n.personality">Personalidade</span> <small data-i18n="n.personalityHint">pelo jeito que ela se comporta de verdade</small></h2>
     <div class="tracos" id="tracos"></div>
 
     <h2 data-i18n="n.numbers">Em números</h2>
     <div class="numeros" id="numeros"></div>
+
+    <h2><span data-i18n="n.calTitle">Tempo juntos</span> <small id="calSum"></small></h2>
+    <div class="cartao">
+      <div class="meses" id="meses"></div>
+      <div id="cal"></div>
+      <div class="legenda-cal"><span data-i18n="n.less">Menos</span><i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span data-i18n="n.more">Mais</span></div>
+    </div>
+
+    <h2 data-i18n="n.colTitle">Coleção de mudas</h2>
+    <div id="colecao"></div>
+
+    <h2><span data-i18n="n.guideTitle">Guia de insetos</span> <small id="guideSeen"></small></h2>
+    <div class="guia" id="guia"></div>
+
+    <h2><span data-i18n="n.albumTitle">Álbum</span> <small id="albumCount"></small></h2>
+    <div class="album" id="album"></div>
+    <div class="caixa-foto" id="caixaFoto" hidden><img id="fotoGrande" alt=""><div id="fotoLegenda"></div></div>
 
     <h2 data-i18n="n.settings">Ajustes</h2>
     <div class="ajustes">
@@ -73,6 +124,7 @@
   <script src="../i18n.js"></script>
   <script src="util.js"></script>
   <script src="spider.js"></script>
-  <script src="nest.js"></script>
+  <script src="insects.js"></script>
+  <script src="ninho.js"></script>
 </body>
 </html>

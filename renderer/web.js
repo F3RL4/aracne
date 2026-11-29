@@ -393,6 +393,40 @@
       }
     }
 
+    // Teia elástica: desenha ao vivo (sem cache) com os fios cedendo perto de cada "peso"
+    // (a aranha pisando, um inseto se debatendo). pulls = [{ x, y, s }] com s de 0 a 1.
+    drawPulled(ctx, pulls) {
+      const R = 70;
+      const upTo = Math.min(this.idx, this.segs.length);
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let i = 0; i < upTo; i++) {
+        const s = this.segs[i];
+        if (!s[5]) continue;
+        if (this.broken.has(i)) { this.drawSeg(ctx, s, 1, 0, 0, this.broken.get(i)); continue; }
+        const ex = s[2] - s[0], ey = s[3] - s[1], L2 = ex * ex + ey * ey || 1;
+        let ox = 0, oy = 0;
+        for (const p of pulls) {
+          const t = clamp(((p.x - s[0]) * ex + (p.y - s[1]) * ey) / L2, 0, 1);
+          const qx = s[0] + ex * t, qy = s[1] + ey * t;
+          const d = Math.hypot(p.x - qx, p.y - qy);
+          if (d >= R) continue;
+          const k = (1 - d / R) ** 2 * p.s;
+          ox += (p.x - qx) * 0.35 * k;
+          oy += (p.y - qy) * 0.35 * k + 7 * k; // puxa para o peso e cede para baixo
+        }
+        const kind = KIND[s[4]], st = this.styleFor(kind);
+        const L = Math.sqrt(L2), sag = s[6] || 0;
+        const cx = (s[0] + s[2]) / 2 + ox * 2, cy = (s[1] + s[3]) / 2 + L * sag * 2 + oy * 2;
+        ctx.lineWidth = st.w;
+        ctx.strokeStyle = 'rgba(0,0,0,0.13)';
+        ctx.beginPath(); ctx.moveTo(s[0] + 2, s[1] + 3); ctx.quadraticCurveTo(cx + 2, cy + 3, s[2] + 2, s[3] + 3); ctx.stroke();
+        ctx.strokeStyle = st.c;
+        ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.quadraticCurveTo(cx, cy, s[2], s[3]); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     draw(ctx, dpr) {
       const b = this.bbox;
       if (!this.cache || this.cacheDpr !== dpr) {

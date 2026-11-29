@@ -68,9 +68,10 @@ const DEFAULTS = {
   size: 'media', palette: 'noturna', webCorner: 'random',
   senseScreen: true, senseInput: true, huntCursor: true,
   playCursor: true, playIdleMin: 2, allMonitors: true, autoUpdate: true,
+  lang: 'auto', hideFullscreen: true, hideFromCapture: false, monitors: null,
   showStatus: false, hidden: false,
 };
-const store = { settings: { ...DEFAULTS }, pet: null, web: null };
+const store = { settings: { ...DEFAULTS }, pet: null, web: null, album: [] };
 let win = null;
 let tray = null;
 let hideTimer = null;
@@ -83,6 +84,7 @@ function loadStore() {
     store.settings = { ...DEFAULTS, ...(s.settings || {}) };
     store.pet = s.pet || null;
     store.web = s.web || null;
+    store.album = Array.isArray(s.album) ? s.album : [];
   } catch { /* primeira execução */ }
 }
 let saveTimer = null;
@@ -133,7 +135,13 @@ function overlayWindow(extra = {}) {
 // mundo = retângulo que envolve as áreas de trabalho usadas; "rects" diz onde ela pode pisar
 function computeArea() {
   const prim = screen.getPrimaryDisplay();
-  const ds = store.settings.allMonitors !== false ? screen.getAllDisplays() : [prim];
+  const all = screen.getAllDisplays();
+  let ds = [prim];
+  if (store.settings.allMonitors !== false) ds = all;
+  else if (Array.isArray(store.settings.monitors) && store.settings.monitors.length) {
+    const sel = all.filter((dd) => store.settings.monitors.includes(String(dd.id)));
+    if (sel.length) ds = sel;
+  }
   const was = ds.map((d) => d.workArea);
   const x0 = Math.min(...was.map((w) => w.x)), y0 = Math.min(...was.map((w) => w.y));
   const x1 = Math.max(...was.map((w) => w.x + w.width)), y1 = Math.max(...was.map((w) => w.y + w.height));
@@ -159,7 +167,7 @@ function createWindow() {
 }
 
 function showWinIfReady() {
-  if (win && !win.isDestroyed() && winReady && winPlaced && !store.settings.hidden && !win.isVisible()) win.showInactive();
+  if (win && !win.isDestroyed() && winReady && winPlaced && !store.settings.hidden && !fsHidden && !win.isVisible()) win.showInactive();
 }
 
 function createWebWindow() {
@@ -183,7 +191,7 @@ function applyWebMsg(m) {
   const w = Math.min(area.width - x, Math.ceil(m.bbox.w + pad * 2)), h = Math.min(area.height - y, Math.ceil(m.bbox.h + pad * 2));
   webWin.setBounds({ x: area.x + x, y: area.y + y, width: Math.max(1, w), height: Math.max(1, h) });
   webWin.webContents.send('web-set', { data: m.data, W: m.W, H: m.H, box: { x, y, w, h } });
-  if (!store.settings.hidden && !webWin.isVisible()) { webWin.showInactive(); keepOnTop(true); }
+  if (!store.settings.hidden && !fsHidden && !webWin.isVisible()) { webWin.showInactive(); keepOnTop(true); }
 }
 
 // janela pequena "sempre no topo" perde para a barra de tarefas quando ela é clicada:
@@ -345,21 +353,13 @@ function setSetting(key, value) {
   buildMenu();
 }
 
+let hiddenUntil = 0;
 function setHidden(h, minutes) {
   clearTimeout(hideTimer);
   store.settings.hidden = h;
+  hiddenUntil = h && minutes ? Date.now() + minutes * 60000 : 0;
   saveStore();
-  if (!win) return;
-  if (h) {
-    send('command', 'hide'); win.hide();
-    restoreSystemCursor();
-    if (webWin && !webWin.isDestroyed()) webWin.hide();
-  } else {
-    send('command', 'show');
-    showWinIfReady();
-    if (lastWebMsg) applyWebMsg(lastWebMsg);
-    keepOnTop(true);
-  }
+  applyVisibility();
   if (h && minutes) hideTimer = setTimeout(() => setHidden(false), minutes * 60000);
   buildMenu();
 }
@@ -373,8 +373,9 @@ function buildMenu() {
   const menu = Menu.buildFromTemplate([
     { label: trayLabel(), enabled: false },
     { label: T('openNest'), click: openNest },
+    { label: T('takePhoto', { name: S.name || 'Ferlinha' }), enabled: !S.hidden && !fsHidden, click: async () => { if (await takePhoto({ reason: 'manual' })) notify(T('photoOk'), T('photoOkBody'), openNest); } },
     { type: 'separator' },
-    { label: S.hidden ? T('showSpider') : T('hideSpider'), click: () => setHidden(!S.hidden) },
+    { label: S.hidden ? (hiddenUntil ? T('showSpiderUntil', { time: new Date(hiddenUntil).toLocaleTimeString(LANG === 'pt' ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }) : T('showSpider')) : T('hideSpider'), click: () => setHidden(!S.hidden) },
     { label: T('hideFor'), submenu: [10, 30, 60, 120].map((n) => ({ label: n < 60 ? T('minutes', { n }) : T('hours', { n: n / 60 }), click: () => setHidden(true, n) })) },
     { type: 'separator' },
     { label: T('size'), submenu: radio('size', opts('size', T('sizes'))) },
@@ -386,7 +387,26 @@ function buildMenu() {
     ] },
     { label: T('spawnInsect'), click: () => send('command', 'spawn-insect') },
     { type: 'separator' },
-    { label: T('allMonitors'), type: 'checkbox', checked: S.allMonitors !== false, click: (i) => { setSetting('allMonitors', i.checked); onDisplaysChanged(); } },
+    { label: T('monitors'), submenu: [
+      { label: T('allMonitors'), type: 'checkbox', checked: S.allMonitors !== false, click: (i) => { setSetting('allMonitors', i.checked); onDisplaysChanged(); } },
+      { type: 'separator' },
+      ...screen.getAllDisplays().map((dd, i) => {
+        const prim = dd.id === screen.getPrimaryDisplay().id;
+        const sel = S.allMonitors !== false || prim || (Array.isArray(S.monitors) && S.monitors.includes(String(dd.id)));
+        return {
+          label: (prim ? T('monitorPrimary', { n: i + 1 }) : T('monitorN', { n: i + 1 })) + `  ${dd.size.width}×${dd.size.height}`,
+          type: 'checkbox', checked: sel, enabled: !prim,
+          click: (it) => {
+            const cur = new Set(S.allMonitors !== false ? screen.getAllDisplays().map((x) => String(x.id)) : (S.monitors || []));
+            cur.add(String(screen.getPrimaryDisplay().id));
+            if (it.checked) cur.add(String(dd.id)); else cur.delete(String(dd.id));
+            store.settings.monitors = [...cur];
+            setSetting('allMonitors', cur.size === screen.getAllDisplays().length);
+            onDisplaysChanged();
+          },
+        };
+      }),
+    ] },
     { label: T('huntCursor'), type: 'checkbox', checked: S.huntCursor, click: (i) => setSetting('huntCursor', i.checked) },
     { label: T('playCursor') + (SetCursorPos ? '' : T('unavailable')), enabled: !!SetCursorPos, submenu: [
       { label: T('on'), type: 'checkbox', checked: S.playCursor, click: (i) => setSetting('playCursor', i.checked) },
@@ -396,12 +416,24 @@ function buildMenu() {
     { label: T('senseScreen'), type: 'checkbox', checked: S.senseScreen, click: (i) => setSetting('senseScreen', i.checked) },
     { label: T('senseInput') + (uIOhook ? '' : T('unavailable')), type: 'checkbox', enabled: !!uIOhook, checked: S.senseInput, click: (i) => setSetting('senseInput', i.checked) },
     { label: T('showStatus'), type: 'checkbox', checked: S.showStatus, click: (i) => setSetting('showStatus', i.checked) },
+    { label: T('hideFullscreen'), type: 'checkbox', checked: S.hideFullscreen !== false, enabled: !!SHQueryUserNotificationState, click: (i) => { setSetting('hideFullscreen', i.checked); pollFullscreen(); } },
+    { label: T('hideFromCapture'), type: 'checkbox', checked: !!S.hideFromCapture, click: (i) => { setSetting('hideFromCapture', i.checked); applyCaptureProtection(); } },
+    { label: T('language'), submenu: [['auto', T('langAuto')], ['pt', 'Português'], ['en', 'English']].map(([v, l]) => ({
+      label: l, type: 'radio', checked: (S.lang || 'auto') === v,
+      click: () => { store.settings.lang = v; applyLang(); saveStore(); send('lang', LANG); buildMenu(); },
+    })) },
     { label: T('startWithWindows'), type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }) },
     { type: 'separator' },
     upd.ready
       ? { label: T('restartToUpdate', { v: upd.ready }), click: installUpdateNow }
       : { label: upd.checking ? T('checking') : T('checkUpdates'), enabled: !upd.checking, click: () => checkUpdatesNow() },
     ...(canAutoUpdate() ? [{ label: T('autoUpdate'), type: 'checkbox', checked: S.autoUpdate !== false, click: (i) => setSetting('autoUpdate', i.checked) }] : []),
+    { label: T('help'), click: showHelp },
+    { label: T('openLogs'), click: () => shell.openPath(app.getPath('userData')) },
+    { label: T('tests'), submenu: [
+      { label: T('testBug'), click: () => send('command', 'spawn-insect-test') },
+      { label: T('testMolt'), click: () => send('command', 'debug-molt') },
+    ] },
     { label: T('version', { v: app.getVersion() }), enabled: false },
     { type: 'separator' },
     { label: T('quit'), click: () => app.quit() },
@@ -411,6 +443,94 @@ function buildMenu() {
     tray.setToolTip(trayLabel());
   }
   return menu;
+}
+
+// ---------- ajuda ----------
+function showHelp() {
+  dialog.showMessageBox({ type: 'info', title: T('helpTitle'), message: T('helpTitle'), detail: T('helpText', { name: store.settings.name || 'Ferlinha' }), buttons: [T('ok')], icon: appIcon(64) });
+}
+
+// ---------- idioma ----------
+function applyLang() {
+  const sys = I18N.pick(app.getPreferredSystemLanguages()[0] || app.getLocale());
+  LANG = store.settings.lang === 'pt' || store.settings.lang === 'en' ? store.settings.lang : sys;
+  T = I18N.make(LANG);
+}
+
+// ---------- avisos e álbum ----------
+function notify(title, body, onClick) {
+  if (!Notification.isSupported()) return;
+  const n = new Notification({ title, body, icon: appIcon(64) });
+  if (onClick) n.on('click', onClick);
+  n.show();
+}
+ipcMain.on('notify', (_e, kind, data) => {
+  const name = store.settings.name || 'Ferlinha';
+  if (kind === 'molt') notify(T('noteMolt', { name, level: (data && data.level) || '?' }), T('noteMoltBody'), openNest);
+  else if (kind === 'rare' && data) notify(T('noteRare', { name, bug: T('bugs.' + data.type) || data.type, rarity: T('rarities.' + data.rarity) }), T('noteRareBody'), openNest);
+});
+const albumDir = () => path.join(app.getPath('userData'), 'album');
+let albumVersion = 0;
+// "fotografa" a janela da aranha (só ela, nunca o resto da tela)
+async function takePhoto(info = {}) {
+  if (!win || win.isDestroyed() || !win.isVisible()) return false;
+  try {
+    const img = await win.webContents.capturePage();
+    if (img.isEmpty()) return false;
+    fs.mkdirSync(albumDir(), { recursive: true });
+    const file = Date.now() + '.png';
+    fs.writeFileSync(path.join(albumDir(), file), img.toPNG());
+    store.album.push({ file, reason: String(info.reason || 'manual'), type: info.type || null, level: info.level || null, date: Date.now() });
+    while (store.album.length > 60) { const old = store.album.shift(); try { fs.unlinkSync(path.join(albumDir(), old.file)); } catch { /* ignora */ } }
+    albumVersion++;
+    saveStore();
+    return true;
+  } catch (e) { logLine('foto: ' + e.message); return false; }
+}
+ipcMain.on('photo', (_e, info) => { takePhoto(info || {}); });
+ipcMain.handle('nest-album', () => store.album.map((a) => {
+  let url = null;
+  try { url = 'data:image/png;base64,' + fs.readFileSync(path.join(albumDir(), a.file)).toString('base64'); } catch { /* sem arquivo */ }
+  return { ...a, url };
+}).filter((a) => a.url));
+
+// ---------- tela cheia: some quando um jogo, vídeo em tela cheia ou apresentação está na frente ----------
+let SHQueryUserNotificationState = null;
+try { SHQueryUserNotificationState = require('koffi').load('shell32.dll').func('int __stdcall SHQueryUserNotificationState(_Out_ int *state)'); } catch { SHQueryUserNotificationState = null; }
+let fsHidden = false;
+function fullscreenNow() {
+  if (!SHQueryUserNotificationState) return false;
+  try { const st = [0]; SHQueryUserNotificationState(st); return st[0] === 2 || st[0] === 3 || st[0] === 4; } catch { return false; }
+}
+function pollFullscreen() {
+  const want = store.settings.hideFullscreen !== false && fullscreenNow();
+  if (want === fsHidden) return;
+  fsHidden = want;
+  applyVisibility();
+  if (want && !store.settings.fsNoticeShown) {
+    store.settings.fsNoticeShown = true; saveStore();
+    notify(T('fullscreenTitle'), T('fullscreenBody', { name: store.settings.name || 'Ferlinha' }));
+  }
+}
+// visível = não escondida pelo usuário e sem app em tela cheia na frente
+function applyVisibility() {
+  if (!win) return;
+  const visible = !store.settings.hidden && !fsHidden;
+  if (!visible) {
+    send('command', 'hide'); win.hide();
+    restoreSystemCursor();
+    if (webWin && !webWin.isDestroyed()) webWin.hide();
+  } else {
+    send('command', 'show');
+    showWinIfReady();
+    if (lastWebMsg) applyWebMsg(lastWebMsg);
+    keepOnTop(true);
+  }
+}
+// esconder das capturas de tela (opção)
+function applyCaptureProtection() {
+  const on = !!store.settings.hideFromCapture;
+  for (const w of [win, webWin]) if (w && !w.isDestroyed()) { try { w.setContentProtection(on); } catch { /* ignora */ } }
 }
 
 // ---------- atualizações (versões publicadas no GitHub) ----------
@@ -502,7 +622,17 @@ const NEST_KEYS = {
   huntCursor: (v) => typeof v === 'boolean',
   showStatus: (v) => typeof v === 'boolean',
 };
-ipcMain.handle('nest-data', () => ({ settings: store.settings, pet: store.pet, lang: LANG }));
+ipcMain.handle('nest-data', () => ({ settings: store.settings, pet: store.pet, lang: LANG, albumVersion, albumCount: store.album.length, version: app.getVersion(), updateReady: upd.ready }));
+// botões de ação do Ninho (os mesmos do menu da bandeja)
+ipcMain.on('nest-action', async (_e, a) => {
+  if (a === 'spawn') send('command', 'spawn-insect');
+  else if (a === 'photo') { if (await takePhoto({ reason: 'manual' })) notify(T('photoOk'), T('photoOkBody')); }
+  else if (a === 'toggle') setHidden(!store.settings.hidden);
+  else if (a === 'clearWeb') { store.web = null; saveStore(); send('command', 'clear-web'); }
+  else if (a === 'update') checkUpdatesNow();
+  else if (a === 'help') showHelp();
+  else if (a === 'logs') shell.openPath(app.getPath('userData'));
+});
 ipcMain.on('nest-set', (_e, key, value) => {
   if (!NEST_KEYS[key] || !NEST_KEYS[key](value)) return;
   setSetting(key, key === 'name' ? value.trim() : value);
@@ -526,6 +656,7 @@ ipcMain.on('win-rect', (_e, r) => {
 });
 // janela da teia
 ipcMain.on('web-set', (_e, m) => { lastWebMsg = m || null; applyWebMsg(lastWebMsg); });
+ipcMain.on('web-pull', (_e, p) => { if (webWin && !webWin.isDestroyed()) webWin.webContents.send('web-pull', p); });
 ipcMain.on('web-progress', (_e, p) => { if (webWin && !webWin.isDestroyed()) webWin.webContents.send('web-progress', p); });
 ipcMain.on('set-cursor', (_e, p) => {
   if (!SetCursorPos || !win || !store.settings.playCursor || !p) return;
@@ -565,9 +696,8 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     app.setAppUserModelId('aracne.desktop');
-    LANG = I18N.pick(app.getPreferredSystemLanguages()[0] || app.getLocale());
-    T = I18N.make(LANG);
     loadStore();
+    applyLang();
     createWindow();
     tray = new Tray(trayIcon());
     // tema do Windows mudou: troca a cor do ícone da bandeja
@@ -588,6 +718,8 @@ if (!app.requestSingleInstanceLock()) {
     }
     startInputHook();
     setupUpdater();
+    applyCaptureProtection();
+    setInterval(pollFullscreen, 1500);
 
     screen.on('display-metrics-changed', onDisplaysChanged);
     screen.on('display-added', onDisplaysChanged);

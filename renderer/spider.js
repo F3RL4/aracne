@@ -471,7 +471,17 @@
       // nível já "vestido": ela só cresce depois de trocar de pele (ecdise)
       this.molted = opts.molted != null ? opts.molted : Math.floor(Math.sqrt(this.xp / 4));
       // diário de bordo (Ninho): quando nasceu e o que já fez
-      this.stats = Object.assign({ born: Date.now(), leaps: 0, dodges: 0, startles: 0, tows: 0, webs: 0, together: 0 }, opts.stats || {});
+      this.stats = Object.assign({
+        born: Date.now(), leaps: 0, dodges: 0, startles: 0, tows: 0, webs: 0, together: 0,
+        pounces: 0, cursorCaught: 0, pickups: 0, rebuilt: 0,
+        bugs: {},       // por tipo: { n, first }
+        levelBugs: {},  // o que comeu neste nível (decide a cor da pele na muda)
+        molts: [],      // { level, date, type }
+        days: {},       // 'AAAA-MM-DD' -> segundos juntos (o dia vira às 4h)
+        hours: new Array(24).fill(0),
+        pity: {},
+      }, opts.stats || {});
+      this._diaAcc = 0;
       this.hunger = opts.hunger != null ? opts.hunger : 0.5;
       this.fear = 0;
       this.vibHab = 0;
@@ -617,6 +627,13 @@
         }
         return;
       }
+      if (kind === 'scare' && x != null && mag < 1 && chance(0.5)) {
+        this.stats.startles++;
+        this.fear = Math.min(1, this.fear + 0.2 * mag);
+        this.setState('retreat', { lx: x, ly: y, dur: rand(0.7, 1.4) });
+        this.palpT = 0.6;
+        return;
+      }
       if (kind === 'scare' || kind === 'panic') {
         this.stats.startles++;
         this.fear = Math.min(1, this.fear + 0.35 * mag + (kind === 'panic' ? 0.5 : 0));
@@ -662,6 +679,7 @@
         this.sd.prey.state = 'fly';
       }
       this.setState('carried', { ox: this.x - cx, oy: this.y - cy, cx, cy });
+      this.stats.pickups++;
       this.airborne = true;
     }
     drag(cx, cy) {
@@ -861,6 +879,16 @@
       this.t += dt;
       this.st += dt;
       this.stats.together += dt;
+      this._diaAcc += dt;
+      if (this._diaAcc >= 1) {
+        const agora = new Date(Date.now() - 4 * 3600 * 1000); // o "dia" vira às 4h da manhã
+        const chave = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0') + '-' + String(agora.getDate()).padStart(2, '0');
+        this.stats.days[chave] = (this.stats.days[chave] || 0) + this._diaAcc;
+        const h = new Date().getHours();
+        if (!Array.isArray(this.stats.hours) || this.stats.hours.length !== 24) this.stats.hours = new Array(24).fill(0);
+        this.stats.hours[h] += this._diaAcc;
+        this._diaAcc = 0;
+      }
       this.hunger = clamp(this.hunger + dt / 480, 0, 1);
       this.fear = approach(this.fear, 0, dt * 0.06);
       this.vibHab = approach(this.vibHab, 0, dt * 0.01);
@@ -968,6 +996,11 @@
             prey.alive = false;
             this.xp += prey.xp || 2;
             this.eaten += 1;
+            const tipo = prey.type || 'mosca';
+            const b = this.stats.bugs[tipo] || (this.stats.bugs[tipo] = { n: 0, first: Date.now() });
+            b.n++;
+            prey.primeira = b.n === 1;
+            this.stats.levelBugs[tipo] = (this.stats.levelBugs[tipo] || 0) + 1;
             this.hunger = clamp(this.hunger - (prey.food || 0.25), 0, 1);
             if (world.onEat) world.onEat(this, prey);
           }
@@ -1001,6 +1034,13 @@
         this.stop(dt);
         if (sd.lx != null) this.face(dt, sd.lx, sd.ly, 5);
         if (this.st > sd.dur) this.setState('idle', { dur: rand(0.5, 2) });
+      } else if (s === 'retreat') {
+        // de ré, aos trancos, sem tirar os olhos do que a assustou
+        const diff = this.face(dt, sd.lx, sd.ly, 8);
+        this.updateBurst(dt, [0.15, 0.35], [0.1, 0.3]);
+        const sp2 = this.burstOn && diff < 0.6 ? -0.45 * this.walkSpeed() : 0;
+        this.speed = approach(this.speed, sp2, 500 * u * dt);
+        if (this.st > sd.dur) this.setState('freeze', { dur: rand(0.5, 1.2), lx: sd.lx, ly: sd.ly });
       } else if (s === 'molt') {
         // ecdise: imóvel e abaixada; no meio do processo sai da pele velha e cresce
         this.stop(dt);
@@ -1185,7 +1225,7 @@
         this.setState('crouch', { prey, dur: rand(0.14, 0.3) });
       } else if (d > 2.5 * u) {
         this.updateBurst(dt, [0.12, 0.45], [0.15, 0.7]);
-        const sp = webPrey ? this.walkSpeed() * 1.4 : d > range * 1.6 ? this.walkSpeed() : this.stalkSpeed();
+        const sp = webPrey ? this.runSpeed() : d > range * 1.6 ? this.walkSpeed() : this.stalkSpeed();
         this.steer(dt, tx, ty, sp, { burst: !webPrey, arrive: 1.5 * u });
       } else {
         this.stop(dt);
@@ -1354,6 +1394,11 @@
       this.exuviae.push({ x: this.x, y: this.y, h: this.heading, abd: this.abdAngle, u, sprites: this.sprites, dpr: this.spriteDpr, legs, life: 120 });
       if (this.exuviae.length > 3) this.exuviae.shift();
       this.molted += 1;
+      let tipo = null, mais = 0;
+      for (const [k, n] of Object.entries(this.stats.levelBugs || {})) if (n > mais) { mais = n; tipo = k; }
+      this.stats.molts.push({ level: this.molted, date: Date.now(), type: tipo });
+      this.stats.levelBugs = {};
+      if (this.world && this.world.onMolt) this.world.onMolt(this);
       this.teneral = 1; // recém-saída da pele: mais clara, escurece aos poucos
       this.x += Math.cos(this.heading) * 1.2 * u; // dá um passinho para fora da pele velha
       this.y += Math.sin(this.heading) * 1.2 * u;
@@ -1408,6 +1453,7 @@
       const dur = clamp(dk / (120 * u), 0.07, 0.17);
       this.trail = [];
       this.stats.leaps++;
+      if (prey === 'cursor') this.stats.pounces++;
       const [lx1, ly1] = this.keepIn(world, x1, y1, 2 * u);
       this.setState('leap', {
         prey, x0: this.x, y0: this.y, z0: this.z,
@@ -1440,6 +1486,7 @@
         const c = world.cursor;
         if (c.present && U.dist(mx, my, c.x, c.y) < 3.2 * u) {
           this.setState('hold', { dur: rand(3, 7) });
+          this.stats.cursorCaught++;
           if (world.onCatchCursor) world.onCatchCursor(this);
           return;
         }
