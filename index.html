@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aracne · a real spider on your desktop</title>
+  <meta name="description" content="A realistic jumping spider that lives on your Windows desktop: she hunts bugs, weaves a web, molts and grows. Free.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Aracne · a real spider on your desktop">
+  <meta property="og:description" content="She hunts bugs, weaves a web in the corner, molts and grows. Free for Windows.">
+  <meta property="og:url" content="https://f3rl4.github.io/aracne/">
+  <meta property="og:image" content="https://f3rl4.github.io/aracne/docs/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="build/icon.png">
+  <link rel="stylesheet" href="site/site.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <a class="marca" href="./"><img src="build/icon.png" alt="">Aracne</a>
+      <nav class="menu">
+        <a class="opc" href="#aranhas" data-t="navAranhas">Aranhas</a>
+        <a class="opc" href="#insetos" data-t="navInsetos">Insetos</a>
+        <a class="opc" href="#conquistas" data-t="navConquistas">Conquistas</a>
+        <a class="opc" href="guia.html" data-t="navGuia">Guia completo</a>
+        <a class="opc" href="https://github.com/F3RL4/aracne">GitHub</a>
+        <div class="lang"><button data-l="pt">PT</button><button data-l="en">EN</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="heroi">
+    <canvas id="heroi"></canvas>
+    <div class="wrap">
+      <div class="texto">
+        <span class="selo" data-t="selo"></span>
+        <h1 data-t="titulo"></h1>
+        <p class="lead" data-t="lead"></p>
+        <div class="acoes">
+          <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            <span data-t="baixar"></span></a>
+          <a class="btn sec" href="renderer/" data-t="demo"></a>
+        </div>
+        <div class="mini" data-t="miniVersao"></div>
+      </div>
+    </div>
+    <div class="dica" data-t="dica"></div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2 data-t="recTitulo"></h2>
+      <p class="sub" data-t="recSub"></p>
+      <div class="recursos" id="recursos"></div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap centro">
+      <h2 data-t="acaoTitulo"></h2>
+      <p class="sub" data-t="acaoSub"></p>
+      <div class="janela"><div class="barra"><i style="background:#ee6a5f"></i><i style="background:#f5bd4f"></i><i style="background:#61c454"></i></div>
+        <img src="docs/ferlinha-acao.gif" alt="Ferlinha" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section id="aranhas">
+    <div class="wrap">
+      <h2 data-t="aranhasTitulo"></h2>
+      <p class="sub" data-t="aranhasSub"></p>
+      <div class="galeria" id="galeriaAranhas"></div>
+    </div>
+  </section>
+
+  <section class="alt" id="insetos">
+    <div class="wrap">
+      <h2 data-t="insetosTitulo"></h2>
+      <p class="sub" data-t="insetosSub"></p>
+      <div class="galeria" id="galeriaInsetos"></div>
+    </div>
+  </section>
+
+  <section class="escura" id="conquistas">
+    <div class="wrap centro">
+      <h2 data-t="conqTitulo"></h2>
+      <p class="sub" data-t="conqSub"></p>
+      <div class="medalhas-faixa" id="faixaMedalhas"></div>
+      <div class="mestra-bloco"><canvas id="mestra"></canvas><div><b data-t="mestraNome"></b><span data-t="mestraDesc"></span><br><br>
+        <a class="btn sec" href="guia.html" data-t="verGuia"></a></div></div>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <div class="wrap">
+      <h2 data-t="instTitulo"></h2>
+      <div class="passos" id="passos" style="margin-top:28px"></div>
+      <div class="aviso" data-t="aviso"></div>
+      <div class="acoes" style="margin-top:26px">
+        <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <span data-t="baixar"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap"><span data-t="rodape"></span><a href="https://github.com/F3RL4/aracne">github.com/F3RL4/aracne</a></div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="progresso.js"></script>
+  <script src="renderer/util.js"></script>
+  <script src="renderer/insects.js"></script>
+  <script src="renderer/spider.js"></script>
+  <script src="renderer/conquistas.js"></script>
+  <script src="site/site.js"></script>
+</body>
+</html>

@@ -6,7 +6,7 @@
 
 ### Meet **Ferlinha**: the mischievous little spider who moves into your desktop
 
-<img src="docs/ferlinha.gif" alt="Ferlinha stalking and pouncing on a fly, then dragging the mouse pointer" width="560">
+<img src="docs/ferlinha-acao.gif" alt="Ferlinha pouncing on the mouse pointer, then catching a fly" width="560">
 
 *She stalks, pounces, eats, weaves her web in a corner of the screen, grows by shedding her skin…
 and when you step away from your PC, she comes for your mouse pointer.*
@@ -14,6 +14,8 @@ and when you step away from your PC, she comes for your mouse pointer.*
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
 ![Electron](https://img.shields.io/badge/built%20with-Electron-47848F?logo=electron&logoColor=white)
 ![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)
+
+**[🌐 Website](https://f3rl4.github.io/aracne/)** · **[⬇ Download](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Full guide](https://f3rl4.github.io/aracne/guia.html?lang=en)**
 
 </div>
 

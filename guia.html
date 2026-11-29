@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aracne · guia completo</title>
+  <meta name="description" content="Everything in Aracne: how to unlock each spider, how every bug behaves and how to earn all 100 medals.">
+  <meta property="og:title" content="Aracne · the complete guide">
+  <meta property="og:image" content="https://f3rl4.github.io/aracne/docs/social-preview.png">
+  <link rel="icon" href="build/icon.png">
+  <link rel="stylesheet" href="site/site.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <a class="marca" href="./"><img src="build/icon.png" alt="">Aracne</a>
+      <nav class="menu">
+        <a class="opc" href="#visuais" data-t="gVisuais">Aranhas</a>
+        <a class="opc" href="#insetos" data-t="gInsetos">Insetos</a>
+        <a class="opc" href="#conquistas" data-t="gConquistas">Conquistas</a>
+        <a class="opc" href="https://github.com/F3RL4/aracne">GitHub</a>
+        <div class="lang"><button data-l="pt">PT</button><button data-l="en">EN</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <section style="padding-top:56px">
+    <div class="wrap">
+      <a href="./" data-t="voltar"></a>
+      <h1 style="font-size:clamp(32px,4.4vw,52px)" data-t="guiaTitulo"></h1>
+      <p class="sub" data-t="guiaSub"></p>
+      <div class="indice"><a href="#visuais" data-t="gVisuais"></a><a href="#insetos" data-t="gInsetos"></a><a href="#conquistas" data-t="gConquistas"></a></div>
+
+      <h2 id="visuais" data-t="gVisuais"></h2>
+      <div id="guiaVisuais" style="margin:16px 0 50px"></div>
+
+      <h2 id="insetos" data-t="gInsetos"></h2>
+      <div id="guiaInsetos" style="margin:16px 0 50px"></div>
+
+      <h2 id="conquistas" data-t="gConquistas"></h2>
+      <div id="guiaConquistas"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap"><span data-t="rodape"></span><a href="https://github.com/F3RL4/aracne">github.com/F3RL4/aracne</a></div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="progresso.js"></script>
+  <script src="renderer/util.js"></script>
+  <script src="renderer/insects.js"></script>
+  <script src="renderer/spider.js"></script>
+  <script src="renderer/conquistas.js"></script>
+  <script src="site/site.js"></script>
+</body>
+</html>

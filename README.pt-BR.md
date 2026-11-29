@@ -6,7 +6,7 @@
 
 ### Conheça a **Ferlinha**: a parceira arteira que vai morar no seu desktop
 
-<img src="docs/ferlinha.gif" alt="A Ferlinha espreitando, saltando numa mosca e arrastando o ponteiro do mouse" width="560">
+<img src="docs/ferlinha-acao.gif" alt="A Ferlinha dando o bote no ponteiro do mouse e depois pegando uma mosca" width="560">
 
 *Ela espreita, salta, come, tece a teia num canto da tela, cresce trocando de pele…
 e, quando você larga o PC, vem buscar o seu ponteiro.*
@@ -14,6 +14,8 @@ e, quando você larga o PC, vem buscar o seu ponteiro.*
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
 ![Electron](https://img.shields.io/badge/feito%20com-Electron-47848F?logo=electron&logoColor=white)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-PolyForm%20Noncommercial-blue)
+
+**[🌐 Site](https://f3rl4.github.io/aracne/?lang=pt)** · **[⬇ Baixar](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Guia completo](https://f3rl4.github.io/aracne/guia.html?lang=pt)**
 
 </div>
 
