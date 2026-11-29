@@ -33,6 +33,8 @@ function blocos(lang) {
     const r = Insect.TYPES[k].rarity;
     return `<div class="carta"><canvas data-k="${k}" role="img" aria-label="${esc(I('bugNames.' + k))}"></canvas><div class="info"><b>${esc(I('bugNames.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(T.bugInfo[k])}</p></div></div>`;
   }).join('');
+  const requisitos = '<dl class="req">' + T.req.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
+  const faq = T.faq.map(([p, r]) => `<details class="faq"><summary>${esc(p)}</summary><p>${esc(r)}</p></details>`).join('');
   const passos = T.passos.map(([t, d]) => `<div class="passo"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
   const gVisuais = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>` + Progresso.ORDEM_VISUAIS.map((k) => {
     const v = Progresso.VISUAIS[k];
@@ -57,7 +59,7 @@ function blocos(lang) {
     gConq += '</div>';
   }
   gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc)}</span></div></div>`;
-  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq };
+  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq };
 }
 
 // ---------- cabeçalho: título, descrição, idiomas alternativos e dados estruturados ----------
@@ -126,6 +128,7 @@ function cabecalho(lang, pagina) {
     `  <link rel="apple-touch-icon" href="build/icon.png">`,
     `  <script type="application/ld+json">${JSON.stringify(dados)}</script>`,
     pagina === 'inicio' ? `  <script type="application/ld+json">${JSON.stringify(site)}</script>` : '',
+    pagina === 'inicio' ? `  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: app.inLanguage, mainEntity: T.faq.map(([p, r]) => ({ '@type': 'Question', name: p, acceptedAnswer: { '@type': 'Answer', text: r } })) })}</script>` : '',
   ].filter(Boolean).join('\n');
 }
 
