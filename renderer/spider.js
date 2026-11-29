@@ -842,7 +842,7 @@
           if (world.requestWeb(this)) return this.setState('build', {});
         } else if (web && web.needsWork && this.fear < 0.6 && chance(0.7)) {
           return this.setState('build', {});
-        } else if (web && web.done && chance(0.4)) {
+        } else if (web && web.done && chance(0.12)) {
           return this.setState('home', {});
         }
       }
@@ -901,6 +901,10 @@
       for (const e of this.exuviae) e.life -= dt;
       this.exuviae = this.exuviae.filter((e) => e.life > 0);
       this.checkThreat(dt, world);
+      if (world.web && !['eat', 'leap', 'crouch', 'carried', 'fall', 'molt', 'stunned', 'tow'].includes(this.state) && !(this.state === 'stalk' && this.sd.prey && this.sd.prey.state === 'web')) {
+        const presa = world.insects.find((i) => i.alive && !i.taken && i.state === 'web');
+        if (presa) { this.setState('stalk', { prey: presa, lost: 0 }); this.palpT = 0.5; }
+      }
       this.updateSize(false);
       this.airborne = false;
       const h0 = this.heading;
@@ -1335,7 +1339,7 @@
       if (sp < (close ? 70 : 350)) return;
       if ((c.vx * dx + c.vy * dy) / (sp * d) < (close ? 0.3 : 0.6)) return;
       this.dodgeCD = 0.6;
-      if (!chance(this.state === 'rest' ? 0.65 : 0.9)) return;
+      if (!chance(this.state === 'rest' ? 0.4 : 0.6)) return;
       this.dodge(c, world);
     }
     // depois de um susto com o mouse, ela não volta a caçar o cursor tão cedo
@@ -1346,7 +1350,7 @@
     // clicaram em cima dela: quase sempre escapa no último instante (comendo ou atordoada, não)
     tryEscapeGrab(world) {
       if (['eat', 'molt', 'stunned', 'carried', 'fall', 'leap'].includes(this.state)) return false;
-      if (!chance(this.state === 'rest' ? 0.6 : 0.8)) return false;
+      if (!chance(this.state === 'rest' ? 0.25 : 0.45)) return false;
       const c = world.cursor;
       const a = Math.atan2(this.y - c.y, this.x - c.x) + rand(-0.6, 0.6);
       this.heading = a;
@@ -1427,7 +1431,7 @@
       } else {
         const seg = web.current();
         const su = this.su();
-        const sp = seg && seg.silk ? (seg.kind === 'spiral' ? 5.5 : 8) * su : 12 * su;
+        const sp = (seg && seg.silk ? (seg.kind === 'spiral' ? 5.5 : 8) * su : 12 * su) * (web.repairing ? 2.2 : 1);
         const [nx, ny, dir] = web.advance(sp * dt);
         [this.x, this.y] = this.keepIn(world, nx, ny, m);
         this.speed = sp; // só alimenta a marcha (a posição vem da teia)

@@ -76,9 +76,28 @@
   // retângulo da janela: tudo que precisa ser desenhado (aranha, insetos, caixa de informações),
   // com folga; o tamanho muda em degraus (redimensionar apaga a tela), a posição acompanha 1 px por vez
   const WIN_PAD = 96, WIN_STEP = 128;
+  let rapidoAte = 0;
   function updateWinRect() {
     const b = spider.bounds();
     let { x0, y0, x1, y1 } = b;
+    const st = spider.state;
+    // salto: a janela já cobre o caminho todo e não se move durante o pulo
+    if (st === 'leap' && spider.sd.x1 != null) {
+      const p = 14 * spider.u;
+      x0 = Math.min(x0, spider.sd.x0 - p, spider.sd.x1 - p); x1 = Math.max(x1, spider.sd.x0 + p, spider.sd.x1 + p);
+      y0 = Math.min(y0, spider.sd.y0 - p, spider.sd.y1 - p); y1 = Math.max(y1, spider.sd.y0 + p, spider.sd.y1 + p);
+    }
+    // arrastando (ou caindo): a janela cobre o monitor dela até um pouco depois de soltar
+    if (st === 'carried' || st === 'fall' || dragging) rapidoAte = world.t + 1.2;
+    if (world.t < rapidoAte) {
+      const R = spider.rectHere(world);
+      if (!winRect || winRect.x !== R.x || winRect.y !== R.y || winRect.w !== R.w || winRect.h !== R.h) {
+        winRect = { x: R.x, y: R.y, w: R.w, h: R.h };
+        off.x = R.x; off.y = R.y;
+        api.setWinRect(winRect);
+      }
+      return;
+    }
     for (const ins of world.insects) {
       if (!ins.alive) continue;
       x0 = Math.min(x0, ins.x - 24); x1 = Math.max(x1, ins.x + 24);
