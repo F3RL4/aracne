@@ -140,6 +140,9 @@ function gerar(modelo, lang, pagina) {
   const linkPt = lang === 'pt' ? arq || './' : 'pt/' + arq;
   const linkEn = lang === 'en' ? arq || './' : '../' + arq;
   html = html.split('{{LANG}}').join(`<div class="lang"><a data-l="pt" href="${linkPt}" hreflang="pt-BR" lang="pt-BR"${lang === 'pt' ? ' class="on" aria-current="true"' : ''}>PT</a><a data-l="en" href="${linkEn}" hreflang="en" lang="en"${lang === 'en' ? ' class="on" aria-current="true"' : ''}>EN</a></div>`);
+  // carimbo nos .css/.js locais: depois de cada mudança o navegador baixa de novo (sem cache velho)
+  const carimbo = versao + '-' + Date.now().toString(36);
+  html = html.replace(/\b(src|href)="(?!https?:)([^"?#]+\.(?:js|css))"/g, (m0, at, arq2) => at + '="' + arq2 + '?v=' + carimbo + '"');
   // textos marcados com data-t
   html = html.replace(/(<(\w+)\b[^>]*\bdata-t="(\w+)"[^>]*>)([\s\S]*?)(<\/\2>)/g, (m, abre, tag, chave, dentro, fecha) => {
     const v = T[chave];
