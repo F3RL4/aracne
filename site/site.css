@@ -19,8 +19,9 @@ img { max-width: 100%; }
 .menu a { color: var(--suave); text-decoration: none; font-size: 14.5px; }
 .menu a:hover { color: var(--tinta); }
 .lang { display: flex; border: 1px solid var(--linha); border-radius: 999px; overflow: hidden; }
-.lang button { font: inherit; font-size: 12.5px; font-weight: 600; border: 0; background: transparent; padding: 4px 10px; cursor: pointer; color: var(--suave); }
-.lang button.on { background: var(--tinta); color: #fff; }
+.lang button, .lang a { font: inherit; font-size: 12.5px; font-weight: 600; border: 0; background: transparent; padding: 4px 10px; cursor: pointer; color: var(--suave); }
+.lang a { text-decoration: none; }
+.lang button.on, .lang a.on { background: var(--tinta); color: #fff; }
 
 /* botões */
 .btn { display: inline-flex; align-items: center; gap: 9px; font: inherit; font-weight: 600; font-size: 16px; text-decoration: none; padding: 13px 22px; border-radius: 12px; border: 0; cursor: pointer; transition: transform .12s, box-shadow .12s, background .12s; }

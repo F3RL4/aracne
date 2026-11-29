@@ -25,7 +25,8 @@
   "scripts": {
     "start": "electron .",
     "demo": "start renderer/index.html",
-    "dist": "electron-builder --win nsis portable"
+    "dist": "electron-builder --win nsis portable",
+    "site": "node site/gerar.js"
   },
   "devDependencies": {
     "electron": "^45.0.0",

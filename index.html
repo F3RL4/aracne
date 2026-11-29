@@ -1,32 +1,50 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aracne · a little pet spider for your desktop</title>
-  <meta name="description" content="A realistic jumping spider that lives on your Windows desktop: she hunts bugs, weaves a web, molts and grows. Free.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aracne · Free desktop pet spider for Windows</title>
+  <meta name="description" content="Free desktop pet for Windows 10 and 11: a realistic jumping spider that walks around your screen, hunts bugs, weaves webs, molts and grows. Achievements, medals and 12 spiders to collect.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#1f6f63">
+  <meta name="author" content="Edimar Ferla">
+  <link rel="canonical" href="https://f3rl4.github.io/aracne/">
+  <link rel="alternate" hreflang="en" href="https://f3rl4.github.io/aracne/">
+  <link rel="alternate" hreflang="pt-BR" href="https://f3rl4.github.io/aracne/pt/">
+  <link rel="alternate" hreflang="x-default" href="https://f3rl4.github.io/aracne/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Aracne · a little pet spider for your desktop">
-  <meta property="og:description" content="She hunts bugs, weaves a web in the corner, molts and grows. Free for Windows.">
+  <meta property="og:site_name" content="Aracne">
+  <meta property="og:title" content="Aracne · Free desktop pet spider for Windows">
+  <meta property="og:description" content="Free desktop pet for Windows 10 and 11: a realistic jumping spider that walks around your screen, hunts bugs, weaves webs, molts and grows. Achievements, medals and 12 spiders to collect.">
   <meta property="og:url" content="https://f3rl4.github.io/aracne/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="pt_BR">
   <meta property="og:image" content="https://f3rl4.github.io/aracne/docs/social-preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Aracne · Free desktop pet spider for Windows">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Aracne · Free desktop pet spider for Windows">
+  <meta name="twitter:description" content="Free desktop pet for Windows 10 and 11: a realistic jumping spider that walks around your screen, hunts bugs, weaves webs, molts and grows. Achievements, medals and 12 spiders to collect.">
+  <meta name="twitter:image" content="https://f3rl4.github.io/aracne/docs/social-preview.png">
+  <link rel="apple-touch-icon" href="build/icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Aracne","alternateName":"Ferlinha","description":"Free desktop pet for Windows 10 and 11: a realistic jumping spider that walks around your screen, hunts bugs, weaves webs, molts and grows. Achievements, medals and 12 spiders to collect.","applicationCategory":"EntertainmentApplication","applicationSubCategory":"Desktop pet","operatingSystem":"Windows 10, Windows 11","softwareVersion":"0.3.3","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/F3RL4/aracne/releases/latest","installUrl":"https://github.com/F3RL4/aracne/releases/latest","image":"https://f3rl4.github.io/aracne/docs/social-preview.png","screenshot":"https://f3rl4.github.io/aracne/docs/ferlinha-acao.gif","url":"https://f3rl4.github.io/aracne/","inLanguage":"en","isAccessibleForFree":true,"license":"https://polyformproject.org/licenses/noncommercial/1.0.0/","author":{"@type":"Person","name":"Edimar Ferla","url":"https://github.com/F3RL4"},"codeRepository":"https://github.com/F3RL4/aracne"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Aracne","url":"https://f3rl4.github.io/aracne/","inLanguage":["en","pt-BR"]}</script>
   <link rel="icon" href="build/icon.png">
   <link rel="stylesheet" href="site/site.css">
 </head>
 <body>
   <header class="topo">
     <div class="wrap">
-      <a class="marca" href="./"><img src="build/icon.png" alt="">Aracne</a>
+      <a class="marca" href="./"><img src="build/icon.png" alt="Aracne" width="30" height="30">Aracne</a>
       <nav class="menu">
-        <a class="opc" href="#aranhas" data-t="navAranhas">Aranhas</a>
-        <a class="opc" href="#insetos" data-t="navInsetos">Insetos</a>
-        <a class="opc" href="#conquistas" data-t="navConquistas">Conquistas</a>
-        <a href="guia.html" data-t="navGuia">Guia completo</a>
+        <a class="opc" href="#aranhas" data-t="navAranhas">Spiders</a>
+        <a class="opc" href="#insetos" data-t="navInsetos">Bugs</a>
+        <a class="opc" href="#conquistas" data-t="navConquistas">Achievements</a>
+        <a href="guia.html" data-t="navGuia">Full guide</a>
         <a class="opc" href="https://github.com/F3RL4/aracne">GitHub</a>
-        <div class="lang"><button data-l="pt">PT</button><button data-l="en">EN</button></div>
+        <div class="lang"><a data-l="pt" href="pt/" hreflang="pt-BR" lang="pt-BR">PT</a><a data-l="en" href="./" hreflang="en" lang="en" class="on" aria-current="true">EN</a></div>
       </nav>
     </div>
   </header>
@@ -35,81 +53,81 @@
     <canvas id="heroi"></canvas>
     <div class="wrap">
       <div class="texto">
-        <span class="selo" data-t="selo"></span>
-        <h1 data-t="titulo"></h1>
-        <p class="lead" data-t="lead"></p>
+        <span class="selo" data-t="selo">🕷 Free for Windows 10 and 11</span>
+        <h1 data-t="titulo">A little <em>pet spider</em> for your desktop.</h1>
+        <p class="lead" data-t="lead">Ferlinha is a jumping spider, the friendliest spider there is: big eyes, curious and completely harmless. She wanders around your screen, hunts bugs, weaves her web in a cozy corner and grows with you. And when you step away, she comes to play with your pointer.</p>
         <div class="acoes">
           <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            <span data-t="baixar"></span></a>
-          <a class="btn sec" href="renderer/" data-t="demo"></a>
+            <span data-t="baixar">Download for Windows</span></a>
+          <a class="btn sec" href="renderer/" data-t="demo">Try it in your browser</a>
         </div>
-        <div class="mini"><span data-t="miniVersao"></span> · <a href="guia.html" data-t="linkGuia"></a></div>
+        <div class="mini"><span data-t="miniVersao">Version 0.3.3 · free · no ads · open source</span> · <a href="guia.html" data-t="linkGuia">📖 Full guide</a></div>
       </div>
     </div>
-    <div class="dica" data-t="dica"></div>
+    <div class="dica" data-t="dica">move your mouse slowly near her 🙂</div>
   </div>
 
   <section>
     <div class="wrap">
-      <h2 data-t="recTitulo"></h2>
-      <p class="sub" data-t="recSub"></p>
-      <div class="recursos" id="recursos"></div>
+      <h2 data-t="recTitulo">Made of code, truly alive</h2>
+      <p class="sub" data-t="recSub">No looping videos: every step, leap and hair is computed live. She reacts to you and to what happens on screen.</p>
+      <div class="recursos" id="recursos"><div class="recurso"><div class="ic">🦗</div><h3>Real hunting</h3><p>She stalks, crouches and pounces on flies, moths, ants and even dragonflies.</p></div><div class="recurso"><div class="ic">🕸️</div><h3>Weaves her web</h3><p>She picks a screen corner and weaves it thread by thread. Bugs that touch it get stuck.</p></div><div class="recurso"><div class="ic">🐚</div><h3>Grows by molting</h3><p>Each level she sheds her skin, and the old skin becomes a medal in her collection.</p></div><div class="recurso"><div class="ic">🖱️</div><h3>Plays with your pointer</h3><p>She chases the cursor, runs if you rush at her, and even steals the pointer when the PC sits idle.</p></div><div class="recurso"><div class="ic">👀</div><h3>Notices the screen</h3><p>A window pops up next to her? Startled. Movement far away? She turns and watches.</p></div><div class="recurso"><div class="ic">🏅</div><h3>Nest, achievements, album</h3><p>100 medals, 12 spiders to discover, a bug guide, photos and the personality she shows over time.</p></div></div>
     </div>
   </section>
 
   <section class="alt">
     <div class="wrap centro">
-      <h2 data-t="acaoTitulo"></h2>
-      <p class="sub" data-t="acaoSub"></p>
+      <h2 data-t="acaoTitulo">See her in action</h2>
+      <p class="sub" data-t="acaoSub">Recorded for real: stalking, leaping on a bug and playing with the pointer.</p>
       <div class="janela"><div class="barra"><i style="background:#ee6a5f"></i><i style="background:#f5bd4f"></i><i style="background:#61c454"></i></div>
-        <img src="docs/ferlinha-acao.gif" alt="Ferlinha" loading="lazy"></div>
+        <img src="docs/ferlinha-acao.gif" alt="Ferlinha the spider pouncing on the mouse pointer, then catching a fly on the desktop" width="600" height="375" loading="lazy"></div>
     </div>
   </section>
 
   <section id="aranhas">
     <div class="wrap">
-      <h2 data-t="aranhasTitulo"></h2>
-      <p class="sub" data-t="aranhasSub"></p>
-      <div class="galeria" id="galeriaAranhas"></div>
-      <p class="mais-guia"><a href="guia.html#visuais" data-t="comoLiberar"></a></p>
+      <h2 data-t="aranhasTitulo">12 spiders to discover</h2>
+      <p class="sub" data-t="aranhasSub">Inspired by real jumping spiders. Common looks come unlocked; rare ones show up through goals or by luck at a molt.</p>
+      <div class="galeria" id="galeriaAranhas"><div class="carta"><canvas data-k="noturna" role="img" aria-label="Black long-legs"></canvas><div class="info"><b>Black long-legs</b><span class="tag r0">common</span><p>Black, with long thin legs, discreet and elegant. The classic.</p><p style="color:var(--verde)"><b>Calm</b> · Walks slowly, waits for the right moment and loves weaving.</p></div></div><div class="carta"><canvas data-k="preta" role="img" aria-label="Black spotted jumper"></canvas><div class="info"><b>Black spotted jumper</b><span class="tag r0">common</span><p>Black jumper with white spots and fangs that shine blue-green.</p><p style="color:var(--verde)"><b>Curious</b> · Turns to look at everything and comes close to the pointer.</p></div></div><div class="carta"><canvas data-k="listrada" role="img" aria-label="Striped jumper"></canvas><div class="info"><b>Striped jumper</b><span class="tag r0">common</span><p>Brown with pale stripes on the back, camouflaged like tree bark.</p><p style="color:var(--verde)"><b>Shy</b> · Startles easily and likes to stay near her web.</p></div></div><div class="carta"><canvas data-k="zebra" role="img" aria-label="Zebra jumper"></canvas><div class="info"><b>Zebra jumper</b><span class="tag r0">common</span><p>Black and white stripes, like the ones on sunny walls.</p><p style="color:var(--verde)"><b>Restless</b> · Quick bursts, short stops and constant changes of direction.</p></div></div><div class="carta"><canvas data-k="parede" role="img" aria-label="Gray wall jumper"></canvas><div class="info"><b>Gray wall jumper</b><span class="tag r0">common</span><p>The furry gray one from house walls, with white bands on the sides.</p><p style="color:var(--verde)"><b>Homebody</b> · Lives along the edges and corners of the screen.</p></div></div><div class="carta"><canvas data-k="laranja" role="img" aria-label="Orange regal jumper"></canvas><div class="info"><b>Orange regal jumper</b><span class="tag r1">uncommon</span><p>Orange with white spots, inspired by the regal jumper.</p><p style="color:var(--verde)"><b>Brave</b> · Hardly anything scares her; she faces the pointer head-on.</p></div></div><div class="carta"><canvas data-k="limao" role="img" aria-label="Lime-green jumper"></canvas><div class="info"><b>Lime-green jumper</b><span class="tag r1">uncommon</span><p>Pale, almost see-through green, long legs and an orange tuft between the eyes.</p><p style="color:var(--verde)"><b>Bouncy</b> · Makes the longest leaps of them all.</p></div></div><div class="carta"><canvas data-k="dourada" role="img" aria-label="Golden furry jumper"></canvas><div class="info"><b>Golden furry jumper</b><span class="tag r1">uncommon</span><p>Big and very furry, golden with pale bands.</p><p style="color:var(--verde)"><b>Lazy and greedy</b> · Rests a lot, but when she pounces she almost never misses.</p></div></div><div class="carta"><canvas data-k="formiga" role="img" aria-label="Ant-mimic jumper"></canvas><div class="info"><b>Ant-mimic jumper</b><span class="tag r2">rare</span><p>An ant mimic: slim waisted body and front legs raised like antennae.</p><p style="color:var(--verde)"><b>Wary</b> · Zigzags around, rarely leaps and trusts no one.</p></div></div><div class="carta"><canvas data-k="dorso" role="img" aria-label="Red-backed jumper"></canvas><div class="info"><b>Red-backed jumper</b><span class="tag r2">rare</span><p>Black with a bright red back and a black stripe down the middle.</p><p style="color:var(--verde)"><b>Fierce</b> · A long-leaping huntress that chases the pointer mercilessly.</p></div></div><div class="carta"><canvas data-k="metalica" role="img" aria-label="Metallic jumper"></canvas><div class="info"><b>Metallic jumper</b><span class="tag r2">rare</span><p>Iridescent turquoise and orange bands that change with the light.</p><p style="color:var(--verde)"><b>Show-off</b> · Every now and then she stops and twirls, shining.</p></div></div><div class="carta"><canvas data-k="pavao" role="img" aria-label="Peacock spider"></canvas><div class="info"><b>Peacock spider</b><span class="tag r3">very rare</span><p>The rare jewel: a colorful abdomen she raises to dance when the pointer rests nearby.</p><p style="color:var(--verde)"><b>Dancer</b> · The most sociable: she dances when the pointer rests nearby.</p></div></div></div>
+      <p class="mais-guia"><a href="guia.html#visuais" data-t="comoLiberar">📖 How to unlock each spider →</a></p>
     </div>
   </section>
 
   <section class="alt" id="insetos">
     <div class="wrap">
-      <h2 data-t="insetosTitulo"></h2>
-      <p class="sub" data-t="insetosSub"></p>
-      <div class="galeria" id="galeriaInsetos"></div>
-      <p class="mais-guia"><a href="guia.html#insetos" data-t="verInsetosGuia"></a></p>
+      <h2 data-t="insetosTitulo">12 bugs, each with its own ways</h2>
+      <p class="sub" data-t="insetosSub">Some fly, some walk, one hops and another hovers. The rarest glow in the dark.</p>
+      <div class="galeria" id="galeriaInsetos"><div class="carta"><canvas data-k="mosquito" role="img" aria-label="Mosquito"></canvas><div class="info"><b>Mosquito</b><span class="tag r0">common</span><p>Zigzags around, light and slow.</p></div></div><div class="carta"><canvas data-k="mosca" role="img" aria-label="Fly"></canvas><div class="info"><b>Fly</b><span class="tag r0">common</span><p>Fast and wary.</p></div></div><div class="carta"><canvas data-k="varejeira" role="img" aria-label="Blowfly"></canvas><div class="info"><b>Blowfly</b><span class="tag r0">common</span><p>Metallic green fly, even faster.</p></div></div><div class="carta"><canvas data-k="formiga" role="img" aria-label="Ant"></canvas><div class="info"><b>Ant</b><span class="tag r0">common</span><p>Does not fly: walks in from the screen edge and runs away.</p></div></div><div class="carta"><canvas data-k="joaninha" role="img" aria-label="Ladybug"></canvas><div class="info"><b>Ladybug</b><span class="tag r1">uncommon</span><p>Flies slowly and lands a lot.</p></div></div><div class="carta"><canvas data-k="abelha" role="img" aria-label="Bee"></canvas><div class="info"><b>Bee</b><span class="tag r1">uncommon</span><p>Miss the pounce and it stings — the spider gets dazed.</p></div></div><div class="carta"><canvas data-k="besouro" role="img" aria-label="Beetle"></canvas><div class="info"><b>Beetle</b><span class="tag r1">uncommon</span><p>Hard shell: takes almost twice as long to eat.</p></div></div><div class="carta"><canvas data-k="gafanhoto" role="img" aria-label="Grasshopper"></canvas><div class="info"><b>Grasshopper</b><span class="tag r1">uncommon</span><p>Walks and makes big hops with its pink wings open.</p></div></div><div class="carta"><canvas data-k="mariposa" role="img" aria-label="Moth"></canvas><div class="info"><b>Moth</b><span class="tag r2">rare</span><p>Soft flight; lands and stays still.</p></div></div><div class="carta"><canvas data-k="borboleta" role="img" aria-label="Butterfly"></canvas><div class="info"><b>Butterfly</b><span class="tag r2">rare</span><p>Slow, fluttering flight. Beautiful and rare.</p></div></div><div class="carta"><canvas data-k="vagalume" role="img" aria-label="Firefly"></canvas><div class="info"><b>Firefly</b><span class="tag r3">very rare</span><p>Blinks in the dark. Shows up more at night.</p></div></div><div class="carta"><canvas data-k="libelula" role="img" aria-label="Dragonfly"></canvas><div class="info"><b>Dragonfly</b><span class="tag r3">very rare</span><p>Hovers, then darts off. Very rare.</p></div></div></div>
+      <p class="mais-guia"><a href="guia.html#insetos" data-t="verInsetosGuia">📖 Chance and behavior of each bug →</a></p>
     </div>
   </section>
 
   <section class="escura" id="conquistas">
     <div class="wrap centro">
-      <h2 data-t="conqTitulo"></h2>
-      <p class="sub" data-t="conqSub"></p>
+      <h2 data-t="conqTitulo">100 medals to earn</h2>
+      <p class="sub" data-t="conqSub">Bronze, silver and gold for hunting, web, pointer play, time together, mischief and rare spiders. And for whoever gets them all, the master medal.</p>
       <div class="medalhas-faixa" id="faixaMedalhas"></div>
-      <div class="mestra-bloco"><canvas id="mestra"></canvas><div><b data-t="mestraNome"></b><span data-t="mestraDesc"></span><br><br>
-        <a class="btn sec" href="guia.html" data-t="verGuia"></a></div></div>
+      <div class="mestra-bloco"><canvas id="mestra"></canvas><div><b data-t="mestraNome">Desktop legend</b><span data-t="mestraDesc">The master medal, only for those who earn all the other 99.</span><br><br>
+        <a class="btn sec" href="guia.html" data-t="verGuia">See the full guide (spoilers)</a></div></div>
     </div>
   </section>
 
   <section id="instalar">
     <div class="wrap">
-      <h2 data-t="instTitulo"></h2>
-      <div class="passos" id="passos" style="margin-top:28px"></div>
-      <div class="aviso" data-t="aviso"></div>
+      <h2 data-t="instTitulo">Installing takes a minute</h2>
+      <div class="passos" id="passos" style="margin-top:28px"><div class="passo"><h3>Download the installer</h3><p>Click “Download for Windows”. There is also a portable version that runs without installing.</p></div><div class="passo"><h3>Open the file</h3><p>Follow the installer. She shows up on your screen and a spider icon sits in the tray, next to the clock.</p></div><div class="passo"><h3>Visit her Nest</h3><p>Double-click the tray icon to open the Nest: name, look, achievements and settings.</p></div></div>
+      <div class="aviso" data-t="aviso"><b>Windows said “Windows protected your PC”?</b> That is because the app does not have a paid code-signing certificate yet. Click <b>More info → Run anyway</b>. The code is open on GitHub.</div>
       <div class="acoes" style="margin-top:26px">
         <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-          <span data-t="baixar"></span></a>
+          <span data-t="baixar">Download for Windows</span></a>
       </div>
     </div>
   </section>
 
   <footer>
-    <div class="wrap"><span data-t="rodape"></span><span><a href="guia.html" data-t="navGuia"></a> · <a href="renderer/" data-t="demo"></a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
+    <div class="wrap"><span data-t="rodape">Aracne · made with care by Edimar Ferla · PolyForm Noncommercial license</span><span><a href="guia.html" data-t="navGuia">Full guide</a> · <a href="renderer/" data-t="demo">Try it in your browser</a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
   </footer>
 
   <script src="i18n.js"></script>
@@ -118,6 +136,7 @@
   <script src="renderer/insects.js"></script>
   <script src="renderer/spider.js"></script>
   <script src="renderer/conquistas.js"></script>
+  <script src="site/textos.js"></script>
   <script src="site/site.js"></script>
 </body>
 </html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aracne · Aranha de estimação para a área de trabalho do Windows (grátis)</title>
+  <meta name="description" content="Pet virtual grátis para Windows 10 e 11: uma aranha papa-moscas realista que anda pela tela, caça insetos, tece teia, troca de pele e cresce. Conquistas, medalhas e 12 aranhas para colecionar.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#1f6f63">
+  <meta name="author" content="Edimar Ferla">
+  <link rel="canonical" href="https://f3rl4.github.io/aracne/pt/">
+  <link rel="alternate" hreflang="en" href="https://f3rl4.github.io/aracne/">
+  <link rel="alternate" hreflang="pt-BR" href="https://f3rl4.github.io/aracne/pt/">
+  <link rel="alternate" hreflang="x-default" href="https://f3rl4.github.io/aracne/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Aracne">
+  <meta property="og:title" content="Aracne · Aranha de estimação para a área de trabalho do Windows (grátis)">
+  <meta property="og:description" content="Pet virtual grátis para Windows 10 e 11: uma aranha papa-moscas realista que anda pela tela, caça insetos, tece teia, troca de pele e cresce. Conquistas, medalhas e 12 aranhas para colecionar.">
+  <meta property="og:url" content="https://f3rl4.github.io/aracne/pt/">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://f3rl4.github.io/aracne/docs/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Aracne · Aranha de estimação para a área de trabalho do Windows (grátis)">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Aracne · Aranha de estimação para a área de trabalho do Windows (grátis)">
+  <meta name="twitter:description" content="Pet virtual grátis para Windows 10 e 11: uma aranha papa-moscas realista que anda pela tela, caça insetos, tece teia, troca de pele e cresce. Conquistas, medalhas e 12 aranhas para colecionar.">
+  <meta name="twitter:image" content="https://f3rl4.github.io/aracne/docs/social-preview.png">
+  <link rel="apple-touch-icon" href="../build/icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Aracne","alternateName":"Ferlinha","description":"Pet virtual grátis para Windows 10 e 11: uma aranha papa-moscas realista que anda pela tela, caça insetos, tece teia, troca de pele e cresce. Conquistas, medalhas e 12 aranhas para colecionar.","applicationCategory":"EntertainmentApplication","applicationSubCategory":"Pet virtual para a área de trabalho","operatingSystem":"Windows 10, Windows 11","softwareVersion":"0.3.3","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/F3RL4/aracne/releases/latest","installUrl":"https://github.com/F3RL4/aracne/releases/latest","image":"https://f3rl4.github.io/aracne/docs/social-preview.png","screenshot":"https://f3rl4.github.io/aracne/docs/ferlinha-acao.gif","url":"https://f3rl4.github.io/aracne/pt/","inLanguage":"pt-BR","isAccessibleForFree":true,"license":"https://polyformproject.org/licenses/noncommercial/1.0.0/","author":{"@type":"Person","name":"Edimar Ferla","url":"https://github.com/F3RL4"},"codeRepository":"https://github.com/F3RL4/aracne"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Aracne","url":"https://f3rl4.github.io/aracne/","inLanguage":["en","pt-BR"]}</script>
+  <link rel="icon" href="../build/icon.png">
+  <link rel="stylesheet" href="../site/site.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <a class="marca" href="./"><img src="../build/icon.png" alt="Aracne" width="30" height="30">Aracne</a>
+      <nav class="menu">
+        <a class="opc" href="#aranhas" data-t="navAranhas">Aranhas</a>
+        <a class="opc" href="#insetos" data-t="navInsetos">Insetos</a>
+        <a class="opc" href="#conquistas" data-t="navConquistas">Conquistas</a>
+        <a href="guia.html" data-t="navGuia">Guia completo</a>
+        <a class="opc" href="https://github.com/F3RL4/aracne">GitHub</a>
+        <div class="lang"><a data-l="pt" href="./" hreflang="pt-BR" lang="pt-BR" class="on" aria-current="true">PT</a><a data-l="en" href="../" hreflang="en" lang="en">EN</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="heroi">
+    <canvas id="heroi"></canvas>
+    <div class="wrap">
+      <div class="texto">
+        <span class="selo" data-t="selo">🕷 Grátis para Windows 10 e 11</span>
+        <h1 data-t="titulo">Uma <em>aranhinha de estimação</em> na sua área de trabalho.</h1>
+        <p class="lead" data-t="lead">A Ferlinha é uma papa-moscas, a aranha mais simpática que existe: olhos grandes, curiosa e totalmente inofensiva. Ela passeia pela tela, caça insetos, tece a teia num cantinho e cresce com você. E quando você larga o PC, vem brincar com o seu ponteiro.</p>
+        <div class="acoes">
+          <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            <span data-t="baixar">Baixar para Windows</span></a>
+          <a class="btn sec" href="../renderer/" data-t="demo">Ver no navegador</a>
+        </div>
+        <div class="mini"><span data-t="miniVersao">Versão 0.3.3 · grátis · sem anúncios · código aberto</span> · <a href="guia.html" data-t="linkGuia">📖 Guia completo</a></div>
+      </div>
+    </div>
+    <div class="dica" data-t="dica">mexa o mouse devagar perto dela 🙂</div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2 data-t="recTitulo">Feita de código, viva de verdade</h2>
+      <p class="sub" data-t="recSub">Nada de vídeo em loop: cada passo, salto e pelo é calculado na hora. Ela reage a você e ao que acontece na tela.</p>
+      <div class="recursos" id="recursos"><div class="recurso"><div class="ic">🦗</div><h3>Caça de verdade</h3><p>Espreita, agacha e dá o bote em moscas, mariposas, formigas e até libélulas.</p></div><div class="recurso"><div class="ic">🕸️</div><h3>Tece a teia</h3><p>Escolhe um canto da tela e tece fio por fio. Inseto que encosta, gruda.</p></div><div class="recurso"><div class="ic">🐚</div><h3>Cresce trocando de pele</h3><p>A cada nível ela troca de pele, e a pele velha vira medalha na coleção.</p></div><div class="recurso"><div class="ic">🖱️</div><h3>Brinca com o ponteiro</h3><p>Persegue o cursor, foge se você chegar rápido e até rouba o ponteiro quando o PC fica parado.</p></div><div class="recurso"><div class="ic">👀</div><h3>Percebe a tela</h3><p>Janela abrindo perto dela? Susto. Movimento longe? Ela vira e fica olhando.</p></div><div class="recurso"><div class="ic">🏅</div><h3>Ninho, conquistas e álbum</h3><p>100 medalhas, 12 aranhas para descobrir, guia de insetos, fotos e a personalidade que ela vai mostrando.</p></div></div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap centro">
+      <h2 data-t="acaoTitulo">Veja ela em ação</h2>
+      <p class="sub" data-t="acaoSub">Gravado de verdade: ela espreitando, saltando no inseto e brincando com o ponteiro.</p>
+      <div class="janela"><div class="barra"><i style="background:#ee6a5f"></i><i style="background:#f5bd4f"></i><i style="background:#61c454"></i></div>
+        <img src="../docs/ferlinha-acao.gif" alt="A aranha Ferlinha dando o bote no ponteiro do mouse e depois pegando uma mosca na área de trabalho" width="600" height="375" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section id="aranhas">
+    <div class="wrap">
+      <h2 data-t="aranhasTitulo">12 aranhas para descobrir</h2>
+      <p class="sub" data-t="aranhasSub">Inspiradas em papa-moscas reais. As comuns já vêm liberadas; as raras aparecem com metas ou por sorte numa troca de pele.</p>
+      <div class="galeria" id="galeriaAranhas"><div class="carta"><canvas data-k="noturna" role="img" aria-label="Pernalta preta"></canvas><div class="info"><b>Pernalta preta</b><span class="tag r0">comum</span><p>Preta de pernas longas e finas, discreta e elegante. A clássica.</p><p style="color:var(--verde)"><b>Calma</b> · Anda devagar, espera a hora certa e adora tecer.</p></div></div><div class="carta"><canvas data-k="preta" role="img" aria-label="Papa-moscas preta de pintas"></canvas><div class="info"><b>Papa-moscas preta de pintas</b><span class="tag r0">comum</span><p>Papa-moscas preta com pintas brancas e quelíceras que brilham em verde-azulado.</p><p style="color:var(--verde)"><b>Curiosa</b> · Vira para olhar tudo e chega pertinho do ponteiro.</p></div></div><div class="carta"><canvas data-k="listrada" role="img" aria-label="Papa-moscas listrada"></canvas><div class="info"><b>Papa-moscas listrada</b><span class="tag r0">comum</span><p>Marrom com listras claras no dorso, camuflada como casca de árvore.</p><p style="color:var(--verde)"><b>Tímida</b> · Se assusta fácil e prefere ficar perto da teia.</p></div></div><div class="carta"><canvas data-k="zebra" role="img" aria-label="Papa-moscas zebra"></canvas><div class="info"><b>Papa-moscas zebra</b><span class="tag r0">comum</span><p>Listrada de preto e branco, como as que vivem nas paredes ensolaradas.</p><p style="color:var(--verde)"><b>Agitada</b> · Arrancadas rápidas, para pouco e muda de direção toda hora.</p></div></div><div class="carta"><canvas data-k="parede" role="img" aria-label="Papa-moscas cinza de parede"></canvas><div class="info"><b>Papa-moscas cinza de parede</b><span class="tag r0">comum</span><p>A cinza peluda das paredes de casa, com faixas brancas nas laterais.</p><p style="color:var(--verde)"><b>Caseira</b> · Vive pelas beiradas e cantos da tela.</p></div></div><div class="carta"><canvas data-k="laranja" role="img" aria-label="Papa-moscas real laranja"></canvas><div class="info"><b>Papa-moscas real laranja</b><span class="tag r1">incomum</span><p>Laranja com pintas brancas, inspirada na papa-moscas real.</p><p style="color:var(--verde)"><b>Corajosa</b> · Quase nada a assusta; encara o ponteiro de frente.</p></div></div><div class="carta"><canvas data-k="limao" role="img" aria-label="Papa-moscas verde-limão"></canvas><div class="info"><b>Papa-moscas verde-limão</b><span class="tag r1">incomum</span><p>Verde-clara quase translúcida, pernas longas e um tufo laranja entre os olhos.</p><p style="color:var(--verde)"><b>Saltitante</b> · Dá os saltos mais longos de todas.</p></div></div><div class="carta"><canvas data-k="dourada" role="img" aria-label="Papa-moscas dourada peluda"></canvas><div class="info"><b>Papa-moscas dourada peluda</b><span class="tag r1">incomum</span><p>Grande e muito peluda, dourada com faixas claras.</p><p style="color:var(--verde)"><b>Preguiçosa e gulosa</b> · Descansa um bocado, mas quando dá o bote, quase não erra.</p></div></div><div class="carta"><canvas data-k="formiga" role="img" aria-label="Papa-moscas formiga"></canvas><div class="info"><b>Papa-moscas formiga</b><span class="tag r2">rara</span><p>Imita uma formiga: corpo fino com cintura e as pernas da frente erguidas como antenas.</p><p style="color:var(--verde)"><b>Desconfiada</b> · Anda em zigue-zague, salta pouco e não confia em ninguém.</p></div></div><div class="carta"><canvas data-k="dorso" role="img" aria-label="Papa-moscas de costas vermelhas"></canvas><div class="info"><b>Papa-moscas de costas vermelhas</b><span class="tag r2">rara</span><p>Preta com o dorso vermelho vivo e uma risca preta no meio.</p><p style="color:var(--verde)"><b>Brava</b> · Caçadora de botes longos que persegue o ponteiro sem dó.</p></div></div><div class="carta"><canvas data-k="metalica" role="img" aria-label="Papa-moscas metálica"></canvas><div class="info"><b>Papa-moscas metálica</b><span class="tag r2">rara</span><p>Faixas iridescentes turquesa e laranja que mudam com a luz.</p><p style="color:var(--verde)"><b>Exibida</b> · De vez em quando para e dá uma voltinha, brilhando.</p></div></div><div class="carta"><canvas data-k="pavao" role="img" aria-label="Aranha-pavão"></canvas><div class="info"><b>Aranha-pavão</b><span class="tag r3">raríssima</span><p>A joia rara: abdômen colorido que ela ergue para dançar quando o ponteiro para por perto.</p><p style="color:var(--verde)"><b>Dançarina</b> · A mais sociável: dança quando o ponteiro para por perto.</p></div></div></div>
+      <p class="mais-guia"><a href="guia.html#visuais" data-t="comoLiberar">📖 Como liberar cada aranha →</a></p>
+    </div>
+  </section>
+
+  <section class="alt" id="insetos">
+    <div class="wrap">
+      <h2 data-t="insetosTitulo">12 insetos, cada um do seu jeito</h2>
+      <p class="sub" data-t="insetosSub">Uns voam, outros andam, um pula e outro para no ar. Os mais raros brilham no escuro.</p>
+      <div class="galeria" id="galeriaInsetos"><div class="carta"><canvas data-k="mosquito" role="img" aria-label="Mosquito"></canvas><div class="info"><b>Mosquito</b><span class="tag r0">comum</span><p>Voa em zigue-zague, leve e lento.</p></div></div><div class="carta"><canvas data-k="mosca" role="img" aria-label="Mosca"></canvas><div class="info"><b>Mosca</b><span class="tag r0">comum</span><p>Rápida e desconfiada.</p></div></div><div class="carta"><canvas data-k="varejeira" role="img" aria-label="Varejeira"></canvas><div class="info"><b>Varejeira</b><span class="tag r0">comum</span><p>Mosca verde metálica, ainda mais rápida.</p></div></div><div class="carta"><canvas data-k="formiga" role="img" aria-label="Formiga"></canvas><div class="info"><b>Formiga</b><span class="tag r0">comum</span><p>Não voa: entra andando pela borda da tela e foge correndo.</p></div></div><div class="carta"><canvas data-k="joaninha" role="img" aria-label="Joaninha"></canvas><div class="info"><b>Joaninha</b><span class="tag r1">incomum</span><p>Voa devagar e pousa bastante.</p></div></div><div class="carta"><canvas data-k="abelha" role="img" aria-label="Abelha"></canvas><div class="info"><b>Abelha</b><span class="tag r1">incomum</span><p>Se o bote falhar, ela ferroa e a aranha fica tonta.</p></div></div><div class="carta"><canvas data-k="besouro" role="img" aria-label="Besouro"></canvas><div class="info"><b>Besouro</b><span class="tag r1">incomum</span><p>Casca dura: demora quase o dobro para comer.</p></div></div><div class="carta"><canvas data-k="gafanhoto" role="img" aria-label="Gafanhoto"></canvas><div class="info"><b>Gafanhoto</b><span class="tag r1">incomum</span><p>Anda e dá pulos grandes, com as asas rosadas abertas.</p></div></div><div class="carta"><canvas data-k="mariposa" role="img" aria-label="Mariposa"></canvas><div class="info"><b>Mariposa</b><span class="tag r2">rara</span><p>Voo macio; pousa e fica parada.</p></div></div><div class="carta"><canvas data-k="borboleta" role="img" aria-label="Borboleta"></canvas><div class="info"><b>Borboleta</b><span class="tag r2">rara</span><p>Voo lento e ondulado. Linda e rara.</p></div></div><div class="carta"><canvas data-k="vagalume" role="img" aria-label="Vaga-lume"></canvas><div class="info"><b>Vaga-lume</b><span class="tag r3">raríssima</span><p>Pisca no escuro. Aparece mais à noite.</p></div></div><div class="carta"><canvas data-k="libelula" role="img" aria-label="Libélula"></canvas><div class="info"><b>Libélula</b><span class="tag r3">raríssima</span><p>Para no ar e dispara de repente. Raríssima.</p></div></div></div>
+      <p class="mais-guia"><a href="guia.html#insetos" data-t="verInsetosGuia">📖 Chance e jeito de cada inseto →</a></p>
+    </div>
+  </section>
+
+  <section class="escura" id="conquistas">
+    <div class="wrap centro">
+      <h2 data-t="conqTitulo">100 medalhas para conquistar</h2>
+      <p class="sub" data-t="conqSub">Bronze, prata e ouro em caça, teia, ponteiro, convivência, travessuras e aranhas raras. E para quem pegar todas, a medalha mestra.</p>
+      <div class="medalhas-faixa" id="faixaMedalhas"></div>
+      <div class="mestra-bloco"><canvas id="mestra"></canvas><div><b data-t="mestraNome">Lenda da área de trabalho</b><span data-t="mestraDesc">A medalha mestra, só para quem ganhar todas as outras 99.</span><br><br>
+        <a class="btn sec" href="guia.html" data-t="verGuia">Ver o guia completo (com spoilers)</a></div></div>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <div class="wrap">
+      <h2 data-t="instTitulo">Instalar leva um minuto</h2>
+      <div class="passos" id="passos" style="margin-top:28px"><div class="passo"><h3>Baixe o instalador</h3><p>Clique em “Baixar para Windows”. Tem também a versão portátil, que roda sem instalar.</p></div><div class="passo"><h3>Abra o arquivo</h3><p>Siga o instalador. Ela aparece na sua tela e um ícone de aranha fica na bandeja, perto do relógio.</p></div><div class="passo"><h3>Visite o Ninho</h3><p>Clique duas vezes no ícone da bandeja para abrir o Ninho: nome, visual, conquistas e ajustes.</p></div></div>
+      <div class="aviso" data-t="aviso"><b>O Windows avisou “O Windows protegeu o computador”?</b> É porque o app ainda não tem assinatura digital paga. Clique em <b>Mais informações → Executar assim mesmo</b>. O código é aberto e está no GitHub.</div>
+      <div class="acoes" style="margin-top:26px">
+        <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <span data-t="baixar">Baixar para Windows</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap"><span data-t="rodape">Aracne · feito com carinho por Edimar Ferla · licença PolyForm Noncommercial</span><span><a href="guia.html" data-t="navGuia">Guia completo</a> · <a href="../renderer/" data-t="demo">Ver no navegador</a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
+  </footer>
+
+  <script src="../i18n.js"></script>
+  <script src="../progresso.js"></script>
+  <script src="../renderer/util.js"></script>
+  <script src="../renderer/insects.js"></script>
+  <script src="../renderer/spider.js"></script>
+  <script src="../renderer/conquistas.js"></script>
+  <script src="../site/textos.js"></script>
+  <script src="../site/site.js"></script>
+</body>
+</html>

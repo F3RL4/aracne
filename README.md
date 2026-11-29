@@ -15,7 +15,7 @@ and when you step away from your PC, she comes for your mouse pointer.*
 ![Electron](https://img.shields.io/badge/built%20with-Electron-47848F?logo=electron&logoColor=white)
 ![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)
 
-**[🌐 Website](https://f3rl4.github.io/aracne/)** · **[⬇ Download](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Full guide](https://f3rl4.github.io/aracne/guia.html?lang=en)**
+**[🌐 Website](https://f3rl4.github.io/aracne/)** · **[⬇ Download](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Full guide](https://f3rl4.github.io/aracne/guia.html)**
 
 </div>
 

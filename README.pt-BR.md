@@ -15,7 +15,7 @@ e, quando você larga o PC, vem buscar o seu ponteiro.*
 ![Electron](https://img.shields.io/badge/feito%20com-Electron-47848F?logo=electron&logoColor=white)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-PolyForm%20Noncommercial-blue)
 
-**[🌐 Site](https://f3rl4.github.io/aracne/?lang=pt)** · **[⬇ Baixar](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Guia completo](https://f3rl4.github.io/aracne/guia.html?lang=pt)**
+**[🌐 Site](https://f3rl4.github.io/aracne/pt/)** · **[⬇ Baixar](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Guia completo](https://f3rl4.github.io/aracne/pt/guia.html)**
 
 </div>
 

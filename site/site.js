@@ -2,119 +2,34 @@
 // Usa o mesmo motor do app (renderer/spider.js, insects.js), então o que se vê aqui é o que roda no PC.
 (function () {
   const REPO = 'F3RL4/aracne';
-  const TXT = {
-    pt: {
-      navAranhas: 'Aranhas', navInsetos: 'Insetos', navConquistas: 'Conquistas', navGuia: 'Guia completo', navBaixar: 'Baixar',
-      selo: '🕷 Grátis para Windows 10 e 11',
-      titulo: 'Uma <em>aranhinha de estimação</em> na sua área de trabalho.',
-      lead: 'A Ferlinha é uma papa-moscas, a aranha mais simpática que existe: olhos grandes, curiosa e totalmente inofensiva. Ela passeia pela tela, caça insetos, tece a teia num cantinho e cresce com você. E quando você larga o PC, vem brincar com o seu ponteiro.',
-      baixar: 'Baixar para Windows', demo: 'Ver no navegador',
-      miniVersao: 'Versão {v} · grátis · sem anúncios · código aberto',
-      dica: 'mexa o mouse devagar perto dela 🙂',
-      recTitulo: 'Feita de código, viva de verdade',
-      recSub: 'Nada de vídeo em loop: cada passo, salto e pelo é calculado na hora. Ela reage a você e ao que acontece na tela.',
-      rec: [
-        ['🦗', 'Caça de verdade', 'Espreita, agacha e dá o bote em moscas, mariposas, formigas e até libélulas.'],
-        ['🕸️', 'Tece a teia', 'Escolhe um canto da tela e tece fio por fio. Inseto que encosta, gruda.'],
-        ['🐚', 'Cresce trocando de pele', 'A cada nível ela troca de pele, e a pele velha vira medalha na coleção.'],
-        ['🖱️', 'Brinca com o ponteiro', 'Persegue o cursor, foge se você chegar rápido e até rouba o ponteiro quando o PC fica parado.'],
-        ['👀', 'Percebe a tela', 'Janela abrindo perto dela? Susto. Movimento longe? Ela vira e fica olhando.'],
-        ['🏅', 'Ninho, conquistas e álbum', '100 medalhas, 12 aranhas para descobrir, guia de insetos, fotos e a personalidade que ela vai mostrando.'],
-      ],
-      acaoTitulo: 'Veja ela em ação', acaoSub: 'Gravado de verdade: ela espreitando, saltando no inseto e brincando com o ponteiro.',
-      aranhasTitulo: '12 aranhas para descobrir', aranhasSub: 'Inspiradas em papa-moscas reais. As comuns já vêm liberadas; as raras aparecem com metas ou por sorte numa troca de pele.',
-      insetosTitulo: '12 insetos, cada um do seu jeito', insetosSub: 'Uns voam, outros andam, um pula e outro para no ar. Os mais raros brilham no escuro.',
-      conqTitulo: '100 medalhas para conquistar', conqSub: 'Bronze, prata e ouro em caça, teia, ponteiro, convivência, travessuras e aranhas raras. E para quem pegar todas, a medalha mestra.',
-      mestraNome: 'Lenda da área de trabalho', mestraDesc: 'A medalha mestra, só para quem ganhar todas as outras 99.',
-      verGuia: 'Ver o guia completo (com spoilers)', linkGuia: '📖 Guia completo', comoLiberar: '📖 Como liberar cada aranha →', verInsetosGuia: '📖 Chance e jeito de cada inseto →', inicio: 'Início',
-      instTitulo: 'Instalar leva um minuto',
-      passos: [
-        ['Baixe o instalador', 'Clique em “Baixar para Windows”. Tem também a versão portátil, que roda sem instalar.'],
-        ['Abra o arquivo', 'Siga o instalador. Ela aparece na sua tela e um ícone de aranha fica na bandeja, perto do relógio.'],
-        ['Visite o Ninho', 'Clique duas vezes no ícone da bandeja para abrir o Ninho: nome, visual, conquistas e ajustes.'],
-      ],
-      aviso: '<b>O Windows avisou “O Windows protegeu o computador”?</b> É porque o app ainda não tem assinatura digital paga. Clique em <b>Mais informações → Executar assim mesmo</b>. O código é aberto e está no GitHub.',
-      rodape: 'Aracne · feito com carinho por Edimar Ferla · licença PolyForm Noncommercial',
-      raridades: ['comum', 'incomum', 'rara', 'raríssima'],
-      guiaTitulo: 'Guia completo do Aracne', guiaSub: 'Tudo o que dá para descobrir: como liberar cada aranha, como cada inseto se comporta e o que fazer para ganhar todas as medalhas. Atenção: spoilers!',
-      gVisuais: 'Aranhas e como liberar', gInsetos: 'Insetos', gConquistas: 'Conquistas e medalhas',
-      colAranha: 'Aranha', colRaridade: 'Raridade', colComo: 'Como liberar', colInseto: 'Inseto', colJeito: 'Jeito', colChance: 'Chance',
-      jaLiberada: 'Já vem liberada', ouSorte: 'ou por sorte numa troca de pele',
-      metais: ['Bronze', 'Prata', 'Ouro'],
-      chanceNota: 'Chance de cada inseto que aparece (de dia; à noite o vaga-lume aparece 2,5× mais).',
-      voltar: '← Voltar ao início',
-      bugInfo: {
-        mosquito: 'Voa em zigue-zague, leve e lento.', mosca: 'Rápida e desconfiada.', varejeira: 'Mosca verde metálica, ainda mais rápida.',
-        formiga: 'Não voa: entra andando pela borda da tela e foge correndo.', joaninha: 'Voa devagar e pousa bastante.',
-        abelha: 'Se o bote falhar, ela ferroa e a aranha fica tonta.', besouro: 'Casca dura: demora quase o dobro para comer.',
-        gafanhoto: 'Anda e dá pulos grandes, com as asas rosadas abertas.', mariposa: 'Voo macio; pousa e fica parada.',
-        borboleta: 'Voo lento e ondulado. Linda e rara.', vagalume: 'Pisca no escuro. Aparece mais à noite.', libelula: 'Para no ar e dispara de repente. Raríssima.',
-      },
-    },
-    en: {
-      navAranhas: 'Spiders', navInsetos: 'Bugs', navConquistas: 'Achievements', navGuia: 'Full guide', navBaixar: 'Download',
-      selo: '🕷 Free for Windows 10 and 11',
-      titulo: 'A little <em>pet spider</em> for your desktop.',
-      lead: 'Ferlinha is a jumping spider, the friendliest spider there is: big eyes, curious and completely harmless. She wanders around your screen, hunts bugs, weaves her web in a cozy corner and grows with you. And when you step away, she comes to play with your pointer.',
-      baixar: 'Download for Windows', demo: 'Try it in your browser',
-      miniVersao: 'Version {v} · free · no ads · open source',
-      dica: 'move your mouse slowly near her 🙂',
-      recTitulo: 'Made of code, truly alive',
-      recSub: 'No looping videos: every step, leap and hair is computed live. She reacts to you and to what happens on screen.',
-      rec: [
-        ['🦗', 'Real hunting', 'She stalks, crouches and pounces on flies, moths, ants and even dragonflies.'],
-        ['🕸️', 'Weaves her web', 'She picks a screen corner and weaves it thread by thread. Bugs that touch it get stuck.'],
-        ['🐚', 'Grows by molting', 'Each level she sheds her skin, and the old skin becomes a medal in her collection.'],
-        ['🖱️', 'Plays with your pointer', 'She chases the cursor, runs if you rush at her, and even steals the pointer when the PC sits idle.'],
-        ['👀', 'Notices the screen', 'A window pops up next to her? Startled. Movement far away? She turns and watches.'],
-        ['🏅', 'Nest, achievements, album', '100 medals, 12 spiders to discover, a bug guide, photos and the personality she shows over time.'],
-      ],
-      acaoTitulo: 'See her in action', acaoSub: 'Recorded for real: stalking, leaping on a bug and playing with the pointer.',
-      aranhasTitulo: '12 spiders to discover', aranhasSub: 'Inspired by real jumping spiders. Common looks come unlocked; rare ones show up through goals or by luck at a molt.',
-      insetosTitulo: '12 bugs, each with its own ways', insetosSub: 'Some fly, some walk, one hops and another hovers. The rarest glow in the dark.',
-      conqTitulo: '100 medals to earn', conqSub: 'Bronze, silver and gold for hunting, web, pointer play, time together, mischief and rare spiders. And for whoever gets them all, the master medal.',
-      mestraNome: 'Desktop legend', mestraDesc: 'The master medal, only for those who earn all the other 99.',
-      verGuia: 'See the full guide (spoilers)', linkGuia: '📖 Full guide', comoLiberar: '📖 How to unlock each spider →', verInsetosGuia: '📖 Chance and behavior of each bug →', inicio: 'Home',
-      instTitulo: 'Installing takes a minute',
-      passos: [
-        ['Download the installer', 'Click “Download for Windows”. There is also a portable version that runs without installing.'],
-        ['Open the file', 'Follow the installer. She shows up on your screen and a spider icon sits in the tray, next to the clock.'],
-        ['Visit her Nest', 'Double-click the tray icon to open the Nest: name, look, achievements and settings.'],
-      ],
-      aviso: '<b>Windows said “Windows protected your PC”?</b> That is because the app does not have a paid code-signing certificate yet. Click <b>More info → Run anyway</b>. The code is open on GitHub.',
-      rodape: 'Aracne · made with care by Edimar Ferla · PolyForm Noncommercial license',
-      raridades: ['common', 'uncommon', 'rare', 'very rare'],
-      guiaTitulo: 'The complete Aracne guide', guiaSub: 'Everything there is to discover: how to unlock each spider, how each bug behaves and what it takes to earn every medal. Warning: spoilers!',
-      gVisuais: 'Spiders and how to unlock them', gInsetos: 'Bugs', gConquistas: 'Achievements and medals',
-      colAranha: 'Spider', colRaridade: 'Rarity', colComo: 'How to unlock', colInseto: 'Bug', colJeito: 'Behavior', colChance: 'Chance',
-      jaLiberada: 'Unlocked from the start', ouSorte: 'or by luck at a molt',
-      metais: ['Bronze', 'Silver', 'Gold'],
-      chanceNota: 'Chance for each bug that shows up (daytime; at night the firefly is 2.5× more likely).',
-      voltar: '← Back to the start',
-      bugInfo: {
-        mosquito: 'Zigzags around, light and slow.', mosca: 'Fast and wary.', varejeira: 'Metallic green fly, even faster.',
-        formiga: 'Does not fly: walks in from the screen edge and runs away.', joaninha: 'Flies slowly and lands a lot.',
-        abelha: 'Miss the pounce and it stings — the spider gets dazed.', besouro: 'Hard shell: takes almost twice as long to eat.',
-        gafanhoto: 'Walks and makes big hops with its pink wings open.', mariposa: 'Soft flight; lands and stays still.',
-        borboleta: 'Slow, fluttering flight. Beautiful and rare.', vagalume: 'Blinks in the dark. Shows up more at night.', libelula: 'Hovers, then darts off. Very rare.',
-      },
-    },
-  };
+  const TXT = window.ARACNE_TXT;
 
-  // ---------- idioma: Brasil (ou navegador em português) abre em pt; o resto em inglês ----------
-  function idiomaInicial() {
-    const q = new URLSearchParams(location.search).get('lang');
-    if (q === 'pt' || q === 'en') return q;
-    try { const s = localStorage.getItem('aracne-lang'); if (s === 'pt' || s === 'en') return s; } catch { /* ignora */ }
+  // ---------- idioma: cada idioma tem sua página (raiz = inglês, /pt/ = português) ----------
+  // Na primeira visita, quem é do Brasil (ou usa o navegador em português) vai para /pt/.
+  // Robôs de busca não são redirecionados: cada versão é indexada no seu endereço.
+  const PAGINA = document.documentElement.dataset.lang === 'pt' ? 'pt' : 'en';
+  function urlEm(l) {
+    const arq = location.pathname.split('/').pop() || '';
+    if (l === PAGINA) return arq + location.hash;
+    return (l === 'pt' ? 'pt/' : '../') + arq + location.hash;
+  }
+  function falaPortugues() {
     const langs = navigator.languages || [navigator.language || ''];
-    if (langs.some((l) => /^pt/i.test(l))) return 'pt';
+    if (langs.some((l) => /^pt/i.test(l))) return true;
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-      if (/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Maceio|Araguaina|Santarem|Noronha|Eirunepe)$/.test(tz)) return 'pt';
-    } catch { /* ignora */ }
-    return 'en';
+      return /^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Maceio|Araguaina|Santarem|Noronha|Eirunepe)$/.test(tz);
+    } catch { return false; }
   }
-  let lang = idiomaInicial();
+  {
+    const q = new URLSearchParams(location.search).get('lang');
+    let quer = q === 'pt' || q === 'en' ? q : null;
+    if (!quer) { try { const v = localStorage.getItem('aracne-lang'); if (v === 'pt' || v === 'en') quer = v; } catch { /* ignora */ } }
+    if (!quer && PAGINA === 'en' && falaPortugues()) quer = 'pt';
+    const robo = /bot|crawl|spider|slurp|bing|google|yandex|duckduck|baidu|facebookexternalhit|preview/i.test(navigator.userAgent);
+    if (quer && quer !== PAGINA && !robo) { location.replace(urlEm(quer)); return; }
+  }
+  let lang = PAGINA;
   let T = TXT[lang], I = window.I18N ? I18N.make(lang) : (k) => k;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -124,13 +39,11 @@
 
   function aplicarIdioma(l) {
     lang = l; T = TXT[l]; I = window.I18N ? I18N.make(l) : I;
-    try { localStorage.setItem('aracne-lang', l); } catch { /* ignora */ }
-    document.documentElement.lang = l === 'pt' ? 'pt-BR' : 'en';
     for (const el of $$('[data-t]')) { const v = T[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v.replace('{v}', versao || '…'); }
-    for (const b of $$('.lang button')) b.classList.toggle('on', b.dataset.l === l);
     montar();
   }
-  for (const b of $$('.lang button')) b.addEventListener('click', () => aplicarIdioma(b.dataset.l));
+  // trocar de idioma pelo botão: lembra a escolha (o link leva para a outra página)
+  for (const a of $$('.lang a')) a.addEventListener('click', () => { try { localStorage.setItem('aracne-lang', a.dataset.l); } catch { /* ignora */ } });
 
   // ---------- versão e link de download (última release no GitHub) ----------
   let linkInstalador = `https://github.com/${REPO}/releases/latest`;
@@ -181,7 +94,9 @@
       W = r.width / Z; H = r.height / Z;
       if (!w) {
         w = mundo(W, H);
-        sp = new Spider(W * 0.72, H * 0.55, { palette: 'noturna', size: 'media', seed: 3, xp: 300, xpv: Progresso.XP_VERSAO });
+        // a cada visita, uma das 12 aranhas aparece
+        const lista = Progresso.ORDEM_VISUAIS, sorteada = lista[(Math.random() * lista.length) | 0];
+        sp = new Spider(W * 0.72, H * 0.55, { palette: sorteada, size: 'media', seed: 3, xp: 300, xpv: Progresso.XP_VERSAO });
         sp.heading = Math.PI * 0.9; sp.snapFeet(); w.spiders = [sp]; sp.hunger = 0.8;
       } else { w.W = W; w.H = H; w.rects = [{ x: 0, y: 0, w: W, h: H }]; w.primary = w.rects[0]; w.clampPoint = mundo(W, H).clampPoint; }
     };
