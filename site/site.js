@@ -26,7 +26,7 @@
       insetosTitulo: '12 insetos, cada um do seu jeito', insetosSub: 'Uns voam, outros andam, um pula e outro para no ar. Os mais raros brilham no escuro.',
       conqTitulo: '100 medalhas para conquistar', conqSub: 'Bronze, prata e ouro em caça, teia, ponteiro, convivência, travessuras e aranhas raras. E para quem pegar todas, a medalha mestra.',
       mestraNome: 'Lenda da área de trabalho', mestraDesc: 'A medalha mestra, só para quem ganhar todas as outras 99.',
-      verGuia: 'Ver o guia completo (com spoilers)',
+      verGuia: 'Ver o guia completo (com spoilers)', linkGuia: '📖 Guia completo', comoLiberar: '📖 Como liberar cada aranha →', verInsetosGuia: '📖 Chance e jeito de cada inseto →', inicio: 'Início',
       instTitulo: 'Instalar leva um minuto',
       passos: [
         ['Baixe o instalador', 'Clique em “Baixar para Windows”. Tem também a versão portátil, que roda sem instalar.'],
@@ -74,7 +74,7 @@
       insetosTitulo: '12 bugs, each with its own ways', insetosSub: 'Some fly, some walk, one hops and another hovers. The rarest glow in the dark.',
       conqTitulo: '100 medals to earn', conqSub: 'Bronze, silver and gold for hunting, web, pointer play, time together, mischief and rare spiders. And for whoever gets them all, the master medal.',
       mestraNome: 'Desktop legend', mestraDesc: 'The master medal, only for those who earn all the other 99.',
-      verGuia: 'See the full guide (spoilers)',
+      verGuia: 'See the full guide (spoilers)', linkGuia: '📖 Full guide', comoLiberar: '📖 How to unlock each spider →', verInsetosGuia: '📖 Chance and behavior of each bug →', inicio: 'Home',
       instTitulo: 'Installing takes a minute',
       passos: [
         ['Download the installer', 'Click “Download for Windows”. There is also a portable version that runs without installing.'],
@@ -265,7 +265,7 @@
     const ga = $('#galeriaAranhas');
     if (ga) {
       ga.innerHTML = lista.map((k) => { const r = Progresso.VISUAIS[k].r; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p><p style="color:var(--verde)"><b>${esc(I('n.temper.' + k)[0])}</b> · ${esc(I('n.temper.' + k)[1])}</p></div></div>`; }).join('');
-      for (const cv of $('canvas', ga)) cenaAranha(cv, cv.dataset.k);
+      for (const cv of $$('canvas', ga)) cenaAranha(cv, cv.dataset.k);
     }
     const gi = $('#galeriaInsetos');
     if (gi && window.Insect) {

@@ -107,6 +107,11 @@ h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.8px; margin: 0 0 10p
 .indice { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
 .indice a { text-decoration: none; background: #fff; border: 1px solid var(--linha); padding: 6px 14px; border-radius: 999px; color: var(--tinta); font-size: 14px; }
 
+.mais-guia { margin: 22px 0 0; font-size: 16px; font-weight: 600; }
+.mais-guia a { text-decoration: none; }
+.mais-guia a:hover { text-decoration: underline; }
+.mini a { color: var(--verde); font-weight: 600; }
+
 /* rodapé */
 footer { background: var(--escuro); color: #a9b8b1; padding: 40px 0; font-size: 14px; }
 footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; justify-content: space-between; }

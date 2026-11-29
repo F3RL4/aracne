@@ -45,7 +45,6 @@
     if (tab === 'aranhas') ajustarVitrine();
   }
   for (const b of document.querySelectorAll('#abas button')) b.addEventListener('click', () => mostrarAba(b.dataset.tab));
-  $('verNovidades').addEventListener('click', () => mostrarAba('novidades'));
 
   // ---------- ações rápidas (as mesmas do menu da bandeja) ----------
   let acoesChave = '';
