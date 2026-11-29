@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    labels:
+      - "dependencies"
+    groups:
+      # correções e versões menores juntas num só PR por semana
+      menores:
+        update-types:
+          - "minor"
+          - "patch"
+    # versões grandes (major) vêm em PRs separados: o Electron e o electron-builder costumam
+    # mudar coisas que precisam de teste antes de virar release
