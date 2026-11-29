@@ -583,6 +583,13 @@
       startScreenSampler();
       // batimento: se a página travar, o principal devolve o clique para as outras janelas
       setInterval(() => api.beat(), 250);
+      // "o que ela está fazendo" para o Ninho
+      setInterval(() => {
+        if (!spider) return;
+        const linhas = [spider.statusText(T), `${T('hunger')} ${Math.round(spider.hunger * 100)}%`];
+        if (world.web && !world.web.done) linhas.push(`${T('webProgress')} ${Math.round(world.web.progress * 100)}%`);
+        api.status(hidden ? '' : linhas.join(' · '));
+      }, 1000);
     }
     requestAnimationFrame(frame);
   }

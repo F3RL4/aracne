@@ -209,6 +209,7 @@
     const nome = s.name || 'Ferlinha';
     document.title = T('nest') + ' · ' + nome;
     acoes(s, nome);
+    $('agora').textContent = data.status || '';
     if (document.activeElement !== $('nome')) $('nome').value = nome;
     const nv = nivelDe(p.xp);
     $('nivel').textContent = T('level') + ' ' + nv;

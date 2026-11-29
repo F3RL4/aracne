@@ -554,7 +554,7 @@ function setupUpdater() {
   autoUpdater.on('update-downloaded', (info) => {
     upd.ready = info.version;
     buildMenu();
-    if (Notification.isSupported()) new Notification({ title: T('updateReadyTitle'), body: T('updateReady', { v: info.version }) }).show();
+    askToRestart();
   });
   autoUpdater.on('error', (e) => logLine('atualização: ' + (e && e.message)));
   const auto = () => { if (store.settings.autoUpdate !== false && !upd.ready) autoUpdater.checkForUpdates().catch(() => {}); };
@@ -589,6 +589,20 @@ async function checkUpdatesNow() {
     upd.checking = false; buildMenu();
   }
 }
+// atualização baixada: pergunta com uma janelinha simples (espera sair de app em tela cheia)
+let askedFor = null;
+async function askToRestart() {
+  if (!upd.ready || askedFor === upd.ready) return;
+  if (fsHidden) { setTimeout(askToRestart, 5000); return; }
+  askedFor = upd.ready;
+  const r = await dialog.showMessageBox({
+    type: 'info', title: T('updateAskTitle'), icon: appIcon(64),
+    message: T('updateAsk', { v: upd.ready }),
+    detail: T('updateAskDetail', { name: store.settings.name || 'Ferlinha' }),
+    buttons: [T('restartNow'), T('updateLater')], defaultId: 0, cancelId: 1, noLink: true,
+  });
+  if (r.response === 0) installUpdateNow();
+}
 function installUpdateNow() {
   restoreSystemCursor();
   send('command', 'save');
@@ -622,7 +636,7 @@ const NEST_KEYS = {
   huntCursor: (v) => typeof v === 'boolean',
   showStatus: (v) => typeof v === 'boolean',
 };
-ipcMain.handle('nest-data', () => ({ settings: store.settings, pet: store.pet, lang: LANG, albumVersion, albumCount: store.album.length, version: app.getVersion(), updateReady: upd.ready }));
+ipcMain.handle('nest-data', () => ({ settings: store.settings, pet: store.pet, lang: LANG, albumVersion, albumCount: store.album.length, version: app.getVersion(), updateReady: upd.ready, status: store.settings.hidden || fsHidden ? '' : lastStatus }));
 // botões de ação do Ninho (os mesmos do menu da bandeja)
 ipcMain.on('nest-action', async (_e, a) => {
   if (a === 'spawn') send('command', 'spawn-insect');
@@ -668,6 +682,8 @@ ipcMain.on('set-cursor', (_e, p) => {
 });
 ipcMain.on('interactive', (_e, on) => { lastBeat = Date.now(); setInteractive(on); });
 ipcMain.on('beat', () => { lastBeat = Date.now(); });
+let lastStatus = '';
+ipcMain.on('status', (_e, t) => { lastStatus = String(t || '').slice(0, 200); });
 // esconder (true, repetido como batimento) / devolver (false) o ponteiro do sistema
 ipcMain.on('hide-cursor', (_e, on) => {
   if (!sysCursor) return;

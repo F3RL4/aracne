@@ -18,6 +18,9 @@
     .sub { color: var(--suave); margin: 2px 0 10px 6px; }
     .barra { height: 8px; border-radius: 8px; background: var(--linha); overflow: hidden; margin-left: 6px; }
     .barra > div { height: 100%; background: linear-gradient(90deg, var(--acento), #3aa58f); width: 0; transition: width .4s; }
+    .agora { margin: 8px 0 0 6px; font-size: 13px; color: var(--acento); min-height: 18px; }
+    .agora::before { content: '● '; color: #3aa58f; }
+    .agora:empty::before { content: ''; }
     .barra-legenda { font-size: 12px; color: var(--suave); margin: 4px 0 0 6px; }
     h2 { font-size: 15px; margin: 26px 0 10px; display: flex; gap: 8px; align-items: baseline; }
     h2 small { font-weight: 400; color: var(--suave); font-size: 12px; }
@@ -78,10 +81,25 @@
         <div class="sub" id="sub"></div>
         <div class="barra"><div id="barra"></div></div>
         <div class="barra-legenda" data-i18n="n.untilMolt">até a próxima troca de pele</div>
+        <div class="agora" id="agora"></div>
       </div>
     </div>
 
     <div class="acoes" id="acoes"></div>
+
+    <h2 data-i18n="n.settings">Ajustes</h2>
+    <div class="ajustes">
+      <div class="linha"><label for="palette" data-i18n="n.visual">Visual</label>
+        <select id="palette"><option value="noturna">Pernalta preta</option><option value="preta">Papa-moscas preta de pintas</option><option value="listrada">Papa-moscas listrada</option><option value="zebra">Papa-moscas zebra</option></select></div>
+      <div class="linha"><label for="size" data-i18n="n.size">Tamanho</label>
+        <select id="size"><option value="pequena">Pequena</option><option value="media">Média</option><option value="grande">Grande</option><option value="gigante">Gigante</option></select></div>
+      <div class="linha"><label for="webCorner" data-i18n="n.web">Teia</label>
+        <select id="webCorner"><option value="random">Canto aleatório</option><option value="auto">Canto mais próximo dela</option><option value="tl">Canto superior esquerdo</option><option value="tr">Canto superior direito</option><option value="bl">Canto inferior esquerdo</option><option value="br">Canto inferior direito</option><option value="off">Não tecer</option></select></div>
+      <div class="linha"><label for="allMonitors" data-i18n="allMonitors">Andar por todos os monitores</label><input type="checkbox" id="allMonitors"></div>
+      <div class="linha"><label for="playCursor" data-i18n="playCursor">Brincar com o ponteiro quando o PC está parado</label><input type="checkbox" id="playCursor"></div>
+      <div class="linha"><label for="huntCursor" data-i18n="huntCursor">Caçar o cursor do mouse</label><input type="checkbox" id="huntCursor"></div>
+      <div class="linha"><label for="showStatus" data-i18n="showStatus">Caixa de informações (o que ela está fazendo)</label><input type="checkbox" id="showStatus"></div>
+    </div>
 
     <h2><span data-i18n="n.personality">Personalidade</span> <small data-i18n="n.personalityHint">pelo jeito que ela se comporta de verdade</small></h2>
     <div class="tracos" id="tracos"></div>
@@ -106,19 +124,6 @@
     <div class="album" id="album"></div>
     <div class="caixa-foto" id="caixaFoto" hidden><img id="fotoGrande" alt=""><div id="fotoLegenda"></div></div>
 
-    <h2 data-i18n="n.settings">Ajustes</h2>
-    <div class="ajustes">
-      <div class="linha"><label for="palette" data-i18n="n.visual">Visual</label>
-        <select id="palette"><option value="noturna">Pernalta preta</option><option value="preta">Papa-moscas preta de pintas</option><option value="listrada">Papa-moscas listrada</option><option value="zebra">Papa-moscas zebra</option></select></div>
-      <div class="linha"><label for="size" data-i18n="n.size">Tamanho</label>
-        <select id="size"><option value="pequena">Pequena</option><option value="media">Média</option><option value="grande">Grande</option><option value="gigante">Gigante</option></select></div>
-      <div class="linha"><label for="webCorner" data-i18n="n.web">Teia</label>
-        <select id="webCorner"><option value="random">Canto aleatório</option><option value="auto">Canto mais próximo dela</option><option value="tl">Canto superior esquerdo</option><option value="tr">Canto superior direito</option><option value="bl">Canto inferior esquerdo</option><option value="br">Canto inferior direito</option><option value="off">Não tecer</option></select></div>
-      <div class="linha"><label for="allMonitors" data-i18n="allMonitors">Andar por todos os monitores</label><input type="checkbox" id="allMonitors"></div>
-      <div class="linha"><label for="playCursor" data-i18n="playCursor">Brincar com o ponteiro quando o PC está parado</label><input type="checkbox" id="playCursor"></div>
-      <div class="linha"><label for="huntCursor" data-i18n="huntCursor">Caçar o cursor do mouse</label><input type="checkbox" id="huntCursor"></div>
-      <div class="linha"><label for="showStatus" data-i18n="showStatus">Caixa de informações (o que ela está fazendo)</label><input type="checkbox" id="showStatus"></div>
-    </div>
     <div class="rodape" data-i18n="n.footer">Aracne · criado por Edimar Ferla</div>
   </main>
   <script src="../i18n.js"></script>
