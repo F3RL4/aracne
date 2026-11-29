@@ -13,7 +13,9 @@
     * { box-sizing: border-box; }
     html, body { height: 100%; }
     body { margin: 0; font: 14px/1.45 'Segoe UI', system-ui, sans-serif; background: var(--fundo); color: var(--texto); overflow: hidden; }
-    .app { display: grid; grid-template-columns: 290px 1fr; height: 100vh; }
+    .app { display: grid; grid-template-columns: 290px 1fr; grid-template-rows: 100vh; height: 100vh; }
+    /* sem min-height: 0 o painel das abas não encolhe e some a barra de rolagem */
+    .app > * { min-height: 0; }
 
     /* ---------- lateral: perfil ---------- */
     .lado { background: radial-gradient(120% 60% at 30% 0%, #2b3a34 0%, var(--lado) 60%); color: var(--lado-texto); padding: 20px 18px 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
@@ -38,12 +40,12 @@
     .versao a { color: var(--lado-suave); cursor: pointer; text-decoration: underline dotted; }
 
     /* ---------- conteúdo: abas ---------- */
-    .conteudo { display: flex; flex-direction: column; min-width: 0; }
+    .conteudo { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100vh; }
     .abas { display: flex; gap: 4px; padding: 14px 22px 0; border-bottom: 1px solid var(--linha); background: var(--fundo); flex-wrap: wrap; }
     .abas button { font: inherit; font-size: 13.5px; padding: 8px 14px 10px; border: 0; background: none; color: var(--suave); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; border-radius: 8px 8px 0 0; }
     .abas button:hover { color: var(--texto); background: rgba(0,0,0,.03); }
     .abas button.ativa { color: var(--acento); border-bottom-color: var(--acento); font-weight: 600; }
-    .paineis { flex: 1; overflow-y: auto; padding: 20px 24px 30px; scroll-behavior: smooth; }
+    .paineis { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 30px; scroll-behavior: smooth; }
     .painel { display: none; max-width: 980px; animation: entra .18s ease-out; }
     .painel.ativo { display: block; }
     @keyframes entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
