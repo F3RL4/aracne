@@ -116,7 +116,7 @@ const DEFAULTS = {
   lang: 'auto', hideFullscreen: true, hideFromCapture: false, monitors: null,
   showStatus: false, hidden: false,
 };
-const store = { settings: { ...DEFAULTS }, pet: null, web: null, album: [] };
+const store = { settings: { ...DEFAULTS }, pet: null, web: null, album: [], lastVersion: null };
 let win = null;
 let tray = null;
 let hideTimer = null;
@@ -130,6 +130,7 @@ function loadStore() {
     store.pet = s.pet || null;
     store.web = s.web || null;
     store.album = Array.isArray(s.album) ? s.album : [];
+    store.lastVersion = s.lastVersion || null;
   } catch { /* primeira execução */ }
 }
 let saveTimer = null;
@@ -460,7 +461,7 @@ function buildMenu() {
   const menu = Menu.buildFromTemplate([
     { label: trayLabel(), enabled: false },
     { label: T('openNest'), click: openNest },
-    { label: T('takePhoto', { name: S.name || 'Ferlinha' }), enabled: !S.hidden && !fsHidden, click: async () => { if (await takePhoto({ reason: 'manual' })) notify(T('photoOk'), T('photoOkBody'), openNest); } },
+    { label: T('takePhoto', { name: S.name || 'Ferlinha' }), enabled: !S.hidden && !fsHidden, click: async () => { if (await takePhoto({ reason: 'manual' })) notify(T('photoOk'), T('photoOkBody'), abrirEm('album')); } },
     { type: 'separator' },
     { label: S.hidden ? (hiddenUntil ? T('showSpiderUntil', { time: new Date(hiddenUntil).toLocaleTimeString(LANG === 'pt' ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }) : T('showSpider')) : T('hideSpider'), click: () => setHidden(!S.hidden) },
     { label: T('hideFor'), submenu: [10, 30, 60, 120].map((n) => ({ label: n < 60 ? T('minutes', { n }) : T('hours', { n: n / 60 }), click: () => setHidden(true, n) })) },
@@ -551,29 +552,38 @@ function applyLang() {
 }
 
 // ---------- avisos e álbum ----------
+// avisos do Windows. O objeto precisa ficar guardado até o aviso sumir: se o coletor de lixo
+// levar, o clique no balão não chega até aqui (era por isso que clicar não fazia nada).
+const avisosVivos = new Set();
 function notify(title, body, onClick) {
   if (!Notification.isSupported()) return;
   const n = new Notification({ title, body, icon: appIcon(64) });
-  if (onClick) n.on('click', onClick);
+  avisosVivos.add(n);
+  const solta = () => setTimeout(() => avisosVivos.delete(n), 60000);
+  n.on('click', () => { avisosVivos.delete(n); if (onClick) onClick(); });
+  n.on('close', solta);
+  n.on('failed', () => avisosVivos.delete(n));
   n.show();
 }
+// abre o Ninho já numa aba e, se pedir, destacando um item (medalha, visual, inseto...)
+const abrirEm = (tab, foco) => () => openNest({ tab, foco });
 ipcMain.on('notify', (_e, kind, data) => {
   const name = store.settings.name || 'Ferlinha';
-  if (kind === 'molt') notify(T('noteMolt', { name, level: (data && data.level) || '?' }), T('noteMoltBody'), openNest);
+  if (kind === 'molt') notify(T('noteMolt', { name, level: (data && data.level) || '?' }), T('noteMoltBody'), abrirEm('mudas', 'muda-' + ((data && data.level) || '')));
   else if (kind === 'look' && data && Progresso.VISUAIS[data.look]) {
-    notify(T('noteLook', { name, look: T('palettes.' + data.look) || data.look }), T('noteLookBody'), openNest);
+    notify(T('noteLook', { name, look: T('palettes.' + data.look) || data.look }), T('noteLookBody'), abrirEm('aranhas', 'vis-' + data.look));
     buildMenu();
   } else if (kind === 'medal' && data) {
-    if (data.id === 'mestra') notify(T('noteMaster', { name }), T('noteMasterBody'), openNest);
+    if (data.id === 'mestra') notify(T('noteMaster', { name }), T('noteMasterBody'), abrirEm('conquistas', 'conq-mestra'));
     else {
       const c = Conquistas.porId(data.id);
       if (c) {
         const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : data.tier;
-        notify(T('noteMedal', { name, tier: (T('n.tiers') || [])[metal] || '', medal: c.nome[LANG] || c.nome.pt }), T('noteMedalBody'), openNest);
+        notify(T('noteMedal', { name, tier: (T('n.tiers') || [])[metal] || '', medal: c.nome[LANG] || c.nome.pt }), T('noteMedalBody'), abrirEm('conquistas', 'conq-' + c.id));
       }
     }
-  } else if (kind === 'medals' && data) notify(T('noteMedals', { name, n: data.n }), T('noteMedalBody'), openNest);
-  else if (kind === 'rare' && data) notify(T('noteRare', { name, bug: T('bugs.' + data.type) || data.type, rarity: T('rarities.' + data.rarity) }), T('noteRareBody'), openNest);
+  } else if (kind === 'medals' && data) notify(T('noteMedals', { name, n: data.n }), T('noteMedalBody'), abrirEm('conquistas'));
+  else if (kind === 'rare' && data) notify(T('noteRare', { name, bug: T('bugs.' + data.type) || data.type, rarity: T('rarities.' + data.rarity) }), T('noteRareBody'), abrirEm('insetos', 'bug-' + data.type));
 });
 const albumDir = () => path.join(app.getPath('userData'), 'album');
 let albumVersion = 0;
@@ -785,17 +795,26 @@ function installUpdateNow() {
 
 // ---------- Ninho (janela normal com o perfil da aranha e os ajustes) ----------
 let nestWin = null;
-function openNest() {
-  if (nestWin && !nestWin.isDestroyed()) { nestWin.show(); nestWin.focus(); return; }
+// alvo: { tab, foco, novidades } — aba a abrir e item a destacar
+function openNest(alvo) {
+  alvo = alvo && typeof alvo === 'object' && (alvo.tab || alvo.novidades) ? alvo : null;
+  if (nestWin && !nestWin.isDestroyed()) {
+    if (nestWin.isMinimized()) nestWin.restore();
+    nestWin.show(); nestWin.focus();
+    if (alvo) nestWin.webContents.send('nest-focus', alvo);
+    return;
+  }
   send('command', 'save'); // dados frescos
+  const area = screen.getPrimaryDisplay().workAreaSize;
   nestWin = new BrowserWindow({
-    width: 660, height: 780, minWidth: 520, minHeight: 520, title: T('nest'),
+    width: Math.min(1120, area.width - 40), height: Math.min(780, area.height - 40), minWidth: 860, minHeight: 560, title: T('nest'),
     icon: appIcon(64), autoHideMenuBar: true, backgroundColor: '#f4f1ea', show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   nestWin.setMenu(null);
   nestWin.loadFile(path.join(__dirname, 'renderer', 'nest.html'));
   nestWin.once('ready-to-show', () => nestWin.show());
+  if (alvo) nestWin.webContents.once('did-finish-load', () => setTimeout(() => { if (nestWin && !nestWin.isDestroyed()) nestWin.webContents.send('nest-focus', alvo); }, 300));
   nestWin.on('closed', () => { nestWin = null; });
 }
 // o que o Ninho pode mudar (e com que valores)
@@ -902,11 +921,17 @@ if (!app.requestSingleInstanceLock()) {
     loadStore();
     applyLang();
     createWindow();
+    // atualizou: mostra as novidades da versão (na primeira instalação não)
+    const versao = app.getVersion();
+    // (quem vem de versões sem esse registro, mas já tem aranha, também está atualizando)
+    const anterior = store.lastVersion || (store.pet ? 'antiga' : null);
+    if (anterior && anterior !== versao) setTimeout(() => openNest({ tab: 'novidades', novidades: true }), 5000);
+    if (store.lastVersion !== versao) { store.lastVersion = versao; saveStore(); }
     tray = new Tray(trayIcon());
     // tema do Windows mudou: troca a cor do ícone da bandeja
     nativeTheme.on('updated', () => { if (tray) tray.setImage(trayIcon()); });
     tray.on('click', () => setHidden(!store.settings.hidden));
-    tray.on('double-click', openNest);
+    tray.on('double-click', () => openNest());
     buildMenu();
 
     globalShortcut.register('Control+Alt+Shift+S', () => setHidden(!store.settings.hidden));

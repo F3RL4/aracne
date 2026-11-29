@@ -1,7 +1,7 @@
 // Ponte segura entre o processo principal e a página da aranha.
 const { contextBridge, ipcRenderer } = require('electron');
 
-const CHANNELS = ['cursor', 'input', 'screen', 'settings', 'command', 'idle', 'area', 'web-set', 'web-progress', 'web-pull', 'lang'];
+const CHANNELS = ['cursor', 'input', 'screen', 'settings', 'command', 'idle', 'area', 'web-set', 'web-progress', 'web-pull', 'lang', 'nest-focus'];
 
 contextBridge.exposeInMainWorld('aracne', {
   init: () => ipcRenderer.invoke('init'),

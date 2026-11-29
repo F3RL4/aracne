@@ -5,164 +5,266 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
   <title>Ninho</title>
   <style>
-    :root { --fundo: #f4f1ea; --cartao: #ffffff; --texto: #26231f; --suave: #7a7368; --linha: #e6e0d4; --acento: #1f6f63; --acento2: #d98b2b; }
+    :root {
+      --fundo: #f3efe7; --cartao: #ffffff; --texto: #25221e; --suave: #7a7368; --linha: #e7e1d6;
+      --acento: #1f6f63; --acento-claro: #e3f1ed; --acento2: #d98b2b; --lado: #1d2622; --lado-texto: #e9efe9; --lado-suave: #9fb0a8;
+      --sombra: 0 1px 2px rgba(40,30,20,.05), 0 4px 14px rgba(40,30,20,.06);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 14px/1.45 'Segoe UI', system-ui, sans-serif; background: var(--fundo); color: var(--texto); }
-    main { max-width: 620px; margin: 0 auto; padding: 22px 22px 30px; }
-    .topo { display: flex; gap: 18px; align-items: center; }
-    #retrato { width: 132px; height: 132px; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #fffdf8, #e9e3d6); border: 1px solid var(--linha); flex: none; }
-    .nome { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    #nome { font: 600 26px 'Segoe UI', sans-serif; border: 1px dashed transparent; background: transparent; color: var(--texto); width: 230px; padding: 2px 6px; border-radius: 8px; }
-    #nome:hover, #nome:focus { border-color: var(--linha); outline: none; background: #fff; }
-    .nivel { font-weight: 600; color: var(--acento2); }
-    .sub { color: var(--suave); margin: 2px 0 10px 6px; }
-    .barra { height: 8px; border-radius: 8px; background: var(--linha); overflow: hidden; margin-left: 6px; }
-    .barra > div { height: 100%; background: linear-gradient(90deg, var(--acento), #3aa58f); width: 0; transition: width .4s; }
-    .agora { margin: 8px 0 0 6px; font-size: 13px; color: var(--acento); min-height: 18px; }
+    html, body { height: 100%; }
+    body { margin: 0; font: 14px/1.45 'Segoe UI', system-ui, sans-serif; background: var(--fundo); color: var(--texto); overflow: hidden; }
+    .app { display: grid; grid-template-columns: 290px 1fr; height: 100vh; }
+
+    /* ---------- lateral: perfil ---------- */
+    .lado { background: radial-gradient(120% 60% at 30% 0%, #2b3a34 0%, var(--lado) 60%); color: var(--lado-texto); padding: 20px 18px 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+    .retrato-box { border-radius: 18px; background: radial-gradient(circle at 50% 42%, #fffdf7, #e6dfd0); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 8px 24px rgba(0,0,0,.35); aspect-ratio: 1; }
+    #retrato { width: 100%; height: 100%; display: block; }
+    #nome { font: 600 24px 'Segoe UI', sans-serif; border: 1px dashed transparent; background: transparent; color: var(--lado-texto); width: 100%; padding: 2px 6px; border-radius: 8px; margin-top: 4px; }
+    #nome:hover, #nome:focus { border-color: rgba(255,255,255,.25); outline: none; background: rgba(255,255,255,.06); }
+    .nivel-linha { display: flex; align-items: baseline; gap: 8px; padding: 0 6px; flex-wrap: wrap; }
+    .nivel { font-weight: 700; color: #f2b45a; font-size: 15px; }
+    .sub { color: var(--lado-suave); font-size: 12.5px; }
+    .barra { height: 9px; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; margin: 2px 6px 0; }
+    .barra > div { height: 100%; background: linear-gradient(90deg, #3aa58f, #8fdcc2); width: 0; transition: width .5s; border-radius: 9px; }
+    .barra-legenda { font-size: 11.5px; color: var(--lado-suave); padding: 0 6px; }
+    .agora { font-size: 12.5px; color: #9fe0cc; min-height: 18px; padding: 0 6px; }
     .agora::before { content: '● '; color: #3aa58f; }
     .agora:empty::before { content: ''; }
-    .barra-legenda { font-size: 12px; color: var(--suave); margin: 4px 0 0 6px; }
-    h2 { font-size: 15px; margin: 26px 0 10px; display: flex; gap: 8px; align-items: baseline; }
-    h2 small { font-weight: 400; color: var(--suave); font-size: 12px; }
-    .tracos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-    .traco { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; }
+    .acoes { display: grid; grid-template-columns: 1fr; gap: 5px; margin-top: 4px; }
+    .acoes button { font: inherit; font-size: 12px; text-align: left; padding: 7px 9px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); color: var(--lado-texto); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .acoes button:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); }
+    .acoes button.largo { grid-column: 1 / -1; }
+    .versao { margin-top: auto; font-size: 11.5px; color: var(--lado-suave); padding: 8px 6px 0; display: flex; justify-content: space-between; }
+    .versao a { color: var(--lado-suave); cursor: pointer; text-decoration: underline dotted; }
+
+    /* ---------- conteúdo: abas ---------- */
+    .conteudo { display: flex; flex-direction: column; min-width: 0; }
+    .abas { display: flex; gap: 4px; padding: 14px 22px 0; border-bottom: 1px solid var(--linha); background: var(--fundo); flex-wrap: wrap; }
+    .abas button { font: inherit; font-size: 13.5px; padding: 8px 14px 10px; border: 0; background: none; color: var(--suave); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; border-radius: 8px 8px 0 0; }
+    .abas button:hover { color: var(--texto); background: rgba(0,0,0,.03); }
+    .abas button.ativa { color: var(--acento); border-bottom-color: var(--acento); font-weight: 600; }
+    .paineis { flex: 1; overflow-y: auto; padding: 20px 24px 30px; scroll-behavior: smooth; }
+    .painel { display: none; max-width: 980px; animation: entra .18s ease-out; }
+    .painel.ativo { display: block; }
+    @keyframes entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    h2 { font-size: 15px; margin: 4px 0 12px; display: flex; gap: 8px; align-items: baseline; }
+    h2 small { font-weight: 400; color: var(--suave); font-size: 12.5px; }
+    .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 14px; box-shadow: var(--sombra); }
+    .nota { color: var(--suave); font-size: 13px; padding: 6px 2px; }
+    .rar0 { color: #7a7368; } .rar1 { color: #2f7d4f; } .rar2 { color: #2c5fa8; } .rar3 { color: #b07a10; }
+
+    /* resumo */
+    .resumo-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+    .tracos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .traco { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; box-shadow: var(--sombra); }
     .traco b { display: block; color: var(--acento); }
     .traco span { color: var(--suave); font-size: 12.5px; }
-    .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .num { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 10px; text-align: center; }
-    .num b { display: block; font-size: 20px; }
-    .num span { font-size: 12px; color: var(--suave); }
-    .ajustes { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 4px 14px; }
-    .linha { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--linha); gap: 12px; }
-    .linha:last-child { border-bottom: 0; }
-    select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--linha); background: #fff; }
-    input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--acento); }
-    .rodape { margin-top: 22px; font-size: 12px; color: var(--suave); text-align: center; }
-    .acoes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0 0; }
-    .acoes button { font: inherit; font-size: 12.5px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--linha); background: #fff; cursor: pointer; }
-    .acoes button:hover { border-color: var(--acento); color: var(--acento); }
-    .versao { margin-left: auto; font-size: 12px; color: var(--suave); }
-    .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 12px; }
-    .nota { color: var(--suave); font-size: 13px; padding: 4px 2px; }
-    /* calendário */
-    #cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 9px); gap: 2px; justify-content: end; }
-    #cal i, .legenda-cal i { width: 9px; height: 9px; border-radius: 2px; display: block; }
+    .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .num { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 6px; text-align: center; box-shadow: var(--sombra); }
+    .num b { display: block; font-size: 19px; }
+    .num span { font-size: 11.5px; color: var(--suave); }
+    #cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); gap: 3px; justify-content: space-between; }
+    #cal i, .legenda-cal i { width: 11px; height: 11px; border-radius: 3px; display: block; }
     .c0 { background: #ece6da; } .c1 { background: #bfdcd4; } .c2 { background: #7fbcae; } .c3 { background: #3e9584; } .c4 { background: #1f6f63; }
     .meses { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--suave); margin-bottom: 4px; }
-    .legenda-cal { display: flex; gap: 3px; align-items: center; justify-content: flex-end; font-size: 11px; color: var(--suave); margin-top: 6px; }
+    .legenda-cal { display: flex; gap: 3px; align-items: center; justify-content: flex-end; font-size: 11px; color: var(--suave); margin-top: 8px; }
     .legenda-cal span { margin: 0 4px; }
-    /* coleção de mudas */
-    .conjunto { margin-bottom: 10px; }
-    .conjunto h3 { font-size: 13px; margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; }
-    .conjunto h3 small { font-weight: 400; color: var(--suave); border: 1px solid var(--linha); border-radius: 10px; padding: 0 7px; }
-    .medalhas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .medalhas canvas { width: 100%; aspect-ratio: 1; }
-    /* guia de insetos */
-    .guia { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .bicho { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 8px; text-align: center; font-size: 12px; color: var(--suave); }
-    .bicho b { display: block; color: var(--texto); font-size: 13px; }
-    .bicho canvas { width: 72px; height: 56px; }
-    .rar0 { color: #7a7368; } .rar1 { color: #2f7d4f; } .rar2 { color: #2c5fa8; } .rar3 { color: #b07a10; }
+
     /* conquistas */
-    .mestra { display: flex; gap: 16px; align-items: center; background: linear-gradient(135deg, #fffaf0, #f6ecd4); border: 1px solid #e8d9b0; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; }
-    .mestra canvas { width: 120px; height: 120px; flex: none; }
-    .mestra b { font-size: 17px; display: block; }
-    .grupo-ach { font-size: 13px; font-weight: 600; margin: 14px 0 6px; display: flex; align-items: center; gap: 7px; }
+    .mestra { display: flex; gap: 18px; align-items: center; background: linear-gradient(135deg, #fffaf0, #f3e3b8); border: 1px solid #e8d29a; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; box-shadow: var(--sombra); }
+    .mestra canvas { width: 130px; height: 130px; flex: none; }
+    .mestra b { font-size: 18px; display: block; }
+    .grupo-ach { font-size: 13px; font-weight: 600; margin: 16px 0 8px; display: flex; align-items: center; gap: 7px; }
     .grupo-ach i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-    .conqs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .conq { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--suave); }
+    .conqs { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; }
+    .conq { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 8px 12px 8px 8px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--suave); box-shadow: var(--sombra); }
     .conq .meds { display: flex; flex: none; }
-    .conq canvas { width: 46px; height: 46px; }
-    .conq b { display: block; color: var(--texto); font-size: 13px; }
-    .conq .mini { height: 5px; border-radius: 5px; background: var(--linha); margin-top: 4px; overflow: hidden; }
-    .conq .mini div { height: 100%; }
-    /* visuais */
-    .visuais { grid-template-columns: repeat(4, 1fr); }
-    .visual.livre { cursor: pointer; }
-    .visual.livre:hover { border-color: var(--acento); }
-    .visual.ativo { border-color: var(--acento); box-shadow: 0 0 0 2px rgba(31,111,99,.18); }
-    .visual .dica { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.3; }
-    .visual canvas { width: 96px; height: 72px; }
+    .conq canvas { width: 54px; height: 54px; }
+    .conq b { display: block; color: var(--texto); font-size: 13.5px; }
+    .conq .mini { height: 5px; border-radius: 5px; background: var(--linha); margin-top: 5px; overflow: hidden; }
+    .conq .mini div { height: 100%; border-radius: 5px; }
+    .mais { margin-top: 14px; color: var(--suave); font-size: 12.5px; font-style: italic; }
+
+    /* aranhas */
+    .vitrine { display: grid; grid-template-columns: 1.25fr 1fr; background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; overflow: hidden; box-shadow: var(--sombra); margin-bottom: 18px; }
+    .vitrine canvas { width: 100%; height: 260px; display: block; background: radial-gradient(ellipse at 50% 45%, #fffdf7, #e7e0d1); }
+    .vitrine .info { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+    .vitrine h3 { margin: 0; font-size: 21px; }
+    .vitrine p { margin: 0; color: var(--suave); line-height: 1.5; }
+    .botao { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 10px; border: 0; background: var(--acento); color: #fff; cursor: pointer; align-self: flex-start; margin-top: auto; }
+    .botao:hover { filter: brightness(1.08); }
+    .botao[disabled] { background: var(--acento-claro); color: var(--acento); cursor: default; filter: none; }
+    .grade-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .card { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 8px 8px 10px; text-align: center; font-size: 12px; color: var(--suave); box-shadow: var(--sombra); transition: transform .12s, border-color .12s; }
+    .card b { display: block; color: var(--texto); font-size: 13px; line-height: 1.25; margin-top: 2px; }
+    .card canvas { width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: 10px; background: radial-gradient(ellipse at 50% 45%, #fffdf7, #efe9dc); }
+    .card.clicavel { cursor: pointer; }
+    .card.clicavel:hover { transform: translateY(-2px); border-color: #cfe3dc; }
+    .card.escolhido { border-color: var(--acento); box-shadow: 0 0 0 2px rgba(31,111,99,.2), var(--sombra); }
+    .card .selo { display: inline-block; font-size: 10.5px; padding: 0 6px; border-radius: 6px; background: var(--acento-claro); color: var(--acento); margin-top: 3px; }
+
+    /* mudas */
+    .conjunto { margin-bottom: 12px; }
+    .conjunto h3 { font-size: 13px; margin: 0 0 8px; display: flex; gap: 8px; align-items: baseline; }
+    .conjunto h3 small { font-weight: 400; color: var(--suave); border: 1px solid var(--linha); border-radius: 10px; padding: 0 7px; }
+    .medalhas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .medalhas canvas { width: 100%; aspect-ratio: 1; border-radius: 50%; }
+
     /* álbum */
-    .album { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .foto { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 6px; cursor: zoom-in; font-size: 11.5px; color: var(--suave); }
-    .foto img { width: 100%; aspect-ratio: 1; object-fit: contain; background: radial-gradient(circle, #fbf9f4, #e8e2d5); border-radius: 6px; display: block; }
-    .caixa-foto { position: fixed; inset: 0; background: rgba(20,18,15,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #f4f1ea; cursor: zoom-out; }
+    .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .foto { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 6px; cursor: zoom-in; font-size: 11.5px; color: var(--suave); box-shadow: var(--sombra); }
+    .foto img { width: 100%; aspect-ratio: 1; object-fit: contain; background: radial-gradient(circle, #fbf9f4, #e8e2d5); border-radius: 8px; display: block; }
+    .caixa-foto { position: fixed; inset: 0; background: rgba(20,18,15,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #f4f1ea; cursor: zoom-out; z-index: 20; }
     .caixa-foto[hidden] { display: none; }
     .foto-acoes { display: flex; gap: 8px; }
     .foto-acoes button { font: inherit; font-size: 12.5px; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); color: #f4f1ea; cursor: pointer; }
     .foto-acoes button:hover { background: rgba(255,255,255,0.18); }
     .foto-acoes button.certeza { background: #b3261e; border-color: #b3261e; color: #fff; }
     .caixa-foto img { max-width: 80vw; max-height: 75vh; background: radial-gradient(circle, #fbf9f4, #d9d2c3); border-radius: 12px; }
+
+    /* ajustes */
+    .ajustes { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 4px 16px; box-shadow: var(--sombra); max-width: 640px; }
+    .linha { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--linha); gap: 12px; }
+    .linha:last-child { border-bottom: 0; }
+    select { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--linha); background: #fff; }
+    input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--acento); }
+
+    /* novidades */
+    .versao-bloco { margin-bottom: 14px; }
+    .versao-bloco h3 { margin: 0 0 6px; font-size: 14px; }
+    .versao-bloco ul { margin: 0; padding-left: 20px; color: #4a453e; }
+    .versao-bloco li { margin: 3px 0; }
+    .modal { position: fixed; inset: 0; background: rgba(20,18,15,.45); display: flex; align-items: center; justify-content: center; z-index: 30; animation: entra .2s; }
+    .modal[hidden] { display: none; }
+    .modal .caixa { background: var(--cartao); border-radius: 18px; padding: 22px 26px; max-width: 540px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+    .modal h3 { margin: 0 0 10px; font-size: 19px; }
+    .modal ul { margin: 0 0 16px; padding-left: 20px; color: #4a453e; }
+    .modal li { margin: 5px 0; }
+
+    /* destaque de quem veio de um aviso */
+    .destaque { animation: destaque 1.1s ease-in-out 2; position: relative; z-index: 1; }
+    @keyframes destaque {
+      0%, 100% { box-shadow: var(--sombra); transform: none; }
+      40% { box-shadow: 0 0 0 4px rgba(242,180,90,.85), 0 0 26px rgba(242,180,90,.75); transform: scale(1.03); }
+    }
+    .rodape { margin-top: 26px; font-size: 12px; color: var(--suave); text-align: center; max-width: 640px; }
   </style>
 </head>
 <body>
-  <main>
-    <div class="topo">
-      <canvas id="retrato" width="132" height="132"></canvas>
-      <div style="flex:1">
-        <div class="nome"><input id="nome" maxlength="24" data-i18n-title="n.rename" title="Clique para mudar o nome"><span class="nivel" id="nivel"></span></div>
-        <div class="sub" id="sub"></div>
-        <div class="barra"><div id="barra"></div></div>
-        <div class="barra-legenda" id="barraLegenda"></div>
-        <div class="agora" id="agora"></div>
+  <div class="app">
+    <aside class="lado">
+      <div class="retrato-box"><canvas id="retrato"></canvas></div>
+      <input id="nome" maxlength="24" data-i18n-title="n.rename" title="Clique para mudar o nome">
+      <div class="nivel-linha"><span class="nivel" id="nivel"></span><span class="sub" id="sub"></span></div>
+      <div class="barra"><div id="barra"></div></div>
+      <div class="barra-legenda" id="barraLegenda"></div>
+      <div class="agora" id="agora"></div>
+      <div class="acoes" id="acoes"></div>
+      <div class="versao"><span id="versao"></span><a id="verNovidades" data-i18n="n.tabs.novidades">Novidades</a></div>
+    </aside>
+
+    <section class="conteudo">
+      <nav class="abas" id="abas">
+        <button data-tab="resumo" data-i18n="n.tabs.resumo">Resumo</button>
+        <button data-tab="conquistas" data-i18n="n.tabs.conquistas">Conquistas</button>
+        <button data-tab="aranhas" data-i18n="n.tabs.aranhas">Aranhas</button>
+        <button data-tab="insetos" data-i18n="n.tabs.insetos">Insetos</button>
+        <button data-tab="mudas" data-i18n="n.tabs.mudas">Mudas</button>
+        <button data-tab="album" data-i18n="n.tabs.album">Álbum</button>
+        <button data-tab="ajustes" data-i18n="n.tabs.ajustes">Ajustes</button>
+        <button data-tab="novidades" data-i18n="n.tabs.novidades">Novidades</button>
+      </nav>
+      <div class="paineis" id="paineis">
+        <div class="painel" data-painel="resumo">
+          <div class="resumo-grade">
+            <div>
+              <h2><span data-i18n="n.personality">Personalidade</span> <small data-i18n="n.personalityHint">pelo jeito que ela se comporta de verdade</small></h2>
+              <div class="tracos" id="tracos"></div>
+            </div>
+            <div>
+              <h2 data-i18n="n.numbers">Em números</h2>
+              <div class="numeros" id="numeros"></div>
+            </div>
+          </div>
+          <h2><span data-i18n="n.calTitle">Tempo juntos</span> <small id="calSum"></small></h2>
+          <div class="cartao">
+            <div class="meses" id="meses"></div>
+            <div id="cal"></div>
+            <div class="legenda-cal"><span data-i18n="n.less">Menos</span><i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span data-i18n="n.more">Mais</span></div>
+          </div>
+        </div>
+
+        <div class="painel" data-painel="conquistas">
+          <h2><span data-i18n="n.achTitle">Conquistas</span> <small id="achSeen"></small></h2>
+          <div id="conquistas"></div>
+        </div>
+
+        <div class="painel" data-painel="aranhas">
+          <div class="vitrine">
+            <canvas id="vitrine"></canvas>
+            <div class="info">
+              <h3 id="vitNome"></h3>
+              <span id="vitRar"></span>
+              <p id="vitDesc"></p>
+              <button class="botao" id="vitUsar"></button>
+            </div>
+          </div>
+          <h2><span data-i18n="n.looksTitle">Visuais</span> <small id="looksSeen"></small></h2>
+          <div class="grade-cards" id="visuais"></div>
+          <div class="mais" data-i18n="n.lookMore"></div>
+        </div>
+
+        <div class="painel" data-painel="insetos">
+          <h2><span data-i18n="n.guideTitle">Guia de insetos</span> <small id="guideSeen"></small></h2>
+          <div class="grade-cards" id="guia"></div>
+          <div class="mais" data-i18n="n.guideMore"></div>
+        </div>
+
+        <div class="painel" data-painel="mudas">
+          <h2 data-i18n="n.colTitle">Coleção de mudas</h2>
+          <div id="colecao"></div>
+        </div>
+
+        <div class="painel" data-painel="album">
+          <h2><span data-i18n="n.albumTitle">Álbum</span> <small id="albumCount"></small></h2>
+          <div class="album" id="album"></div>
+        </div>
+
+        <div class="painel" data-painel="ajustes">
+          <h2 data-i18n="n.settings">Ajustes</h2>
+          <div class="ajustes">
+            <div class="linha"><label for="size" data-i18n="n.size">Tamanho</label>
+              <select id="size"><option value="pequena">Pequena</option><option value="media">Média</option><option value="grande">Grande</option><option value="gigante">Gigante</option></select></div>
+            <div class="linha"><label for="webCorner" data-i18n="n.web">Teia</label>
+              <select id="webCorner"><option value="random">Canto aleatório</option><option value="auto">Canto mais próximo dela</option><option value="tl">Canto superior esquerdo</option><option value="tr">Canto superior direito</option><option value="bl">Canto inferior esquerdo</option><option value="br">Canto inferior direito</option><option value="off">Não tecer</option></select></div>
+            <div class="linha"><label for="allMonitors" data-i18n="allMonitors">Andar por todos os monitores</label><input type="checkbox" id="allMonitors"></div>
+            <div class="linha"><label for="playCursor" data-i18n="playCursor">Brincar com o ponteiro quando o PC está parado</label><input type="checkbox" id="playCursor"></div>
+            <div class="linha"><label for="huntCursor" data-i18n="huntCursor">Caçar o cursor do mouse</label><input type="checkbox" id="huntCursor"></div>
+            <div class="linha"><label for="showStatus" data-i18n="showStatus">Caixa de informações (o que ela está fazendo)</label><input type="checkbox" id="showStatus"></div>
+          </div>
+          <div class="rodape" data-i18n="n.footer">Aracne · criado por Edimar Ferla</div>
+        </div>
+
+        <div class="painel" data-painel="novidades">
+          <h2 data-i18n="n.tabs.novidades">Novidades</h2>
+          <div id="novidades"></div>
+        </div>
       </div>
-    </div>
+    </section>
+  </div>
 
-    <div class="acoes" id="acoes"></div>
+  <div class="caixa-foto" id="caixaFoto" hidden><img id="fotoGrande" alt=""><div id="fotoLegenda"></div>
+    <div class="foto-acoes"><button id="fotoApagar" data-i18n="n.photoDelete">🗑 Apagar foto</button><button id="fotoFechar" data-i18n="n.photoClose">Fechar</button></div></div>
 
-    <h2 data-i18n="n.settings">Ajustes</h2>
-    <div class="ajustes">
-      <div class="linha"><label for="palette" data-i18n="n.visual">Visual</label>
-        <select id="palette"><option value="noturna">Pernalta preta</option><option value="preta">Papa-moscas preta de pintas</option><option value="listrada">Papa-moscas listrada</option><option value="zebra">Papa-moscas zebra</option><option value="laranja">Papa-moscas real laranja</option><option value="pavao">Aranha-pavão</option><option value="formiga">Papa-moscas formiga</option><option value="parede">Papa-moscas cinza de parede</option><option value="limao">Papa-moscas verde-limão</option><option value="dourada">Papa-moscas dourada peluda</option><option value="metalica">Papa-moscas metálica</option><option value="dorso">Papa-moscas de costas vermelhas</option></select></div>
-      <div class="linha"><label for="size" data-i18n="n.size">Tamanho</label>
-        <select id="size"><option value="pequena">Pequena</option><option value="media">Média</option><option value="grande">Grande</option><option value="gigante">Gigante</option></select></div>
-      <div class="linha"><label for="webCorner" data-i18n="n.web">Teia</label>
-        <select id="webCorner"><option value="random">Canto aleatório</option><option value="auto">Canto mais próximo dela</option><option value="tl">Canto superior esquerdo</option><option value="tr">Canto superior direito</option><option value="bl">Canto inferior esquerdo</option><option value="br">Canto inferior direito</option><option value="off">Não tecer</option></select></div>
-      <div class="linha"><label for="allMonitors" data-i18n="allMonitors">Andar por todos os monitores</label><input type="checkbox" id="allMonitors"></div>
-      <div class="linha"><label for="playCursor" data-i18n="playCursor">Brincar com o ponteiro quando o PC está parado</label><input type="checkbox" id="playCursor"></div>
-      <div class="linha"><label for="huntCursor" data-i18n="huntCursor">Caçar o cursor do mouse</label><input type="checkbox" id="huntCursor"></div>
-      <div class="linha"><label for="showStatus" data-i18n="showStatus">Caixa de informações (o que ela está fazendo)</label><input type="checkbox" id="showStatus"></div>
-    </div>
+  <div class="modal" id="modalNovidades" hidden><div class="caixa"><h3 id="modalTitulo"></h3><ul id="modalLista"></ul><button class="botao" id="modalOk"></button></div></div>
 
-    <h2><span data-i18n="n.personality">Personalidade</span> <small data-i18n="n.personalityHint">pelo jeito que ela se comporta de verdade</small></h2>
-    <div class="tracos" id="tracos"></div>
-
-    <h2 data-i18n="n.numbers">Em números</h2>
-    <div class="numeros" id="numeros"></div>
-
-    <h2><span data-i18n="n.calTitle">Tempo juntos</span> <small id="calSum"></small></h2>
-    <div class="cartao">
-      <div class="meses" id="meses"></div>
-      <div id="cal"></div>
-      <div class="legenda-cal"><span data-i18n="n.less">Menos</span><i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span data-i18n="n.more">Mais</span></div>
-    </div>
-
-    <h2 data-i18n="n.colTitle">Coleção de mudas</h2>
-    <div id="colecao"></div>
-
-    <h2><span data-i18n="n.achTitle">Conquistas</span> <small id="achSeen"></small></h2>
-    <div id="conquistas"></div>
-
-    <h2><span data-i18n="n.looksTitle">Visuais</span> <small id="looksSeen"></small></h2>
-    <div class="guia visuais" id="visuais"></div>
-
-    <h2><span data-i18n="n.guideTitle">Guia de insetos</span> <small id="guideSeen"></small></h2>
-    <div class="guia" id="guia"></div>
-
-    <h2><span data-i18n="n.albumTitle">Álbum</span> <small id="albumCount"></small></h2>
-    <div class="album" id="album"></div>
-    <div class="caixa-foto" id="caixaFoto" hidden><img id="fotoGrande" alt=""><div id="fotoLegenda"></div>
-      <div class="foto-acoes"><button id="fotoApagar" data-i18n="n.photoDelete">🗑 Apagar foto</button><button id="fotoFechar" data-i18n="n.photoClose">Fechar</button></div></div>
-
-    <div class="rodape" data-i18n="n.footer">Aracne · criado por Edimar Ferla</div>
-  </main>
   <script src="../i18n.js"></script>
   <script src="../progresso.js"></script>
   <script src="util.js"></script>
   <script src="spider.js"></script>
-  <script src="conquistas.js"></script>
   <script src="insects.js"></script>
+  <script src="conquistas.js"></script>
+  <script src="novidades.js"></script>
   <script src="ninho.js"></script>
 </body>
 </html>

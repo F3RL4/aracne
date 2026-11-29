@@ -1,0 +1,44 @@
+// Novidades de cada versão (aparecem no Ninho depois de atualizar). A mais nova primeiro.
+(function (root) {
+  const NOVIDADES = [
+    {
+      v: '0.3.2',
+      pt: [
+        'Ninho novo: mais largo, com abas (Resumo, Conquistas, Aranhas, Insetos, Mudas, Álbum, Ajustes e Novidades) e sem precisar rolar tanto.',
+        'Aranhas com vitrine: veja cada visual se mexendo antes de escolher.',
+        'Sem spoilers: conquistas, visuais e insetos só aparecem depois de descobertos.',
+        'Clicar no aviso do Windows abre o Ninho direto na medalha, no visual ou no inseto novo, com destaque.',
+        'Insetos redesenhados, bem mais realistas.',
+        'Esta janela de novidades a cada atualização.',
+      ],
+      en: [
+        'New Nest: wider, with tabs (Overview, Achievements, Spiders, Bugs, Molts, Album, Settings and What’s new) and much less scrolling.',
+        'Spider showcase: see each look moving before you pick it.',
+        'No spoilers: achievements, looks and bugs only show up once discovered.',
+        'Clicking a Windows notice opens the Nest right on the new medal, look or bug, highlighted.',
+        'Redrawn bugs, much more realistic.',
+        'This what’s-new window after every update.',
+      ],
+    },
+    {
+      v: '0.3.1',
+      pt: [
+        'Conquistas com medalhas de bronze, prata e ouro, algumas secretas, e a medalha mestra para quem ganhar todas.',
+        'Visuais com raridade: os raros se ganham por metas ou por sorte numa troca de pele.',
+        'Nível mais lento, com o XP à vista no Ninho, na caixinha de status e no menu.',
+      ],
+      en: [
+        'Achievements with bronze, silver and gold medals, some secret, plus the master medal for earning them all.',
+        'Looks with rarity: rare ones are earned through goals or by luck at a molt.',
+        'Slower leveling, with XP shown in the Nest, the status box and the menu.',
+      ],
+    },
+    {
+      v: '0.3.0',
+      pt: ['8 visuais novos de aranha e 7 insetos novos (formiga que anda, gafanhoto que pula, libélula que para no ar…).'],
+      en: ['8 new spider looks and 7 new bugs (walking ants, hopping grasshoppers, hovering dragonflies…).'],
+    },
+  ];
+  if (typeof module !== 'undefined' && module.exports) module.exports = NOVIDADES;
+  else root.NOVIDADES = NOVIDADES;
+})(typeof window !== 'undefined' ? window : this);

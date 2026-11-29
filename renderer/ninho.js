@@ -1,10 +1,12 @@
-// Ninho: perfil da aranha. Retrato animado, ações rápidas, nível, personalidade (tirada do
-// comportamento real), números, calendário de tempo juntos, coleção de mudas, guia de insetos, álbum e ajustes.
+// Ninho: perfil da aranha. Lateral com retrato animado, nível e ações; abas com resumo (personalidade,
+// números, calendário), conquistas, aranhas (vitrine dos visuais), insetos, mudas, álbum, ajustes e novidades.
+// Só aparece o que já foi descoberto: nada de spoiler do que falta.
 (function () {
   const api = window.aracne;
   const $ = (id) => document.getElementById(id);
-  let data = null, retrato = null, albumVersao = -1;
+  let data = null, albumVersao = -1;
   let T = (k) => k, langAplicado = null, locale = 'pt-BR';
+  const L = () => (langAplicado === 'en' ? 'en' : 'pt');
 
   // ---------- idioma ----------
   function traduzir(lang) {
@@ -15,12 +17,10 @@
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
     for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.dataset.i18nTitle);
     const opcoes = (id, dict) => { for (const o of $(id).options) if (dict[o.value]) o.textContent = dict[o.value]; };
-    opcoes('palette', T('palettes')); opcoes('size', T('sizes')); opcoes('webCorner', T('corners'));
-    albumVersao = -1;
-    acoesChave = '';
+    opcoes('size', T('sizes')); opcoes('webCorner', T('corners'));
+    albumVersao = -1; acoesChave = ''; chaves = {};
   }
 
-  const xpDoPet = (p) => Progresso.xpDe(p);
   const tempo = (s) => {
     s = Math.round(s || 0);
     if (s < 60) return s + ' s';
@@ -31,6 +31,21 @@
   const dataCurta = (ts) => new Date(ts).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nomeBicho = (k) => (T('bugNames.' + k) || k);
+  const dpr = window.devicePixelRatio || 1;
+
+  // ---------- abas ----------
+  let abaAtual = null;
+  function mostrarAba(tab) {
+    if (!document.querySelector(`[data-painel="${tab}"]`)) tab = 'resumo';
+    abaAtual = tab;
+    for (const b of document.querySelectorAll('#abas button')) b.classList.toggle('ativa', b.dataset.tab === tab);
+    for (const p of document.querySelectorAll('.painel')) p.classList.toggle('ativo', p.dataset.painel === tab);
+    $('paineis').scrollTop = 0;
+    try { localStorage.setItem('ninho-aba', tab); } catch { /* ignora */ }
+    if (tab === 'aranhas') ajustarVitrine();
+  }
+  for (const b of document.querySelectorAll('#abas button')) b.addEventListener('click', () => mostrarAba(b.dataset.tab));
+  $('verNovidades').addEventListener('click', () => mostrarAba('novidades'));
 
   // ---------- ações rápidas (as mesmas do menu da bandeja) ----------
   let acoesChave = '';
@@ -40,15 +55,15 @@
       ['photo', '📷 ' + T('takePhoto', { name: nome })],
       ['toggle', (s.hidden ? '👁 ' + T('showSpider') : '🙈 ' + T('hideSpider'))],
       ['clearWeb', '🧹 ' + T('clearWeb')],
-      ['update', '🔄 ' + (data.updateReady ? T('restartToUpdate', { v: data.updateReady }) : T('checkUpdates'))],
       ['help', '❔ ' + T('help')],
-      ['logs', '📁 ' + T('openLogs')],
+      ['update', '🔄 ' + (data.updateReady ? T('restartToUpdate', { v: data.updateReady }) : T('checkUpdates')), 'largo'],
     ];
     const chave = JSON.stringify(lista) + data.version;
     if (chave === acoesChave) return;
     acoesChave = chave;
-    $('acoes').innerHTML = lista.map(([k, l]) => `<button data-a="${k}">${esc(l)}</button>`).join('') + `<span class="versao">Aracne v${esc(data.version || '')}</span>`;
+    $('acoes').innerHTML = lista.map(([k, l, c]) => `<button data-a="${k}" class="${c || ''}" title="${esc(l)}">${esc(l)}</button>`).join('');
     for (const b of $('acoes').querySelectorAll('button')) b.addEventListener('click', () => { api.nestAction(b.dataset.a); setTimeout(atualizar, 400); });
+    $('versao').textContent = 'Aracne ' + T('n.versionLabel', { v: data.version || '' });
   }
 
   // ---------- personalidade ----------
@@ -148,7 +163,10 @@
     for (let k = Math.ceil(mudas.length / 7) - 1; k >= 0; k--) {
       const completo = mudas.length >= (k + 1) * 7;
       html += `<div class="cartao conjunto"><h3>${esc(nomes[k] || T('n.colN', { n: k + 1 }))} <small>${esc(completo ? T('n.colDone') : T('n.colWip'))}</small></h3><div class="medalhas">`;
-      for (let i = 0; i < 7; i++) html += `<canvas width="96" height="96" data-k="${k}" data-i="${k * 7 + i}"></canvas>`;
+      for (let i = 0; i < 7; i++) {
+        const m = mudas[k * 7 + i];
+        html += `<canvas width="128" height="128" data-k="${k}" data-i="${k * 7 + i}"${m ? ` id="muda-${m.level}"` : ''}></canvas>`;
+      }
       html += '</div></div>';
     }
     $('colecao').innerHTML = html;
@@ -159,92 +177,128 @@
     }
   }
 
-  // ---------- conquistas ----------
+  // ---------- conquistas: só as descobertas ----------
   function conquistas(p, estados) {
-    const L = langAplicado === 'en' ? 'en' : 'pt';
+    const lang = L();
     const ganhas = estados.reduce((a, e) => a + e.tem, 0), total = Conquistas.TOTAL;
     const mestra = ganhas >= total;
-    $('achSeen').textContent = T('n.achSeen', { n: ganhas + (mestra ? 1 : 0), t: total + 1 });
+    const n = ganhas + (mestra ? 1 : 0);
+    $('achSeen').textContent = n === 1 ? T('n.achCount1') : T('n.achCount', { n });
+    if (!ganhas) { $('conquistas').innerHTML = `<div class="nota">${esc(T('n.achNone'))}</div>`; return; }
     const fmt = (v) => (Number.isInteger(v) ? v : v.toLocaleString(locale, { maximumFractionDigits: 1 }));
-    let html = `<div class="mestra"><canvas width="240" height="240" id="medMestra"></canvas><div><b>${esc(Conquistas.MESTRA.nome[L])}</b>
-      ${esc(Conquistas.MESTRA.desc[L].replace('{n}', total))}<br><span class="rar3">${esc(mestra ? T('n.achDone') : T('n.achSeen', { n: ganhas, t: total }))}</span></div></div>`;
+    let html = '';
+    if (mestra) {
+      html += `<div class="mestra" id="conq-mestra"><canvas width="260" height="260" id="medMestra"></canvas><div><b>${esc(Conquistas.MESTRA.nome[lang])}</b>
+        ${esc(Conquistas.MESTRA.desc[lang].replace('{n}', total))}<br><span class="rar3">${esc(T('n.achDone'))}</span></div></div>`;
+    }
     for (const [gk, G] of Object.entries(Conquistas.GRUPOS)) {
-      html += `<div class="grupo-ach"><i style="background:${G.cor}"></i>${esc(G.nome[L])}</div><div class="conqs">`;
-      Conquistas.LISTA.forEach((c, idx) => {
-        if (c.g !== gk) return;
-        const e = estados[idx];
-        const escondida = !e.tem && (c.secreta || c.oculto);
-        const nome = escondida ? T('n.guideUnknown') : c.nome[L];
-        let linha, frac = e.frac;
-        if (e.tem >= e.total) { linha = T('n.achDone'); frac = 1; }
-        else if (!e.tem && c.secreta) { linha = T('n.achSecret'); frac = 0; }
+      const doGrupo = Conquistas.LISTA.map((c, i) => [c, estados[i], i]).filter(([c, e]) => c.g === gk && e.tem > 0);
+      if (!doGrupo.length) continue;
+      html += `<div class="grupo-ach"><i style="background:${G.cor}"></i>${esc(G.nome[lang])}</div><div class="conqs">`;
+      for (const [c, e, idx] of doGrupo) {
+        let linha, frac = 1;
+        if (e.tem >= e.total) linha = T('n.achDone');
         else {
           const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : e.tem;
-          linha = `${T('n.tiersCap')[metal]}: ${Conquistas.texto(c, e.tem, L)}` + (c.niveis[e.tem] > 1 ? ` (${fmt(Math.min(e.valor, e.prox))}/${e.prox})` : '');
+          linha = T('n.achNext', { tier: T('n.tiers')[metal], desc: Conquistas.texto(c, e.tem, lang) }) + (c.niveis[e.tem] > 1 ? ` (${fmt(Math.min(e.valor, e.prox))}/${e.prox})` : '');
+          frac = e.frac;
         }
-        html += `<div class="conq"><div class="meds">`;
-        for (let i = 0; i < c.niveis.length; i++) html += `<canvas width="92" height="92" data-c="${idx}" data-i="${i}" data-g="${i < e.tem ? 1 : 0}" data-f="${i === e.tem && !(c.secreta && !e.tem) ? e.frac : 0}" data-s="${c.secreta && !e.tem ? 1 : 0}"></canvas>`;
-        html += `</div><div style="flex:1"><b>${esc(nome)}</b>${esc(linha)}${e.tem < e.total && !(c.secreta && !e.tem) ? `<div class="mini"><div style="width:${Math.round(frac * 100)}%;background:${G.cor}"></div></div>` : ''}</div></div>`;
-      });
+        html += `<div class="conq" id="conq-${c.id}"><div class="meds">`;
+        for (let i = 0; i < e.tem; i++) html += `<canvas width="108" height="108" data-c="${idx}" data-i="${i}"></canvas>`;
+        html += `</div><div style="flex:1"><b>${esc(c.nome[lang])}</b>${esc(linha)}${e.tem < e.total ? `<div class="mini"><div style="width:${Math.round(frac * 100)}%;background:${G.cor}"></div></div>` : ''}</div></div>`;
+      }
       html += '</div>';
     }
+    if (!mestra) html += `<div class="mais">${esc(T('n.achMore'))}</div>`;
     $('conquistas').innerHTML = html;
-    Conquistas.desenharMestra($('medMestra'), mestra, ganhas / total, 0.6);
-    for (const cv of $('conquistas').querySelectorAll('.conq canvas')) {
-      const c = Conquistas.LISTA[+cv.dataset.c];
-      if (cv.dataset.s === '1') { Conquistas.desenhar(cv, { ...c, icone: 'segredo' }, +cv.dataset.i, false, 0); continue; }
-      Conquistas.desenhar(cv, c, +cv.dataset.i, cv.dataset.g === '1', +cv.dataset.f);
-    }
+    if (mestra) Conquistas.desenharMestra($('medMestra'), true, 1, 0.6);
+    for (const cv of $('conquistas').querySelectorAll('.conq canvas')) Conquistas.desenhar(cv, Conquistas.LISTA[+cv.dataset.c], +cv.dataset.i, true, 1);
   }
 
-  // ---------- visuais (raridade: metas e sorte nas mudas) ----------
-  function visuais(st, atual) {
-    const ordem = Progresso.ORDEM_VISUAIS;
-    const livres = ordem.filter((k) => Progresso.liberado(k, st) || k === atual);
-    $('looksSeen').textContent = T('n.looksSeen', { n: livres.length, t: ordem.length });
-    $('visuais').innerHTML = ordem.map((k) => {
-      const livre = livres.includes(k), r = Progresso.VISUAIS[k].r;
-      let dica;
-      if (livre) dica = k === atual ? T('n.lookInUse') : T('n.lookPick');
-      else if (r === 3) dica = T('n.lookLuck');
-      else {
-        const m = Progresso.meta(k, st);
-        dica = T('n.lookHints.' + k) + (m ? ` (${Math.min(m.tem, m.precisa)}/${m.precisa})` : '') + ' ' + T('n.lookOrLuck');
-      }
-      return `<div class="bicho visual${livre ? ' livre' : ''}${k === atual ? ' ativo' : ''}" data-k="${k}"><canvas width="192" height="144" data-k="${k}" data-v="${livre ? 1 : 0}"></canvas>
-        <b>${esc(livre ? T('palettes.' + k) : T('n.guideUnknown'))}</b><span class="rar${r}">${esc(T('rarities.' + r))}</span>
-        <span class="dica">${esc(dica)}</span></div>`;
-    }).join('');
-    for (const cv of $('visuais').querySelectorAll('canvas')) {
-      const g = cv.getContext('2d');
-      const sp = new Spider(96, 74, { palette: cv.dataset.k, size: 'media', seed: 5 });
-      sp.heading = -Math.PI / 2 + 0.4; sp.abdAngle = sp.heading; sp.snapFeet(1, 0);
-      g.save(); g.translate(96, 74); g.scale(1.8, 1.8); g.translate(-96, -74); sp.draw(g, 3.6); g.restore();
-      if (cv.dataset.v !== '1') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#c9c1b2'; g.fillRect(0, 0, 192, 144); g.globalCompositeOperation = 'source-over'; }
+  // ---------- aranhas: vitrine animada + visuais descobertos ----------
+  let vitrineKey = null, vitrineAranha = null, vitrineMundo = null, paletaAtual = 'noturna';
+  const VZ = 1.7; // zoom da vitrine
+  function mundoPara(W, H) {
+    const w = {
+      t: 0, W, H, cursor: { x: -9999, y: -9999, vx: 0, vy: 0, speed: 0, lastMove: -99, present: false },
+      insects: [], spiders: [], web: null, webEnabled: false, huntCursor: false, settings: {},
+      playCursor: false, playIdle: 1e9, idleSec: 0, cursorCarry: false, pressing: false, screenBusyT: -999, setCursor: null,
+      rects: [{ x: 0, y: 0, w: W, h: H }], primary: { x: 0, y: 0, w: W, h: H },
+      requestWeb: () => false, onEat() {}, onMolt() {}, onWebDone() {}, onCatchCursor() {}, onLook() {},
+    };
+    w.clampPoint = (x, y, m) => [U.clamp(x, m, W - m), U.clamp(y, m, H - m)];
+    return w;
+  }
+  function ajustarVitrine() {
+    const cv = $('vitrine');
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); vitrineAranha = null; }
+    if (!vitrineAranha && vitrineKey) {
+      vitrineMundo = mundoPara(w / VZ, h / VZ);
+      vitrineAranha = new Spider(w / VZ / 2, h / VZ / 2, { palette: vitrineKey, size: 'grande', xp: 400, xpv: Progresso.XP_VERSAO, seed: 7 });
+      vitrineAranha.heading = -0.5; vitrineAranha.snapFeet();
+      vitrineMundo.spiders = [vitrineAranha];
     }
   }
-  $('visuais').addEventListener('click', (e) => {
-    const c = e.target.closest('.visual.livre');
-    if (c && !c.classList.contains('ativo')) api.nestSet('palette', c.dataset.k);
+  function escolherVitrine(k) {
+    vitrineKey = k; vitrineAranha = null;
+    const r = Progresso.VISUAIS[k].r;
+    $('vitNome').textContent = T('palettes.' + k);
+    $('vitRar').innerHTML = `<span class="rar${r}">${esc(T('rarities.' + r))}</span>`;
+    $('vitDesc').textContent = T('n.lookDesc.' + k);
+    const emUso = k === paletaAtual;
+    $('vitUsar').textContent = emUso ? T('n.lookInUseCap') : T('n.lookUse');
+    $('vitUsar').disabled = emUso;
+    for (const c of $('visuais').querySelectorAll('.card')) c.classList.toggle('escolhido', c.dataset.k === k);
+    if (abaAtual === 'aranhas') ajustarVitrine();
+  }
+  $('vitUsar').addEventListener('click', () => {
+    if (!vitrineKey || vitrineKey === paletaAtual) return;
+    api.nestSet('palette', vitrineKey);
+    paletaAtual = vitrineKey; escolherVitrine(vitrineKey);
+    setTimeout(atualizar, 300);
   });
+  function retratoEstatico(cv, palette, escala) {
+    const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const sp = new Spider(0, 0, { palette, size: 'media', seed: 5 });
+    sp.heading = -Math.PI / 2 + 0.4; sp.abdAngle = sp.heading; sp.snapFeet(1, 0);
+    g.save(); g.translate(W / 2, H / 2 + H * 0.02); g.scale(escala, escala); sp.draw(g, escala); g.restore();
+  }
+  function visuais(st, atual) {
+    paletaAtual = atual;
+    const livres = Progresso.ORDEM_VISUAIS.filter((k) => Progresso.liberado(k, st) || k === atual);
+    $('looksSeen').textContent = T('n.looksCount', { n: livres.length });
+    $('visuais').innerHTML = livres.map((k) => {
+      const r = Progresso.VISUAIS[k].r;
+      return `<div class="card clicavel" data-k="${k}" id="vis-${k}"><canvas width="300" height="225"></canvas>
+        <b>${esc(T('palettes.' + k))}</b><span class="rar${r}">${esc(T('rarities.' + r))}</span>${k === atual ? `<br><span class="selo">${esc(T('n.lookInUse'))}</span>` : ''}</div>`;
+    }).join('');
+    for (const c of $('visuais').querySelectorAll('.card')) {
+      retratoEstatico(c.querySelector('canvas'), c.dataset.k, 3.4);
+      c.addEventListener('click', () => escolherVitrine(c.dataset.k));
+    }
+    escolherVitrine(vitrineKey && livres.includes(vitrineKey) ? vitrineKey : atual);
+  }
 
-  // ---------- guia de insetos ----------
+  // ---------- insetos: só os já vistos ----------
   function guia(st) {
     if (!window.Insect) return;
     const bugs = st.bugs || {};
-    $('guideSeen').textContent = T('n.guideSeen', { n: Insect.ORDEM.filter((k) => bugs[k] && bugs[k].n > 0).length, t: Insect.ORDEM.length });
-    $('guia').innerHTML = Insect.ORDEM.map((k) => {
-      const b = bugs[k], visto = b && b.n > 0, rar = Insect.TYPES[k].rarity;
-      return `<div class="bicho"><canvas width="144" height="112" data-k="${k}" data-v="${visto ? 1 : 0}"></canvas>
-        <b>${esc(visto ? nomeBicho(k) : T('n.guideUnknown'))}</b><span class="rar${rar}">${esc(T('rarities.' + rar))}</span><br>
-        ${visto ? esc(T('n.guideCaught', { n: b.n })) + '<br>' + esc(T('n.guideFirst', { date: dataCurta(b.first) })) : esc(T('n.guideNotSeen'))}</div>`;
+    const vistos = Insect.ORDEM.filter((k) => bugs[k] && bugs[k].n > 0);
+    $('guideSeen').textContent = T('n.guideCount', { n: vistos.length });
+    if (!vistos.length) { $('guia').innerHTML = `<div class="nota" style="grid-column:1/-1">${esc(T('n.guideMore'))}</div>`; return; }
+    $('guia').innerHTML = vistos.map((k) => {
+      const b = bugs[k], rar = Insect.TYPES[k].rarity;
+      return `<div class="card" id="bug-${k}"><canvas width="300" height="225" data-k="${k}"></canvas>
+        <b>${esc(nomeBicho(k))}</b><span class="rar${rar}">${esc(T('rarities.' + rar))}</span><br>
+        ${esc(T('n.guideCaught', { n: b.n }))}<br>${esc(T('n.guideFirst', { date: dataCurta(b.first) }))}</div>`;
     }).join('');
     for (const cv of $('guia').querySelectorAll('canvas')) {
       const g = cv.getContext('2d');
       const ins = new Insect(cv.dataset.k, 0, 0, 100, 100);
-      ins.state = 'land'; ins.z = 0; ins.heading = -0.6; ins.t = 1.3;
-      g.save(); g.translate(72, 60); g.scale(3.2, 3.2); g.translate(-ins.x, -ins.y); ins.draw(g); g.restore();
-      if (cv.dataset.v !== '1') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#c9c1b2'; g.fillRect(0, 0, 144, 112); g.globalCompositeOperation = 'source-over'; }
+      ins.x = 0; ins.y = 0; ins.state = 'land'; ins.z = 0; ins.heading = -0.6; ins.t = 1.3; ins.seed = 0;
+      g.save(); g.translate(150, 118); g.scale(7, 7); ins.draw(g); g.restore();
     }
   }
 
@@ -295,10 +349,49 @@
   });
   $('fotoFechar').addEventListener('click', (e) => { e.stopPropagation(); fecharFoto(); });
   $('caixaFoto').addEventListener('click', fecharFoto);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharFoto(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { fecharFoto(); fecharModal(); } });
+
+  // ---------- novidades ----------
+  function novidades() {
+    const lista = window.NOVIDADES || [];
+    $('novidades').innerHTML = lista.map((n) => `<div class="cartao versao-bloco"><h3>${esc(T('n.whatsNew', { v: n.v }))}</h3><ul>${(n[L()] || n.pt).map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+  }
+  function abrirModalNovidades() {
+    const lista = window.NOVIDADES || [];
+    const n = lista.find((x) => x.v === data.version) || lista[0];
+    if (!n) return;
+    $('modalTitulo').textContent = '✨ ' + T('n.whatsNew', { v: n.v });
+    $('modalLista').innerHTML = (n[L()] || n.pt).map((i) => `<li>${esc(i)}</li>`).join('');
+    $('modalOk').textContent = T('n.whatsNewOk');
+    $('modalNovidades').hidden = false;
+  }
+  function fecharModal() { $('modalNovidades').hidden = true; }
+  $('modalOk').addEventListener('click', fecharModal);
+  $('modalNovidades').addEventListener('click', (e) => { if (e.target === $('modalNovidades')) fecharModal(); });
+
+  // ---------- vindo de um aviso: abre a aba e destaca o item ----------
+  let focoPendente = null;
+  function aplicarFoco(alvo) {
+    if (!alvo) return;
+    if (!data) { focoPendente = alvo; return; }
+    if (alvo.tab) mostrarAba(alvo.tab);
+    if (alvo.novidades) abrirModalNovidades();
+    if (alvo.foco) {
+      setTimeout(() => {
+        const el = $(alvo.foco);
+        if (!el) return;
+        if (alvo.foco.startsWith('vis-')) escolherVitrine(alvo.foco.slice(4));
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.classList.remove('destaque'); void el.offsetWidth; el.classList.add('destaque');
+        setTimeout(() => el.classList.remove('destaque'), 2600);
+      }, 150);
+    }
+  }
+  if (api.on) api.on('nest-focus', (alvo) => aplicarFoco(alvo));
 
   // ---------- montagem ----------
-  let ultimoGuia = '', ultimaColecao = '', ultimoCal = '', ultimosVisuais = '', ultimasConquistas = '';
+  let chaves = {};
+  const mudou = (k, v) => { if (chaves[k] === v) return false; chaves[k] = v; return true; };
   function preencher() {
     traduzir(data.lang || 'pt');
     const p = data.pet || {}, s = data.settings || {}, st = p.stats || {};
@@ -307,9 +400,8 @@
     acoes(s, nome);
     $('agora').textContent = data.status || '';
     if (document.activeElement !== $('nome')) $('nome').value = nome;
-    const prog = Progresso.progresso(xpDoPet(p));
-    const nv = prog.nivel;
-    $('nivel').textContent = T('level') + ' ' + nv;
+    const prog = Progresso.progresso(Progresso.xpDe(p));
+    $('nivel').textContent = T('level') + ' ' + prog.nivel;
     const dias = st.born ? Math.max(0, Math.floor((Date.now() - st.born) / 86400000)) : 0;
     const mudas = p.molted || 0;
     $('sub').textContent = `${dias === 0 ? T('n.today') : dias === 1 ? T('n.oneDay') : T('n.days', { n: dias })} · ${mudas === 1 ? T('n.oneMolt') : T('n.molts', { n: mudas })}`;
@@ -323,30 +415,22 @@
       [st.tows || 0, T('n.stats.tows')], [st.webs || 0, T('n.stats.webs')], [mudas, T('n.stats.molts')], [tempo(st.together), T('n.stats.together')],
     ];
     $('numeros').innerHTML = nums.map(([v, l]) => `<div class="num"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-    const kCal = langAplicado + JSON.stringify(st.days || {}).length + Math.floor(Date.now() / 600000);
-    if (kCal !== ultimoCal) { ultimoCal = kCal; calendario(st); }
-    const kCol = langAplicado + JSON.stringify(st.molts || []);
-    if (kCol !== ultimaColecao) { ultimaColecao = kCol; colecao(p, nome); }
+    if (mudou('cal', JSON.stringify(st.days || {}).length + ':' + Math.floor(Date.now() / 600000))) calendario(st);
+    if (mudou('col', JSON.stringify(st.molts || []))) colecao(p, nome);
     const estados = window.Conquistas ? Conquistas.LISTA.map((c) => Conquistas.estado(c, p)) : [];
-    const kConq = langAplicado + JSON.stringify(estados.map((e) => [e.tem, e.valor]));
-    if (kConq !== ultimasConquistas) { ultimasConquistas = kConq; conquistas(p, estados); }
-    const kVis = langAplicado + (s.palette || '') + JSON.stringify([st.looks || [], st.bugs || {}, st.stings || 0, Object.keys(st.days || {}).length]);
-    if (kVis !== ultimosVisuais) { ultimosVisuais = kVis; visuais(st, s.palette || 'noturna'); }
-    const kGuia = langAplicado + JSON.stringify(st.bugs || {});
-    if (kGuia !== ultimoGuia) { ultimoGuia = kGuia; guia(st); }
+    if (mudou('conq', JSON.stringify(estados.map((e) => [e.tem, e.valor])))) conquistas(p, estados);
+    if (mudou('vis', (s.palette || '') + JSON.stringify(st.looks || []))) visuais(st, s.palette || 'noturna');
+    if (mudou('guia', JSON.stringify(st.bugs || {}))) guia(st);
+    if (mudou('nov', data.version)) novidades();
     album(nome);
-    // seletor de visual: só os liberados (e o que estiver em uso)
-    for (const o of $('palette').options) o.hidden = o.disabled = !(Progresso.liberado(o.value, st) || o.value === s.palette);
-    for (const k of ['palette', 'size', 'webCorner']) if (document.activeElement !== $(k)) $(k).value = s[k] || $(k).options[0].value;
+    for (const k of ['size', 'webCorner']) if (document.activeElement !== $(k)) $(k).value = s[k] || $(k).options[0].value;
     $('allMonitors').checked = s.allMonitors !== false;
     $('playCursor').checked = s.playCursor !== false;
     $('huntCursor').checked = s.huntCursor !== false;
     $('showStatus').checked = !!s.showStatus;
-    if (!retrato || retrato.paletteKey !== (s.palette || 'noturna')) {
-      retrato = new Spider(66, 72, { palette: s.palette || 'noturna', size: 'grande', seed: p.seed || 1 });
-      retrato.heading = -Math.PI / 2 + 0.35; retrato.abdAngle = retrato.heading; retrato.snapFeet(1, 0);
-      retrato.setState('idle', { dur: 1e9 });
-    }
+    if (!retrato || retrato.paletteKey !== (s.palette || 'noturna')) novoRetrato(s.palette || 'noturna', p.seed || 1);
+    if (!abaAtual) { let a = 'resumo'; try { a = localStorage.getItem('ninho-aba') || a; } catch { /* ignora */ } mostrarAba(a); }
+    if (focoPendente) { const f = focoPendente; focoPendente = null; aplicarFoco(f); }
   }
 
   async function atualizar() {
@@ -355,34 +439,49 @@
 
   $('nome').addEventListener('change', () => { const v = $('nome').value.trim().slice(0, 24); if (v) api.nestSet('name', v); });
   $('nome').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('nome').blur(); });
-  for (const k of ['palette', 'size', 'webCorner']) $(k).addEventListener('change', () => api.nestSet(k, $(k).value));
+  for (const k of ['size', 'webCorner']) $(k).addEventListener('change', () => api.nestSet(k, $(k).value));
   for (const k of ['allMonitors', 'playCursor', 'huntCursor', 'showStatus']) $(k).addEventListener('change', () => api.nestSet(k, $(k).checked));
 
-  // retrato animado: parada, respirando, olhando em volta e ajeitando as pernas
-  const cv = $('retrato'), ctx = cv.getContext('2d');
-  const dpr = window.devicePixelRatio || 1;
-  cv.width = 132 * dpr; cv.height = 132 * dpr;
-  const mundo = {
-    t: 0, W: 132, H: 132, insects: [], spiders: [], web: null,
-    cursor: { x: -999, y: -999, vx: 0, vy: 0, speed: 0, lastMove: -99, present: false },
-    webEnabled: false, huntCursor: false, playCursor: false, idleSec: 0, cursorCarry: false, pressing: false, screenBusyT: -999,
-  };
+  // ---------- retrato (lateral): parada, respirando, olhando em volta ----------
+  let retrato = null;
+  const cvR = $('retrato'), ctxR = cvR.getContext('2d');
+  const mundoR = mundoPara(130, 130);
+  function novoRetrato(palette, seed) {
+    retrato = new Spider(65, 68, { palette, size: 'grande', seed });
+    retrato.heading = -Math.PI / 2 + 0.35; retrato.abdAngle = retrato.heading; retrato.snapFeet(1, 0);
+    retrato.setState('idle', { dur: 1e9 });
+  }
   let last = performance.now();
   function quadro(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (retrato) {
-      mundo.t += dt;
-      retrato.update(dt, mundo);
+    // retrato
+    const w = cvR.clientWidth;
+    if (w && cvR.width !== Math.round(w * dpr)) { cvR.width = cvR.height = Math.round(w * dpr); }
+    if (retrato && w) {
+      mundoR.t += dt;
+      retrato.update(dt, mundoR);
       if (retrato.state !== 'idle') retrato.setState('idle', { dur: 1e9 });
-      retrato.x = 66; retrato.y = 72; retrato.speed = 0;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, 132, 132);
-      retrato.draw(ctx, dpr);
+      retrato.x = 65; retrato.y = 68; retrato.speed = 0;
+      const k = (w / 130) * dpr;
+      ctxR.setTransform(1, 0, 0, 1, 0, 0); ctxR.clearRect(0, 0, cvR.width, cvR.height);
+      ctxR.setTransform(k, 0, 0, k, 0, 0);
+      retrato.draw(ctxR, k);
+    }
+    // vitrine (só com a aba aberta)
+    if (abaAtual === 'aranhas' && vitrineAranha) {
+      const cv = $('vitrine'), g = cv.getContext('2d');
+      vitrineMundo.t += dt;
+      vitrineAranha.update(dt, vitrineMundo);
+      const k = VZ * dpr;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      g.setTransform(k, 0, 0, k, 0, 0);
+      vitrineAranha.draw(g, k);
     }
     requestAnimationFrame(quadro);
   }
   requestAnimationFrame(quadro);
+  addEventListener('resize', () => { if (abaAtual === 'aranhas') ajustarVitrine(); });
 
   atualizar();
   setInterval(atualizar, 2000);

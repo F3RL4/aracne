@@ -48,6 +48,8 @@
       nome: { pt: 'Luz na escuridão', en: 'Light in the dark' }, desc: { pt: ['Pegar um vaga-lume (raríssimo)', 'Pegar {n} vaga-lumes (raríssimos)'], en: ['Catch a firefly (very rare)', 'Catch {n} fireflies (very rare)'] } },
     { id: 'dragao', g: 'caca', icone: 'libelula', niveis: [1, 5, 20], v: (st) => bug(st, 'libelula'),
       nome: { pt: 'Caçadora de dragões', en: 'Dragon hunter' }, desc: { pt: ['Pegar uma libélula (raríssima)', 'Pegar {n} libélulas (raríssimas)'], en: ['Catch a dragonfly (very rare)', 'Catch {n} dragonflies (very rare)'] } },
+    { id: 'dupla', g: 'caca', icone: 'estrela', niveis: [2], v: (st) => (bug(st, 'vagalume') > 0 ? 1 : 0) + (bug(st, 'libelula') > 0 ? 1 : 0),
+      nome: { pt: 'Dupla rara', en: 'Rare pair' }, desc: { pt: ['', 'Pegar os dois insetos raríssimos: o vaga-lume e a libélula'], en: ['', 'Catch both very rare bugs: the firefly and the dragonfly'] } },
 
     { id: 'tecela', g: 'teia', icone: 'teia', niveis: [1, 25, 100], v: (st) => st.webs || 0,
       nome: { pt: 'Tecelã', en: 'Weaver' }, desc: { pt: ['Terminar 1 teia', 'Terminar {n} teias'], en: ['Finish 1 web', 'Finish {n} webs'] } },
