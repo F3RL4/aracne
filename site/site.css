@@ -30,6 +30,21 @@ img { max-width: 100%; }
 .btn.prim:hover { background: var(--verde2); }
 .btn.sec { background: #fff; color: var(--tinta); border: 1px solid var(--linha); }
 .btn svg { width: 18px; height: 18px; }
+/* download: botão principal (instalador) + setinha com o menu (instalador ou portátil) */
+.baixar-grupo { position: relative; display: inline-flex; border-radius: 12px; box-shadow: 0 8px 20px rgba(31,111,99,.28); }
+.baixar-grupo .btn.prim { box-shadow: none; }
+.baixar-grupo > .btn.prim:first-child { border-radius: 12px 0 0 12px; }
+.baixar-grupo .seta { border-radius: 0 12px 12px 0; padding: 13px; border-left: 1px solid rgba(255,255,255,.28); }
+.baixar-grupo .seta svg { transition: transform .15s; }
+.baixar-grupo .seta[aria-expanded="true"] svg { transform: rotate(180deg); }
+.baixar-grupo .btn:hover { transform: none; }
+.baixar-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; min-width: 100%; width: max-content; max-width: min(340px, 90vw); background: #fff; border: 1px solid var(--linha); border-radius: 14px; box-shadow: var(--sombra); padding: 6px; }
+.baixar-menu[hidden] { display: none; }
+.baixar-menu.acima { top: auto; bottom: calc(100% + 8px); }
+.baixar-menu a { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--tinta); }
+.baixar-menu a:hover, .baixar-menu a:focus-visible { background: rgba(31,111,99,.08); outline: none; }
+.baixar-menu strong { font-size: 15px; font-weight: 600; }
+.baixar-menu small { font-size: 13px; color: var(--suave); line-height: 1.4; }
 
 /* herói */
 .heroi { position: relative; min-height: 640px; overflow: hidden; background: radial-gradient(1200px 600px at 75% 40%, #fffdf8 0%, var(--papel) 55%, var(--papel2) 100%); }

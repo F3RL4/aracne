@@ -34,7 +34,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Aracne","url":"https://f3rl4.github.io/aracne/","inLanguage":["en","pt-BR"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Will she get in the way of games, movies or presentations?","acceptedAnswer":{"@type":"Answer","text":"No. When an app goes fullscreen (a game, a movie, a presentation), she hides by herself and comes back when you leave it."}},{"@type":"Question","name":"Does she show up in screenshots and screen recordings?","acceptedAnswer":{"@type":"Answer","text":"Only if you want her to: in Settings you can hide her from screenshots and recordings."}},{"@type":"Question","name":"Is it safe? Why does Windows show a warning?","acceptedAnswer":{"@type":"Answer","text":"Yes. The code is open on GitHub, where it is checked automatically on every change (CodeQL code scanning and Dependabot security alerts). The Windows warning only appears because the app does not have a paid code-signing certificate yet: click “More info” and then “Run anyway”."}},{"@type":"Question","name":"Does it work with more than one monitor?","acceptedAnswer":{"@type":"Answer","text":"Yes. She can walk across all of your monitors or only the ones you choose."}},{"@type":"Question","name":"Can she keep the screen from locking?","acceptedAnswer":{"@type":"Answer","text":"Yes: turn on “Keep the PC awake” in Settings and she keeps the screen from turning off or locking while you are away."}},{"@type":"Question","name":"How do I uninstall it?","acceptedAnswer":{"@type":"Answer","text":"In Windows Settings → Apps → Aracne. For the portable version, just delete the file."}}]}</script>
   <link rel="icon" href="build/icon.png">
-  <link rel="stylesheet" href="site/site.css?v=0.3.7-mx2klu8r">
+  <link rel="stylesheet" href="site/site.css?v=0.3.7-mx2kswiq">
 </head>
 <body>
   <header class="topo">
@@ -59,9 +59,16 @@
         <h1 data-t="titulo">A little <em>pet spider</em> for your desktop.</h1>
         <p class="lead" data-t="lead">Ferlinha is a jumping spider, the friendliest spider there is: big eyes, curious and completely harmless. She wanders around your screen, hunts bugs, weaves her web in a cozy corner and grows with you. And when you step away, she comes to play with your pointer.</p>
         <div class="acoes">
-          <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            <span data-t="baixar">Download for Windows</span></a>
+          <div class="baixar-grupo">
+            <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="inst">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              <span data-t="baixar">Download for Windows</span></a>
+            <button class="btn prim seta" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More download options" title="More download options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="baixar-menu" hidden>
+              <a href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="inst"><strong data-t="optInst">Installer (recommended)</strong><small data-t="optInstDesc">Installs, starts with Windows and updates itself</small></a>
+              <a href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="port"><strong data-t="optPort">Portable version</strong><small data-t="optPortDesc">A single file that runs without installing (no automatic updates)</small></a>
+            </div>
+          </div>
           <a class="btn sec" href="renderer/" data-t="demo">Try it in your browser</a>
         </div>
         <div class="mini"><span data-t="miniVersao">Version 0.3.7 · free · no ads · open source</span> · <a href="guia.html" data-t="linkGuia">📖 Full guide</a></div>
@@ -117,9 +124,16 @@
         <div class="faq-bloco"><h3 data-t="faqTitulo">Frequently asked questions</h3><div id="faq"><details class="faq"><summary>Will she get in the way of games, movies or presentations?</summary><p>No. When an app goes fullscreen (a game, a movie, a presentation), she hides by herself and comes back when you leave it.</p></details><details class="faq"><summary>Does she show up in screenshots and screen recordings?</summary><p>Only if you want her to: in Settings you can hide her from screenshots and recordings.</p></details><details class="faq"><summary>Is it safe? Why does Windows show a warning?</summary><p>Yes. The code is open on GitHub, where it is checked automatically on every change (CodeQL code scanning and Dependabot security alerts). The Windows warning only appears because the app does not have a paid code-signing certificate yet: click “More info” and then “Run anyway”.</p></details><details class="faq"><summary>Does it work with more than one monitor?</summary><p>Yes. She can walk across all of your monitors or only the ones you choose.</p></details><details class="faq"><summary>Can she keep the screen from locking?</summary><p>Yes: turn on “Keep the PC awake” in Settings and she keeps the screen from turning off or locking while you are away.</p></details><details class="faq"><summary>How do I uninstall it?</summary><p>In Windows Settings → Apps → Aracne. For the portable version, just delete the file.</p></details></div></div>
       </div>
       <div class="acoes" style="margin-top:26px">
-        <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-          <span data-t="baixar">Download for Windows</span></a>
+        <div class="baixar-grupo">
+          <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="inst">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            <span data-t="baixar">Download for Windows</span></a>
+          <button class="btn prim seta" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More download options" title="More download options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="baixar-menu" hidden>
+            <a href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="inst"><strong data-t="optInst">Installer (recommended)</strong><small data-t="optInstDesc">Installs, starts with Windows and updates itself</small></a>
+            <a href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="port"><strong data-t="optPort">Portable version</strong><small data-t="optPortDesc">A single file that runs without installing (no automatic updates)</small></a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -128,13 +142,13 @@
     <div class="wrap"><span data-t="rodape">Aracne · made with care by Edimar Ferla · PolyForm Noncommercial license</span><span><a href="guia.html" data-t="navGuia">Full guide</a> · <a href="renderer/" data-t="demo">Try it in your browser</a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
   </footer>
 
-  <script src="i18n.js?v=0.3.7-mx2klu8r"></script>
-  <script src="progresso.js?v=0.3.7-mx2klu8r"></script>
-  <script src="renderer/util.js?v=0.3.7-mx2klu8r"></script>
-  <script src="renderer/insects.js?v=0.3.7-mx2klu8r"></script>
-  <script src="renderer/spider.js?v=0.3.7-mx2klu8r"></script>
-  <script src="renderer/conquistas.js?v=0.3.7-mx2klu8r"></script>
-  <script src="site/textos.js?v=0.3.7-mx2klu8r"></script>
-  <script src="site/site.js?v=0.3.7-mx2klu8r"></script>
+  <script src="i18n.js?v=0.3.7-mx2kswiq"></script>
+  <script src="progresso.js?v=0.3.7-mx2kswiq"></script>
+  <script src="renderer/util.js?v=0.3.7-mx2kswiq"></script>
+  <script src="renderer/insects.js?v=0.3.7-mx2kswiq"></script>
+  <script src="renderer/spider.js?v=0.3.7-mx2kswiq"></script>
+  <script src="renderer/conquistas.js?v=0.3.7-mx2kswiq"></script>
+  <script src="site/textos.js?v=0.3.7-mx2kswiq"></script>
+  <script src="site/site.js?v=0.3.7-mx2kswiq"></script>
 </body>
 </html>

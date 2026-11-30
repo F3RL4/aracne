@@ -140,6 +140,7 @@ function gerar(modelo, lang, pagina) {
   html = html.split('{{HTMLLANG}}').join(lang === 'pt' ? 'pt-BR' : 'en').split('{{L}}').join(lang);
   html = html.split('{{HEAD}}').join(cabecalho(lang, pagina));
   html = html.split('{{imgAlt}}').join(esc(T.imgAlt));
+  html = html.split('{{baixarOpcoes}}').join(esc(T.baixarOpcoes));
   const linkPt = lang === 'pt' ? arq || './' : 'pt/' + arq;
   const linkEn = lang === 'en' ? arq || './' : '../' + arq;
   html = html.split('{{LANG}}').join(`<div class="lang"><a data-l="pt" href="${linkPt}" hreflang="pt-BR" lang="pt-BR"${lang === 'pt' ? ' class="on" aria-current="true"' : ''}>PT</a><a data-l="en" href="${linkEn}" hreflang="en" lang="en"${lang === 'en' ? ' class="on" aria-current="true"' : ''}>EN</a></div>`);

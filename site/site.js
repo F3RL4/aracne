@@ -46,15 +46,45 @@
   for (const a of $$('.lang a')) a.addEventListener('click', () => { try { localStorage.setItem('aracne-lang', a.dataset.l); } catch { /* ignora */ } });
 
   // ---------- versão e link de download (última release no GitHub) ----------
-  let linkInstalador = `https://github.com/${REPO}/releases/latest`;
+  const links = { inst: `https://github.com/${REPO}/releases/latest`, port: `https://github.com/${REPO}/releases/latest` };
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then((r) => (r.ok ? r.json() : null)).then((rel) => {
     if (!rel) return;
     versao = String(rel.tag_name || '').replace(/^v/, '');
-    const a = (rel.assets || []).find((x) => /^Aracne-Instalador-.*\.exe$/.test(x.name));
-    if (a) linkInstalador = a.browser_download_url;
+    const acha = (re) => (rel.assets || []).find((x) => re.test(x.name));
+    const ai = acha(/^Aracne-Instalador-.*\.exe$/), ap = acha(/^Aracne-Portatil-.*\.exe$/);
+    if (ai) links.inst = ai.browser_download_url;
+    if (ap) links.port = ap.browser_download_url;
     for (const el of $$('[data-t="miniVersao"]')) el.innerHTML = T.miniVersao.replace('{v}', versao);
   }).catch(() => { /* fica o link para a página de releases */ });
-  for (const b of $$('[data-baixar]')) b.addEventListener('click', (e) => { e.preventDefault(); location.href = linkInstalador; });
+  for (const b of $$('[data-baixar]')) b.addEventListener('click', (e) => { e.preventDefault(); fecharMenus(); location.href = links[b.dataset.baixar] || links.inst; });
+  // setinha ao lado do botão: abre o menu com instalador ou portátil
+  function fecharMenus(exceto) {
+    for (const g of $$('.baixar-grupo')) {
+      if (g === exceto) continue;
+      g.querySelector('.baixar-menu').hidden = true;
+      g.querySelector('.seta').setAttribute('aria-expanded', 'false');
+    }
+  }
+  for (const g of $$('.baixar-grupo')) {
+    const seta = g.querySelector('.seta'), menu = g.querySelector('.baixar-menu');
+    seta.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const abrir = menu.hidden;
+      fecharMenus(g);
+      menu.hidden = !abrir;
+      seta.setAttribute('aria-expanded', String(abrir));
+      // sem espaço embaixo (o topo da página corta o que passa da borda): abre para cima
+      if (abrir) {
+        menu.classList.remove('acima');
+        const caixa = g.closest('.heroi');
+        const limite = Math.min(window.innerHeight, caixa ? caixa.getBoundingClientRect().bottom : Infinity);
+        if (menu.getBoundingClientRect().bottom > limite - 8) menu.classList.add('acima');
+      }
+      if (abrir) menu.querySelector('a').focus();
+    });
+  }
+  document.addEventListener('click', (e) => { if (!e.target.closest('.baixar-grupo')) fecharMenus(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenus(); });
 
   // ---------- mundo de mentira para o motor (o mesmo formato do app) ----------
   function mundo(W, H) {

@@ -30,9 +30,16 @@
         <h1 data-t="titulo"></h1>
         <p class="lead" data-t="lead"></p>
         <div class="acoes">
-          <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            <span data-t="baixar"></span></a>
+          <div class="baixar-grupo">
+            <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="inst">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              <span data-t="baixar"></span></a>
+            <button class="btn prim seta" type="button" aria-haspopup="true" aria-expanded="false" aria-label="{{baixarOpcoes}}" title="{{baixarOpcoes}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="baixar-menu" hidden>
+              <a href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="inst"><strong data-t="optInst"></strong><small data-t="optInstDesc"></small></a>
+              <a href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="port"><strong data-t="optPort"></strong><small data-t="optPortDesc"></small></a>
+            </div>
+          </div>
           <a class="btn sec" href="renderer/" data-t="demo"></a>
         </div>
         <div class="mini"><span data-t="miniVersao"></span> · <a href="guia.html" data-t="linkGuia"></a></div>
@@ -88,9 +95,16 @@
         <div class="faq-bloco"><h3 data-t="faqTitulo"></h3><div id="faq"></div></div>
       </div>
       <div class="acoes" style="margin-top:26px">
-        <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-          <span data-t="baixar"></span></a>
+        <div class="baixar-grupo">
+          <a class="btn prim" href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="inst">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            <span data-t="baixar"></span></a>
+          <button class="btn prim seta" type="button" aria-haspopup="true" aria-expanded="false" aria-label="{{baixarOpcoes}}" title="{{baixarOpcoes}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="baixar-menu" hidden>
+            <a href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="inst"><strong data-t="optInst"></strong><small data-t="optInstDesc"></small></a>
+            <a href="https://github.com/F3RL4/aracne/releases/latest" data-baixar="port"><strong data-t="optPort"></strong><small data-t="optPortDesc"></small></a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
