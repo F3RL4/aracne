@@ -73,6 +73,7 @@ try {
 // do monitor inteiro (o desktopCapturer liga a duplicação de tela do Windows, e isso faz a tela
 // toda piscar em alguns notebooks com duas placas de vídeo)
 let gdiGrab = null;
+let gdiGrade = null; // tela reduzida a uma grade pequena (média dos pixels), sem as janelas transparentes
 try {
   const koffi = require('koffi');
   const u32 = koffi.load('user32.dll');
@@ -86,6 +87,37 @@ try {
   const GetDIBits = g32.func('int __stdcall GetDIBits(void *hdc, void *bmp, uint32 start, uint32 lines, _Out_ uint8 *bits, uint8 *info, uint32 usage)');
   const DeleteObject = g32.func('bool __stdcall DeleteObject(void *obj)');
   const DeleteDC = g32.func('bool __stdcall DeleteDC(void *hdc)');
+  const StretchBlt = g32.func('bool __stdcall StretchBlt(void *dst, int x, int y, int w, int h, void *src, int sx, int sy, int sw, int sh, uint32 rop)');
+  const SetStretchBltMode = g32.func('int __stdcall SetStretchBltMode(void *hdc, int mode)');
+  // reduz a área (pixels físicos) para gw x gh só amostrando pixels (COLORONCOLOR); sem CAPTUREBLT,
+  // então a aranha, a teia e os insetos (janelas transparentes) não entram: ela não se assusta consigo
+  // mesma. Ler a tela leva ~25 ms (o Windows sincroniza com o compositor), por isso a cópia roda numa
+  // thread à parte (.async) e não trava o cursor nem as animações. Devolve uma Promise com BGRA.
+  gdiGrade = (x, y, w, h, gw, gh) => new Promise((resolve) => {
+    const scr = GetDC(null);
+    if (!scr) { resolve(null); return; }
+    const mem = CreateCompatibleDC(scr);
+    const bmp = CreateCompatibleBitmap(scr, gw, gh);
+    const old = SelectObject(mem, bmp);
+    const fim = (bits) => {
+      try { SelectObject(mem, old); DeleteObject(bmp); DeleteDC(mem); ReleaseDC(null, scr); } catch { /* ignora */ }
+      resolve(bits);
+    };
+    try {
+      SetStretchBltMode(mem, 3);
+      StretchBlt.async(mem, 0, 0, gw, gh, scr, x, y, w, h, 0x00CC0020, (err, ok) => {
+        if (err || !ok) { fim(null); return; }
+        try {
+          SelectObject(mem, old);
+          const info = Buffer.alloc(44);
+          info.writeUInt32LE(40, 0); info.writeInt32LE(gw, 4); info.writeInt32LE(-gh, 8);
+          info.writeUInt16LE(1, 12); info.writeUInt16LE(32, 14);
+          const bits = Buffer.alloc(gw * gh * 4);
+          fim(GetDIBits(mem, bmp, 0, gh, bits, info, 0) === gh ? bits : null);
+        } catch { fim(null); }
+      });
+    } catch { fim(null); }
+  });
   // x, y, w, h em pixels físicos da área de trabalho virtual; devolve BGRA de cima para baixo
   gdiGrab = (x, y, w, h) => {
     const scr = GetDC(null);
@@ -121,7 +153,7 @@ const DEFAULTS = {
   name: 'Ferlinha',
   size: 'media', palette: 'noturna', webCorner: 'random',
   senseScreen: true, senseInput: true, huntCursor: true,
-  playCursor: true, playIdleMin: 2, allMonitors: true, autoUpdate: true,
+  playCursor: true, playIdleMin: 2, allMonitors: false, autoUpdate: true,
   lang: 'auto', hideFullscreen: true, hideFromCapture: false, monitors: null,
   showStatus: false, hidden: false, keepAwake: false,
 };
@@ -132,6 +164,7 @@ let hideTimer = null;
 
 const stateFile = () => path.join(app.getPath('userData'), 'aracne-state.json');
 
+let primeiraExecucao = false;
 function loadStore() {
   try {
     const s = JSON.parse(fs.readFileSync(stateFile(), 'utf8'));
@@ -140,7 +173,7 @@ function loadStore() {
     store.web = s.web || null;
     store.album = Array.isArray(s.album) ? s.album : [];
     store.lastVersion = s.lastVersion || null;
-  } catch { /* primeira execução */ }
+  } catch { primeiraExecucao = true; /* primeira execução */ }
 }
 let saveTimer = null;
 function saveStore(sync = false) {
@@ -383,6 +416,28 @@ async function findPrimarySource() {
   }
   return best.id;
 }
+// grade de luminância da tela de referência (32x18), pedida pela página 4x por segundo
+ipcMain.handle('screen-grid', async () => {
+  if (!gdiGrade || !area) return null;
+  try {
+    const d = telaPrincipal();
+    const r = screen.dipToScreenRect(null, d.bounds);
+    // amostra 128x72 (rápida, sem média no Windows) e tira a média de blocos 4x4 para a grade 32x18
+    const GW = 32, GH = 18, F = 4, AW = GW * F, AH = GH * F;
+    const px = await gdiGrade(r.x, r.y, r.width, r.height, AW, AH);
+    if (!px) return null;
+    const lum = new Array(GW * GH).fill(0);
+    for (let y = 0; y < AH; y++) {
+      const linha = ((y / F) | 0) * GW;
+      for (let x = 0; x < AW; x++) {
+        const i = (y * AW + x) * 4;
+        lum[linha + ((x / F) | 0)] += px[i + 2] * 0.3 + px[i + 1] * 0.59 + px[i] * 0.11; // BGRA
+      }
+    }
+    for (let k = 0; k < lum.length; k++) lum[k] /= F * F;
+    return { gw: GW, gh: GH, lum, ox: d.bounds.x - area.x, oy: d.bounds.y - area.y, dw: d.bounds.width, dh: d.bounds.height };
+  } catch (e) { logLine('grade da tela: ' + e.message); return null; }
+});
 ipcMain.handle('screen-source', async () => {
   try {
     if (!screenSourceId) screenSourceId = await findPrimarySource();
@@ -1012,6 +1067,10 @@ if (!app.requestSingleInstanceLock()) {
       } catch { /* ignora */ }
     }
     loadStore();
+    // instalação nova: já começa iniciando com o Windows (dá para desligar no Ninho ou no menu)
+    if (primeiraExecucao && app.isPackaged && !isPortable) {
+      try { app.setLoginItemSettings({ openAtLogin: true }); } catch { /* ignora */ }
+    }
     applyLang();
     createWindow();
     // atualizou: mostra as novidades da versão (na primeira instalação não)

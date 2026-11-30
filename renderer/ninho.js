@@ -441,7 +441,7 @@
   $('nome').addEventListener('change', () => { const v = $('nome').value.trim().slice(0, 24); if (v) api.nestSet('name', v); });
   $('nome').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('nome').blur(); });
   // ---------- ajustes (os mesmos do menu da bandeja) ----------
-  const PADRAO = { huntCursor: true, playCursor: true, senseScreen: true, senseInput: true, allMonitors: true, hideFullscreen: true, autoUpdate: true };
+  const PADRAO = { huntCursor: true, playCursor: true, senseScreen: true, senseInput: true, allMonitors: false, hideFullscreen: true, autoUpdate: true };
   function ajustes(s, sis) {
     for (const el of document.querySelectorAll('.grupos-ajustes [data-k]')) {
       if (document.activeElement === el) continue;

@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('aracne', {
   init: () => ipcRenderer.invoke('init'),
   setCursor: (x, y) => ipcRenderer.send('set-cursor', { x: Number(x), y: Number(y) }),
   screenSource: () => ipcRenderer.invoke('screen-source'),
+  screenGrid: () => ipcRenderer.invoke('screen-grid'),
   beat: (spot) => ipcRenderer.send('beat', spot || null),
   bugRect: (name, r) => ipcRenderer.send('bug-rect', String(name), r),
   status: (t) => ipcRenderer.send('status', String(t || '')),

@@ -441,6 +441,27 @@
     // falhou há pouco: tentar de novo toda hora religa a captura do Windows à toa (e pode piscar a tela)
     if (Date.now() < samplerEsperaAte) return;
     sampler = { starting: true };
+    // jeito leve: o principal manda uma grade pequena da tela (sem manter um vídeo da tela aberto,
+    // que custava ~110 MB de memória e às vezes fazia a tela piscar)
+    if (api.screenGrid) {
+      let prev = null, ocupado = false;
+      const timer = setInterval(async () => {
+        if (hidden || ocupado) return;
+        ocupado = true;
+        try {
+          const g = await api.screenGrid();
+          if (!g) return;
+          if (prev && prev.length === g.lum.length) {
+            const cells = new Array(g.lum.length);
+            for (let k = 0; k < cells.length; k++) cells[k] = Math.round(Math.abs(g.lum[k] - prev[k]));
+            onScreen({ gw: g.gw, gh: g.gh, cells, ox: g.ox, oy: g.oy, dw: g.dw, dh: g.dh });
+          }
+          prev = g.lum;
+        } catch { /* ignora */ } finally { ocupado = false; }
+      }, 250);
+      sampler = { timer };
+      return;
+    }
     try {
       const info = await api.screenSource();
       if (!info || !info.id) { sampler = null; return; }
@@ -482,7 +503,7 @@
   function stopScreenSampler() {
     if (!sampler || sampler.starting) return;
     clearInterval(sampler.timer);
-    sampler.stream.getTracks().forEach((t) => t.stop());
+    if (sampler.stream) sampler.stream.getTracks().forEach((t) => t.stop());
     sampler = null;
   }
 

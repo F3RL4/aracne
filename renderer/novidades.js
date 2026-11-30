@@ -2,6 +2,17 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '0.3.7',
+      pt: [
+        'Mais leve: a aranha agora percebe a tela de um jeito novo e usa bem menos memória (cerca de 100 MB a menos) sem travar o ponteiro.',
+        'Instalações novas já vêm mostrando a aranha só no monitor principal e iniciando com o Windows (dá para mudar nos Ajustes).',
+      ],
+      en: [
+        'Lighter: the spider now senses the screen in a new way and uses much less memory (about 100 MB less) without slowing the pointer.',
+        'New installs now show the spider only on the main monitor and start with Windows (you can change both in Settings).',
+      ],
+    },
+    {
       v: '0.3.6',
       pt: ['Monitores: agora dá para escolher qualquer um, até só o segundo monitor, sem precisar incluir o principal.'],
       en: ['Monitors: you can now pick any of them, even just the second one, without having to include the main monitor.'],
