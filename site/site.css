@@ -38,10 +38,8 @@ img { max-width: 100%; }
 .baixar-grupo .seta svg { transition: transform .15s; }
 .baixar-grupo .seta[aria-expanded="true"] svg { transform: rotate(180deg); }
 .baixar-grupo .btn:hover { transform: none; }
-.baixar-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; min-width: 100%; width: max-content; max-width: min(340px, 90vw); background: #fff; border: 1px solid var(--linha); border-radius: 14px; box-shadow: var(--sombra); padding: 6px; }
-.baixar-menu[hidden] { display: none; }
-.baixar-menu.acima { top: auto; bottom: calc(100% + 8px); }
-.baixar-menu a { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--tinta); }
+.baixar-menu { position: fixed; z-index: 15; width: max-content; max-width: min(340px, 90vw); background: #fff; border: 1px solid var(--linha); border-radius: 14px; box-shadow: var(--sombra); padding: 6px; }
+.baixar-menu[hidden] { display: none; }.baixar-menu a { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--tinta); }
 .baixar-menu a:hover, .baixar-menu a:focus-visible { background: rgba(31,111,99,.08); outline: none; }
 .baixar-menu strong { font-size: 15px; font-weight: 600; }
 .baixar-menu small { font-size: 13px; color: var(--suave); line-height: 1.4; }

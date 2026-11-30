@@ -57,33 +57,41 @@
     for (const el of $$('[data-t="miniVersao"]')) el.innerHTML = T.miniVersao.replace('{v}', versao);
   }).catch(() => { /* fica o link para a página de releases */ });
   for (const b of $$('[data-baixar]')) b.addEventListener('click', (e) => { e.preventDefault(); fecharMenus(); location.href = links[b.dataset.baixar] || links.inst; });
-  // setinha ao lado do botão: abre o menu com instalador ou portátil
+  // setinha ao lado do botão: abre o menu com instalador ou portátil. O menu vai para o <body> e
+  // flutua por cima de tudo (posição fixa), então abre para baixo sem ser cortado pelo topo da página.
+  const menus = [];
   function fecharMenus(exceto) {
-    for (const g of $$('.baixar-grupo')) {
-      if (g === exceto) continue;
-      g.querySelector('.baixar-menu').hidden = true;
-      g.querySelector('.seta').setAttribute('aria-expanded', 'false');
+    for (const m of menus) {
+      if (m === exceto) continue;
+      m.menu.hidden = true;
+      m.seta.setAttribute('aria-expanded', 'false');
     }
   }
-  for (const g of $$('.baixar-grupo')) {
-    const seta = g.querySelector('.seta'), menu = g.querySelector('.baixar-menu');
-    seta.addEventListener('click', (e) => {
+  function posicionar(m) {
+    const r = m.grupo.getBoundingClientRect();
+    m.menu.style.left = Math.max(8, r.left) + 'px';
+    m.menu.style.top = r.bottom + 8 + 'px';
+  }
+  for (const grupo of $$('.baixar-grupo')) {
+    const m = { grupo, seta: grupo.querySelector('.seta'), menu: grupo.querySelector('.baixar-menu') };
+    m.menu.style.minWidth = grupo.offsetWidth + 'px';
+    document.body.appendChild(m.menu);
+    menus.push(m);
+    m.seta.addEventListener('click', (e) => {
       e.stopPropagation();
-      const abrir = menu.hidden;
-      fecharMenus(g);
-      menu.hidden = !abrir;
-      seta.setAttribute('aria-expanded', String(abrir));
-      // sem espaço embaixo (o topo da página corta o que passa da borda): abre para cima
-      if (abrir) {
-        menu.classList.remove('acima');
-        const caixa = g.closest('.heroi');
-        const limite = Math.min(window.innerHeight, caixa ? caixa.getBoundingClientRect().bottom : Infinity);
-        if (menu.getBoundingClientRect().bottom > limite - 8) menu.classList.add('acima');
-      }
-      if (abrir) menu.querySelector('a').focus();
+      const abrir = m.menu.hidden;
+      fecharMenus(m);
+      if (abrir) posicionar(m);
+      m.menu.hidden = !abrir;
+      m.seta.setAttribute('aria-expanded', String(abrir));
+      if (abrir) m.menu.querySelector('a').focus();
     });
   }
-  document.addEventListener('click', (e) => { if (!e.target.closest('.baixar-grupo')) fecharMenus(); });
+  // acompanha o botão se a página rolar ou mudar de tamanho com o menu aberto
+  const acompanhar = () => { for (const m of menus) if (!m.menu.hidden) posicionar(m); };
+  window.addEventListener('scroll', acompanhar, { passive: true });
+  window.addEventListener('resize', acompanhar);
+  document.addEventListener('click', (e) => { if (!e.target.closest('.baixar-grupo, .baixar-menu')) fecharMenus(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenus(); });
 
   // ---------- mundo de mentira para o motor (o mesmo formato do app) ----------
