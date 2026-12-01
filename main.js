@@ -149,9 +149,11 @@ setInterval(() => { if (sysCursor && sysCursor.hidden && Date.now() - sysCursor.
 process.on('exit', restoreSystemCursor);
 process.on('uncaughtException', (e) => { restoreSystemCursor(); console.error(e); });
 
+// tamanhos com nome (as marcas da barra do Ninho e as opções do menu); entre eles vale qualquer valor
+const TAMANHOS = { minuscula: 0.5, pequena: 0.75, media: 1, grande: 1.4, gigante: 2 };
 const DEFAULTS = {
   name: 'Ferlinha',
-  size: 'media', palette: 'noturna', webCorner: 'random',
+  size: 'media', sizeMul: null, palette: 'noturna', webCorner: 'random',
   senseScreen: true, senseInput: true, huntCursor: true,
   playCursor: true, playIdleMin: 2, allMonitors: false, autoUpdate: true,
   lang: 'auto', hideFullscreen: true, hideFromCapture: false, monitors: null,
@@ -174,6 +176,8 @@ function loadStore() {
     store.album = Array.isArray(s.album) ? s.album : [];
     store.lastVersion = s.lastVersion || null;
   } catch { primeiraExecucao = true; /* primeira execução */ }
+  // tamanho agora é um número (50% a 200%); quem vem de antes mantém o que tinha escolhido
+  if (!Number.isFinite(store.settings.sizeMul)) store.settings.sizeMul = TAMANHOS[store.settings.size] || 1;
 }
 let saveTimer = null;
 function saveStore(sync = false) {
@@ -571,6 +575,8 @@ function listaMonitores() {
 function aplicarAjuste(key, value) {
   if (key === 'startWithWindows') { app.setLoginItemSettings({ openAtLogin: !!value }); buildMenu(); return; }
   if (key === 'lang') { store.settings.lang = value; applyLang(); saveStore(); send('lang', LANG); buildMenu(); return; }
+  // tamanho pelo nome (jeito antigo): vira o número correspondente
+  if (key === 'size') { setSetting('sizeMul', TAMANHOS[value] || 1); return; }
   setSetting(key, value);
   if (key === 'allMonitors') onDisplaysChanged();
   else if (key === 'hideFullscreen') pollFullscreen();
@@ -610,7 +616,10 @@ function buildMenu() {
     { label: S.hidden ? (hiddenUntil ? T('showSpiderUntil', { time: new Date(hiddenUntil).toLocaleTimeString(LANG === 'pt' ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }) : T('showSpider')) : T('hideSpider'), click: () => setHidden(!S.hidden) },
     { label: T('hideFor'), submenu: [10, 30, 60, 120].map((n) => ({ label: n < 60 ? T('minutes', { n }) : T('hours', { n: n / 60 }), click: () => setHidden(true, n) })) },
     { type: 'separator' },
-    { label: T('size'), submenu: radio('size', opts('size', T('sizes'))) },
+    // as marcas da barra do Ninho; com um tamanho entre duas delas, nenhuma fica marcada
+    { label: T('size'), submenu: Object.keys(TAMANHOS).map((k) => ({
+      label: T('sizes')[k], type: 'checkbox', checked: Math.abs((S.sizeMul || 1) - TAMANHOS[k]) < 0.005, click: () => setSetting('sizeMul', TAMANHOS[k]),
+    })) },
     { label: T('species'), submenu: (() => {
       // só os visuais liberados; os outros se descobrem no Ninho
       const st = looksOf(store.pet);
@@ -962,7 +971,8 @@ function openNest(alvo) {
 const NEST_KEYS = {
   name: (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 24,
   palette: (v) => Progresso.liberado(v, looksOf(store.pet)) || (v === store.settings.palette && !!Progresso.VISUAIS[v]),
-  size: (v) => ['pequena', 'media', 'grande', 'gigante'].includes(v),
+  size: (v) => Object.prototype.hasOwnProperty.call(TAMANHOS, v),
+  sizeMul: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0.5 && v <= 2,
   webCorner: (v) => ['random', 'auto', 'tl', 'tr', 'bl', 'br', 'off'].includes(v),
   allMonitors: (v) => typeof v === 'boolean',
   playCursor: (v) => typeof v === 'boolean',

@@ -44,7 +44,7 @@
   const painel = document.createElement('div');
   painel.className = 'demo-painel';
   painel.innerHTML = `<button class="fechar" title="${L.esconder}">✕</button><h1>${L.titulo}</h1><p>${L.desc}</p>
-    <div class="linha">${L.tamanho}: <button data-s="pequena">P</button><button data-s="media">M</button><button data-s="grande">G</button></div>
+    <div class="linha">${L.tamanho}: <button data-s="minuscula">PP</button><button data-s="pequena">P</button><button data-s="media">M</button><button data-s="grande">G</button></div>
     <div class="linha">${L.visual}: <select data-pal>${Object.keys(Spider.PALETTES).map((k) => `<option value="${k}">${nomesVisual[k] || k}</option>`).join('')}</select></div>
     <div class="linha"><button data-a="tecer">${L.tecer}</button><button data-a="limpar">${L.limpar}</button></div>
     <div class="linha"><button data-a="muda">${L.muda}</button><button data-a="inseto">${L.inseto}</button></div>

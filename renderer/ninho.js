@@ -17,7 +17,8 @@
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
     for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.dataset.i18nTitle);
     const opcoes = (id, dict) => { for (const o of $(id).options) if (dict[o.value]) o.textContent = dict[o.value]; };
-    opcoes('aj-size', T('sizes')); opcoes('aj-webCorner', T('corners')); opcoes('aj-playIdleMin', T('playAfter'));
+    opcoes('aj-webCorner', T('corners')); opcoes('aj-playIdleMin', T('playAfter'));
+    montarTamanho();
     opcoes('aj-lang', { auto: T('langAuto') });
     albumVersao = -1; acoesChave = ''; chaves = {};
   }
@@ -440,6 +441,42 @@
 
   $('nome').addEventListener('change', () => { const v = $('nome').value.trim().slice(0, 24); if (v) api.nestSet('name', v); });
   $('nome').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('nome').blur(); });
+  // ---------- tamanho: barra de minúscula a gigante, com marcas; perto de uma marca, gruda nela ----------
+  const TAM = [['minuscula', 0.5], ['pequena', 0.75], ['media', 1], ['grande', 1.4], ['gigante', 2]];
+  const TAM_MIN = 0.5, TAM_MAX = 2;
+  // posição na barra (0 a 1) em escala logarítmica: assim as marcas ficam bem espaçadas
+  const posDe = (m) => Math.log(m / TAM_MIN) / Math.log(TAM_MAX / TAM_MIN);
+  const mulDe = (p) => TAM_MIN * Math.pow(TAM_MAX / TAM_MIN, p);
+  const marcaDe = (m) => TAM.find(([, v]) => Math.abs(v - m) < 0.005);
+  function montarTamanho() {
+    $('aj-tam-marcas').innerHTML = TAM.map(([k, m]) => `<button type="button" data-tam="${m}" style="left:${(posDe(m) * 100).toFixed(2)}%">${esc(T('sizes')[k])}</button>`).join('');
+    for (const b of $('aj-tam-marcas').querySelectorAll('[data-tam]')) b.addEventListener('click', () => { mostrarTamanho(Number(b.dataset.tam)); enviarTamanho(Number(b.dataset.tam), true); });
+    if (data && data.settings) mostrarTamanho(data.settings.sizeMul || 1);
+  }
+  function mostrarTamanho(m) {
+    $('aj-tam').value = String(Math.round(posDe(m) * 1000));
+    const marca = marcaDe(m);
+    $('aj-tam-valor').textContent = (marca ? T('sizes')[marca[0]] + ' · ' : '') + Math.round(m * 100) + '%';
+    for (const b of $('aj-tam-marcas').querySelectorAll('[data-tam]')) b.classList.toggle('atual', !!marca && Number(b.dataset.tam) === marca[1]);
+  }
+  // arrastando, manda no máximo ~12×/s (a aranha cresce e encolhe junto, na tela)
+  let tamEnviadoT = 0, tamPendente = null, tamTimer = null;
+  function enviarTamanho(m, agora) {
+    clearTimeout(tamTimer);
+    if (agora || Date.now() - tamEnviadoT > 80) { tamEnviadoT = Date.now(); tamPendente = null; api.nestSet('sizeMul', m); return; }
+    tamPendente = m;
+    tamTimer = setTimeout(() => { if (tamPendente != null) enviarTamanho(tamPendente, true); }, 90);
+  }
+  $('aj-tam').addEventListener('input', () => {
+    let p = Number($('aj-tam').value) / 1000;
+    // ímã: perto de uma marca, gruda nela
+    for (const [, m] of TAM) if (Math.abs(p - posDe(m)) < 0.03) { p = posDe(m); break; }
+    const m = Math.min(TAM_MAX, Math.max(TAM_MIN, Math.round(mulDe(p) * 100) / 100));
+    mostrarTamanho(m);
+    enviarTamanho(m);
+  });
+  $('aj-tam').addEventListener('change', () => { if (tamPendente != null) enviarTamanho(tamPendente, true); setTimeout(atualizar, 300); });
+
   // ---------- ajustes (os mesmos do menu da bandeja) ----------
   const PADRAO = { huntCursor: true, playCursor: true, senseScreen: true, senseInput: true, allMonitors: false, hideFullscreen: true, autoUpdate: true };
   function ajustes(s, sis) {
@@ -449,6 +486,7 @@
       if (el.type === 'checkbox') el.checked = k === 'startWithWindows' ? !!sis.startWithWindows : s[k] != null ? !!s[k] : !!PADRAO[k];
       else el.value = String(s[k] != null ? s[k] : el.options[0].value);
     }
+    if (document.activeElement !== $('aj-tam')) mostrarTamanho(s.sizeMul || 1);
     $('aj-senseInput').disabled = sis.hasInputHook === false;
     $('aj-playCursor').disabled = $('aj-playIdleMin').disabled = sis.canMoveCursor === false;
     $('aj-keepAwake').disabled = sis.canKeepAwake === false;

@@ -333,7 +333,7 @@
     if (spider) { if (world.settings.senseScreen) startScreenSampler(); else stopScreenSampler(); }
     if (spider) {
       spider.name = world.settings.name || 'Ferlinha';
-      spider.setSize(world.settings.size);
+      spider.setSize(world.settings.sizeMul != null ? world.settings.sizeMul : world.settings.size);
       spider.setPalette(world.settings.palette);
     }
   }
@@ -852,7 +852,7 @@
     const P = world.primary;
     // entra pela borda do monitor principal
     spider = new Spider(U.chance(0.5) ? P.x + 20 : P.x + P.w - 20, P.y + U.rand(P.h * 0.3, P.h * 0.7), {
-      ...(init.pet || {}), size: world.settings.size, palette: world.settings.palette, name: world.settings.name,
+      ...(init.pet || {}), size: world.settings.size, sizeMul: world.settings.sizeMul, palette: world.settings.palette, name: world.settings.name,
     });
     world.spiders = [spider];
     // no app, as peles velhas ficam em janelinhas paradas (a janela dela anda junto com ela)

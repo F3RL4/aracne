@@ -2,6 +2,17 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '0.4.2',
+      pt: [
+        'Tamanho do seu jeito: em Ajustes, uma barra vai da nova Minúscula (metade da Média) até a Gigante. Perto das marcas ela gruda; entre elas, vale qualquer tamanho. A aranha muda na tela enquanto você arrasta.',
+        'Quem já usava continua do mesmo tamanho. O menu da bandeja também ganhou a Minúscula.',
+      ],
+      en: [
+        'Size your way: in Settings, a slider goes from the new Tiny (half of Medium) up to Giant. It snaps to the marks; in between, any size works. The spider changes on screen as you drag.',
+        'Existing users keep their current size. The tray menu also got Tiny.',
+      ],
+    },
+    {
       v: '0.4.1',
       pt: [
         'O fio de seda que ela solta ao pular (e ao fugir) agora fica o dobro do tempo à vista.',

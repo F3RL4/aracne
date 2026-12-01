@@ -210,7 +210,14 @@
   };
   for (const k of Object.keys(TEMPER)) if (PALETTES[k]) PALETTES[k].temper = TEMPER[k];
 
-  const SIZE_MUL = { pequena: 0.75, media: 1.0, grande: 1.4, gigante: 2.0 };
+  // tamanhos com nome (as marcas da barra do Ninho); entre eles vale qualquer valor de 50% a 200%
+  const SIZE_MUL = { minuscula: 0.5, pequena: 0.75, media: 1.0, grande: 1.4, gigante: 2.0 };
+  const TAM_MIN = 0.5, TAM_MAX = 2.0;
+  // tamanho pedido (número ou nome) -> multiplicador; null se não for um tamanho válido
+  function tamanho(v) {
+    if (typeof v === 'number' && Number.isFinite(v)) return clamp(v, TAM_MIN, TAM_MAX);
+    return SIZE_MUL[v] || null;
+  }
 
   class Leg {
     constructor(pair, side, pairs = PAIRS) {
@@ -631,7 +638,7 @@
       this.abdAngle = this.heading;
       this.seed = (opts.seed || Math.random() * 1e9) | 0;
       this.paletteKey = PALETTES[opts.palette] ? opts.palette : 'noturna';
-      this.sizeKey = SIZE_MUL[opts.size] ? opts.size : 'media';
+      this.sizeMul = tamanho(opts.sizeMul) || tamanho(opts.size) || 1;
       this.xp = Progresso.xpDe(opts); // (escala nova: sobe 3× mais devagar; XP antigo é convertido)
       this.eaten = opts.eaten || 0;
       // nível já "vestido": ela só cresce depois de trocar de pele (ecdise)
@@ -709,7 +716,7 @@
     updateSize(force) {
       // pernalta tem pernas bem maiores: corpo menor para a envergadura não ficar gigante
       const morphK = PALETTES[this.paletteKey].scale || 1;
-      const target = 6.2 * (SIZE_MUL[this.sizeKey] || 1) * this.growth() * morphK;
+      const target = 6.2 * this.sizeMul * this.growth() * morphK;
       this.u = force ? target : lerp(this.u, target, 0.02);
     }
     zNormal() { return 0.85 * this.u; }
@@ -725,7 +732,7 @@
     // passada proporcional ao comprimento das pernas
     legScale() { return this.legs[0].d.femur / PAIRS[0].femur; }
     abdLen() { return PALETTES[this.paletteKey].abdLen || 1; }
-    setSize(k) { if (SIZE_MUL[k]) this.sizeKey = k; }
+    setSize(k) { const m = tamanho(k); if (m) this.sizeMul = m; }
 
     // ----- geometria -----
     local(lx, ly) {
@@ -2210,7 +2217,7 @@
     }
 
     drawLegs(ctx, pal) {
-      const u = this.u;
+      const u = this.u, dpr = this._dpr || 1;
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -2225,10 +2232,11 @@
         const K = [px(P.kx, P.kz), py(P.ky, P.kz)];
         const A = [px(P.ax, P.az), py(P.ay, P.az)];
         const F = [px(P.fx, P.fz), py(P.fy, P.fz)];
+        // espessura mínima em pixels de tela: bem pequena (minúscula), a perna não some nem serrilha
         const segs = [
-          [H, K, 0.5 * w, 1],
-          [K, A, 0.4 * w, 0.8],
-          [A, F, 0.26 * w, 0.45],
+          [H, K, Math.max(0.5 * w, 1.1 / dpr), 1],
+          [K, A, Math.max(0.4 * w, 0.95 / dpr), 0.8],
+          [A, F, Math.max(0.26 * w, 0.75 / dpr), 0.45],
         ];
         ctx.strokeStyle = corPerna;
         for (const [a, b, lw] of segs) {
@@ -2239,6 +2247,7 @@
         ctx.strokeStyle = pal.legHi;
         ctx.globalAlpha = 0.55;
         for (const [a, b, lw] of segs) {
+          if (lw * 0.3 * dpr < 0.4) continue; // fino demais para aparecer: só faria chiado
           ctx.lineWidth = lw * 0.3;
           const ox = -lw * 0.18, oy = -lw * 0.22;
           ctx.beginPath(); ctx.moveTo(a[0] + ox, a[1] + oy); ctx.lineTo(b[0] + ox, b[1] + oy); ctx.stroke();
@@ -2255,7 +2264,8 @@
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
-        // pelos (todos num único Path2D para desempenho)
+        // pelos (todos num único Path2D para desempenho); minúscula, não dá para ver pelo nenhum
+        if (u * dpr < 4) continue;
         for (const [a, b, lw, hd] of segs) {
           const dx = b[0] - a[0], dy = b[1] - a[1];
           const len = Math.hypot(dx, dy) || 1;
@@ -2329,7 +2339,7 @@
         const [mx, my] = P(lerp(1.7 + wig * 0.3, 1.62, w), side * lerp(0.72, 0.5, w), lerp(0.15 * u + up * 0.6, 0.75 * u, w));
         const [tx, ty] = P(lerp(2.05 + wig * 0.55, 1.42, w), side * lerp(0.55, 0.2, w), lerp(0.05 * u + up, 0.55 * u, w));
         ctx.strokeStyle = pal.leg;
-        ctx.lineWidth = 0.22 * u;
+        ctx.lineWidth = Math.max(0.22 * u, 0.8 / (this._dpr || 1));
         ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke();
         ctx.fillStyle = pal.palp;
         ctx.globalAlpha = 0.9;
@@ -2412,6 +2422,7 @@
     }
 
     draw(ctx, dpr) {
+      this._dpr = dpr || 1;
       const pal = this.ensureSprites(dpr);
       if (this.exuviae.length && !this.exuviaAparte) this.drawExuviae(ctx);
       this.computeLegPoints();
@@ -2490,7 +2501,7 @@
         ctx.fillStyle = 'rgba(255,255,255,0.55)';
         for (const [lx, ly] of [[1.12, 0.12], [1.12, -0.12], [0.84, 0.38], [0.84, -0.38]]) {
           const ex = px(this.x + (lx * c - ly * s) * u, z + 0.2 * u), ey = py(this.y + (lx * s + ly * c) * u, z + 0.2 * u);
-          ctx.beginPath(); ctx.arc(ex - 0.03 * u, ey - 0.04 * u, 0.035 * u, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex - 0.03 * u, ey - 0.04 * u, Math.max(0.035 * u, 0.45 / dpr), 0, TAU); ctx.fill();
         }
       } else {
         for (const side of [-1, 1]) {
@@ -2498,7 +2509,7 @@
           const ex = px(this.x + (lx * c - ly * s) * u, z + 0.2 * u);
           const ey = py(this.y + (lx * s + ly * c) * u, z + 0.2 * u);
           ctx.fillStyle = 'rgba(255,255,255,0.85)';
-          ctx.beginPath(); ctx.arc(ex - 0.12 * u, ey - 0.14 * u, 0.09 * u, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex - 0.12 * u, ey - 0.14 * u, Math.max(0.09 * u, 0.55 / dpr), 0, TAU); ctx.fill();
           ctx.fillStyle = 'rgba(255,255,255,0.25)';
           ctx.beginPath(); ctx.arc(ex + 0.1 * u, ey + 0.1 * u, 0.05 * u, 0, TAU); ctx.fill();
         }
@@ -2529,5 +2540,7 @@
 
   Spider.PALETTES = PALETTES;
   Spider.SIZE_MUL = SIZE_MUL;
+  Spider.TAM_MIN = TAM_MIN;
+  Spider.TAM_MAX = TAM_MAX;
   window.Spider = Spider;
 })();

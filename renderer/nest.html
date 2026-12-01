@@ -136,6 +136,20 @@
     .linha:last-child { border-bottom: 0; }
     select { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--linha); background: #fff; }
     input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--acento); }
+    /* tamanho: barra com as marcas (minúscula a gigante) embaixo */
+    .linha-tam { flex-wrap: wrap; row-gap: 0; }
+    .tam-valor { font-size: 12.5px; font-weight: 600; color: var(--acento); }
+    .tam { flex-basis: 100%; }
+    .tam input[type=range] { width: 100%; margin: 6px 0 0; accent-color: var(--acento); cursor: pointer; }
+    .tam-marcas { position: relative; height: 24px; margin: 0 8px; }
+    .tam-marcas button { position: absolute; top: 0; transform: translateX(-50%); font: inherit; font-size: 11.5px; color: var(--suave); background: none; border: 0; padding: 7px 2px 0; cursor: pointer; white-space: nowrap; }
+    .tam-marcas button::before { content: ''; position: absolute; left: 50%; top: 0; width: 1px; height: 5px; background: #c9c1b3; }
+    .tam-marcas button:first-child { transform: translateX(-4px); }
+    .tam-marcas button:first-child::before { left: 4px; }
+    .tam-marcas button:last-child { transform: translateX(calc(-100% + 4px)); }
+    .tam-marcas button:last-child::before { left: auto; right: 4px; }
+    .tam-marcas button:hover, .tam-marcas button.atual { color: var(--acento); }
+    .tam-marcas button.atual { font-weight: 600; }
 
     /* novidades */
     .versao-bloco { margin-bottom: 14px; }
@@ -244,8 +258,8 @@
           <div class="grupos-ajustes">
             <div class="ajustes">
               <h3 data-i18n="n.grp.aparencia">Aparência</h3>
-              <div class="linha"><label for="aj-size" data-i18n="n.size">Tamanho</label>
-                <select id="aj-size" data-k="size"><option value="pequena">Pequena</option><option value="media">Média</option><option value="grande">Grande</option><option value="gigante">Gigante</option></select></div>
+              <div class="linha linha-tam"><label for="aj-tam" data-i18n="n.size">Tamanho</label><span class="tam-valor" id="aj-tam-valor"></span>
+                <div class="tam"><input type="range" id="aj-tam" min="0" max="1000" step="1"><div class="tam-marcas" id="aj-tam-marcas"></div></div></div>
               <div class="linha"><label for="aj-webCorner" data-i18n="n.web">Teia</label>
                 <select id="aj-webCorner" data-k="webCorner"><option value="random"></option><option value="auto"></option><option value="tl"></option><option value="tr"></option><option value="bl"></option><option value="br"></option><option value="off"></option></select></div>
               <div class="dica-aj" data-i18n="n.speciesHint"></div>
