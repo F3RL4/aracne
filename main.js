@@ -1088,8 +1088,10 @@ if (!app.requestSingleInstanceLock()) {
       } catch { /* ignora */ }
     }
     loadStore();
-    // instalação nova: já começa iniciando com o Windows (dá para desligar no Ninho ou no menu)
-    if (primeiraExecucao && app.isPackaged && !isPortable) {
+    // instalação nova: já começa iniciando com o Windows (dá para desligar no Ninho ou no menu).
+    // A pasta de build (win-unpacked), usada só para testar o pacote, não se registra: senão o
+    // Windows passaria a abrir essa cópia no lugar da instalada.
+    if (primeiraExecucao && app.isPackaged && !isPortable && !/[\\/]win-unpacked[\\/]/i.test(process.execPath)) {
       try { app.setLoginItemSettings({ openAtLogin: true }); } catch { /* ignora */ }
     }
     applyLang();
