@@ -3,8 +3,80 @@
 (function () {
   const { rand, clamp, lerp, TAU } = U;
   const KIND = ['frame', 'radial', 'hub', 'spiral', 'move'];
+  const SPIRAL = KIND.indexOf('spiral');
   // nível de bagunça das teias: 0 = geometria perfeita, 1 = padrão, 2 = bem desleixada
   const BAGUNCA = 1;
+  // teia elástica: alcance de cada peso (px) e quanto o ponto embaixo dele cede com peso 1 (px)
+  const PULL_R = 70, CEDE = 7;
+  const TMP = [0, 0];
+  let PTS = new Float64Array(64);
+
+  // Deslocamento de um ponto da teia pelos pesos: puxado na direção de cada peso e cedendo
+  // para baixo, mais forte quanto mais perto. Escreve em "o" (sem criar lista a cada ponto).
+  function campo(x, y, P, o) {
+    let dx = 0, dy = 0;
+    for (let k = 0; k < P.length; k++) {
+      const p = P[k];
+      const ox = p.x - x, oy = p.y - y, d2 = ox * ox + oy * oy;
+      if (d2 >= PULL_R * PULL_R) continue;
+      const f = (1 - Math.sqrt(d2) / PULL_R) ** 2 * p.s;
+      dx += ox * 0.35 * f;
+      dy += oy * 0.35 * f + CEDE * f;
+    }
+    o[0] = dx; o[1] = dy;
+    return o;
+  }
+  // distância de (x, y) ao segmento que sai de (ax, ay) com vetor (ex, ey)
+  function distSeg(x, y, ax, ay, ex, ey) {
+    const L2 = ex * ex + ey * ey || 1;
+    const t = clamp(((x - ax) * ex + (y - ay) * ey) / L2, 0, 1);
+    return Math.hypot(ax + ex * t - x, ay + ey * t - y);
+  }
+  function gota(g, x, y) { g.moveTo(x + 0.75, y); g.arc(x, y, 0.75, 0, TAU); }
+
+  // Acrescenta um fio (inteiro, ou só até "upTo", como drawSeg) ao caminho do tipo dele, deformado
+  // pelos pesos P. Longe deles: a mesma curva com folga do cache. Perto: pontos a cada ~10 px ao
+  // longo da curva, cada um deslocado pelo campo e ligados por curvas suaves; como o campo só
+  // depende da posição, as pontas compartilhadas entre fios andam juntas e a malha não se abre.
+  // Fio da espiral de captura leva as gotículas de cola, acompanhando a curva deformada.
+  function fioAoVivo(path, gotas, s, upTo, P) {
+    const ax = s[0], ay = s[1];
+    const ex = (s[2] - s[0]) * upTo, ey = (s[3] - s[1]) * upTo;
+    const L = Math.hypot(ex, ey);
+    // folga: o meio do fio cai 4·t·(1−t)·L·sag (a curva de strokeThread)
+    const sag = L > 4 ? (s[6] || 0) * upTo : 0;
+    const cai = L * sag;
+    let perto = false;
+    for (let k = 0; k < P.length && !perto; k++) perto = distSeg(P[k].x, P[k].y, ax, ay, ex, ey) < PULL_R + cai;
+    const nG = s[4] === SPIRAL ? Math.floor(L / 7) : 0;
+    if (!perto) {
+      path.moveTo(ax, ay);
+      if (sag > 0) path.quadraticCurveTo(ax + ex / 2, ay + ey / 2 + cai * 2, ax + ex, ay + ey);
+      else path.lineTo(ax + ex, ay + ey);
+      for (let j = 1; j <= nG; j++) {
+        const t = j / (nG + 1);
+        gota(gotas, ax + ex * t, ay + ey * t + 4 * t * (1 - t) * cai);
+      }
+      return;
+    }
+    const n = clamp(Math.ceil(L / 10), 2, 40);
+    if (PTS.length < 2 * (n + 1)) PTS = new Float64Array(2 * (n + 1));
+    for (let j = 0; j <= n; j++) {
+      const t = j / n;
+      const x = ax + ex * t, y = ay + ey * t + 4 * t * (1 - t) * cai;
+      campo(x, y, P, TMP);
+      PTS[2 * j] = x + TMP[0]; PTS[2 * j + 1] = y + TMP[1];
+    }
+    path.moveTo(PTS[0], PTS[1]);
+    for (let j = 1; j < n; j++) path.quadraticCurveTo(PTS[2 * j], PTS[2 * j + 1], (PTS[2 * j] + PTS[2 * j + 2]) / 2, (PTS[2 * j + 1] + PTS[2 * j + 3]) / 2);
+    path.lineTo(PTS[2 * n], PTS[2 * n + 1]);
+    for (let j = 1; j <= nG; j++) {
+      const t = j / (nG + 1);
+      const x = ax + ex * t, y = ay + ey * t + 4 * t * (1 - t) * cai;
+      campo(x, y, P, TMP);
+      gota(gotas, x + TMP[0], y + TMP[1]);
+    }
+  }
 
   function rayPolygon(hx, hy, ang, poly) {
     const dx = Math.cos(ang), dy = Math.sin(ang);
@@ -246,6 +318,67 @@
       if (hits) this.cache = null;
       return hits;
     }
+    // Inseto se soltando à força: rompe os fios tecidos mais perto do ponto (no máximo "max" deles,
+    // a até r px). A teia fica marcada para conserto como no rasgo do ponteiro.
+    tearNear(x, y, r, max = 2) {
+      const b = this.bbox;
+      if (x < b.x - r || x > b.x + b.w + r || y < b.y - r || y > b.y + b.h + r) return 0;
+      const perto = [];
+      const upTo = Math.min(this.idx, this.segs.length);
+      for (let i = 0; i < upTo; i++) {
+        const s = this.segs[i];
+        if (!s[5] || this.broken.has(i)) continue;
+        const ex = s[2] - s[0], ey = s[3] - s[1];
+        const L2 = ex * ex + ey * ey || 1;
+        const t = clamp(((x - s[0]) * ex + (y - s[1]) * ey) / L2, 0, 1);
+        const d = Math.hypot(s[0] + ex * t - x, s[1] + ey * t - y);
+        if (d <= r) perto.push([d, i, clamp(t, 0.08, 0.92)]);
+      }
+      perto.sort((p, q) => p[0] - q[0]);
+      const n = Math.min(max, perto.length);
+      for (let k = 0; k < n; k++) this.broken.set(perto[k][1], perto[k][2]);
+      if (n) { this.cache = null; this.wasTorn = true; }
+      return n;
+    }
+    // Ponto do fio da espiral de captura (já tecido e inteiro) a até d px de (x, y), ou null.
+    // Devolve { x, y, i, t }: o ponto na curva do fio (com a folga), o segmento e onde nele (0 a 1).
+    nearSilk(x, y, d) {
+      const b = this.bbox;
+      if (!b || x < b.x - d || x > b.x + b.w + d || y < b.y - d || y > b.y + b.h + d) return null;
+      let best = null, bd = d * d;
+      const upTo = Math.min(this.idx, this.segs.length);
+      for (let i = this.spiralStart || 0; i < upTo; i++) {
+        const s = this.segs[i];
+        if (s[4] !== SPIRAL || !s[5] || this.broken.has(i)) continue;
+        // descarte rápido pela caixa do fio (a folga só cai uns poucos px)
+        if (x < Math.min(s[0], s[2]) - d || x > Math.max(s[0], s[2]) + d || y < Math.min(s[1], s[3]) - d || y > Math.max(s[1], s[3]) + d + 2) continue;
+        const ex = s[2] - s[0], ey = s[3] - s[1], L2 = ex * ex + ey * ey || 1;
+        const t = clamp(((x - s[0]) * ex + (y - s[1]) * ey) / L2, 0, 1);
+        const L = Math.sqrt(L2);
+        const qx = s[0] + ex * t, qy = s[1] + ey * t + (L > 4 ? 4 * t * (1 - t) * L * (s[6] || 0) : 0);
+        const dd = (qx - x) ** 2 + (qy - y) ** 2;
+        if (dd <= bd) { bd = dd; best = { x: qx, y: qy, i, t }; }
+      }
+      return best;
+    }
+    // Um ponto qualquer de um fio da espiral de captura já tecido e inteiro (ou null): a seda
+    // reflete ultravioleta e atrai insetos, que às vezes vêm pousar nela.
+    randomSilk() {
+      const ini = this.spiralStart || 0, upTo = Math.min(this.idx, this.segs.length);
+      for (let k = 0; k < 10 && upTo > ini; k++) {
+        const i = ini + ((Math.random() * (upTo - ini)) | 0);
+        const s = this.segs[i];
+        if (s[4] !== SPIRAL || !s[5] || this.broken.has(i)) continue;
+        const t = 0.2 + Math.random() * 0.6;
+        return { x: s[0] + (s[2] - s[0]) * t, y: s[1] + (s[3] - s[1]) * t, i, t };
+      }
+      return null;
+    }
+    // Quanto um ponto da teia se desloca com os pesos (o mesmo campo de drawPulled): quem está
+    // sobre a teia pode ser desenhado deslocado junto, para não ficar acima do fio que cedeu.
+    deflect(x, y, pulls) {
+      return campo(x, y, (pulls || []).filter((p) => p && p.s > 0), [0, 0]);
+    }
     // fração dos fios tecidos que estão rompidos
     damage() {
       let silk = 0;
@@ -395,36 +528,49 @@
 
     // Teia elástica: desenha ao vivo (sem cache) com os fios cedendo perto de cada "peso"
     // (a aranha pisando, um inseto se debatendo). pulls = [{ x, y, s }] com s de 0 a 1.
+    // As pontas dos fios (compartilhadas entre eles) andam com o mesmo campo, então o centro desce
+    // de verdade sob o peso. Inclui o fio sendo tecido, o que está sendo refeito e a cola.
+    // É redesenhada a cada quadro: cada tipo de fio vai num caminho só (um traço por tipo).
     drawPulled(ctx, pulls) {
-      const R = 70;
+      const P = (pulls || []).filter((p) => p && p.s > 0.002);
       const upTo = Math.min(this.idx, this.segs.length);
+      const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      const gotas = new Path2D();
+      const add = (s, ate) => { const p = paths[s[4]]; if (p && s[5]) fioAoVivo(p, gotas, s, ate, P); };
+      for (let i = 0; i < upTo; i++) if (!this.broken.has(i)) add(this.segs[i], 1);
+      // fio sendo tecido agora (até onde ela chegou) e o que está sendo refeito
+      if (!this.done && this.frac > 0) add(this.segs[this.idx], this.frac);
+      if (this.repairing && this.rfrac > 0) { const s = this.segs[this.repairIdx()]; if (s) add(s, this.rfrac); }
       ctx.save();
       ctx.lineCap = 'round';
-      for (let i = 0; i < upTo; i++) {
-        const s = this.segs[i];
-        if (!s[5]) continue;
-        if (this.broken.has(i)) { this.drawSeg(ctx, s, 1, 0, 0, this.broken.get(i)); continue; }
-        const ex = s[2] - s[0], ey = s[3] - s[1], L2 = ex * ex + ey * ey || 1;
-        let ox = 0, oy = 0;
-        for (const p of pulls) {
-          const t = clamp(((p.x - s[0]) * ex + (p.y - s[1]) * ey) / L2, 0, 1);
-          const qx = s[0] + ex * t, qy = s[1] + ey * t;
-          const d = Math.hypot(p.x - qx, p.y - qy);
-          if (d >= R) continue;
-          const k = (1 - d / R) ** 2 * p.s;
-          ox += (p.x - qx) * 0.35 * k;
-          oy += (p.y - qy) * 0.35 * k + 7 * k; // puxa para o peso e cede para baixo
-        }
-        const kind = KIND[s[4]], st = this.styleFor(kind);
-        const L = Math.sqrt(L2), sag = s[6] || 0;
-        const cx = (s[0] + s[2]) / 2 + ox * 2, cy = (s[1] + s[3]) / 2 + L * sag * 2 + oy * 2;
+      // fios rompidos: pontas penduradas, presas onde a teia estiver agora
+      for (const [i, at] of this.broken) { const s = this.segs[i]; if (s && i < upTo && s[5]) this.drawBrokenLive(ctx, s, at, P); }
+      // por tipo, na ordem em que são tecidos: sombra sutil (o fio fica um pouco acima da "parede") e o fio
+      for (let k = 0; k < paths.length; k++) {
+        const st = this.styleFor(KIND[k]);
         ctx.lineWidth = st.w;
         ctx.strokeStyle = 'rgba(0,0,0,0.13)';
-        ctx.beginPath(); ctx.moveTo(s[0] + 2, s[1] + 3); ctx.quadraticCurveTo(cx + 2, cy + 3, s[2] + 2, s[3] + 3); ctx.stroke();
+        ctx.translate(2, 3); ctx.stroke(paths[k]); ctx.translate(-2, -3);
         ctx.strokeStyle = st.c;
-        ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.quadraticCurveTo(cx, cy, s[2], s[3]); ctx.stroke();
+        ctx.stroke(paths[k]);
       }
+      // gotículas de cola ao longo da espiral de captura
+      ctx.fillStyle = 'rgba(242,245,250,0.55)';
+      ctx.fill(gotas);
       ctx.restore();
+    }
+    // fio rompido ao vivo: as duas pontas penduradas (como em drawSeg), presas onde a teia estiver agora
+    drawBrokenLive(ctx, s, at, P) {
+      const st = this.styleFor(KIND[s[4]]);
+      const ax = s[0], ay = s[1], bx = s[2], by = s[3];
+      const mx = lerp(ax, bx, at), my = lerp(ay, by, at);
+      const q = [ax, ay, lerp(ax, mx, 0.7), lerp(ay, my, 0.7) + Math.hypot(mx - ax, my - ay) * 0.25,
+        bx, by, lerp(bx, mx, 0.7), lerp(by, my, 0.7) + Math.hypot(mx - bx, my - by) * 0.25];
+      for (let j = 0; j < 8; j += 2) { campo(q[j], q[j + 1], P, TMP); q[j] += TMP[0]; q[j + 1] += TMP[1]; }
+      ctx.lineWidth = st.w * 0.85;
+      ctx.strokeStyle = 'rgba(236,239,244,0.45)';
+      this.strokeThread(ctx, q[0], q[1], q[2], q[3], 0.12);
+      this.strokeThread(ctx, q[4], q[5], q[6], q[7], 0.12);
     }
 
     draw(ctx, dpr) {

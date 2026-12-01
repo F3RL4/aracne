@@ -341,7 +341,7 @@ ipcMain.on('bug-rect', (_e, name, r) => {
   if (!b || b.isDestroyed() || !r || !area) return;
   const n = (v) => (Number.isFinite(v) ? Math.round(v) : null);
   const x = n(r.x), y = n(r.y), w = n(r.w), h = n(r.h);
-  if (x === null || y === null || !w || !h || w < 1 || h < 1 || w > 400 || h > 400) return;
+  if (x === null || y === null || !w || !h || w < 1 || h < 1 || w > 640 || h > 640) return;
   b.setBounds({ x: area.x + x, y: area.y + y, width: w, height: h });
   if (!b.isVisible() && !store.settings.hidden && !fsHidden) { b.showInactive(); keepOnTop(true); }
 });
@@ -373,15 +373,24 @@ function onDisplaysChanged() {
 }
 
 // ---------- cursor global ----------
-let lastCursor = { x: NaN, y: NaN, b: false };
+// manda o ponto com o instante da leitura (a velocidade na página sai certa mesmo quando as
+// mensagens chegam juntas) e, quando o cursor para, uma última amostra repetida (velocidade zero)
+let lastCursor = { x: NaN, y: NaN, b: false, t: 0, parado: true };
 function pollCursor() {
   if (!win || store.settings.hidden) return;
   const p = screen.getCursorScreenPoint();
   let b = false;
   try { b = leftDown(); } catch { /* ignora */ }
-  if (p.x === lastCursor.x && p.y === lastCursor.y && b === lastCursor.b) return;
-  lastCursor = { x: p.x, y: p.y, b };
-  send('cursor', { x: p.x - area.x, y: p.y - area.y, b });
+  const t = performance.now() / 1000;
+  if (p.x === lastCursor.x && p.y === lastCursor.y && b === lastCursor.b) {
+    if (!lastCursor.parado && t - lastCursor.t > 0.05) {
+      lastCursor.parado = true;
+      send('cursor', { x: p.x - area.x, y: p.y - area.y, b, t });
+    }
+    return;
+  }
+  lastCursor = { x: p.x, y: p.y, b, t, parado: false };
+  send('cursor', { x: p.x - area.x, y: p.y - area.y, b, t });
 }
 
 // ---------- teclado / cliques globais (só sabe que algo aconteceu, nunca qual tecla) ----------

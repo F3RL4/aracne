@@ -249,6 +249,23 @@
     return c;
   }
 
+  // versão clara de um sprite (cutícula recém-trocada, antes de escurecer): feita uma vez só,
+  // porque o filtro é caro demais para usar a cada quadro
+  function clarear(S) {
+    const c = makeCanvas(S.canvas.width, S.canvas.height);
+    const g = c.getContext('2d');
+    g.filter = 'grayscale(0.5) brightness(1.9) sepia(0.3)';
+    g.drawImage(S.canvas, 0, 0);
+    return { canvas: c, ox: S.ox, oy: S.oy };
+  }
+
+  // mistura duas cores '#rrggbb' (k = 0: a primeira; k = 1: a segunda)
+  function misturar(a, b, k) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const ch = (sh) => Math.round(lerp((pa >> sh) & 255, (pb >> sh) & 255, k));
+    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  }
+
   function cephPath(g) {
     g.beginPath();
     g.moveTo(1.1, -0.98);
@@ -638,15 +655,23 @@
       this.state = 'idle'; this.st = 0; this.sd = { dur: 1 };
       this.burstOn = true; this.burstT = 0;
       this.palp = 0; this.palpT = 0;
+      // palpos: cada rajada tem seu ritmo (e às vezes só um lado mexe)
+      this.palpHz = 6; this.palpPh = 0; this.palpLado = 0;
       this.chew = 0;
       this.twitch = 0;
       this.dragline = null;
       this.cursorCooldown = 0;
+      // atenção: onde viu o cursor se mexer por último e o quanto já se acostumou com ele
+      this.visto = null; this.cursorHab = 0;
+      // parada: limpeza (olhos com os palpos, perna pelas quelíceras) e tremidinhas, de tempos em tempos
+      this.limpeza = null; this.eventoT = rand(6, 16);
+      // giro pedido neste quadro (rad/s): as pernas dão passos durante o giro, não depois
+      this.cmdTurn = 0; this.sacRate = 14;
       this.legs = [];
       const pairs = pairsFor(PALETTES[this.paletteKey]);
       for (let p = 0; p < 4; p++) for (const s of [-1, 1]) this.legs.push(new Leg(p, s, pairs));
       // tetrápode alternado + onda metacrônica (as de trás saem um pouco antes)
-      for (const L of this.legs) L.offset = (L.group ? 0.5 : 0) + (3 - L.pair) * 0.05;
+      for (const L of this.legs) L.offset = (L.group ? 0.5 : 0) + (3 - L.pair) * 0.025;
       this.gaitPhase = 0;
       this.gaitFreq = 0;
       this.angVel = 0;
@@ -663,6 +688,8 @@
       this.playCD = opts.playCD || 60; // brincar com o ponteiro: espera inicial
       this.trail = [];
       this.exuviae = [];
+      // no app as peles velhas ficam em janelinhas próprias (a janela dela anda junto com ela)
+      this.exuviaAparte = false;
       this.name = opts.name || 'Ferlinha';
       this._legPts = this.legs.map(() => ({}));
       this.sprites = null;
@@ -744,10 +771,22 @@
       }
     }
 
+    // pés cravam onde estão agora (pouso, queda): sem teleporte; os passos ajeitam depois
+    plantFeet() {
+      for (const L of this.legs) {
+        L.fz = 0;
+        L.swinging = false;
+        L.cycled = false;
+        L.hug = false;
+        L.al = null;
+      }
+    }
+
     setState(s, data) {
       this.state = s;
       this.st = 0;
       this.sd = data || {};
+      this.limpeza = null;
       // nenhum destino fora da tela (evita "andar contra a parede")
       if (this.world && this.sd.tx != null) {
         [this.sd.tx, this.sd.ty] = this.keepIn(this.world, this.sd.tx, this.sd.ty, 3 * this.u);
@@ -758,32 +797,55 @@
     canReact() {
       return !['carried', 'fall', 'stunned', 'leap', 'eat', 'molt'].includes(this.state);
     }
+    // rajada de palpos: cada uma com seu ritmo; às vezes só um lado mexe
+    palpar(t) {
+      if (this.palpT <= 0) {
+        this.palpHz = rand(3.5, 8);
+        this.palpLado = chance(0.25) ? (chance(0.5) ? 1 : -1) : 0;
+      }
+      this.palpT = Math.max(this.palpT, t);
+    }
     stimulus(kind, x, y, mag = 1, world) {
       // usuário voltou (teclado/clique) durante a brincadeira com o ponteiro: solta
       if (world && (this.state === 'tow' || this.state === 'fetch') && kind === 'vibration') return this.cursorTakenBack(world);
       if (!this.canReact()) return;
       if (kind === 'vibration') {
         this.vibHab = Math.min(1, this.vibHab + 0.04);
-        if (chance(0.35 * (1 - this.vibHab)) && ['idle', 'walk', 'rest', 'stalk'].includes(this.state)) {
-          this.palpT = 0.4;
+        if (chance(0.35 * (1 - this.vibHab)) && ['idle', 'walk', 'rest', 'stalk', 'olhar'].includes(this.state)) {
+          this.palpar(0.4);
           if (this.state !== 'stalk') this.setState('freeze', { dur: rand(0.15, 0.45) });
         }
         return;
       }
+      // algo mudou na tela, longe dela: para e olha
       if (kind === 'look') {
-        if (['idle', 'walk', 'rest'].includes(this.state)) {
-          this.setState('freeze', { dur: rand(0.6, 1.6), lx: x, ly: y });
-          this.palpT = 0.6;
+        if (['idle', 'walk', 'rest', 'olhar'].includes(this.state)) this.olhar(x, y, rand(0.8, 1.8));
+        return;
+      }
+      // a tela inteira mudou de repente: encolhe e congela (fugir só se a mudança for colada nela)
+      if (kind === 'startle') {
+        if (['idle', 'walk', 'rest', 'olhar', 'home'].includes(this.state)) {
+          this.stats.startles++;
+          this.fear = Math.min(1, this.fear + 0.1 * this.tv('medo'));
+          this.setState('freeze', { dur: rand(0.4, 0.9), baixa: true });
+          this.palpar(0.5);
         }
         return;
       }
+      // o usuário voltou ao PC depois de um tempo: ela se vira para o ponteiro, curiosa
+      if (kind === 'volta') {
+        this.cursorHab = 0;
+        if (['idle', 'walk', 'rest', 'freeze'].includes(this.state) && x != null) this.olhar(x, y, rand(1.2, 2.4));
+        else this.palpar(0.6);
+        return;
+      }
       const medo = this.tv('medo');
-      if (kind === 'scare' && medo < 1 && chance(1 - medo)) { this.palpT = 0.5; return; }
+      if (kind === 'scare' && medo < 1 && chance(1 - medo)) { this.palpar(0.5); return; }
       if (kind === 'scare' && x != null && mag < 1 && chance(Math.min(0.9, 0.5 * medo))) {
         this.stats.startles++;
         this.fear = Math.min(1, this.fear + 0.2 * mag * medo);
         this.setState('retreat', { lx: x, ly: y, dur: rand(0.7, 1.4) });
-        this.palpT = 0.6;
+        this.palpar(0.6);
         return;
       }
       if (kind === 'scare' || kind === 'panic') {
@@ -791,6 +853,11 @@
         this.fear = Math.min(1, this.fear + 0.35 * mag * medo + (kind === 'panic' ? 0.5 : 0));
         this.flee(x, y, world, kind === 'panic' ? 1.4 : 1);
       }
+    }
+    // para e encara um ponto (acompanha o cursor enquanto ele se mexe)
+    olhar(x, y, dur) {
+      this.setState('olhar', { lx: x, ly: y, dur, max: dur + 3 });
+      this.palpar(0.5);
     }
     flee(fromX, fromY, world, mult = 1) {
       const u = this.u;
@@ -817,18 +884,20 @@
       this.stats.startles++;
       this.twitch = 0.25;
       this.setState('freeze', { dur: rand(0.6, 1.2), lx: cx, ly: cy });
-      this.palpT = 0.8;
+      this.palpar(0.8);
     }
     annoy(cx, cy) {
-      if (!['idle', 'rest', 'freeze', 'hold'].includes(this.state)) return;
-      const a = Math.atan2(this.y - cy, this.x - cx) + rand(-0.6, 0.6);
-      const d = rand(6, 12) * this.u;
-      this.setState('walk', { tx: this.x + Math.cos(a) * d, ty: this.y + Math.sin(a) * d, speed: this.walkSpeed(), annoyed: true });
+      if (!['idle', 'rest', 'freeze', 'hold', 'olhar'].includes(this.state)) return;
+      // não dá as costas: encara, ergue as pernas da frente e recua de ré
+      this.setState('retreat', { lx: cx, ly: cy, dur: rand(1.0, 1.7), erguer: rand(0.35, 0.7) });
+      this.palpar(0.6);
     }
     grab(cx, cy) {
       if (this.state === 'eat' && this.sd.prey) {
-        this.sd.prey.taken = false;
-        this.sd.prey.state = 'fly';
+        const prey = this.sd.prey;
+        prey.taken = false;
+        // cada inseto se solta do seu jeito (a formiga cai no chão, a mosca sai voando)
+        if (prey.drop) prey.drop(); else prey.state = 'fly';
       }
       this.setState('carried', { ox: this.x - cx, oy: this.y - cy, cx, cy });
       this.stats.pickups++;
@@ -838,7 +907,11 @@
       if (this.state === 'carried') { this.sd.cx = cx; this.sd.cy = cy; }
     }
     release() {
-      if (this.state === 'carried') this.setState('fall', { vz: 0 });
+      if (this.state !== 'carried') return;
+      // solta com o embalo do arrasto (limitado) e desce presa a um fio de seda saído da "mão"
+      const v = Math.hypot(this.vx, this.vy), max = 30 * this.u, k = v > max ? max / v : 1;
+      this.dragline = { ax: this.sd.cx, ay: this.sd.cy, az: this.z, life: 1.4 };
+      this.setState('fall', { vz: 0, vx: this.vx * k, vy: this.vy * k });
     }
 
     // ----- velocidades (proporcionais ao tamanho) -----
@@ -853,7 +926,8 @@
 
     // ----- locomoção -----
     // Giro em sacadas: estalos rápidos de até ~60° separados por micro-pausas,
-    // como as papa-moscas reais reorientam o corpo. Devolve o ângulo que falta.
+    // como as papa-moscas reais reorientam o corpo. Cada estalo leva uns 50–80 ms
+    // (rápido, mas visível) e as pernas dão os passos durante o giro. Devolve o ângulo que falta.
     saccade(dt, want, opts = {}) {
       const diff = angDiff(this.heading, want);
       if (Math.abs(diff) < (opts.tol || 0.03)) { this.sacLeft = null; return Math.abs(diff); }
@@ -861,11 +935,12 @@
       if (this.sacLeft == null || Math.sign(this.sacLeft) !== Math.sign(diff)) {
         const chunk = opts.chunk || rand(0.7, 1.15);
         this.sacLeft = Math.sign(diff) * Math.min(Math.abs(diff), chunk);
+        this.sacRate = (opts.rate || 14) * rand(0.85, 1.15);
       }
-      const rate = opts.rate || 30;
-      const step = Math.sign(this.sacLeft) * Math.min(Math.abs(this.sacLeft), rate * dt);
+      const step = Math.sign(this.sacLeft) * Math.min(Math.abs(this.sacLeft), this.sacRate * dt);
       this.heading += step;
       this.sacLeft -= step;
+      this.cmdTurn = Math.max(this.cmdTurn, this.sacRate);
       if (Math.abs(this.sacLeft) < 1e-4) {
         this.sacLeft = null;
         this.sacHold = rand(opts.holdMin || 0.05, opts.holdMax || 0.13);
@@ -881,7 +956,7 @@
       // alvo muito de lado: para e gira no próprio eixo em sacadas, depois anda
       const pivot = Math.abs(diff) > (opts.pivotAngle || 0.6);
       if (d > 0.3 * this.u) {
-        if (pivot) this.saccade(dt, want, { rate: opts.pivotRate || 30 });
+        if (pivot) this.saccade(dt, want, { rate: opts.pivotRate || 16 });
         else if (bursting) {
           // correção suave só enquanto anda (parada, não "desliza" girando)
           const rate = opts.turnRate || 7;
@@ -896,24 +971,40 @@
       // arrancada explosiva, freada seca
       const acc = sp > this.speed ? (opts.accel || 700 * this.u) : 900 * this.u;
       this.speed = approach(this.speed, sp, acc * dt);
+      this.alvoVel = Math.max(this.alvoVel, Math.abs(sp));
       return d;
     }
-    // parada, acompanha com sacadas o que se mexe por perto (cursor, insetos)
+    // até onde ela nota o cursor se mexendo (para se virar e olhar; caçar é só de perto)
+    olharLonge() { return Math.min(110 * this.u * this.tv('curioso'), 1100); }
+    // parada, acompanha com sacadas o que se mexe: o cursor (de longe), insetos voando por perto
+    // e, se perdeu de vista, continua de olho onde viu o cursor por último
     watch(dt, world) {
       const sd = this.sd;
       const c = world.cursor;
+      const longe = this.olharLonge();
+      const mexeu = c.present && world.t - c.lastMove < 0.3;
+      const dC = mexeu ? U.dist(this.x, this.y, c.x, c.y) : Infinity;
+      if (dC < longe) {
+        this.visto = { x: c.x, y: c.y, t: world.t };
+        this.cursorHab = Math.min(1, this.cursorHab + dt * 0.06);
+      }
       if (sd.turnTo == null) {
-        let tx = null, ty = null;
-        if (c.present && world.t - c.lastMove < 0.35 && U.dist(this.x, this.y, c.x, c.y) < this.notice() * 1.3) { tx = c.x; ty = c.y; }
-        else {
+        let alvo = null;
+        if (dC < longe) {
+          // quanto mais perto (e menos acostumada com ele), mais rápido ela se vira
+          const perto = 1 - dC / longe;
+          const p = (0.25 + 0.75 * perto) * (1 - 0.75 * this.cursorHab);
+          if (chance(Math.min(1, dt * 12 * p))) alvo = [c.x, c.y];
+        } else {
           for (const ins of world.insects) {
-            if (ins.alive && ins.state === 'fly' && U.dist(this.x, this.y, ins.x, ins.y) < this.notice()) { tx = ins.x; ty = ins.y; break; }
+            if (ins.alive && ins.state === 'fly' && U.dist(this.x, this.y, ins.x, ins.y) < this.notice()) { alvo = [ins.x, ins.y]; break; }
           }
+          if (!alvo && this.visto && world.t - this.visto.t < 8 && chance(dt * 0.7)) alvo = [this.visto.x, this.visto.y];
         }
-        if (tx != null) {
-          const want = Math.atan2(ty - this.y, tx - this.x);
-          if (Math.abs(angDiff(this.heading, want)) > 0.35) { sd.turnTo = want; this.palpT = 0.3; }
-        } else if (chance(dt * 0.15)) {
+        if (alvo) {
+          const want = Math.atan2(alvo[1] - this.y, alvo[0] - this.x);
+          if (Math.abs(angDiff(this.heading, want)) > 0.3) { sd.turnTo = want; this.palpar(0.3); }
+        } else if (chance(dt * 0.12)) {
           sd.turnTo = this.heading + rand(-0.9, 0.9);
         }
       }
@@ -921,12 +1012,24 @@
         if (this.saccade(dt, sd.turnTo) < 0.04) sd.turnTo = null;
       }
     }
+    // andando, o cursor se mexe por perto: às vezes ela para para olhar (menos quando já se acostumou)
+    vePassar(dt, world, k = 1) {
+      const c = world.cursor;
+      if (!c.present || world.t - c.lastMove > 0.2) return false;
+      if (U.dist(this.x, this.y, c.x, c.y) > this.olharLonge() * 0.6) return false;
+      if (!chance(dt * k * (1 - 0.85 * this.cursorHab))) return false;
+      this.visto = { x: c.x, y: c.y, t: world.t };
+      this.olhar(c.x, c.y, rand(0.8, 2));
+      return true;
+    }
     face(dt, tx, ty, rate = 6) {
       const want = Math.atan2(ty - this.y, tx - this.x);
       const diff = angDiff(this.heading, want);
       // desvio grande: sacada; pequeno: ajuste fino contínuo (mira)
       if (Math.abs(diff) > 0.35) return this.saccade(dt, want);
-      this.heading += clamp(diff, -rate * dt, rate * dt);
+      const step = clamp(diff, -rate * dt, rate * dt);
+      this.heading += step;
+      if (Math.abs(step) > 1e-4) this.cmdTurn = Math.max(this.cmdTurn, Math.abs(step) / Math.max(dt, 1e-3));
       return Math.abs(diff);
     }
     stop(dt) {
@@ -960,15 +1063,27 @@
       const sinceMove = world.t - c.lastMove;
       return sinceMove < 0.5 && c.speed > 15 && c.speed < 650;
     }
+    // presa na teia: ela sente pela vibração dos fios só estando na teia (ou perto) e sem medo;
+    // longe, só vê o inseto se debatendo quando ele está ao alcance dos olhos
+    senteATeia(world) {
+      const web = world.web;
+      if (!web || this.fear > 0.4) return false;
+      if (web.contains(this.x, this.y)) return true;
+      const b = web.bbox;
+      return U.dist(this.x, this.y, web.hub.x, web.hub.y) < Math.max(b.w, b.h) * 0.6 + 6 * this.u;
+    }
     choosePrey(world) {
       let best = null, bestScore = Infinity;
       const N = this.notice();
+      const naTeia = this.senteATeia(world);
       for (const ins of world.insects) {
         if (!ins.alive || ins.taken) continue;
         const d = U.dist(this.x, this.y, ins.x, ins.y);
         let score = d;
-        if (ins.state === 'web') score *= 0.4;
-        else if (ins.state === 'fly' && ins.z > 30) continue;
+        if (ins.state === 'web') {
+          if (!naTeia && d > N * 1.5) continue;
+          score *= 0.4;
+        } else if (ins.state === 'fly' && ins.z > 30) continue;
         if (ins.state !== 'web' && d > N * (0.6 + this.hunger)) continue;
         if (this.hunger < 0.08 && ins.state !== 'web') continue;
         if (score < bestScore) { bestScore = score; best = ins; }
@@ -1057,13 +1172,18 @@
       this.sacHold = Math.max(0, this.sacHold - dt);
       this.playCD = Math.max(0, this.playCD - dt);
       this.teneral = Math.max(0, (this.teneral || 0) - dt / 90);
+      this.cursorHab = approach(this.cursorHab, 0, dt * 0.03);
+      this.cmdTurn = 0;
+      this.alvoVel = 0; // velocidade que ela quer atingir (o passo já sai no ritmo dela, no arranque)
       this.W = world.W; this.H = world.H; this.world = world;
       for (const e of this.exuviae) e.life -= dt;
       this.exuviae = this.exuviae.filter((e) => e.life > 0);
       this.checkThreat(dt, world);
-      if (world.web && !['eat', 'leap', 'crouch', 'carried', 'fall', 'molt', 'stunned', 'tow'].includes(this.state) && !(this.state === 'stalk' && this.sd.prey && this.sd.prey.state === 'web')) {
+      // inseto preso na teia: ela sente a vibração (se estiver na teia ou perto, e sem medo) e vai buscar
+      if (world.web && !['eat', 'leap', 'crouch', 'carried', 'fall', 'molt', 'stunned', 'tow', 'flee', 'retreat'].includes(this.state) &&
+        !(this.state === 'stalk' && this.sd.prey && this.sd.prey.state === 'web') && this.senteATeia(world)) {
         const presa = world.insects.find((i) => i.alive && !i.taken && i.state === 'web');
-        if (presa) { this.setState('stalk', { prey: presa, lost: 0 }); this.palpT = 0.5; }
+        if (presa) { this.setState('stalk', { prey: presa, lost: 0 }); this.palpar(0.5); }
       }
       this.updateSize(false);
       this.airborne = false;
@@ -1079,12 +1199,25 @@
         this.watch(dt, world);
         if (this.st > (sd.dur || 2)) this.decide(world);
         else if (this.st > 0.4) this.trySpotPrey(world, dt * 2.5);
-        if (chance(dt * 0.3)) this.palpT = 0.5;
+        if (chance(dt * 0.3)) this.palpar(0.5);
       } else if (s === 'walk') {
         this.updateBurst(dt, [0.15, 0.5], [0.08, 0.45]);
         const d = this.steer(dt, sd.tx, sd.ty, sd.speed || this.walkSpeed());
         if (d < 0.8 * u || this.st > 12) this.setState('idle', { dur: rand(0.8, 3.5) });
-        else if (!sd.annoyed) this.trySpotPrey(world, dt * 3);
+        else if (!sd.annoyed && !this.vePassar(dt, world, 1.2)) this.trySpotPrey(world, dt * 3);
+      } else if (s === 'olhar') {
+        // parada, encarando: acompanha o cursor enquanto ele se mexe (até um limite) e depois relaxa
+        this.stop(dt);
+        const c = world.cursor;
+        if (c.present && world.t - c.lastMove < 0.3 && U.dist(this.x, this.y, c.x, c.y) < this.olharLonge()) {
+          sd.lx = c.x; sd.ly = c.y;
+          if (this.st > sd.dur - 0.3 && this.st < sd.max) sd.dur = this.st + 0.3;
+        }
+        zT = this.zNormal() * 1.06; // alerta: corpo um pouco mais alto
+        if (sd.lx != null) this.face(dt, sd.lx, sd.ly, 5);
+        if (chance(dt * 1.2)) this.palpar(0.35);
+        if (this.st > sd.dur) this.setState('idle', { dur: rand(0.6, 2) });
+        else if (this.st > 0.5) this.trySpotPrey(world, dt * 2);
       } else if (s === 'stalk') {
         this.updateStalk(dt, world);
         zT = this.state === 'stalk' ? this.zNormal() * 0.85 : zT;
@@ -1104,7 +1237,7 @@
         else {
           const [tx, ty] = this.preyPos(prey, world);
           this.face(dt, tx, ty, 10);
-          this.palpT = 0.2;
+          this.palpar(0.2);
           if (this.st > sd.dur) {
             let lx = tx, ly = ty;
             if (prey === 'cursor') { lx += world.cursor.vx * 0.08; ly += world.cursor.vy * 0.08; }
@@ -1122,6 +1255,8 @@
         this.y = lerp(sd.y0, sd.y1, t);
         this.speed = 0;
         this.z = lerp(sd.z0, this.zNormal(), t) + 4 * sd.peak * t * (1 - t);
+        // esquiva: o corpo gira no ar (em vez de virar de uma vez no chão antes de pular)
+        if (sd.h1 != null) this.heading = sd.h0 + angDiff(sd.h0, sd.h1) * U.easeInOut(Math.min(1, t * 1.25));
         if (t >= 1) this.land(world);
       } else if (s === 'hold') {
         const c = world.cursor;
@@ -1151,8 +1286,12 @@
         zT = this.zNormal() * 0.8;
         const prey = sd.prey;
         if (prey) {
+          // a presa vem até a boca em ~0,12 s (sem pular de lugar num quadro só)
           const [mx, my] = this.local(2.15, 0);
-          prey.x = mx; prey.y = my; prey.z = this.z * 0.6;
+          const k = sd.px0 == null ? 1 : U.easeOut(clamp(this.st / 0.12, 0, 1));
+          prey.x = sd.px0 == null ? mx : lerp(sd.px0, mx, k);
+          prey.y = sd.py0 == null ? my : lerp(sd.py0, my, k);
+          prey.z = sd.pz0 == null ? this.z * 0.6 : lerp(sd.pz0, this.z * 0.6, k);
           prey.heading = this.heading + Math.PI;
         }
         if (this.st > sd.dur) {
@@ -1185,7 +1324,7 @@
           this.updateBurst(dt, [0.4, 1.4], [0.05, 0.3]);
           const d = this.steer(dt, web.hub.x, web.hub.y, this.walkSpeed());
           if (d < 0.8 * u) this.setState('rest', { dur: rand(15, 50) });
-          else this.trySpotPrey(world, dt * 2);
+          else if (!this.vePassar(dt, world, 0.6)) this.trySpotPrey(world, dt * 2);
         }
       } else if (s === 'rest') {
         this.stop(dt);
@@ -1197,19 +1336,26 @@
         else this.trySpotPrey(world, dt * 1.5);
       } else if (s === 'flee') {
         this.burstOn = true;
-        const d = this.steer(dt, sd.tx, sd.ty, this.runSpeed(), { burst: false, turnRate: 14, accel: 200 * u });
+        const d = this.steer(dt, sd.tx, sd.ty, this.runSpeed(), { burst: false, turnRate: 14, accel: 200 * u, pivotRate: 20 });
         zT = this.zNormal() * 1.1;
         if (d < u || this.st > sd.dur) this.setState('freeze', { dur: rand(0.8, 2.5) });
       } else if (s === 'freeze') {
         this.stop(dt);
+        // susto com a tela inteira: encolhida, rente ao chão
+        if (sd.baixa) zT = this.zNormal() * 0.7;
         if (sd.lx != null) this.face(dt, sd.lx, sd.ly, 5);
         if (this.st > sd.dur) this.setState('idle', { dur: rand(0.5, 2) });
       } else if (s === 'retreat') {
         // de ré, aos trancos, sem tirar os olhos do que a assustou
+        // (incomodada: antes de recuar, encara com as pernas da frente erguidas)
         const diff = this.face(dt, sd.lx, sd.ly, 8);
-        this.updateBurst(dt, [0.15, 0.35], [0.1, 0.3]);
-        const sp2 = this.burstOn && diff < 0.6 ? -0.45 * this.walkSpeed() : 0;
-        this.speed = approach(this.speed, sp2, 500 * u * dt);
+        const erguendo = sd.erguer && this.st < sd.erguer;
+        if (erguendo) { zT = this.zNormal() * 1.15; this.stop(dt); }
+        else {
+          this.updateBurst(dt, [0.15, 0.35], [0.1, 0.3]);
+          const sp2 = this.burstOn && diff < 0.6 ? -0.45 * this.walkSpeed() : 0;
+          this.speed = approach(this.speed, sp2, 500 * u * dt);
+        }
         if (this.st > sd.dur) this.setState('freeze', { dur: rand(0.5, 1.2), lx: sd.lx, ly: sd.ly });
       } else if (s === 'molt') {
         // ecdise: imóvel e abaixada; no meio do processo sai da pele velha e cresce
@@ -1228,7 +1374,7 @@
             this.stop(dt);
             if (sd.grabT == null) sd.grabT = this.st;
             this.face(dt, c.x, c.y, 8);
-            this.palpT = 0.3;
+            this.palpar(0.3);
             if (this.st - sd.grabT > 0.35) this.startTow(world);
           } else {
             sd.grabT = null;
@@ -1255,15 +1401,23 @@
         this.heading += Math.sin(this.t * 3) * dt * 0.8 + clamp(this.vx * 0.0006, -0.05, 0.05);
         this.speed = 0;
         this.z = lerp(this.z, 6 * u, 1 - Math.pow(0.01, dt));
-        this.palpT = 0.3;
+        this.palpar(0.3);
       } else if (s === 'fall') {
         this.airborne = true;
         sd.vz -= 2600 * dt;
         this.z += sd.vz * dt * (u / 6.2);
+        // embalo de quando foi solta (o ar freia um pouco)
+        if (sd.vx) {
+          this.x += sd.vx * dt; this.y += sd.vy * dt;
+          const ar = Math.exp(-dt * 1.5);
+          sd.vx *= ar; sd.vy *= ar;
+        }
         if (this.z <= this.zNormal() * 0.5) {
           this.z = this.zs = this.zNormal() * 0.5;
           this.zv = -4 * u;
-          this.snapFeet(1.1, 0.25);
+          // pés cravam onde estão (as pernas já vinham abertas buscando o chão); o resto escorrega
+          this.plantFeet();
+          this.skidX = (sd.vx || 0) * 0.3; this.skidY = (sd.vy || 0) * 0.3;
           this.fear = Math.min(1, this.fear + 0.3);
           this.setState('stunned', { dur: rand(0.5, 1.0) });
         }
@@ -1274,6 +1428,9 @@
           else this.setState('idle', { dur: rand(1, 2) });
         }
       }
+
+      // parada (e sem nada mudando neste quadro): de vez em quando se limpa ou dá uma tremidinha
+      if ((s === 'idle' || s === 'rest') && this.state === s && this.st > 1) this.eventosParada(dt);
 
       // integra o movimento
       const st = this.state;
@@ -1325,11 +1482,10 @@
           this.zs = Math.max(0.22 * u, this.zs + this.zv * h);
         }
         // o corpo "pisa": afunda logo que cada grupo apoia e sobe no meio do apoio
+        // (parada, fica quieta: aranha não respira mexendo o corpo)
         const gaitK = clamp((Math.abs(this.speed) + Math.abs(this.angVel) * 2.5 * u) / (8 * u), 0, 1);
         const bob = this.gaitFreq > 0 ? -(0.5 + 0.5 * Math.cos(4 * Math.PI * (this.gaitPhase - 0.32))) * 0.12 * u * gaitK : 0;
-        // respiração quando parada
-        const breath = Math.sin(this.t * 3.4) * 0.018 * u * (1 - gaitK);
-        this.z = this.zs + bob + breath;
+        this.z = this.zs + bob;
       } else {
         this.zs = this.z;
         this.zv = 0;
@@ -1363,9 +1519,11 @@
       // (a altura do abdômen, no laço acima, segue a do corpo com inércia)
       if (!grounded) { this.abdZ = lerp(this.abdZ, this.z, Math.min(1, dt * 25)); }
 
-      // pedipalpos: intensidade (sobe rápido, desce devagar); o tamborilar é desenhado em drawHead
+      // pedipalpos: intensidade (sobe rápido, desce devagar); o tamborilar é desenhado em drawHead,
+      // no ritmo sorteado para cada rajada
       this.palpT = Math.max(0, this.palpT - dt);
       this.palp = this.palpT > 0 ? approach(this.palp, 1, dt * 14) : approach(this.palp, 0, dt * 2.5);
+      if (this.palp > 0.01) this.palpPh += dt * TAU * this.palpHz;
       this.chew = approach(this.chew, 0, dt * 2);
 
       if (this.dragline && st !== 'leap') {
@@ -1374,6 +1532,37 @@
       }
 
       this.updateLegs(dt);
+    }
+
+    // parada: de tempos em tempos limpa os olhos com os palpos, passa uma perna pelas quelíceras
+    // ou dá uma tremidinha no abdômen; no resto do tempo fica quieta, como as de verdade
+    eventosParada(dt) {
+      if (this.limpeza) {
+        this.limpeza.t += dt;
+        if (this.limpeza.t > this.limpeza.dur) this.limpeza = null;
+        return;
+      }
+      this.eventoT -= dt;
+      if (this.eventoT > 0) return;
+      this.eventoT = rand(8, 24) * this.tv('pausa');
+      const r = Math.random();
+      if (r < 0.35) this.limpeza = { tipo: 'olhos', t: 0, dur: rand(1.2, 2.2) };
+      else if (r < 0.65) {
+        const livres = this.legs.filter((L) => L.pair <= 1 && !L.hug && !L.swinging);
+        if (livres.length) this.limpeza = { tipo: 'perna', L: U.pick(livres), t: 0, dur: rand(1.4, 2.4) };
+      } else if (r < 0.85) {
+        // tremidinha: o abdômen sobe e desce rápido (às vezes puxa de lado)
+        this.abdZv += 7 * this.u;
+        this.abdW += rand(-2.5, 2.5);
+      } else this.palpar(rand(0.5, 1.2));
+    }
+    // nada se mexendo (o app desenha menos quadros por segundo enquanto ela está assim)
+    quieta() {
+      if (this.airborne || this.dragline || this.limpeza || this.sacLeft != null) return false;
+      if (Math.abs(this.speed) > 0.3 * this.u || Math.abs(this.angVel) > 0.3) return false;
+      if (this.palp > 0.02 || this.twitch > 0 || this.danceK > 0.02) return false;
+      if (Math.abs(this.zv) > 0.4 * this.u || Math.abs(this.abdZv) > 0.4 * this.u || Math.abs(this.abdW) > 0.2) return false;
+      return !this.legs.some((L) => L.swinging);
     }
 
     updateStalk(dt, world) {
@@ -1408,7 +1597,7 @@
       } else {
         this.stop(dt);
       }
-      if (chance(dt * 1.5)) this.palpT = 0.35;
+      if (chance(dt * 1.5)) this.palpar(0.35);
     }
 
     // o ponteiro rasgou a teia: se ela estava na teia (ou perto), leva um susto
@@ -1419,7 +1608,7 @@
       if (['rest', 'build', 'home'].includes(this.state) || near) {
         this.fear = Math.min(1, this.fear + 0.15 + 0.05 * hits);
         this.setState('freeze', { dur: rand(0.4, 1.0), lx: world.cursor.x, ly: world.cursor.y });
-        this.palpT = 0.8;
+        this.palpar(0.8);
       } else {
         this.stimulus('vibration', null, null, 1, world);
       }
@@ -1458,7 +1647,7 @@
       const sp = this.burstOn && Math.abs(diff) < 1.2 ? -7 * this.su() * this.burstMul : 0;
       this.speed = approach(this.speed, sp, 150 * u * dt);
       this.chew = 1;
-      if (chance(dt * 2)) this.palpT = 0.3;
+      if (chance(dt * 2)) this.palpar(0.3);
       if (d < u || this.st > sd.dur) this.endTow(world, 1);
     }
     endTow(world, mood) {
@@ -1472,7 +1661,7 @@
       this.playCD = rand(300, 600);
       if (this.state === 'tow' || this.state === 'fetch') {
         this.setState('freeze', { dur: rand(0.4, 0.9) });
-        this.palpT = 0.6;
+        this.palpar(0.6);
       }
     }
 
@@ -1495,23 +1684,28 @@
     }
 
     // ----- difícil de pegar -----
-    // ponteiro vindo na direção dela: desvia quase sempre (rápido de longe; perto, até devagar)
+    // ponteiro vindo na direção dela: reage pelo tempo até o contato (gesto rápido é notado de longe)
+    // e pela distância em que a trajetória passa dela (passar do lado não assusta)
     checkThreat(dt, world) {
       this.dodgeCD = Math.max(0, this.dodgeCD - dt);
       const c = world.cursor;
       if (this.dodgeCD > 0 || !c.present || world.pressing || world.cursorCarry) return;
-      if (!['idle', 'walk', 'rest', 'freeze', 'build', 'home', 'fetch', 'stalk'].includes(this.state)) return;
+      if (!['idle', 'walk', 'rest', 'freeze', 'build', 'home', 'fetch', 'stalk', 'olhar'].includes(this.state)) return;
       if (this.state === 'stalk' && this.sd.prey === 'cursor') return; // caçando o cursor: quem ataca é ela
       if (world.t - c.lastMove > 0.15) return;
       const dx = this.x - c.x, dy = this.y - c.y;
       const d = Math.hypot(dx, dy);
-      const reach = (13 + 4 * (this.legScale() - 1)) * this.u;
-      if (d > reach || d < 1e-3) return;
       const sp = Math.hypot(c.vx, c.vy);
-      const close = d < 6 * this.u * this.legScale();
-      // de longe só foge de movimento brusco (movimento lento parece presa); de perto, de quase tudo
-      if (sp < (close ? 70 : 350)) return;
-      if ((c.vx * dx + c.vy * dy) / (sp * d) < (close ? 0.3 : 0.6)) return;
+      if (d < 1e-3 || sp < 60 || d > 60 * this.u) return;
+      const vem = (c.vx * dx + c.vy * dy) / d; // velocidade de aproximação
+      if (vem <= 0) return;
+      const ls = this.legScale();
+      const close = d < 6 * this.u * ls;
+      // de longe, movimento lento parece presa: só o brusco assusta
+      if (!close && sp < 300) return;
+      const passa = Math.abs(c.vx * dy - c.vy * dx) / sp;
+      if (passa > (3 + 2 * ls) * this.u * (close ? 1.6 : 1.1)) return;
+      if (d / vem > (close ? 0.45 : 0.3)) return;
       this.dodgeCD = 0.6;
       if (!chance(this.state === 'rest' ? 0.6 : 0.8)) return;
       this.dodge(c, world);
@@ -1527,14 +1721,14 @@
       if (!chance(this.state === 'rest' ? 0.5 : 0.7)) return false;
       const c = world.cursor;
       const a = Math.atan2(this.y - c.y, this.x - c.x) + rand(-0.6, 0.6);
-      this.heading = a;
       this.stats.dodges++;
       this.fear = Math.min(1, this.fear + 0.3);
-      this.palpT = 0.5;
+      this.palpar(0.5);
       this.shaken(world);
       const d = rand(10, 16) * this.u * Math.sqrt(this.legScale());
       this.fleeAfterLeap = true;
-      this.startLeap(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, null, world);
+      // pula para longe e gira o corpo no ar (não vira de uma vez antes)
+      this.startLeap(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, null, world, { girar: a });
       this.dodgeCD = 0.8;
       return true;
     }
@@ -1545,15 +1739,14 @@
       const side = Math.sign(c.vx * (this.y - c.y) - c.vy * (this.x - c.x)) || 1;
       const a = va + side * rand(1.2, 1.9);
       this.fear = Math.min(1, this.fear + 0.2);
-      this.palpT = 0.5;
+      this.palpar(0.5);
       this.stats.dodges++;
       this.shaken(world);
       const k = Math.sqrt(this.legScale());
       if (chance(0.55)) {
-        this.heading = a;
         const d = rand(9, 15) * u * k;
         this.fleeAfterLeap = true;
-        this.startLeap(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, null, world);
+        this.startLeap(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, null, world, { girar: a });
       } else {
         const d = rand(16, 26) * u * k;
         this.setState('flee', { tx: this.x + Math.cos(a) * d, ty: this.y + Math.sin(a) * d, dur: rand(1.0, 1.8) });
@@ -1609,11 +1802,13 @@
         const seg = web.current();
         const su = this.su();
         const sp = (seg && seg.silk ? (seg.kind === 'spiral' ? 5.5 : 8) * su : 12 * su) * (web.repairing ? 2.2 : 1);
+        const faltava = web.needsWork;
         const [nx, ny, dir] = web.advance(sp * dt);
         [this.x, this.y] = this.keepIn(world, nx, ny, m);
         this.speed = sp; // só alimenta a marcha (a posição vem da teia)
         if (dir != null) this.heading += clamp(angDiff(this.heading, dir), -10 * dt, 10 * dt);
-        if (web.done && world.onWebDone) world.onWebDone(web);
+        // avisa uma vez só, quando termina (teia nova ou conserto), e não a cada quadro
+        if (faltava && !web.needsWork && world.onWebDone) world.onWebDone(web);
       }
       if (chance(dt * 1.2)) {
         const prey = this.choosePrey(world);
@@ -1621,7 +1816,8 @@
       }
     }
 
-    startLeap(tx, ty, prey, world) {
+    // opts.girar: rumo final do corpo (esquiva: ela pula para o lado e gira no ar)
+    startLeap(tx, ty, prey, world, opts = {}) {
       const u = this.u;
       const d = U.dist(this.x, this.y, tx, ty);
       const maxD = this.leapRange();
@@ -1644,6 +1840,7 @@
         x1: lx1, y1: ly1,
         dur, t: 0,
         peak: clamp(dk * 0.13, 0.6 * u, 2.6 * u),
+        h0: this.heading, h1: opts.girar != null ? opts.girar : null,
       });
       if (prey && prey !== 'cursor' && prey.onThreat) prey.onThreat(this);
     }
@@ -1652,9 +1849,9 @@
       const sd = this.sd;
       const prey = sd.prey;
       const u = this.u;
-      // pés pousam numa base um pouco mais aberta; o corpo segue o embalo e afunda
-      // (mola de altura com velocidade para baixo), depois se recompõe
-      this.snapFeet(1.07, 0.06);
+      // pés pousam onde a pose do voo os levou (já abertos buscando o chão), sem teleporte;
+      // o corpo segue o embalo e afunda (mola de altura com velocidade para baixo), depois se recompõe
+      this.plantFeet();
       this.zs = this.z;
       this.zv = -16 * u;
       this.abdZv = -12 * u;
@@ -1692,7 +1889,8 @@
       prey.fromWeb = prey.state === 'web';
       prey.taken = true;
       prey.state = 'caught';
-      this.setState('eat', { prey, dur: rand(4, 7) * (prey.T && prey.T.hard ? 1.7 : 1) });
+      prey.st = 0; // espasmo de paralisia começa agora
+      this.setState('eat', { prey, dur: rand(4, 7) * (prey.T && prey.T.hard ? 1.7 : 1), px0: prey.x, py0: prey.y, pz0: prey.z || 0 });
     }
 
     // ----- pernas -----
@@ -1764,6 +1962,11 @@
       }
     }
 
+    // perna vizinha do mesmo lado no ar? (duas vizinhas no ar ao mesmo tempo deixam o corpo sem apoio)
+    vizinhaNoAr(L) {
+      return this.legs.some((o) => o !== L && o.side === L.side && Math.abs(o.pair - L.pair) === 1 && o.swinging);
+    }
+
     // no chão: marcha alternada em dois grupos (tetrápode) com onda metacrônica
     updateLegs(dt) {
       const u = this.u;
@@ -1772,22 +1975,32 @@
       const holding = st === 'hold' || st === 'eat';
       const crouching = st === 'crouch';
 
-      // Marcha por fase: ~62% apoio / 38% balanço; frequência pela velocidade
-      // (linear + giro no lugar). O pé aterrissa adiantado meio apoio.
+      // Marcha por fase: ~62% apoio / 38% balanço; frequência pela velocidade (linear + giro,
+      // inclusive o giro pedido neste quadro: são as pernas que giram o corpo).
+      // O pé aterrissa adiante, sem passar do alcance da perna.
+      const giro = this.sacLeft != null ? Math.sign(this.sacLeft) * this.sacRate : this.angVel;
+      const eff = Math.abs(this.speed) + Math.max(Math.abs(this.angVel), this.cmdTurn) * 2.5 * u;
       const SWING = 0.38;
-      const eff = Math.abs(this.speed) + Math.abs(this.angVel) * 2.5 * u;
       const moving = eff > 0.6 * u;
       const ls = this.legScale();
-      const stepLen = lerp(0.8 * u, 1.9 * u, clamp(eff / (40 * u * ls), 0, 1)) * ls;
-      const freq = moving ? clamp((eff * (1 - SWING)) / stepLen, 2, 16) : 0;
+      const stepLen = lerp(1.0 * u, 2.1 * u, clamp(eff / (36 * u * ls), 0, 1)) * ls;
+      // no máximo ~9,5 ciclos por segundo andando (correndo, até ~12): acima disso o olho só vê
+      // as pernas "piscando"
+      const teto = lerp(9.5, 12, clamp((eff - 25 * u) / (12 * u), 0, 1));
+      const freq = moving ? clamp((eff * (1 - SWING)) / stepLen, 2, teto) : 0;
       this.gaitFreq = freq;
       if (moving) this.gaitPhase = (this.gaitPhase + freq * dt) % 1;
       const lead = freq ? ((1 - SWING) / freq) * 0.5 : 0;
-      const hA = this.heading + clamp(this.angVel * lead, -0.6, 0.6);
+      const hA = this.heading + clamp(giro * lead, -0.3, 0.3);
       const ca = Math.cos(hA), sa = Math.sin(hA);
-      const bx = this.x + this.vx * lead, by = this.y + this.vy * lead;
+      // quanto o pé pousa adiante (fração do apoio): as de trás têm pouco alcance para trás, então
+      // pousam mais adiante; as da frente, ao contrário (antes era meio apoio para todas)
+      const ADIANTE = [0.42, 0.5, 0.58, 0.66];
+      const apoio = freq ? (1 - SWING) / freq : 0;
       const c = Math.cos(this.heading), s = Math.sin(this.heading);
       const hz = this.z + 0.1 * u;
+      const limpa = this.limpeza && this.limpeza.tipo === 'perna' ? this.limpeza : null;
+      const erguer = st === 'retreat' && this.sd.erguer && this.st < this.sd.erguer;
 
       let air = 0;
       for (const L of this.legs) {
@@ -1795,8 +2008,17 @@
         // parada zera o ciclo: na próxima arrancada cada perna entra no ritmo certo
         if (!moving) L.cycled = false;
         const [lx, ly] = L.restLocal();
-        L.tx = bx + (lx * ca - ly * sa) * u;
-        L.ty = by + (lx * sa + ly * ca) * u;
+        const bx = this.x + this.vx * apoio * ADIANTE[L.pair], by = this.y + this.vy * apoio * ADIANTE[L.pair];
+        let tx = bx + (lx * ca - ly * sa) * u, ty = by + (lx * sa + ly * ca) * u;
+        // alvo além do alcance (passada longa, giro rápido): traz para dentro, senão o pé
+        // pousa com a perna esticada e precisa de outro passo logo em seguida
+        const [hlx, hly] = L.hipLocal();
+        L.hx = this.x + (hlx * c - hly * s) * u; L.hy = this.y + (hlx * s + hly * c) * u;
+        const reach = (L.d.femur + L.d.tibia) * u * 0.9;
+        const maxH = Math.sqrt(Math.max(0, reach * reach - hz * hz));
+        const dh = Math.hypot(tx - L.hx, ty - L.hy);
+        if (dh > maxH) { tx = L.hx + (tx - L.hx) * maxH / dh; ty = L.hy + (ty - L.hy) * maxH / dh; }
+        L.tx = tx; L.ty = ty;
         // poses que tiram as pernas I do chão
         let pose = null;
         if (holding && L.pair === 0) pose = [2.15, L.side * 0.6, this.z * 0.45];
@@ -1804,6 +2026,13 @@
           // antes do salto: pernas da frente se erguem e recolhem um pouco
           const kk = clamp(this.st / (this.sd.dur || 0.3), 0, 1);
           pose = [lx * 0.9 + 0.3, ly * 0.78, (0.3 + 0.4 * kk) * u];
+        } else if (erguer && L.pair === 0) {
+          // incomodada: pernas da frente erguidas e abertas, encarando
+          pose = [lx * 0.7 + 0.7, ly * 1.05, 1.5 * u];
+        } else if (limpa && L === limpa.L) {
+          // limpeza: leva a ponta da perna às quelíceras e a puxa por elas, de dentro para fora
+          const k = 0.5 - 0.5 * Math.cos((limpa.t * TAU) / 0.7);
+          pose = [lerp(1.75, 2.7, k), L.side * lerp(0.28, 1.0, k), lerp(0.45, 0.85, k) * u];
         } else if (this.danceK > 0.25 && L.pair === 2) {
           pose = [lx * 0.55, ly * 1.1, (1.2 + 0.5 * Math.sin(this.t * 8 + (L.side > 0 ? 0 : Math.PI))) * u * this.danceK];
         } else if (L.pair === 0 && PALETTES[this.paletteKey].morph === 'formiga' && st !== 'carried') {
@@ -1824,24 +2053,57 @@
         if (L.swinging) air++;
       }
 
-      const lift = 0.6 * u * clamp(stepLen / u, 0.6, 1.1);
+      // ordem dos pés: o alvo de cada perna não passa do pé das vizinhas do mesmo lado
+      // (girando enquanto anda, o alvo adiantado cruzaria a perna vizinha apoiada)
+      const angLocal = (L, x, y) => {
+        const dx = x - this.x, dy = y - this.y;
+        return Math.atan2((-dx * s + dy * c) * L.side, dx * c + dy * s); // 0 = frente, π = trás
+      };
       for (const L of this.legs) {
         if (L.hug) continue;
+        let lo = 0.05, hi = Math.PI - 0.05;
+        for (const M of this.legs) {
+          if (M === L || M.side !== L.side || M.hug || Math.abs(M.pair - L.pair) !== 1) continue;
+          const a = M.swinging ? angLocal(M, M.tx, M.ty) : angLocal(M, M.fx, M.fy);
+          if (M.pair < L.pair) lo = Math.max(lo, a + 0.14); else hi = Math.min(hi, a - 0.14);
+        }
+        if (lo >= hi) continue;
+        const aT = angLocal(L, L.tx, L.ty);
+        if (aT >= lo && aT <= hi) continue;
+        const nA = clamp(aT, lo, hi), r = Math.hypot(L.tx - this.x, L.ty - this.y);
+        const lx2 = Math.cos(nA) * r, ly2 = Math.sin(nA) * r * L.side;
+        L.tx = this.x + lx2 * c - ly2 * s;
+        L.ty = this.y + lx2 * s + ly2 * c;
+      }
+
+      const lift = 0.6 * u * clamp(stepLen / u, 0.6, 1.1);
+      // o passo usa a janela de balanço inteira: no mínimo ~36 ms (para o olho ver o arco) e no máximo
+      // ~70 ms (no arranque a cadência ainda está baixa e um passo longo deixaria as vizinhas sem vez);
+      // espreitando, o passo pode ser lento e cuidadoso
+      const effAlvo = Math.max(eff, this.alvoVel + Math.max(Math.abs(this.angVel), this.cmdTurn) * 2.5 * u);
+      const freqAlvo = clamp((effAlvo * (1 - SWING)) / lerp(1.0 * u, 2.1 * u, clamp(effAlvo / (36 * u * ls), 0, 1)) / ls, 2, teto);
+      const swingDur = freq ? clamp(SWING / Math.max(freq, freqAlvo), 0.036, st === 'stalk' ? 0.14 : 0.07) : 0.1;
+      for (const L of this.legs) {
+        if (L.hug) continue;
+        if (!moving) L.quer = false;
         if (moving && !L.swinging) {
           const p = (this.gaitPhase + L.offset) % 1;
-          if (p < SWING) {
-            if (!L.cycled) {
-              L.cycled = true;
-              this.beginSwing(L, clamp((SWING - p) / freq, 0.022, 0.14), lift);
-              air++;
-            }
-          } else L.cycled = false;
+          if (p < SWING) { if (!L.cycled) L.quer = true; } else if (!L.quer) L.cycled = false;
+          // no máximo 4 no ar e nunca duas vizinhas do mesmo lado; se a vizinha ainda está
+          // no ar, o passo fica pendente e sai assim que ela pousar (em vez de perder o ciclo)
+          if (L.quer && air < 4 && !this.vizinhaNoAr(L)) {
+            L.quer = false;
+            L.cycled = true;
+            this.beginSwing(L, swingDur, lift);
+            air++;
+          }
         }
         if (L.swinging) {
           L.t += dt / L.dur;
           const t = Math.min(1, L.t);
-          // primeiro descola e sobe, depois leva o pé adiante e o crava no chão
-          const h = U.easeInOut(clamp((t - 0.1) / 0.8, 0, 1));
+          // descola e já leva o pé adiante depressa (o corpo não para de andar), freando
+          // perto do pouso para cravá-lo no chão
+          const h = 1 - Math.pow(1 - clamp((t - 0.05) / 0.85, 0, 1), 2);
           L.fx = lerp(L.ox, L.tx, h);
           L.fy = lerp(L.oy, L.ty, h);
           L.fz = lerp(L.oz || 0, 0, h) + Math.sin(Math.PI * Math.pow(t, 0.8)) * L.liftH;
@@ -1849,9 +2111,7 @@
         }
         L.err = U.dist(L.fx, L.fy, L.tx, L.ty);
         // quão esticada a perna está (1 = totalmente reta)
-        const [hlx, hly] = L.hipLocal();
-        const hx = this.x + (hlx * c - hly * s) * u, hy = this.y + (hlx * s + hly * c) * u;
-        L.stretch = Math.hypot(L.fx - hx, L.fy - hy, L.fz - hz) / ((L.d.femur + L.d.tibia) * u);
+        L.stretch = Math.hypot(L.fx - L.hx, L.fy - L.hy, L.fz - hz) / ((L.d.femur + L.d.tibia) * u);
       }
 
       // perna esticada demais ou muito fora do lugar: passo de recuperação
@@ -1860,21 +2120,23 @@
         for (const L of this.legs) {
           if (L.hug || L.swinging) continue;
           const urgent = L.stretch > 0.97;
-          if (air >= (urgent ? 5 : 4)) continue;
-          if (L.err > 1.8 * u * this.legScale() || L.stretch > 0.93) { this.beginSwing(L, 0.07, 0.3 * u); air++; }
+          if (air >= (urgent ? 5 : 4) || (!urgent && this.vizinhaNoAr(L))) continue;
+          // (contando o quanto o corpo ainda anda até o próximo quadro: correndo, a perna passaria do limite)
+          const vai = (Math.abs(this.speed) * dt) / ((L.d.femur + L.d.tibia) * u);
+          if (L.err > 1.8 * u * ls || L.stretch + vai > 0.93) { this.beginSwing(L, 0.055, 0.3 * u); air++; }
         }
       }
 
       // parada: acomoda uma perna por vez, como quem ajeita a postura;
-      // de vez em quando levanta e repousa uma perna (as da frente mais alto, "tateando")
+      // bem de vez em quando levanta e repousa uma perna (as da frente mais alto, "tateando")
       const calm = !moving && air === 0 && !crouching;
       if (calm) {
         let worst = null;
         for (const L of this.legs) if (!L.hug && L.err > 0.3 * u && (!worst || L.err > worst.err)) worst = L;
         if (worst && chance(dt * 10)) this.beginSwing(worst, rand(0.08, 0.12), 0.3 * u);
-        else if (!worst && chance(dt * 0.35)) {
+        else if (!worst && chance(dt * 0.08)) {
           const L = U.pick(this.legs);
-          if (!L.hug) this.beginSwing(L, rand(0.1, 0.15), (L.pair === 0 ? 0.55 : 0.25) * u);
+          if (!L.hug) this.beginSwing(L, rand(0.12, 0.18), (L.pair === 0 ? 0.55 : 0.25) * u);
         }
       }
     }
@@ -1890,6 +2152,10 @@
         this.spriteU = this.u;
         this.spriteDpr = dpr;
       }
+      // recém-saída da pele: guarda a versão clara dos sprites enquanto ela ainda não escureceu
+      if (this.teneral > 0.01 && !this.sprites.claro) {
+        this.sprites.claro = { ceph: clarear(this.sprites.ceph), abd: clarear(this.sprites.abd) };
+      } else if (this.teneral <= 0.01 && this.sprites.claro) this.sprites.claro = null;
       return pal;
     }
 
@@ -1903,8 +2169,14 @@
         P.hx = this.x + (hlx * c - hly * s) * u;
         P.hy = this.y + (hlx * s + hly * c) * u;
         P.hz = hz;
-        P.fx = L.fx; P.fy = L.fy; P.fz = L.fz;
-        solveLeg(P.hx, P.hy, P.hz, L.fx, L.fy, L.fz, L.d.femur * u, L.d.tibia * u, P);
+        // pé além do alcance (corrida no limite, por um quadro): desenha a perna esticada no máximo,
+        // com o pé puxado para dentro, em vez de uma perna "de borracha"
+        let fx = L.fx, fy = L.fy;
+        const R = (L.d.femur + L.d.tibia) * u * 0.995, dz = L.fz - hz;
+        const dx = fx - P.hx, dy = fy - P.hy, H = Math.hypot(dx, dy), maxH = Math.sqrt(Math.max(0, R * R - dz * dz));
+        if (H > maxH && H > 0) { fx = P.hx + (dx * maxH) / H; fy = P.hy + (dy * maxH) / H; }
+        P.fx = fx; P.fy = fy; P.fz = L.fz;
+        solveLeg(P.hx, P.hy, P.hz, fx, fy, L.fz, L.d.femur * u, L.d.tibia * u, P);
       });
     }
 
@@ -1943,6 +2215,8 @@
       ctx.lineJoin = 'round';
       const order = this.legs.map((L, i) => i).sort((a, b) => this._legPts[a].kz - this._legPts[b].kz);
       const hairPath = new Path2D();
+      // recém-saída da pele: pernas claras que escurecem aos poucos
+      const corPerna = this.teneral > 0.01 ? misturar(pal.leg, '#d9cdb8', this.teneral * 0.7) : pal.leg;
       for (const i of order) {
         const P = this._legPts[i], L = this.legs[i];
         const w = L.d.w * u;
@@ -1955,7 +2229,7 @@
           [K, A, 0.4 * w, 0.8],
           [A, F, 0.26 * w, 0.45],
         ];
-        ctx.strokeStyle = pal.leg;
+        ctx.strokeStyle = corPerna;
         for (const [a, b, lw] of segs) {
           ctx.lineWidth = lw;
           ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
@@ -2025,18 +2299,34 @@
         ctx.fill();
       }
 
-      // pedipalpos (os "bracinhos" brancos que tamborilam)
+      // pedipalpos: por baixo do cefalotórax, menos quando sobem para limpar os olhos
+      // (aí são desenhados por cima, em draw)
+      if (!this.palposAltos()) this.drawPalps(ctx, pal);
+    }
+
+    // limpando os olhos: os palpos sobem na frente do rosto
+    palposAltos() { return !!(this.limpeza && this.limpeza.tipo === 'olhos'); }
+
+    // pedipalpos (os "bracinhos" que tamborilam): cada rajada tem seu ritmo e às vezes só um lado
+    // mexe; parados, ficam quietos (sem tremor constante)
+    drawPalps(ctx, pal) {
+      const u = this.u, z = this.z;
+      const c = Math.cos(this.heading), s = Math.sin(this.heading);
+      const P = (lx, ly, dz = 0) => [px(this.x + (lx * c - ly * s) * u, z + dz), py(this.y + (lx * s + ly * c) * u, z + dz)];
+      const lp = this.palposAltos() ? this.limpeza : null;
+      // limpeza: entra e sai suave; alterna os lados, cada palpo passa por cima dos olhos e volta
+      const env = lp ? clamp(Math.min(lp.t, lp.dur - lp.t) / 0.25, 0, 1) : 0;
       ctx.lineCap = 'round';
       for (const side of [-1, 1]) {
-        // tamborilar alternado (um sobe enquanto o outro desce) + tremor fino constante
-        const ph = this.t * TAU * 7.5 + (side > 0 ? Math.PI : 0);
-        const drum = this.palp * Math.sin(ph);
-        const up = this.palp * Math.max(0, Math.sin(ph)) * 0.22 * u;
-        const tremor = Math.sin(this.t * TAU * 21 + side * 1.7) * 0.025 + Math.sin(this.t * TAU * 13.3 + side) * 0.015;
-        const wig = drum * 0.18 + tremor;
-        const [bx, by] = P(1.25, side * 0.62);
-        const [mx, my] = P(1.7 + wig * 0.3, side * (0.72 + tremor), 0.15 * u + up * 0.6);
-        const [tx, ty] = P(2.05 + wig * 0.55, side * (0.55 + tremor * 1.5), 0.05 * u + up);
+        const amp = this.palpLado === 0 || this.palpLado === side ? this.palp : this.palp * 0.15;
+        const ph = this.palpPh + (side > 0 ? Math.PI : 0);
+        const drum = amp * Math.sin(ph);
+        const up = amp * Math.max(0, Math.sin(ph)) * 0.22 * u;
+        const wig = drum * 0.18;
+        const w = lp ? env * (0.5 - 0.5 * Math.cos(TAU * (lp.t * 2.2 + (side > 0 ? 0.5 : 0)))) : 0;
+        const [bx, by] = P(lerp(1.25, 1.45, w), side * lerp(0.62, 0.5, w));
+        const [mx, my] = P(lerp(1.7 + wig * 0.3, 1.62, w), side * lerp(0.72, 0.5, w), lerp(0.15 * u + up * 0.6, 0.75 * u, w));
+        const [tx, ty] = P(lerp(2.05 + wig * 0.55, 1.42, w), side * lerp(0.55, 0.2, w), lerp(0.05 * u + up, 0.55 * u, w));
         ctx.strokeStyle = pal.leg;
         ctx.lineWidth = 0.22 * u;
         ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke();
@@ -2062,7 +2352,7 @@
       // joelhos ficam acima do corpo: margem pelo tamanho das pernas
       const pad = (2.2 * this.legScale() + 1.5) * u + 6;
       x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
-      if (this.dragline) { add(this.dragline.ax, this.dragline.ay); }
+      if (this.dragline) { const dz = this.dragline.az || 0; add(px(this.dragline.ax, dz), py(this.dragline.ay, dz)); }
       return { x0, y0, x1, y1 };
     }
 
@@ -2122,7 +2412,7 @@
 
     draw(ctx, dpr) {
       const pal = this.ensureSprites(dpr);
-      if (this.exuviae.length) this.drawExuviae(ctx);
+      if (this.exuviae.length && !this.exuviaAparte) this.drawExuviae(ctx);
       this.computeLegPoints();
       this.drawShadow(ctx);
       // rastro de movimento no salto (o olho acompanha um bote de ~0,1 s)
@@ -2139,14 +2429,15 @@
         });
       }
 
-      // fio de segurança do salto
+      // fio de segurança (do salto, ou da "mão" quando ela é solta e desce pendurada)
       if (this.dragline) {
         const [sx0, sy0] = this.spinnerets();
+        const dz = this.dragline.az || 0;
         ctx.save();
-        ctx.strokeStyle = `rgba(230,235,240,${0.5 * this.dragline.life})`;
+        ctx.strokeStyle = `rgba(230,235,240,${0.5 * Math.min(1, this.dragline.life)})`;
         ctx.lineWidth = 0.7;
         ctx.beginPath();
-        ctx.moveTo(this.dragline.ax, this.dragline.ay);
+        ctx.moveTo(px(this.dragline.ax, dz), py(this.dragline.ay, dz));
         ctx.lineTo(px(sx0, this.z), py(sy0, this.z));
         ctx.stroke();
         ctx.restore();
@@ -2155,21 +2446,23 @@
       this.drawLegs(ctx, pal);
 
       const z = this.z, u = this.u;
+      // recém-saída da pele: por cima do sprite normal vai a versão clara, cada vez mais transparente
+      const claro = this.teneral > 0.01 && this.sprites.claro;
       // abdômen
       const [pdx, pdy] = this.pedicel();
-      const breathe = 1 + Math.sin(this.t * 2.2) * 0.015;
       const az = this.abdZ + 0.05 * u;
       ctx.save();
       ctx.translate(px(pdx, az), py(pdy, az));
       ctx.rotate(this.abdAngle);
       // sprite acompanha o crescimento contínuo (só é redesenhado a cada 4%)
       const su = this.u / this.spriteU;
-      ctx.scale(breathe * su, breathe * su);
-      // recém-saída da pele: tom mais claro que escurece em ~1,5 min
-      const ten = 'none';
-      ctx.filter = ten;
+      ctx.scale(su, su);
       const A = this.sprites.abd;
       ctx.drawImage(A.canvas, -A.ox, -A.oy, A.canvas.width / dpr, A.canvas.height / dpr);
+      if (claro) {
+        ctx.globalAlpha = this.teneral * 0.85;
+        ctx.drawImage(claro.abd.canvas, -A.ox, -A.oy, A.canvas.width / dpr, A.canvas.height / dpr);
+      }
       ctx.restore();
 
       ctx.save();
@@ -2181,9 +2474,12 @@
       ctx.translate(px(this.x, z + 0.15 * u), py(this.y, z + 0.15 * u));
       ctx.rotate(this.heading);
       ctx.scale(su, su);
-      ctx.filter = ten;
       const C = this.sprites.ceph;
       ctx.drawImage(C.canvas, -C.ox, -C.oy, C.canvas.width / dpr, C.canvas.height / dpr);
+      if (claro) {
+        ctx.globalAlpha = this.teneral * 0.85;
+        ctx.drawImage(claro.ceph.canvas, -C.ox, -C.oy, C.canvas.width / dpr, C.canvas.height / dpr);
+      }
       ctx.restore();
 
       // reflexos especulares fixos nos olhos grandes (a luz não gira com a aranha)
@@ -2195,16 +2491,22 @@
           const ex = px(this.x + (lx * c - ly * s) * u, z + 0.2 * u), ey = py(this.y + (lx * s + ly * c) * u, z + 0.2 * u);
           ctx.beginPath(); ctx.arc(ex - 0.03 * u, ey - 0.04 * u, 0.035 * u, 0, TAU); ctx.fill();
         }
-        return;
+      } else {
+        for (const side of [-1, 1]) {
+          const lx = 1.16, ly = side * 0.36;
+          const ex = px(this.x + (lx * c - ly * s) * u, z + 0.2 * u);
+          const ey = py(this.y + (lx * s + ly * c) * u, z + 0.2 * u);
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.beginPath(); ctx.arc(ex - 0.12 * u, ey - 0.14 * u, 0.09 * u, 0, TAU); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.25)';
+          ctx.beginPath(); ctx.arc(ex + 0.1 * u, ey + 0.1 * u, 0.05 * u, 0, TAU); ctx.fill();
+        }
       }
-      for (const side of [-1, 1]) {
-        const lx = 1.16, ly = side * 0.36;
-        const ex = px(this.x + (lx * c - ly * s) * u, z + 0.2 * u);
-        const ey = py(this.y + (lx * s + ly * c) * u, z + 0.2 * u);
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
-        ctx.beginPath(); ctx.arc(ex - 0.12 * u, ey - 0.14 * u, 0.09 * u, 0, TAU); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.25)';
-        ctx.beginPath(); ctx.arc(ex + 0.1 * u, ey + 0.1 * u, 0.05 * u, 0, TAU); ctx.fill();
+      // limpando os olhos: os palpos passam por cima (na frente do rosto)
+      if (this.palposAltos()) {
+        ctx.save();
+        this.drawPalps(ctx, pal);
+        ctx.restore();
       }
     }
 

@@ -112,6 +112,13 @@
       x0 = Math.min(x0, ins.x - 24); x1 = Math.max(x1, ins.x + 24);
       y0 = Math.min(y0, ins.y - (ins.z || 0) * 0.3 - 24); y1 = Math.max(y1, ins.y + (ins.z || 0) * 0.75 + 24);
     }
+    // bote chegando: a janela já se abre até onde ela vai pousar, enquanto ela ainda está agachada
+    // (abrir no meio do salto fazia a janela pular de lugar justo no bote)
+    if (st === 'crouch' && spider.sd.prey && spider.preyValid(spider.sd.prey, world)) {
+      const [tx, ty] = spider.preyPos(spider.sd.prey, world);
+      const p = 6 * spider.u;
+      x0 = Math.min(x0, tx - p); x1 = Math.max(x1, tx + p); y0 = Math.min(y0, ty - p); y1 = Math.max(y1, ty + p);
+    }
     if (showStatus) y1 += 70;
     x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(world.W, x1); y1 = Math.min(world.H, y1);
     const size = (need, cur, max) => {
@@ -120,13 +127,35 @@
     };
     const w = size(x1 - x0 + WIN_PAD * 2, winRect && winRect.w, world.W);
     const h = size(y1 - y0 + WIN_PAD * 2, winRect && winRect.h, world.H);
-    const x = Math.round(U.clamp((x0 + x1) / 2 - w / 2, 0, world.W - w));
-    const y = Math.round(U.clamp((y0 + y1) / 2 - h / 2, 0, world.H - h));
+    // zona morta: a janela só anda quando o desenho chega perto da borda dela (nada de vaivém
+    // de 1 px a cada passo das pernas); aí é empurrada só o necessário
+    const M = 24;
+    let x, y;
+    if (winRect && winRect.w === w && winRect.h === h) {
+      if (x0 >= winRect.x + M && x1 <= winRect.x + w - M && y0 >= winRect.y + M && y1 <= winRect.y + h - M) return;
+      x = winRect.x; y = winRect.y;
+      if (x0 < x + M) x = x0 - M; else if (x1 > x + w - M) x = x1 - w + M;
+      if (y0 < y + M) y = y0 - M; else if (y1 > y + h - M) y = y1 - h + M;
+    } else {
+      x = (x0 + x1) / 2 - w / 2;
+      y = (y0 + y1) / 2 - h / 2;
+    }
+    x = alinhar(U.clamp(x, 0, world.W - w));
+    y = alinhar(U.clamp(y, 0, world.H - h));
     if (winRect && x === winRect.x && y === winRect.y && w === winRect.w && h === winRect.h) return;
+    const pulo = !winRect || w !== winRect.w || h !== winRect.h || Math.abs(x - winRect.x) > 8 || Math.abs(y - winRect.y) > 8;
     winRect = { x, y, w, h };
-    // desenha já com a posição pedida: o descompasso com a janela fica em no máximo um quadro
     off.x = x; off.y = y;
-    api.setWinRect(winRect);
+    // pulo grande (ou mudou de tamanho): espera a janela ir para o lugar antes de desenhar nela
+    // (senão aparece um "fantasma" deslocado por um quadro); passinhos vão sem esperar
+    if (pulo && api.setWinRectNow) api.setWinRectNow(winRect); else api.setWinRect(winRect);
+  }
+  // posição da janela em passos que caem em pixel físico inteiro (com escala de 125%, de 4 em 4):
+  // senão o Windows arredonda a posição e o desenho "treme" menos de um pixel para lá e para cá
+  function alinhar(v) {
+    let k = 1;
+    while (k < 8 && Math.abs(k * dpr - Math.round(k * dpr)) > 0.01) k++;
+    return Math.round(v / k) * k;
   }
 
   // ---------- janelinhas dos insetos ----------
@@ -166,26 +195,43 @@
         const c = caixaInseto(ins);
         const w = Math.ceil((c.x1 - c.x0) / 16) * 16, h = Math.ceil((c.y1 - c.y0) / 16) * 16;
         const x = Math.round((c.x0 + c.x1) / 2 - w / 2), y = Math.round((c.y0 + c.y1) / 2 - h / 2);
-        const r = b.rect;
-        // acompanha o inseto a cada quadro (janela pequena: mover é barato e o descompasso é de poucos px)
-        if (!r || r.x !== x || r.y !== y || r.w !== w || r.h !== h) { b.rect = { x, y, w, h }; api.bugRect(b.name, b.rect); }
-        const k = b.w.devicePixelRatio || 1;
-        const W = Math.round(w * k), H = Math.round(h * k);
-        if (b.canvas.width !== W || b.canvas.height !== H) {
-          b.canvas.width = W; b.canvas.height = H;
-          b.canvas.style.width = w + 'px'; b.canvas.style.height = h + 'px';
-        }
-        b.g.setTransform(1, 0, 0, 1, 0, 0);
-        b.g.clearRect(0, 0, W, H);
-        b.g.setTransform(k, 0, 0, k, -x * k, -y * k);
-        ins.draw(b.g);
+        const g = prepararJanela(b, x, y, w, h);
+        ins.draw(g);
+      }
+      // peles velhas: janelinhas paradas no lugar da muda (a dela anda junto com ela e as cortaria)
+      for (const e of spider.exuviae) {
+        if (!e.img) continue;
+        let b = bugWins.get(e);
+        if (!b) { b = abrirJanelaInseto(); if (!b) continue; bugWins.set(e, b); }
+        vivos.add(e);
+        const W = e.img.canvas.width, x = Math.round(e.x - e.img.ox), y = Math.round(e.y - e.img.oy);
+        const g = prepararJanela(b, x, y, W, W);
+        g.globalAlpha = Math.min(1, e.life / 8); // esmaece nos últimos segundos
+        g.drawImage(e.img.canvas, e.x - e.img.ox, e.y - e.img.oy);
+        g.globalAlpha = 1;
       }
     }
-    for (const [ins, b] of bugWins) {
-      if (vivos.has(ins)) continue;
+    for (const [obj, b] of bugWins) {
+      if (vivos.has(obj)) continue;
       try { b.w.close(); } catch { /* já fechou */ }
-      bugWins.delete(ins);
+      bugWins.delete(obj);
     }
+  }
+  // posiciona/dimensiona uma janelinha e devolve o contexto já limpo, em coordenadas do mundo
+  function prepararJanela(b, x, y, w, h) {
+    const r = b.rect;
+    // acompanha a cada quadro (janela pequena: mover é barato e o descompasso é de poucos px)
+    if (!r || r.x !== x || r.y !== y || r.w !== w || r.h !== h) { b.rect = { x, y, w, h }; api.bugRect(b.name, b.rect); }
+    const k = b.w.devicePixelRatio || 1;
+    const W = Math.round(w * k), H = Math.round(h * k);
+    if (b.canvas.width !== W || b.canvas.height !== H) {
+      b.canvas.width = W; b.canvas.height = H;
+      b.canvas.style.width = w + 'px'; b.canvas.style.height = h + 'px';
+    }
+    b.g.setTransform(1, 0, 0, 1, 0, 0);
+    b.g.clearRect(0, 0, W, H);
+    b.g.setTransform(k, 0, 0, k, -x * k, -y * k);
+    return b.g;
   }
   addEventListener('beforeunload', () => { for (const b of bugWins.values()) { try { b.w.close(); } catch { /* ignora */ } } });
 
@@ -196,7 +242,12 @@
   function pesosNaTeia(web) {
     const pulls = [];
     if (spider && web.contains(spider.x, spider.y) && !spider.airborne) pulls.push({ x: spider.x, y: spider.y, s: 1 });
-    for (const ins of world.insects) if (ins.state === 'web') pulls.push({ x: ins.x, y: ins.y, s: 0.45 + 0.35 * Math.abs(Math.sin(ins.t * 9)) });
+    for (const ins of world.insects) {
+      if (ins.state !== 'web') continue;
+      // peso de quem se debate: segue os surtos do inseto (mais forte quanto mais ele luta)
+      const forca = ins.struggle != null ? ins.struggle : Math.abs(Math.sin(ins.t * 9));
+      pulls.push({ x: ins.x, y: ins.y, s: 0.25 + 0.6 * forca });
+    }
     return pulls;
   }
   function syncWebPull() {
@@ -298,19 +349,28 @@
       if (spider) spider.cursorTakenBack(world);
     }
     if (c.t != null) {
-      const dt = Math.max(1 / 240, now - c.t);
-      c.vx = c.vx * 0.6 + ((x - c.x) / dt) * 0.4;
-      c.vy = c.vy * 0.6 + ((y - c.y) / dt) * 0.4;
-      if (x !== c.x || y !== c.y) c.lastMove = world.t;
+      // tempo da leitura (no app vem do principal, junto com o ponto), não o da chegada da mensagem
+      const dt = Math.max(1 / 500, now - c.t);
+      // a mesma posição de novo: o cursor parou (velocidade zero, nada de "embalo" fantasma)
+      if (x === c.x && y === c.y) { c.vx = 0; c.vy = 0; }
+      else {
+        c.vx = c.vx * 0.5 + ((x - c.x) / dt) * 0.5;
+        c.vy = c.vy * 0.5 + ((y - c.y) / dt) * 0.5;
+        c.lastMove = world.t;
+      }
     }
     c.x = x; c.y = y; c.t = now;
     c.present = x >= -2 && y >= -2 && x <= world.W + 2 && y <= world.H + 2;
   }
 
-  let interactive = false;
+  let interactive = false, interactiveT = -1;
   function setInteractive(on) {
-    if (on === interactive || demo) return;
+    if (demo) return;
+    // ligado, reafirma de tempos em tempos: o principal desliga sozinho quando fica sem batimento
+    // (página travada) e, sem isso, ela não voltaria a ser pega depois
+    if (on === interactive && !(on && world.t - interactiveT > 0.5)) return;
     interactive = on;
+    interactiveT = world.t;
     api.setInteractive(on);
   }
 
@@ -385,19 +445,25 @@
   }
 
   // ---------- percepção de mudanças na tela ----------
-  let habit = null;
-  let lastScreenReact = 0;
+  let habit = null, habGlobal = 0;
+  let lastScreenReact = 0, lastGlobalReact = -99;
+  // escondida e mostrada de novo: a próxima comparação não pode ser com a tela de antes
+  let telaZerar = false;
   function onScreen(d) {
     if (!spider || hidden || !d || !d.cells) return;
     const { gw, gh, cells, ox, oy, dw, dh } = d;
     if (!habit || habit.length !== cells.length) habit = new Float32Array(cells.length);
     const cw = dw / gw, ch = dh / gh;
-    // ignora as regiões onde nós mesmos desenhamos
-    const masks = [[spider.x, spider.y, spider.u * 9]];
-    for (const ins of world.insects) masks.push([ins.x, ins.y, 30]);
-    if (world.web && !world.web.done) {
-      const b = world.web.bbox;
-      masks.push([b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h) / 2]);
+    // ignora as regiões onde nós mesmos desenhamos (só no vídeo da tela: a grade lida pelo
+    // principal já vem sem as janelas da aranha, da teia e dos insetos)
+    const masks = [];
+    if (!d.semNos) {
+      masks.push([spider.x, spider.y, spider.u * 9]);
+      for (const ins of world.insects) masks.push([ins.x, ins.y, 30]);
+      if (world.web && !world.web.done) {
+        const b = world.web.bbox;
+        masks.push([b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h) / 2]);
+      }
     }
 
     let changed = 0, busyCells = 0, best = null, bestV = 0, near = null, nearV = 0;
@@ -420,10 +486,18 @@
     }
     // tela mudando de forma contínua (vídeo, jogo): ela não brinca com o ponteiro
     if (busyCells / cells.length > 0.04) world.screenBusyT = world.t;
+    // mudança da tela inteira (trocar de janela, minimizar tudo): ela se acostuma com o tempo
+    const frac = changed / cells.length;
+    const novidade = frac - habGlobal;
+    habGlobal = habGlobal * 0.92 + frac * 0.08;
+    // só reage ao que acontece no monitor em que ela está
+    if (spider.x < ox || spider.y < oy || spider.x > ox + dw || spider.y > oy + dh) return;
     if (world.t - lastScreenReact < 1.2) return;
-    if (changed / cells.length > 0.55) {
-      lastScreenReact = world.t;
-      spider.stimulus('panic', null, null, 1, world);
+    if (frac > 0.55 && novidade > 0.3 && world.t - lastGlobalReact > 8) {
+      lastScreenReact = lastGlobalReact = world.t;
+      // em geral só encolhe e congela; foge se a mudança colada nela também for forte
+      if (near && nearV > 70) spider.stimulus('panic', near[0], near[1], 1, world);
+      else spider.stimulus('startle', null, null, 1, world);
     } else if (near && nearV > 35) {
       lastScreenReact = world.t;
       spider.stimulus('scare', near[0], near[1], Math.min(1.5, nearV / 60), world);
@@ -435,26 +509,37 @@
 
   // ---------- amostragem da tela: fluxo de vídeo leve do monitor principal ----------
   // (nada é gravado nem enviado; só uma grade 32×18 de brilho, 4 vezes por segundo)
-  let sampler = null, samplerEsperaAte = 0, samplerRetry = null;
+  let sampler = null, samplerEsperaAte = 0, samplerRetry = null, gradeFalhou = false;
   async function startScreenSampler() {
     if (!api || sampler || !world.settings.senseScreen) return;
     // falhou há pouco: tentar de novo toda hora religa a captura do Windows à toa (e pode piscar a tela)
     if (Date.now() < samplerEsperaAte) return;
     sampler = { starting: true };
     // jeito leve: o principal manda uma grade pequena da tela (sem manter um vídeo da tela aberto,
-    // que custava ~110 MB de memória e às vezes fazia a tela piscar)
-    if (api.screenGrid) {
-      let prev = null, ocupado = false;
+    // que custava ~110 MB de memória e às vezes fazia a tela piscar). Se o principal não sabe
+    // ler a tela assim (sem o módulo nativo, ou fora do Windows), cai no vídeo.
+    if (api.screenGrid && !gradeFalhou) {
+      let prev = null, ocupado = false, nulos = 0, deuCerto = false;
       const timer = setInterval(async () => {
         if (hidden || ocupado) return;
         ocupado = true;
         try {
+          if (telaZerar) { telaZerar = false; prev = null; habit = null; }
           const g = await api.screenGrid();
-          if (!g) return;
+          if (!g) {
+            if (!deuCerto && ++nulos >= 3) {
+              clearInterval(timer);
+              gradeFalhou = true;
+              sampler = null;
+              startScreenSampler();
+            }
+            return;
+          }
+          deuCerto = true;
           if (prev && prev.length === g.lum.length) {
             const cells = new Array(g.lum.length);
             for (let k = 0; k < cells.length; k++) cells[k] = Math.round(Math.abs(g.lum[k] - prev[k]));
-            onScreen({ gw: g.gw, gh: g.gh, cells, ox: g.ox, oy: g.oy, dw: g.dw, dh: g.dh });
+            onScreen({ gw: g.gw, gh: g.gh, cells, ox: g.ox, oy: g.oy, dw: g.dw, dh: g.dh, semNos: true });
           }
           prev = g.lum;
         } catch { /* ignora */ } finally { ocupado = false; }
@@ -480,6 +565,7 @@
       let prev = null;
       const timer = setInterval(() => {
         if (hidden || video.readyState < 2) return;
+        if (telaZerar) { telaZerar = false; prev = null; habit = null; }
         g.drawImage(video, 0, 0, GW, GH);
         const d = g.getImageData(0, 0, GW, GH).data;
         const lum = new Float32Array(GW * GH);
@@ -543,37 +629,63 @@
     else if (cmd === 'spawn-insect') spawnInsect();
     else if (cmd === 'spawn-insect-test') spawnInsect(null, true);
     else if (cmd === 'debug-molt' && spider) { spider.xp = Math.max(spider.xp, Progresso.xpDoNivel(spider.molted + 1)); spider.setState('molt', { dur: 6 }); }
-    else if (cmd === 'hide') { hidden = true; save(); }
-    else if (cmd === 'show') hidden = false;
+    else if (cmd === 'hide') { hidden = true; telaZerar = true; save(); }
+    else if (cmd === 'show') { hidden = false; telaZerar = true; }
     else if (cmd === 'save') save();
     else if (cmd === 'photo-taken' && spider) { spider.stats.photos = (spider.stats.photos || 0) + 1; save(); }
     else if (cmd === 'screen-changed') { stopScreenSampler(); setTimeout(startScreenSampler, 1500); }
   }
 
   // ---------- loop ----------
-  let last = performance.now();
-  // ritmo de quadros: monitores de 144–165 Hz chamariam o desenho (e o reposicionamento da
-  // janela) mais de 2× por quadro necessário. 60 qps em movimento; 30 qps quando ela está parada.
-  const CALMOS = ['idle', 'rest', 'freeze', 'eat', 'molt', 'stunned', 'hold'];
-  function ritmo() {
-    if (!spider || hidden) return 10;
-    const parada = CALMOS.includes(spider.state) && Math.abs(spider.speed) < 0.5 * spider.u && Math.abs(spider.angVel) < 0.5;
-    const insetoVoando = world.insects.some((i) => i.state === 'fly');
-    return parada && !insetoVoando && !dragging ? 30 : 60;
+  let last = performance.now(), lastTick = last, rafIv = 1000 / 60, ticks = 0, beatT = -1;
+  // ritmo de quadros: desenha num divisor inteiro da taxa do monitor (60 ou 84 Hz: todo quadro;
+  // 144–165 Hz: um sim, um não), para nunca ficar abaixo de ~60 qps em movimento (cada passo dura
+  // uns 40 ms e precisa de 3+ quadros para o olho ver a perna subir e pousar). Com nada se
+  // mexendo, ~30 qps bastam.
+  function divisor() {
+    const hz = 1000 / rafIv;
+    if (!spider || hidden) return Math.max(1, Math.round(hz / 10));
+    const calma = spider.quieta() && !dragging && !world.insects.length;
+    return Math.max(1, Math.floor(hz / (calma ? 30 : 60) + 0.05));
   }
+  let ultimoErro = 0;
+  const cede = { x: 0, y: 0 }; // quanto a teia afundou embaixo dela (para desenhá-la junto)
   function frame(now) {
-    if (now - last < 1000 / ritmo() - 2) { requestAnimationFrame(frame); return; }
+    // reagenda antes de tudo: um erro no meio do quadro não pode parar a aranha para sempre
+    requestAnimationFrame(frame);
+    const iv = now - lastTick;
+    lastTick = now;
+    if (iv > 2 && iv < 40) rafIv += (iv - rafIv) * 0.05;
+    if (++ticks < divisor()) return;
+    ticks = 0;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    try {
+      passo(dt);
+      // batimento só de quadros que deram certo: se a página travar (ou só der erro),
+      // o principal devolve o clique para as outras janelas
+      if (api && world.t - beatT > 0.25) { beatT = world.t; api.beat(spotNow()); }
+    } catch (e) {
+      if (now - ultimoErro > 5000) { ultimoErro = now; console.error('quadro: ' + ((e && e.stack) || e)); }
+    }
+  }
+  function passo(dt) {
     world.t += dt;
     const c = world.cursor;
-    c.speed = world.t - c.lastMove > 0.1 ? c.speed * 0.8 : Math.hypot(c.vx, c.vy);
+    // sem amostra nova há um tempo: o cursor parou
+    if (world.t - c.lastMove > 0.08) { c.vx = 0; c.vy = 0; }
+    c.speed = world.t - c.lastMove > 0.1 ? c.speed * Math.pow(0.8, dt * 60) : Math.hypot(c.vx, c.vy);
 
     if (spider && !hidden) {
       updateAttraction();
       for (const ins of world.insects) ins.update(dt, world);
       world.insects = world.insects.filter((i) => i.alive);
-      if (demo) world.idleSec = world.t - lastUserT;
+      if (demo) {
+        // demo: voltou depois de um tempo parado (o app avisa pelo principal)
+        const ocioso = world.t - lastUserT;
+        if (world.idleSec > 60 && ocioso < 1) userBack();
+        world.idleSec = ocioso;
+      }
       world.pressing = !!press;
       checkWebTear();
       spider.update(dt, world);
@@ -618,11 +730,26 @@
       // seta "mordida": desenhada antes da aranha, então fica embaixo das quelíceras
       if (fakeCursor) drawFakeCursor(fakeCursor[0], fakeCursor[1]);
       else if (smallWin && cursorHideT > -1) drawFakeCursor(world.cursor.x, world.cursor.y);
+      // em cima da teia, ela desce junto com os fios que cedem sob o peso (suave, como a janela da teia)
+      const web = world.web;
+      const sobre = web && web.deflect && !spider.airborne && web.contains(spider.x, spider.y);
+      const [cdx, cdy] = sobre ? web.deflect(spider.x, spider.y, pesosNaTeia(web)) : [0, 0];
+      const ks = 1 - Math.exp(-dt * 20);
+      cede.x += (cdx - cede.x) * ks; cede.y += (cdy - cede.y) * ks;
+      ctx.save();
+      ctx.translate(cede.x, cede.y);
       spider.draw(ctx, dpr);
+      ctx.restore();
       if (!smallWin) for (const ins of world.insects) if (ins.state === 'fly') ins.draw(ctx);
       if (showStatus || demo) drawStatus();
     }
-    requestAnimationFrame(frame);
+  }
+
+  // voltou ao PC depois de um tempo: ela se vira para o ponteiro, curiosa
+  function userBack() {
+    if (!spider || hidden) return;
+    const c = world.cursor;
+    spider.stimulus('volta', c.present ? c.x : null, c.present ? c.y : null, 1, world);
   }
 
   // a teia só rasga com clique: o clique abre um furo; clicando e arrastando, rasga pelo caminho
@@ -697,8 +824,11 @@
         // monitor principal mudou: a teia é recriada (pela semente) no mesmo canto
         if (world.web) { const p = world.primary; world.web = Web.from(world.web.serialize(), p.w, p.h, p.x, p.y); }
       });
-      api.on('cursor', (p) => { world.cursor.down = !!p.b; onCursor(p.x, p.y, performance.now() / 1000); });
-      api.on('idle', (s) => { world.idleSec = s; });
+      api.on('cursor', (p) => { world.cursor.down = !!p.b; onCursor(p.x, p.y, p.t != null ? p.t : performance.now() / 1000); });
+      api.on('idle', (s) => {
+        if (world.idleSec > 60 && s < 3) userBack();
+        world.idleSec = s;
+      });
       if (init.canMoveCursor) {
         world.setCursor = (x, y) => {
           lastSetCursor = [Math.round(x), Math.round(y)];
@@ -725,6 +855,8 @@
       ...(init.pet || {}), size: world.settings.size, palette: world.settings.palette, name: world.settings.name,
     });
     world.spiders = [spider];
+    // no app, as peles velhas ficam em janelinhas paradas (a janela dela anda junto com ela)
+    spider.exuviaAparte = smallWin;
     world.web = Web.from(init.web, P.w, P.h, P.x, P.y);
     if (world.web && world.web.done) world.web.counted = true; // já contada antes
     // quem já usava um visual antes da raridade continua com ele
@@ -739,9 +871,7 @@
     if (demo) document.body.classList.add('demo');
     else {
       startScreenSampler();
-      // batimento: se a página travar, o principal devolve o clique para as outras janelas
-      // (leva junto onde ela está, para as fotos enquadrarem nela)
-      setInterval(() => api.beat(spotNow()), 250);
+      // (o batimento para o principal sai de dentro do loop, a cada 250 ms de quadros que deram certo)
       // "o que ela está fazendo" para o Ninho
       setInterval(() => {
         if (!spider) return;

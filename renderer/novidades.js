@@ -2,6 +2,25 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '0.4.0',
+      pt: [
+        'Movimento bem mais realista: dá para ver cada perna subir e pousar, ela gira dando passinhos (sem estalar de uma vez) e tudo ficou mais fluido, inclusive em monitores de 75 a 165 Hz.',
+        'Mais atenta a você: vira para olhar o ponteiro de longe (e vai se acostumando com ele), percebe quando ele vem rápido na direção dela e, quando você volta ao PC, se vira para ver.',
+        'Parada, fica quieta como as de verdade, mas de vez em quando limpa os olhos com os palpos, passa uma perna pelas quelíceras ou dá uma tremidinha no abdômen.',
+        'Pegue e solte: ela sai com o embalo e desce presa num fio de seda. Com o ponteiro parado em cima dela, ergue as pernas da frente e recua encarando. Ao trocar de janela, só se encolhe (não foge mais à toa).',
+        'Insetos mais vivos: cada um voa do seu jeito (a mosca em retas e curvas bruscas, o mosquito pairando, a mariposa aos trancos), pousa desacelerando, anda, se limpa e foge para longe dela.',
+        'Teia de verdade: só gruda quem encosta num fio, o inseto preso se debate e cansa (os grandes às vezes rasgam e escapam) e a teia afunda com o peso. Depois da troca de pele, ela fica clarinha e escurece aos poucos.',
+      ],
+      en: [
+        'Much more realistic movement: you can see each leg lift and land, she turns in little steps (no more snapping around) and everything is smoother, including on 75 to 165 Hz monitors.',
+        'More aware of you: she turns to watch the pointer from far away (and gets used to it over time), notices when it rushes at her and, when you come back to the PC, turns to look.',
+        'When still, she stays quiet like real ones, but now and then she wipes her eyes with her palps, pulls a leg through her fangs or gives her abdomen a little twitch.',
+        'Pick her up and let go: she keeps the swing and lowers herself on a silk thread. Park the pointer on her and she raises her front legs and backs off, facing you. Switching windows now just makes her crouch (no more running off for nothing).',
+        'Livelier bugs: each one flies its own way (the fly in short dashes with sharp turns, the mosquito hovering, the moth in jerks), lands by slowing down, walks, cleans itself and flees from her.',
+        'A real web: only bugs that touch a thread get stuck, trapped bugs struggle and tire out (big ones sometimes tear free) and the web sags under the weight. After molting, she is pale and slowly darkens.',
+      ],
+    },
+    {
       v: '0.3.7',
       pt: [
         'Mais leve: a aranha agora percebe a tela de um jeito novo e usa bem menos memória (cerca de 100 MB a menos) sem travar o ponteiro.',
