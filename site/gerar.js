@@ -98,7 +98,6 @@ function cabecalho(lang, pagina) {
     ? { '@context': 'https://schema.org', '@type': 'Article', headline: T.guiaTitulo, description: desc, url, inLanguage: app.inLanguage, image: img, author: app.author, about: { '@type': 'SoftwareApplication', name: 'Aracne' } }
     : app;
   return [
-    `  <meta name="viewport" content="width=device-width, initial-scale=1">`,
     // verificação de propriedade no Google Search Console
     `  <meta name="google-site-verification" content="6002jQhSIijjeU4D3xuiDuPQV1GglEDvKNbUEqJ_32Q">`,
     `  <title>${esc(titulo)}</title>`,
