@@ -2,6 +2,17 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '0.4.1',
+      pt: [
+        'O fio de seda que ela solta ao pular (e ao fugir) agora fica o dobro do tempo à vista.',
+        'O menu “Testes” saiu da bandeja (ele era só para desenvolvimento).',
+      ],
+      en: [
+        'The silk thread she leaves when jumping (and fleeing) now stays visible twice as long.',
+        'The “Tests” menu is gone from the tray (it was only meant for development).',
+      ],
+    },
+    {
       v: '0.4.0',
       pt: [
         'Movimento bem mais realista: dá para ver cada perna subir e pousar, ela gira dando passinhos (sem estalar de uma vez) e tudo ficou mais fluido, inclusive em monitores de 75 a 165 Hz.',

@@ -1526,8 +1526,9 @@
       if (this.palp > 0.01) this.palpPh += dt * TAU * this.palpHz;
       this.chew = approach(this.chew, 0, dt * 2);
 
+      // fio de segurança: fica à vista uns 3,3 s depois do pouso (o da "mão", ao ser solta, ~4,7 s)
       if (this.dragline && st !== 'leap') {
-        this.dragline.life -= dt * 0.6;
+        this.dragline.life -= dt * 0.3;
         if (this.dragline.life <= 0) this.dragline = null;
       }
 
