@@ -745,6 +745,26 @@
     }
   }
 
+  // Foto com ela escondida das capturas: o fundo é o recorte da tela real (BGRA, que veio sem as
+  // janelas dela); por cima vai o que estaria ali (teia, insetos, pele velha e ela), no lugar certo.
+  function comporFoto(q) {
+    const w = q.w;
+    const px = new Uint8ClampedArray(q.bits.buffer.slice(q.bits.byteOffset, q.bits.byteOffset + w * w * 4));
+    for (let i = 0; i < px.length; i += 4) { const b = px[i]; px[i] = px[i + 2]; px[i + 2] = b; px[i + 3] = 255; }
+    const c = document.createElement('canvas');
+    c.width = w; c.height = w;
+    const g = c.getContext('2d');
+    g.putImageData(new ImageData(px, w, w), 0, 0);
+    g.setTransform(q.sf, 0, 0, q.sf, q.ox, q.oy);
+    if (world.web) world.web.draw(g, q.sf);
+    for (const ins of world.insects) if (ins.alive) ins.draw(g);
+    if (spider && !hidden) {
+      if (spider.exuviae.length) spider.drawExuviae(g);
+      spider.draw(g, dpr);
+    }
+    return c.toDataURL('image/png');
+  }
+
   // voltou ao PC depois de um tempo: ela se vira para o ponteiro, curiosa
   function userBack() {
     if (!spider || hidden) return;
@@ -839,6 +859,11 @@
       api.on('screen', onScreen);
       api.on('settings', applySettings);
       api.on('command', onCommand);
+      api.on('photo-compose', (q) => {
+        let url = null;
+        try { url = comporFoto(q); } catch (e) { console.error('foto: ' + e.message); }
+        api.photoComposed(q.id, url);
+      });
     } else {
       // demo: o navegador não move o ponteiro de verdade, então ela arrasta um desenhado
       world.setCursor = (x, y) => {

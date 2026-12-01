@@ -738,11 +738,12 @@ ipcMain.on('notify', (_e, kind, data) => {
 const albumDir = () => path.join(app.getPath('userData'), 'album');
 let albumVersion = 0;
 // foto de verdade: recorte da tela real (~360 px) em volta da aranha, no monitor onde ela está.
-// Se ela estiver escondida das capturas de tela, não aparece no recorte: aí usa só a janela dela.
+// Escondida das capturas de tela, ela não sai no recorte: aí a página a desenha por cima do fundo real.
 let spiderSpot = null; // onde ela está (coordenadas da área), vem com o batimento da página
 const validSpot = (s) => s && Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(s.r);
 async function fotoDaTela(spot) {
-  if (store.settings.hideFromCapture || !gdiGrab || !area) return null;
+  if (!gdiGrab || !area) return null;
+  const protegida = !!store.settings.hideFromCapture;
   try {
     const s = validSpot(spot) ? spot : spiderSpot;
     let cx, cy, ladoDip;
@@ -767,7 +768,7 @@ async function fotoDaTela(spot) {
     const tirar = [nestWin].filter(cobre);
     for (const w of tirar) w.setOpacity(0);
     if (tirar.length) await new Promise((ok) => setTimeout(ok, 120));
-    let bits = null, w = 0;
+    let bits = null, w = 0, mapa = null;
     try {
       // tudo em pixels físicos
       const db = screen.dipToScreenRect(null, d.bounds);
@@ -776,13 +777,38 @@ async function fotoDaTela(spot) {
       const x = Math.max(db.x, Math.min(db.x + db.width - w, Math.round(c.x - w / 2)));
       const y = Math.max(db.y, Math.min(db.y + db.height - w, Math.round(c.y - w / 2)));
       bits = gdiGrab(x, y, w, w);
+      // de coordenadas do mundo (DIP da área de trabalho) para pixels do recorte
+      mapa = { sf, ox: (area.x - d.bounds.x) * sf + db.x - x, oy: (area.y - d.bounds.y) * sf + db.y - y };
     } finally {
       for (const j of tirar) if (!j.isDestroyed()) j.setOpacity(1);
     }
     if (!bits) return null;
-    const img = nativeImage.createFromBitmap(bits, { width: w, height: w });
+    let img;
+    if (protegida) {
+      // a tela veio sem ela (e sem teia e insetos): a página desenha tudo por cima, no lugar certo
+      const url = await comporFoto(bits, w, mapa);
+      if (!url) return null;
+      img = nativeImage.createFromDataURL(url);
+    } else img = nativeImage.createFromBitmap(bits, { width: w, height: w });
     return w === 360 ? img : img.resize({ width: 360, height: 360, quality: 'best' });
   } catch (e) { logLine('foto da tela: ' + e.message); return null; }
+}
+// pede à página para montar a foto (fundo real + ela por cima); null se não responder a tempo
+const fotosPedidas = new Map();
+let fotoPedidoN = 0;
+ipcMain.on('photo-composed', (_e, id, url) => {
+  const ok = fotosPedidas.get(id);
+  if (!ok) return;
+  fotosPedidas.delete(id);
+  ok(typeof url === 'string' && url.startsWith('data:image/png;base64,') ? url : null);
+});
+function comporFoto(bits, w, mapa) {
+  return new Promise((ok) => {
+    const id = ++fotoPedidoN;
+    fotosPedidas.set(id, ok);
+    send('photo-compose', { id, w, bits, ...mapa });
+    setTimeout(() => { if (fotosPedidas.delete(id)) ok(null); }, 2500);
+  });
 }
 // "fotografa" a aranha onde ela está
 async function takePhoto(info = {}) {

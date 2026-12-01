@@ -2,6 +2,11 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '0.4.3',
+      pt: ['As fotos voltam a mostrar a sua tela de verdade mesmo com “Esconder de prints e gravações de tela” ligado: a aranha (e a teia e os insetos) entram desenhados por cima, e ela continua fora de prints e gravações.'],
+      en: ['Photos show your real screen again even with “Hide from screenshots and screen recordings” on: the spider (plus her web and bugs) is drawn on top, and she still stays out of screenshots and recordings.'],
+    },
+    {
       v: '0.4.2',
       pt: [
         'Tamanho do seu jeito: em Ajustes, uma barra vai da nova Minúscula (metade da Média) até a Gigante. Perto das marcas ela gruda; entre elas, vale qualquer tamanho. A aranha muda na tela enquanto você arrasta.',
