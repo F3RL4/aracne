@@ -2,6 +2,8 @@
 
 Que bom que você quer ajudar a Ferlinha a ficar ainda mais arteira! 🕷️
 
+Ao participar, siga o [Código de Conduta](CODE_OF_CONDUCT.md#português).
+
 ## Como contribuir
 1. Abra uma *issue* descrevendo a ideia ou o problema (com print ou GIF, se puder).
 2. Faça um *fork*, crie um branch e envie um *pull request* pequeno e focado.
@@ -10,6 +12,8 @@ Que bom que você quer ajudar a Ferlinha a ficar ainda mais arteira! 🕷️
 ## Estilo
 - JavaScript puro, sem bundler; comentários em português.
 - Toda a arte é desenhada por código: não adicione imagens de terceiros.
+- Acessibilidade: siga as [prioridades do ACCESSIBILITY.md](ACCESSIBILITY.md#como-cuidamos-da-acessibilidade)
+  (tudo pode ser desligado, ajustes pelo teclado, nada piscando rápido).
 
 ## Licença das contribuições
 O Aracne é distribuído sob a **PolyForm Noncommercial 1.0.0**.

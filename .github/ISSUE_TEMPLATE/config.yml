@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "🔒 Security problem · Problema de segurança"
+    url: https://github.com/F3RL4/aracne/security/advisories/new
+    about: "Report it privately, not in a public issue · Reporte em particular, não numa issue pública"
+  - name: "📖 Questions? See the full guide · Dúvidas? Veja o guia completo"
+    url: https://f3rl4.github.io/aracne/guia.html
+    about: "How she behaves, the bugs, the looks and the medals · Como ela se comporta, os insetos, os visuais e as medalhas"

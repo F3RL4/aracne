@@ -1,0 +1,44 @@
+name: "♿ Accessibility barrier · Barreira de acessibilidade"
+description: "Something is hard or impossible for you to use · Algo está difícil ou impossível de usar"
+labels: ["accessibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. You don't need to tell us about any disability. Settings that may help are in [ACCESSIBILITY.md](https://github.com/F3RL4/aracne/blob/main/ACCESSIBILITY.md).
+
+        Obrigado por contar. Você não precisa falar sobre nenhuma deficiência. Ajustes que podem ajudar estão no [ACCESSIBILITY.md](https://github.com/F3RL4/aracne/blob/main/ACCESSIBILITY.md#português).
+  - type: textarea
+    id: trying
+    attributes:
+      label: "What were you trying to do? · O que você tentava fazer?"
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: "What got in the way? · O que atrapalhou?"
+      description: "What happened instead, or what you couldn't do. · O que aconteceu no lugar, ou o que você não conseguiu fazer."
+    validations:
+      required: true
+  - type: input
+    id: assistive
+    attributes:
+      label: "Assistive technology · Tecnologia assistiva"
+      description: "If you use any, with its version: screen reader, magnifier, eye tracking, dwell clicking, voice control… · Se usar alguma, com a versão: leitor de tela, lupa, rastreamento ocular, clique por permanência, controle por voz…"
+  - type: input
+    id: settings
+    attributes:
+      label: "Windows settings · Ajustes do Windows"
+      description: "Any that may matter: display scale, contrast theme, pointer size, animation effects… · Os que possam ter a ver: escala da tela, tema de contraste, tamanho do ponteiro, efeitos de animação…"
+  - type: input
+    id: version
+    attributes:
+      label: "Aracne and Windows versions · Versões do Aracne e do Windows"
+      description: "Aracne's version is at the bottom of the tray menu. · A versão do Aracne fica no fim do menu da bandeja."
+      placeholder: "Aracne v0.4.3 · Windows 11 24H2"
+  - type: textarea
+    id: files
+    attributes:
+      label: "Screenshot or video · Print ou vídeo"
+      description: "If you're comfortable sharing one. · Se você se sentir à vontade para mandar."

@@ -1,0 +1,27 @@
+name: "💡 Idea · Ideia"
+description: "Suggest something new for Ferlinha or the app · Sugira algo novo para a Ferlinha ou para o app"
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome! Take a look at the [roadmap](https://github.com/F3RL4/aracne/blob/main/ROADMAP.md) first: it may already be planned.
+
+        Ideias são bem-vindas! Dê uma olhada no [roadmap](https://github.com/F3RL4/aracne/blob/main/ROADMAP.md#português) antes: pode já estar nos planos.
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Your idea · Sua ideia"
+      description: "What would you like her (or the app) to do? · O que você gostaria que ela (ou o app) fizesse?"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: "Why? · Por quê?"
+      description: "What would it make better? · O que isso deixaria melhor?"
+  - type: textarea
+    id: refs
+    attributes:
+      label: "References · Referências"
+      description: "Images, videos or links. For her behavior, videos of real jumping spiders help a lot. · Imagens, vídeos ou links. Para o comportamento dela, vídeos de papa-moscas de verdade ajudam muito."

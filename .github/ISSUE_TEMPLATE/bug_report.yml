@@ -1,0 +1,66 @@
+name: "🐛 Bug report · Relatar um problema"
+description: "Something isn't working as it should · Algo não está funcionando como deveria"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for letting us know! You can write in English or Portuguese.
+
+        Obrigado por avisar! Pode escrever em português ou inglês.
+
+        🔒 Security problem? Please don't open a public issue: [report it privately](https://github.com/F3RL4/aracne/security/advisories/new).
+
+        🔒 Problema de segurança? Não abra uma issue pública: [reporte em particular](https://github.com/F3RL4/aracne/security/advisories/new).
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened? · O que aconteceu?"
+      description: "What she (or the app) did, and what you expected instead. · O que ela (ou o app) fez e o que você esperava."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How to make it happen again · Como fazer acontecer de novo"
+      description: "If you know. · Se souber."
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: input
+    id: version
+    attributes:
+      label: "Aracne version · Versão do Aracne"
+      description: "At the bottom of the tray menu (right-click the spider icon next to the clock). · No fim do menu da bandeja (botão direito no ícone da aranha perto do relógio)."
+      placeholder: "v0.4.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: "How do you run it? · Como você usa?"
+      options:
+        - "Installer · Instalador"
+        - "Portable · Portátil"
+        - "From source (npm start) · Pelo código-fonte (npm start)"
+        - "Online demo · Demo online"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: "Windows version · Versão do Windows"
+      description: "Press Win+R and type winver. · Aperte Win+R e digite winver."
+      placeholder: "Windows 11 24H2"
+  - type: input
+    id: monitors
+    attributes:
+      label: "Monitors · Monitores"
+      description: "How many, resolution and scale, if it may matter. · Quantos, resolução e escala, se puder ter a ver."
+      placeholder: "2 · 2560×1440 125% + 1920×1080 100%"
+  - type: textarea
+    id: files
+    attributes:
+      label: "Screenshot, video or log · Print, vídeo ou log"
+      description: "Drag files here. If something broke, `aracne.log` helps a lot: tray menu → **Open log folder**. · Arraste os arquivos para cá. Se algo quebrou, o `aracne.log` ajuda muito: menu da bandeja → **Abrir pasta de logs**."
