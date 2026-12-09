@@ -461,12 +461,13 @@
     if (ganha && tier === 2) louros(g, 21.5, METAIS[2][2]);
     disco(g, m, 20);
     if (ganha && tier === 1) perolas(g, 18.2, 'rgba(255,255,255,0.85)');
-    if (c.icone === 'visual') {
+    // visual ainda não ganho: emblema genérico (o visual é segredo até ganhar)
+    if (c.icone === 'visual' && ganha) {
       g.save(); g.beginPath(); g.arc(0, 0, 15.5, 0, TAU); g.clip();
       g.fillStyle = ganha ? 'rgba(255,252,240,0.55)' : 'rgba(255,255,255,0.25)'; g.fillRect(-16, -16, 32, 32);
       aranhaNoCentro(g, c.look, !ganha);
       g.restore();
-    } else gravar(g, c.icone, 0, 0, 0.66, ganha ? { sombra: m[3], luz: 'rgba(255,255,255,0.7)' } : { sombra: '#a59b8a', luz: 'rgba(255,255,255,0.6)', alfa: 0.75 });
+    } else gravar(g, c.icone === 'visual' ? 'oficial' : c.icone, 0, 0, 0.66, ganha ? { sombra: m[3], luz: 'rgba(255,255,255,0.7)' } : { sombra: '#a59b8a', luz: 'rgba(255,255,255,0.6)', alfa: 0.75 });
     if (ganha) brilho(g, 20);
     passador(g, m);
     if (!ganha && frac > 0) {

@@ -20,6 +20,16 @@ function gancho(nome, ...args) {
   if (typeof ext[nome] !== 'function') return undefined;
   try { return ext[nome](...args); } catch (e) { console.error('gancho', nome, e); return undefined; }
 }
+// Iniciar com o Windows. Um módulo extra pode cuidar disso (num pacote MSIX, por exemplo, o
+// registro é virtual e vale a "tarefa de início" do pacote).
+function iniciaComWindows() {
+  const v = gancho('inicioLer');
+  return typeof v === 'boolean' ? v : app.getLoginItemSettings().openAtLogin;
+}
+function mudarInicio(on) {
+  if (gancho('inicioMudar', !!on)) return;
+  app.setLoginItemSettings({ openAtLogin: !!on });
+}
 
 if (process.platform === 'win32') {
   // Janela transparente via DirectComposition fica invisível (ou preta) em algumas placas de
@@ -529,7 +539,7 @@ const looksOf = (pet) => (pet && pet.stats) || {};
 
 // um ajuste mudou (pelo menu ou pelo Ninho): grava e aplica o que precisa
 function aplicarAjuste(key, value) {
-  if (key === 'startWithWindows') { app.setLoginItemSettings({ openAtLogin: !!value }); buildMenu(); return; }
+  if (key === 'startWithWindows') { mudarInicio(value); buildMenu(); return; }
   if (key === 'lang') { store.settings.lang = value; applyLang(); saveStore(); send('lang', LANG); buildMenu(); return; }
   // tamanho pelo nome (jeito antigo): vira o número correspondente
   if (key === 'size') { setSetting('sizeMul', TAMANHOS[value] || 1); return; }
@@ -612,7 +622,7 @@ function buildMenu() {
       label: l, type: 'radio', checked: (S.lang || 'auto') === v,
       click: () => { store.settings.lang = v; applyLang(); saveStore(); send('lang', LANG); buildMenu(); },
     })) },
-    { label: T('startWithWindows'), type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }) },
+    { label: T('startWithWindows'), type: 'checkbox', checked: iniciaComWindows(), click: (i) => mudarInicio(i.checked) },
     { type: 'separator' },
     upd.ready
       ? { label: T('restartToUpdate', { v: upd.ready }), click: installUpdateNow }
@@ -969,7 +979,7 @@ ipcMain.handle('nest-data', () => ({
   status: store.settings.hidden || fsHidden ? '' : lastStatus,
   // o que a aba Ajustes precisa mostrar além dos ajustes gravados
   sistema: {
-    startWithWindows: app.getLoginItemSettings().openAtLogin, canAutoUpdate: canAutoUpdate(), hasInputHook: !!uIOhook,
+    startWithWindows: iniciaComWindows(), canAutoUpdate: canAutoUpdate(), hasInputHook: !!uIOhook,
     canMoveCursor: !!SetCursorPos, canFullscreen: !!SHQueryUserNotificationState,
     ...(gancho('sistema') || {}),
   },
@@ -1054,10 +1064,11 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     // mesmo identificador do instalador (avisos do Windows abrem o app instalado);
     // em desenvolvimento, outro identificador para não misturar com o instalado
+    // (num pacote MSIX o identificador já vem do pacote e não pode ser trocado)
     const APP_ID = app.isPackaged ? 'io.github.f3rl4.aracne' : 'io.github.f3rl4.aracne.dev';
-    app.setAppUserModelId(APP_ID);
+    if (!process.windowsStore) app.setAppUserModelId(APP_ID);
     // versões antigas registravam o 'Iniciar com o Windows' com outro nome: migra
-    if (app.isPackaged) {
+    if (app.isPackaged && !process.windowsStore) {
       try {
         if (app.getLoginItemSettings({ name: 'aracne.desktop' }).openAtLogin) {
           app.setLoginItemSettings({ openAtLogin: false, name: 'aracne.desktop' });
@@ -1070,7 +1081,7 @@ if (!app.requestSingleInstanceLock()) {
     // A pasta de build (win-unpacked), usada só para testar o pacote, não se registra: senão o
     // Windows passaria a abrir essa cópia no lugar da instalada.
     if (primeiraExecucao && app.isPackaged && !isPortable && !/[\\/]win-unpacked[\\/]/i.test(process.execPath)) {
-      try { app.setLoginItemSettings({ openAtLogin: true }); } catch { /* ignora */ }
+      try { mudarInicio(true); } catch { /* ignora */ }
     }
     applyLang();
     createWindow();
