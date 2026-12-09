@@ -98,6 +98,7 @@ Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
 - **Ponteiro**: só é movido na brincadeira, com o PC parado, e é devolvido no instante em que você mexe o mouse.
   Dá para desligar no menu.
 - **Atualizações**: o único acesso à internet é consultar o GitHub em busca de versões novas (no máximo uma vez por semana, ou quando você pedir) (dá para desligar a verificação automática no menu). Sem conta, sem telemetria.
+- [Política de privacidade](PRIVACY.md) completa.
 
 ## 🗺️ Próximos passos
 

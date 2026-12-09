@@ -103,6 +103,7 @@ Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 - **Pointer**: only moved during the idle-time game, and handed back the instant you move the mouse.
   You can turn it off in the menu.
 - **Updates**: the only internet access is checking GitHub for new versions (at most once a week, or when you ask) (you can turn automatic checks off in the menu). No account, no telemetry.
+- Full [privacy policy](PRIVACY.md).
 
 ## 🗺️ Roadmap
 
