@@ -236,7 +236,7 @@
     }
     const fm = $('#faixaMedalhas');
     if (fm && window.Conquistas) {
-      const amostra = [['cacadora', 2], ['bote', 1], ['tecela', 2], ['ponteiro', 0], ['companhia', 1], ['cigarra', 2], ['gourmet', 0], ['visual_metalica', 0], ['ferroada', 0], ['mudas', 2], ['coruja', 1], ['dragao', 2]];
+      const amostra = [['cacadora', 2], ['bote', 1], ['tecela', 2], ['ponteiro', 0], ['companhia', 1], ['cigarra', 2], ['gourmet', 0], ['visual_metalica', 0], ['ferroada', 0], ['mudas', 2], ['coruja', 1], ['armadilha', 2]];
       fm.innerHTML = amostra.map(() => '<canvas width="156" height="156"></canvas>').join('');
       $$('canvas', fm).forEach((cv, i) => { const [id, n] = amostra[i]; Conquistas.desenhar(cv, Conquistas.porId(id), n, true, 1); });
       const mm = $('#mestra');
