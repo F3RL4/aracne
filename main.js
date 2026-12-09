@@ -841,7 +841,8 @@ let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch { autoUpdater = null; }
 const RELEASES_URL = 'https://github.com/F3RL4/aracne/releases/latest';
 const isPortable = !!process.env.PORTABLE_EXECUTABLE_DIR;
-const canAutoUpdate = () => app.isPackaged && !isPortable && !!autoUpdater;
+// um build com módulos extras pode ter outro canal de atualização (gancho 'semAtualizacao')
+const canAutoUpdate = () => app.isPackaged && !isPortable && !!autoUpdater && !gancho('semAtualizacao');
 const upd = { ready: null, checking: false };
 const isNewer = (a, b) => {
   const pa = String(a).replace(/^v/, '').split('.').map(Number), pb = String(b).replace(/^v/, '').split('.').map(Number);
@@ -993,7 +994,7 @@ ipcMain.on('nest-set', (_e, key, value) => {
 // ---------- IPC ----------
 ipcMain.handle('init', () => ({
   settings: store.settings, pet: store.pet, web: store.web, hasInputHook: !!uIOhook, canMoveCursor: !!SetCursorPos, lang: LANG,
-  area: areaInfo,
+  area: areaInfo, extra: gancho('init') || null,
 }));
 // janela da aranha segue a aranha
 ipcMain.on('win-rect-sync', (e, r) => { placeWin(r); e.returnValue = true; });
