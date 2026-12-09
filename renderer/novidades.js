@@ -2,6 +2,11 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '0.4.4',
+      pt: ['Atualização por baixo dos panos: o Aracne agora roda sobre uma versão mais nova do Electron (45.6.1), com correções de segurança e estabilidade. Nada muda no jeito dela.'],
+      en: ['Under-the-hood update: Aracne now runs on a newer Electron (45.6.1), with security and stability fixes. Nothing changes in how she behaves.'],
+    },
+    {
       v: '0.4.3',
       pt: ['As fotos voltam a mostrar a sua tela de verdade mesmo com “Esconder de prints e gravações de tela” ligado: a aranha (e a teia e os insetos) entram desenhados por cima, e ela continua fora de prints e gravações.'],
       en: ['Photos show your real screen again even with “Hide from screenshots and screen recordings” on: the spider (plus her web and bugs) is drawn on top, and she still stays out of screenshots and recordings.'],
