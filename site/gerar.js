@@ -68,7 +68,7 @@ function blocos(lang) {
     });
     gConq += P.conqGrupo(T, gk, lang, base) + '</div>';
   }
-  gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', Conquistas.TOTAL))}</span></div></div>` + P.mestra(T, lang, base);
+  gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', Conquistas.TOTAL))}</span><span class="segredo-txt">${esc(T.mestraSegredo)}</span></div></div>` + P.mestra(T, lang, base);
   return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq, mestraPlus: P.mestra(T, lang, base) };
 }
 

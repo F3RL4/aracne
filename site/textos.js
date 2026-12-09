@@ -54,7 +54,7 @@
       aranhasTitulo: '{aranhasTodas} aranhas para descobrir', aranhasSub: 'Inspiradas em papa-moscas reais. As comuns já vêm liberadas; as raras aparecem com metas ou por sorte numa troca de pele. As que têm a faixa Plus são da Aracne Plus.',
       insetosTitulo: '{insetosTodos} insetos, cada um do seu jeito', insetosSub: 'Uns voam, outros andam; um pula, um ferroa e um canta pousado.',
       conqTitulo: '{medalhasTodas} medalhas para conquistar', conqSub: 'Bronze, prata e ouro em caça, teia, ponteiro, convivência, travessuras e aranhas raras. E para quem pegar todas, a medalha mestra. As que têm a etiqueta Plus são da Aracne Plus.', soAntigos: 'só para quem já usava a Aracne antes da versão 1.0',
-      mestraNome: 'Lenda da área de trabalho', mestraDesc: 'A medalha mestra, só para quem ganhar todas as outras {total}.',
+      mestraNome: 'Lenda da área de trabalho', mestraDesc: 'A medalha mestra, só para quem ganhar todas as outras {total}.', mestraSegredo: '🔒 Como ela é? Só ganhando para ver.',
       verGuia: 'Ver o guia completo (com spoilers)', linkGuia: '📖 Guia completo', comoLiberar: '📖 Como liberar cada aranha →', verInsetosGuia: '📖 Chance e jeito de cada inseto →', inicio: 'Início',
       instTitulo: 'Instalar leva um minuto',
       reqTitulo: 'Requisitos',
@@ -153,7 +153,7 @@
       aranhasTitulo: '{aranhasTodas} spiders to discover', aranhasSub: 'Inspired by real jumping spiders. Common looks come unlocked; rare ones show up through goals or by luck at a molt. The ones with the Plus ribbon come with Aracne Plus.',
       insetosTitulo: '{insetosTodos} bugs, each with its own ways', insetosSub: 'Some fly, some walk; one hops, one stings and one sings while perched.',
       conqTitulo: '{medalhasTodas} medals to earn', conqSub: 'Bronze, silver and gold for hunting, web, pointer play, time together, mischief and rare spiders. And for whoever gets them all, the master medal. The ones tagged Plus come with Aracne Plus.', soAntigos: 'only for those who used Aracne before version 1.0',
-      mestraNome: 'Desktop legend', mestraDesc: 'The master medal, only for those who earn all the other {total}.',
+      mestraNome: 'Desktop legend', mestraDesc: 'The master medal, only for those who earn all the other {total}.', mestraSegredo: '🔒 What does it look like? Earn it to find out.',
       verGuia: 'See the full guide (spoilers)', linkGuia: '📖 Full guide', comoLiberar: '📖 How to unlock each spider →', verInsetosGuia: '📖 Chance and behavior of each bug →', inicio: 'Home',
       instTitulo: 'Installing takes a minute',
       reqTitulo: 'Requirements',
@@ -243,7 +243,7 @@
       return MEDALHAS_PLUS.filter((m) => m.g === g).map((m) => `<div class="conq-linha plus"><div class="meds">${m.niveis.map((n, i) => `<img src="${base}docs/plus/medalha-${m.id}-${i}.png" alt="" width="116" height="116" loading="lazy">`).join('')}</div><div><b>${escP(m.nome[lang])} <span class="tag plus">Plus</span></b>${m.niveis.map((n) => `<span>${escP(T.metais[n[0]])}: ${escP(lang === 'pt' ? n[1] : n[2])}${m.fora ? ' · ' + escP(T.soAntigos) : ''}</span>`).join('')}</div></div>`).join('');
     },
     mestra(T, lang, base) {
-      return `<div class="mestra-bloco mestra-plus"><img src="${base}docs/plus/mestra-plus.png" alt="${escP(MESTRA_PLUS.nome[lang])}" width="440" height="440" loading="lazy"><div><b>${escP(MESTRA_PLUS.nome[lang])} <span class="tag plus">Plus</span></b><span>${escP(MESTRA_PLUS.desc[lang].replace('{n}', MESTRA_PLUS.n))}.</span></div></div>`;
+      return `<div class="mestra-bloco mestra-plus"><img src="${base}docs/plus/mestra-plus.png" alt="${escP(MESTRA_PLUS.nome[lang])}" width="440" height="440" loading="lazy"><div><b>${escP(MESTRA_PLUS.nome[lang])} <span class="tag plus">Plus</span></b><span>${escP(MESTRA_PLUS.desc[lang].replace('{n}', MESTRA_PLUS.n))}.</span><span class="segredo-txt">${escP(T.mestraSegredo)}</span></div></div>`;
     },
     linhasAranhas(T, base) {
       return Object.entries(T.plusAranhas).map(([k, [nome, , jeito, como]]) =>

@@ -477,6 +477,30 @@
     if (c.niveis.length > 1) for (let i = 0; i <= nivel; i++) estrela(g, (i - nivel / 2) * 5.6, 25.5, 2.2, ganha ? m[2] : '#c4bbab');
   }
 
+  // medalha-mistério (mestra que ainda não pode ser mostrada): disco prateado com "?", sem o desenho
+  // de verdade. 'cor' tinge a fita e o brilho em volta.
+  function desenharSegredo(cv, cor = '#c9a24a', frac = 0) {
+    const g = cv.getContext('2d'), S = cv.width, k = S / 64;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
+    g.scale(k, k); g.translate(32, 35);
+    const prata = METAIS[1];
+    const h = g.createRadialGradient(0, 0, 8, 0, 0, 31);
+    h.addColorStop(0, 'rgba(255,255,255,0.5)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = h; g.beginPath(); g.arc(0, 0, 31, 0, TAU); g.fill();
+    fita(g, [cor], true);
+    g.fillStyle = 'rgba(60,40,20,0.14)'; g.beginPath(); g.ellipse(1, 2.5, 21, 21, 0, 0, TAU); g.fill();
+    disco(g, prata, 20);
+    g.font = '800 22px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillText('?', 0.6, 1.9);
+    g.fillStyle = prata[2]; g.fillText('?', 0, 1.2);
+    brilho(g, 20);
+    passador(g, prata);
+    if (frac > 0) {
+      g.strokeStyle = cor; g.lineWidth = 2.2; g.lineCap = 'round';
+      g.beginPath(); g.arc(0, 0, 22.4, -Math.PI / 2, -Math.PI / 2 + TAU * frac); g.stroke();
+    }
+  }
+
   // a medalha mestra: raios dourados, fita com as cores de todos os grupos,
   // estrela de oito pontas e a aranha esmaltada no centro
   function desenharMestra(cv, ganha, frac, t = 0) {
@@ -527,7 +551,7 @@
   }
 
   const api = {
-    LISTA, GRUPOS, MESTRA, MESTRAS_EXTRA, ICONES, estado, contar, medalhas, porId, texto, desenhar, desenharMestra, icone,
+    LISTA, GRUPOS, MESTRA, MESTRAS_EXTRA, ICONES, estado, contar, medalhas, porId, texto, desenhar, desenharMestra, desenharSegredo, icone,
     registrar, medalhaVisual, base, totalDe,
     get TOTAL() { return totalDe(); },
   };

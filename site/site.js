@@ -245,7 +245,7 @@
       const mp = $('#mestraPlus');
       if (mp) mp.innerHTML = TXT.PLUS.mestra(T, lang, BASE);
       const mm = $('#mestra');
-      if (mm) { mm.width = mm.height = 440; Conquistas.desenharMestra(mm, true, 1, 0.6); }
+      if (mm) { mm.width = mm.height = 440; Conquistas.desenharSegredo(mm); }
     }
     for (const v of $$('.carta.plus video')) {
       v.muted = true; v.defaultMuted = true; v.playsInline = true;
@@ -306,7 +306,7 @@
       html += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', window.Conquistas ? Conquistas.TOTAL : ''))}</span></div></div>` + TXT.PLUS.mestra(T, lang, BASE);
       gc.innerHTML = html;
       for (const cv of $$('.conq-linha canvas', gc)) Conquistas.desenhar(cv, Conquistas.LISTA[+cv.dataset.c], +cv.dataset.i, true, 1);
-      Conquistas.desenharMestra($('#mestraGuia'), true, 1, 0.6);
+      Conquistas.desenharSegredo($('#mestraGuia'));
     }
   }
 
