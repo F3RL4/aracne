@@ -2,7 +2,9 @@ node_modules/
 dist/
 out/
 *.log
+aracne.code-workspace
 
 # estado local da aranha
 aracne-state.json
 .vscode/
+
