@@ -30,7 +30,7 @@ It isn't a looping GIF. **Every leg is simulated**: feet stay planted, knees ben
 step and the abdomen sways with momentum. She moves like a real spider:
 
 - 🦵 **Jerky, nervous walking**: short bursts, little pauses to "think" and snappy turns on the spot.
-- 🎯 **Real hunting**: every now and then a bug shows up (or release one from the menu).
+- 🎯 **Real hunting**: every now and then a bug shows up.
   She stalks it, crouches, **pounces in ~0.1 s** and lands softly.
 - 🕸️ **Weaves her own web** tucked into a corner of the screen (random, or the one you pick), thread by thread:
   radial spokes, a capture spiral from the outside in, and the little imperfections of a real web.

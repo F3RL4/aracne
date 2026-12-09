@@ -30,7 +30,7 @@ Não é um GIF em loop. **Cada perna é simulada**: os pés ficam cravados no ch
 o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como uma aranha de verdade:
 
 - 🦵 **Anda aos trancos**: arrancadas curtas e nervosas, pausas para "pensar" e giros secos no próprio eixo.
-- 🎯 **Caça de verdade**: de tempos em tempos aparece um inseto (ou solte um pelo menu).
+- 🎯 **Caça de verdade**: de tempos em tempos aparece um inseto.
   Ela espreita, se agacha, **salta em ~0,1 s** e pousa amortecendo.
 - 🕸️ **Tece a própria teia** encaixada num canto da tela (aleatório ou o que você escolher), fio a fio:
   raios em leque, espiral de captura de fora para dentro e aquelas imperfeições de teia de verdade.

@@ -69,7 +69,20 @@ function blocos(lang) {
     gConq += '</div>';
   }
   gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', Conquistas.TOTAL))}</span></div></div>`;
-  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq };
+  // Aracne Plus: só texto e imagens prontas (docs/plus/), nenhum código da Plus vem para este repositório
+  const raro = `<span class="tag r3">${esc(T.raridades[3])}</span> <span class="tag plus">Plus</span>`;
+  const plusAranhas = Object.entries(T.plusAranhas).map(([k, [nome, desc, jeito]]) =>
+    `<div class="carta"><img src="docs/plus/aranha-${k}.png" alt="${esc(nome)}" width="576" height="432" loading="lazy"><div class="info"><b>${esc(nome)}</b>${raro}<p>${esc(desc)}</p><p style="color:var(--verde)"><b>${esc(jeito)}</b></p></div></div>`).join('');
+  const plusInsetos = Object.entries(T.plusInsetos).map(([k, [nome, desc]]) =>
+    `<div class="carta"><img src="docs/plus/inseto-${k}.png" alt="${esc(nome)}" width="576" height="432" loading="lazy"><div class="info"><b>${esc(nome)}</b>${raro}<p>${esc(desc)}</p></div></div>`).join('');
+  const plusRecursos = T.plusRec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+  const guiaPlus = `<p class="sub">${esc(T.gPlusSub)}</p>`
+    + `<h3 style="margin-top:22px">${esc(T.plusAranhasTitulo)}</h3><table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>`
+    + Object.entries(T.plusAranhas).map(([k, [nome, , jeito, como]]) => `<tr><td><img src="docs/plus/aranha-${k}.png" alt="${esc(nome)}" width="192" height="144" loading="lazy"></td><td><b>${esc(nome)}</b><br><span style="color:var(--verde);font-size:13px">${esc(jeito)}</span></td><td>${raro}</td><td>${esc(como)}</td></tr>`).join('') + '</table>'
+    + `<h3 style="margin-top:28px">${esc(T.plusInsetosTitulo)}</h3><table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th></tr>`
+    + Object.entries(T.plusInsetos).map(([k, [nome, desc]]) => `<tr><td><img src="docs/plus/inseto-${k}.png" alt="${esc(nome)}" width="192" height="144" loading="lazy"></td><td><b>${esc(nome)}</b></td><td>${raro}</td><td>${esc(desc)}</td></tr>`).join('') + '</table>'
+    + `<h3 style="margin-top:28px">${esc(T.plusRecTitulo)}</h3><div class="recursos">${plusRecursos}</div>`;
+  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq, plusAranhas, plusInsetos, plusRecursos, guiaPlus };
 }
 
 // ---------- cabeçalho: título, descrição, idiomas alternativos e dados estruturados ----------
@@ -95,7 +108,9 @@ function cabecalho(lang, pagina) {
     downloadUrl: 'https://github.com/F3RL4/aracne/releases/latest',
     installUrl: 'https://github.com/F3RL4/aracne/releases/latest',
     image: img,
-    screenshot: URL_BASE + 'docs/ferlinha-acao.gif',
+    screenshot: [URL_BASE + 'docs/ferlinha-acao.gif', URL_BASE + 'docs/ferlinha.gif'],
+    featureList: T.rec.map(([, t, d]) => t + ': ' + d),
+    keywords: T.palavras,
     url,
     inLanguage: lang === 'pt' ? 'pt-BR' : 'en',
     isAccessibleForFree: true,
