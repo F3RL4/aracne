@@ -37,16 +37,17 @@
         ['🪰', 'Soltar um inseto', 'Na hora que quiser, pelo menu da bandeja ou pelo Ninho.'],
       ],
       plusAranhas: {
-        pavao: ['Aranha-pavão', 'A joia rara: abdômen colorido que ela ergue para dançar quando o ponteiro para por perto.', 'Dançarina', 'Só por sorte, numa troca de pele'],
-        radioativa: ['Aranha radioativa', 'Azul com manchas vermelhas e pernas aneladas. Faz a teia de canto clássica, descansa pendurada embaixo dela e se balança num fio pela tela.', 'Ousada', 'Dê 1.000 saltos e pegue o ponteiro 100 vezes, ou por sorte numa troca de pele a partir do nível 10'],
-        espelho: ['Aranha espelhada', 'O abdômen é coberto de placas prateadas que faíscam quando ela vira; no susto, as placas encolhem e depois voltam devagar.', 'Arisca', 'Teça 50 teias e leve 300 sustos, ou por sorte numa troca de pele a partir do nível 10'],
-        albina: ['Papa-moscas albina', 'Branca, de olhos cor de rubi. Parada um tempo, vai sumindo como um fantasma até sobrarem só os olhos.', 'Reservada', '60 dias de companhia, ou por sorte numa troca de pele a partir do nível 10'],
+        pavao: ['Aranha-pavão', 'Quando o ponteiro para por perto, ela se exibe numa dança.', 'Dançarina', 'Só por sorte, numa troca de pele'],
+        radioativa: ['Aranha radioativa', 'Faz a teia de canto clássica, descansa pendurada embaixo dela e se balança num fio pela tela.', 'Ousada', 'Dê 1.000 saltos e pegue o ponteiro 100 vezes, ou por sorte numa troca de pele a partir do nível 10'],
+        espelho: ['Aranha espelhada', 'Faísca quando se vira; no susto, se fecha toda e depois se abre devagar.', 'Arisca', 'Teça 50 teias e leve 300 sustos, ou por sorte numa troca de pele a partir do nível 10'],
+        albina: ['Papa-moscas albina', 'Parada um tempo, vai sumindo como um fantasma até sobrarem só os olhos.', 'Reservada', '60 dias de companhia, ou por sorte numa troca de pele a partir do nível 10'],
       },
+      segredo: 'O visual é segredo até você encontrar.',
       plusInsetos: {
         vagalume: ['Vaga-lume', 'Pisca no escuro e aparece bem mais à noite.'],
         libelula: ['Libélula', 'Para no ar e dispara de repente; escapa de metade dos botes.'],
-        lua: ['Mariposa-lua', 'Verde-clara, de caudas longas. Quase só à noite, e voa em volta do ponteiro como se fosse uma lâmpada.'],
-        escaravelho: ['Escaravelho-dourado', 'Casca de ouro que reluz. Ameaçado no chão, vira de costas e finge de morto até a aranha desistir.'],
+        lua: ['Mariposa-lua', 'Quase só à noite, e voa em volta do ponteiro como se fosse uma lâmpada.'],
+        escaravelho: ['Escaravelho-dourado', 'Ameaçado no chão, vira de costas e finge de morto até a aranha desistir.'],
       },
       palavras: 'pet virtual, pet de área de trabalho, aranha de estimação, papa-moscas, aranha saltadora, desktop pet, Windows 10, Windows 11, bichinho virtual',
       acaoTitulo: 'Veja ela em ação', acaoSub: 'Gravado de verdade: ela espreitando, saltando no inseto e brincando com o ponteiro.',
@@ -135,16 +136,17 @@
         ['🪰', 'Release a bug', 'Whenever you like, from the tray menu or the Nest.'],
       ],
       plusAranhas: {
-        pavao: ['Peacock spider', 'The rare jewel: a colorful abdomen she raises to dance when the pointer rests nearby.', 'Dancer', 'Only by luck, at a molt'],
-        radioativa: ['Radioactive spider', 'Blue with red blotches and ringed legs. She weaves the classic corner web, rests hanging below it and swings across the screen on a thread.', 'Daring', 'Make 1,000 jumps and catch the pointer 100 times, or by luck at a molt from level 10'],
-        espelho: ['Mirror spider', 'Her abdomen is covered in silver plates that sparkle as she turns; when startled, the plates shrink and slowly come back.', 'Skittish', 'Weave 50 webs and get startled 300 times, or by luck at a molt from level 10'],
-        albina: ['Albino jumper', 'White with ruby eyes. Still for a while, she fades like a ghost until only her eyes are left.', 'Reserved', '60 days together, or by luck at a molt from level 10'],
+        pavao: ['Peacock spider', 'When the pointer rests nearby, she shows off with a dance.', 'Dancer', 'Only by luck, at a molt'],
+        radioativa: ['Radioactive spider', 'She weaves the classic corner web, rests hanging below it and swings across the screen on a thread.', 'Daring', 'Make 1,000 jumps and catch the pointer 100 times, or by luck at a molt from level 10'],
+        espelho: ['Mirror spider', 'She sparkles as she turns; when startled, she closes up and slowly opens again.', 'Skittish', 'Weave 50 webs and get startled 300 times, or by luck at a molt from level 10'],
+        albina: ['Albino jumper', 'Still for a while, she fades like a ghost until only her eyes are left.', 'Reserved', '60 days together, or by luck at a molt from level 10'],
       },
+      segredo: 'Its look stays a secret until you find it.',
       plusInsetos: {
         vagalume: ['Firefly', 'Blinks in the dark and shows up much more at night.'],
         libelula: ['Dragonfly', 'Hovers, then darts off; dodges half the pounces.'],
-        lua: ['Luna moth', 'Pale green with long tails. Almost only at night, and it circles the pointer as if it were a lamp.'],
-        escaravelho: ['Golden scarab', 'A shiny golden shell. Threatened on the ground, it flips over and plays dead until the spider gives up.'],
+        lua: ['Luna moth', 'Almost only at night, and it circles the pointer as if it were a lamp.'],
+        escaravelho: ['Golden scarab', 'Threatened on the ground, it flips over and plays dead until the spider gives up.'],
       },
       palavras: 'desktop pet, virtual pet, pet spider, jumping spider, screen mate, desktop buddy, Windows 10, Windows 11',
       acaoTitulo: 'See her in action', acaoSub: 'Recorded for real: stalking, leaping on a bug and playing with the pointer.',
@@ -224,9 +226,9 @@
   const tagsPlus = (T) => `<span class="tag r3">${escP(T.raridades[3])}</span> <span class="tag plus">Plus</span>`;
   Object.defineProperty(TXT, 'PLUS', { enumerable: false, value: {
     cartas(T, tipo, base) {
-      const lista = tipo === 'aranhas' ? T.plusAranhas : T.plusInsetos, pre = base + 'docs/plus/' + (tipo === 'aranhas' ? 'aranha-' : 'inseto-');
+      const lista = tipo === 'aranhas' ? T.plusAranhas : T.plusInsetos;
       return Object.entries(lista).map(([k, [nome, desc, jeito]]) =>
-        `<div class="carta plus"><span class="faixa-plus">Plus</span><video src="${pre}${k}.webm" poster="${pre}${k}.jpg" autoplay muted loop playsinline preload="metadata" aria-label="${escP(nome)}"></video><div class="info"><b>${escP(nome)}</b>${tagsPlus(T)}<p>${escP(desc)}</p>${jeito ? `<p style="color:var(--verde)"><b>${escP(jeito)}</b></p>` : ''}</div></div>`).join('');
+        `<div class="carta plus misterio"><span class="faixa-plus">Plus</span><div class="casulo"><img src="${base}docs/plus/misterio.png" alt="${escP(nome + ' · ' + T.segredo)}" width="432" height="324" loading="lazy"></div><div class="info"><b>${escP(nome)}</b>${tagsPlus(T)}<p>${escP(desc)}</p>${jeito ? `<p style="color:var(--verde)"><b>${escP(jeito)}</b></p>` : ''}<p class="segredo-txt">🔒 ${escP(T.segredo)}</p></div></div>`).join('');
     },
     MEDALHAS: MEDALHAS_PLUS, MESTRA: MESTRA_PLUS,
     // contagem para os títulos: níveis das medalhas Plus que qualquer um pode ganhar, mais a mestra Lenda Plus
@@ -245,11 +247,11 @@
     },
     linhasAranhas(T, base) {
       return Object.entries(T.plusAranhas).map(([k, [nome, , jeito, como]]) =>
-        `<tr class="linha-plus"><td><img src="${base}docs/plus/guia-aranha-${k}.png" alt="${escP(nome)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b><br><span style="color:var(--verde);font-size:13px">${escP(jeito)}</span></td><td>${tagsPlus(T)}</td><td>${escP(como)}</td></tr>`).join('');
+        `<tr class="linha-plus"><td><img src="${base}docs/plus/misterio-guia.png" alt="${escP(nome + ' · ' + T.segredo)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b><br><span style="color:var(--verde);font-size:13px">${escP(jeito)}</span></td><td>${tagsPlus(T)}</td><td>${escP(como)}</td></tr>`).join('');
     },
     linhasInsetos(T, base) {
       return Object.entries(T.plusInsetos).map(([k, [nome, desc]]) =>
-        `<tr class="linha-plus"><td><img src="${base}docs/plus/guia-inseto-${k}.png" alt="${escP(nome)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b></td><td>${tagsPlus(T)}</td><td>${escP(desc)}</td><td>${escP(T.soPlus)}</td></tr>`).join('');
+        `<tr class="linha-plus"><td><img src="${base}docs/plus/misterio-guia.png" alt="${escP(nome + ' · ' + T.segredo)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b></td><td>${tagsPlus(T)}</td><td>${escP(desc)}</td><td>${escP(T.soPlus)}</td></tr>`).join('');
     },
   } });
   if (typeof module !== 'undefined' && module.exports) module.exports = TXT;
