@@ -19,6 +19,16 @@ for (const f of ['i18n.js', 'progresso.js', 'renderer/util.js', 'renderer/insect
 }
 const { I18N, Progresso, Insect, Conquistas } = ctx;
 
+// números que mudam com o jogo ({medalhas}, {total}, {aranhas}, {insetos}) entram nos textos aqui
+function preencherNumeros(obj, n) {
+  for (const k of Object.keys(obj)) {
+    const v = obj[k];
+    if (typeof v === 'string') obj[k] = v.replace(/\{(medalhas|total|aranhas|insetos)\}/g, (m, c) => n[c]);
+    else if (v && typeof v === 'object') preencherNumeros(v, n);
+  }
+}
+preencherNumeros(TXT, { medalhas: Conquistas.TOTAL + 1, total: Conquistas.TOTAL, aranhas: Progresso.ORDEM_VISUAIS.length, insetos: Insect.ORDEM.length });
+
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- trechos que o site.js também monta (mesmo HTML, para não "piscar" ao animar) ----------
@@ -39,7 +49,7 @@ function blocos(lang) {
   const gVisuais = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>` + Progresso.ORDEM_VISUAIS.map((k) => {
     const v = Progresso.VISUAIS[k];
     let como = T.jaLiberada;
-    if (v.r === 3) como = I('n.lookLuck');
+    if (v.meta && v.meta.sorte) como = I('n.lookLuck');
     else if (v.r > 0) como = I('n.lookHints.' + k) + ' ' + T.ouSorte;
     return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('palettes.' + k))}</b><br><span style="color:var(--verde);font-size:13px">${esc(I('n.temper.' + k)[0])}</span></td><td><span class="tag r${v.r}">${esc(T.raridades[v.r])}</span></td><td>${esc(como)}</td></tr>`;
   }).join('') + '</table>';
@@ -58,7 +68,7 @@ function blocos(lang) {
     });
     gConq += '</div>';
   }
-  gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc)}</span></div></div>`;
+  gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', Conquistas.TOTAL))}</span></div></div>`;
   return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq };
 }
 
@@ -150,7 +160,7 @@ function gerar(modelo, lang, pagina) {
   html = html.replace(/(<(\w+)\b[^>]*\bdata-t="(\w+)"[^>]*>)([\s\S]*?)(<\/\2>)/g, (m, abre, tag, chave, dentro, fecha) => {
     const v = T[chave];
     if (typeof v !== 'string') return m;
-    return abre + v.replace('{v}', versao) + fecha;
+    return abre + v.replace('{v}', versao).replace('{total}', Conquistas.TOTAL) + fecha;
   });
   // blocos montados (cartões, tabelas)
   const B = blocos(lang);

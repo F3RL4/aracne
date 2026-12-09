@@ -42,12 +42,12 @@ o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como
   Erguida, ela encolhe as pernas, e cai esperneando quando você solta.
 - 👀 **Percebe o que acontece na tela**: se assusta com mudanças bruscas, olha para o que se mexe e se acostuma com o que se repete.
 - 🪺 **Ninho**: o perfil dela, com nível, idade, trocas de pele, a personalidade que ela foi mostrando (comilona, arteira, esquiva, medrosa…), os números da convivência e os ajustes. Dá até para trocar o nome.
-- 🐞 **12 insetos com raridade**: mosquito, mosca, varejeira, formigas que entram andando pela borda da tela, joaninha, abelha (se errar o bote, leva ferroada!), besouro de casca dura, gafanhoto que pula, mariposa, borboleta e os raríssimos **vaga-lume** que brilha e **libélula** que para no ar e dispara, com garantia e bônus por companhia.
+- 🐞 **11 insetos com raridade**: mosquito, mosca, varejeira, formigas que entram andando pela borda da tela, joaninha, abelha (se errar o bote, leva ferroada!), besouro de casca dura, gafanhoto que pula, mariposa, borboleta e a rara **cigarra**, que canta pousada, com garantia e bônus por companhia.
 - 🕸️ **Teia elástica**: os fios cedem com o peso dela e dos insetos presos.
 - 🙈 **Educada**: some durante apps em tela cheia e apresentações; opcionalmente, some dos prints.
-- 🖥️ **Vários monitores**: ela passeia por todas as telas (dá para limitar ao monitor principal).
-- 🏅 **Conquistas**: 38 conquistas com medalhas de bronze, prata e ouro (caça, teia, ponteiro, convivência, crescimento, travessuras e uma medalha para cada aranha rara), algumas secretas, e a medalha mestra para quem ganhar todas. O progresso de nível (XP) aparece no Ninho, na caixinha de status e no menu da bandeja.
-- 🎨 **12 visuais**: pernalta preta (padrão), papa-moscas preta de pintas, listrada, zebra, real laranja, aranha-pavão (dança quando o ponteiro fica parado perto), formiga (anda com as pernas da frente erguidas como antenas), cinza de parede, verde-limão, dourada peluda, metálica e de costas vermelhas, no tamanho que quiser, de minúscula a gigante (uma barra no Ninho). Os comuns já vêm liberados; os outros se ganham por metas (comer 10 joaninhas, levar 3 ferroadas, pegar uma libélula…) ou por sorte numa troca de pele, e a pavão só por sorte.
+- ✨ **Aracne Plus** (em breve na Microsoft Store, compra única): aranhas e insetos raríssimos, modelos de teia, andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser. A versão grátis continua completa.
+- 🏅 **Conquistas**: 36 conquistas com medalhas de bronze, prata e ouro (caça, teia, ponteiro, convivência, crescimento, travessuras e uma medalha para cada aranha rara), algumas secretas, e a medalha mestra para quem ganhar todas. O progresso de nível (XP) aparece no Ninho, na caixinha de status e no menu da bandeja.
+- 🎨 **11 visuais**: pernalta preta (padrão), papa-moscas preta de pintas, listrada, zebra, real laranja, formiga (anda com as pernas da frente erguidas como antenas), cinza de parede, verde-limão, dourada peluda, metálica e de costas vermelhas, no tamanho que quiser, de minúscula a gigante (uma barra no Ninho). Os comuns já vêm liberados; os outros se ganham por metas (comer 10 joaninhas, levar 3 ferroadas, pegar 5 cigarras…) ou por sorte numa troca de pele.
 
 Tudo é **desenhado por código**, sem nenhuma imagem.
 

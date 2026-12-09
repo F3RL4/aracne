@@ -286,9 +286,11 @@
     const pref = world.settings.webCorner || 'random';
     if (pref === 'off') return null;
     const corner = pref === 'auto' ? nearestCorner(sp.x, sp.y)
-      : pref === 'random' ? U.pick(['tl', 'tr', 'bl', 'br']) : pref;
+      // quem descansa pendurada sob a teia prefere os cantos de cima
+      : pref === 'random' ? U.pick((Spider.PALETTES[sp.paletteKey] || {}).pendura ? ['tl', 'tr', 'tl', 'tr', 'bl', 'br'] : ['tl', 'tr', 'bl', 'br']) : pref;
     const p = world.primary;
-    world.web = Web.create(corner, p.w, p.h, sp.u, undefined, p.x, p.y);
+    // cada espécie pode tecer do seu jeito (estilo de teia do visual)
+    world.web = Web.create(corner, p.w, p.h, sp.u, undefined, p.x, p.y, (Spider.PALETTES[sp.paletteKey] || {}).teia || null);
     return world.web;
   };
   // conta cada teia uma vez só (o aviso também vem depois de um conserto)
@@ -626,7 +628,6 @@
 
   function onCommand(cmd) {
     if (cmd === 'clear-web') { world.web = null; if (spider && spider.state === 'build') spider.setState('idle', { dur: 1 }); save(); }
-    else if (cmd === 'spawn-insect') spawnInsect();
     else if (cmd === 'spawn-insect-test') spawnInsect(null, true);
     else if (cmd === 'debug-molt' && spider) { spider.xp = Math.max(spider.xp, Progresso.xpDoNivel(spider.molted + 1)); spider.setState('molt', { dur: 6 }); }
     else if (cmd === 'hide') { hidden = true; telaZerar = true; save(); }
@@ -634,7 +635,10 @@
     else if (cmd === 'save') save();
     else if (cmd === 'photo-taken' && spider) { spider.stats.photos = (spider.stats.photos || 0) + 1; save(); }
     else if (cmd === 'screen-changed') { stopScreenSampler(); setTimeout(startScreenSampler, 1500); }
+    else if (window.AracneExt && AracneExt.comando) AracneExt.comando(cmd, extApi);
   }
+  // o que os módulos extras podem usar daqui
+  const extApi = { spawnInsect: (...a) => spawnInsect(...a), world: () => world, spider: () => spider, save: () => save() };
 
   // ---------- loop ----------
   let last = performance.now(), lastTick = last, rafIv = 1000 / 60, ticks = 0, beatT = -1;

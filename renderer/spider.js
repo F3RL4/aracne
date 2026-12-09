@@ -74,11 +74,6 @@
       mark: '#fbf3e4', mark2: '#1a1210', leg: '#4a2412', legHi: '#b0683a', band: '#e8c9a8', legHair: 'rgba(90,45,20,0.8)',
       palp: '#f0dcc4', chel: ['#0a2e2a', '#2fbf96', '#3a6fd8', '#6a3aa8'], eyeRing: '#f3d9b0', pattern: 'preta',
     },
-    pavao: {
-      nome: 'Pavão', body: '#1a1512', bodyHi: '#4a3a30', hair: ['#2a2220', '#3a302a', '#151110'],
-      mark: '#ff6a2a', mark2: '#2fb8e8', leg: '#2a2220', legHi: '#6a5a50', band: '#f2f0ea', legHair: 'rgba(60,50,45,0.8)',
-      palp: '#f2efe8', chel: ['#151110', '#2a2220', '#3a302a', '#1a1512'], eyeRing: '#ff8a4a', pattern: 'pavao', scale: 0.85, dance: true,
-    },
     formiga: {
       nome: 'Formiga', morph: 'formiga', body: '#4a1e12', bodyHi: '#b0583a', edge: '#1a0804', hair: ['#5a2616', '#7a3a22', '#3a160c'],
       mark: '#c8664a', mark2: '#1a0c08', leg: '#5a2a18', legHi: '#b06a48', band: '#7a3a22', legHair: 'rgba(90,40,25,0.5)',
@@ -112,16 +107,15 @@
     },
   });
 
-  const VIVID = new Set(['pavao', 'faixas', 'dorso', 'limao', 'formiga']);
+  // padrões de módulos extras: PADROES[nome] = { ceph(g, pal), abd(g, pal, rnd, inAbd, furStrokes) }
+  const PADROES = {};
+  const VIVID_BASE = new Set(['faixas', 'dorso', 'limao', 'formiga']);
+  const VIVID = { has: (p) => VIVID_BASE.has(p) || !!PADROES[p] };
   // marcas vivas (escamas coloridas): desenhadas por cima da pelagem
   function cephVivid(g, pal) {
     const p = pal.pattern;
-    if (p === 'pavao') {
-      g.fillStyle = pal.mark; g.globalAlpha = 0.55;
-      g.beginPath(); g.ellipse(-0.35, 0, 0.6, 0.42, 0, 0, TAU); g.fill();
-      g.fillStyle = '#f4f2ec'; g.globalAlpha = 0.85;
-      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(-0.15, sd * 0.86, 0.95, 0.15, 0, 0, TAU); g.fill(); }
-    } else if (p === 'faixas') {
+    if (PADROES[p]) { if (PADROES[p].ceph) PADROES[p].ceph(g, pal); g.globalAlpha = 1; return; }
+    if (p === 'faixas') {
       const lg = g.createLinearGradient(0, -1.1, 0, 1.1);
       lg.addColorStop(0, pal.mark2); lg.addColorStop(0.25, pal.mark); lg.addColorStop(0.5, '#3a6fd8');
       lg.addColorStop(0.75, pal.mark); lg.addColorStop(1, pal.mark2);
@@ -143,19 +137,8 @@
   }
   function abdVivid(g, pal, rnd, inAbd) {
     const p = pal.pattern;
-    if (p === 'pavao') {
-      const rg = g.createRadialGradient(-1.2, 0, 0.1, -1.4, 0, 1.7);
-      rg.addColorStop(0, '#ffb04a'); rg.addColorStop(0.6, pal.mark); rg.addColorStop(1, '#a8281a');
-      g.fillStyle = rg; g.globalAlpha = 0.92; g.fillRect(-3.2, -1.4, 3.3, 2.8);
-      g.globalAlpha = 1; g.lineCap = 'round';
-      for (let i = 0; i < 3; i++) {
-        g.strokeStyle = i % 2 ? '#f4f2ec' : pal.mark2; g.lineWidth = 0.2;
-        g.beginPath(); g.ellipse(-0.35, 0, 0.9 + i * 0.62, 0.55 + i * 0.32, 0, Math.PI * 0.62, Math.PI * 1.38); g.stroke();
-      }
-      g.fillStyle = '#c2201a';
-      g.beginPath(); g.moveTo(-0.5, 0); g.lineTo(-1.5, -0.45); g.lineTo(-1.2, 0); g.lineTo(-1.5, 0.45); g.closePath(); g.fill();
-      furStrokes(g, rnd, 260, inAbd, () => Math.PI, [pal.mark, '#ffb04a', pal.mark2], 0.1, 0.03, 0.35);
-    } else if (p === 'faixas') {
+    if (PADROES[p]) { if (PADROES[p].abd) PADROES[p].abd(g, pal, rnd, inAbd, furStrokes); g.globalAlpha = 1; return; }
+    if (p === 'faixas') {
       for (let i = 0; i < 6; i++) {
         const x = -0.35 - i * 0.46;
         const c = i % 2 ? pal.mark2 : pal.mark;
@@ -206,7 +189,6 @@
     formiga: { passeio: 0.4, salto: 0.75, medo: 1.2, pausa: 0.8 },             // desconfiada (zigue-zague)
     dorso: { salto: 1.25, curioso: 1.3, medo: 0.5, vel: 1.1 },                 // brava
     metalica: { gira: 0.25, pausa: 1.1 },                                      // exibida
-    pavao: { curioso: 1.3, medo: 0.8 },                                        // dançarina (a dança está no update)
   };
   for (const k of Object.keys(TEMPER)) if (PALETTES[k]) PALETTES[k].temper = TEMPER[k];
 
@@ -1062,7 +1044,8 @@
     }
     preyValid(prey, world) {
       if (prey === 'cursor') return world.cursor.present && this.cursorCooldown <= 0;
-      return prey.alive && !prey.taken;
+      // o escaravelho-dourado fingindo de morto não interessa
+      return prey.alive && !prey.taken && !prey.fingindo;
     }
     cursorIsBugLike(world) {
       const c = world.cursor;
@@ -1084,7 +1067,7 @@
       const N = this.notice();
       const naTeia = this.senteATeia(world);
       for (const ins of world.insects) {
-        if (!ins.alive || ins.taken) continue;
+        if (!ins.alive || ins.taken || ins.fingindo) continue;
         const d = U.dist(this.x, this.y, ins.x, ins.y);
         let score = d;
         if (ins.state === 'web') {
@@ -1502,12 +1485,9 @@
       const av = angDiff(h0, this.heading) / Math.max(dt, 1e-3);
       this.angVel = lerp(this.angVel, av, Math.min(1, dt * 20));
 
-      // aranha-pavão: com o cursor parado por perto ela "dança" (ergue o leque e o 3º par de pernas)
-      let querDanca = 0;
-      if (PALETTES[this.paletteKey].dance && this.state === 'idle' && grounded) {
-        const cc = world.cursor;
-        if (cc.present && world.t - cc.lastMove > 0.8 && U.dist(this.x, this.y, cc.x, cc.y) < this.notice() * 0.9) querDanca = 1;
-      }
+      // exibição (ergue o abdômen e o 3º par de pernas): um visual de módulo extra pode pedir
+      const palQ = PALETTES[this.paletteKey];
+      const querDanca = palQ.exibe ? palQ.exibe.call(this, dt, world, grounded) || 0 : 0;
       this.danceK = lerp(this.danceK || 0, querDanca, Math.min(1, dt * (querDanca ? 2.5 : 5)));
 
       // abdômen: mola angular presa ao pedicelo (atrasa nas sacadas, passa um pouco e volta)
@@ -1781,8 +1761,8 @@
       this.stats.molts.push({ level: this.molted, date: Date.now(), type: tipo });
       this.stats.levelBugs = {};
       if (this.world && this.world.onMolt) this.world.onMolt(this);
-      // a cada muda, chance de ganhar um visual novo (a pavão só vem assim)
-      const visual = Progresso.sorteioMuda(this.stats);
+      // a cada muda, chance de ganhar um visual novo
+      const visual = Progresso.sorteioMuda(this.stats, Math.random, this.molted);
       if (visual && this.world && this.world.onLook) this.world.onLook(this, visual);
       this.teneral = 1; // recém-saída da pele: mais clara, escurece aos poucos
       this.x += Math.cos(this.heading) * 1.2 * u; // dá um passinho para fora da pele velha
@@ -1879,7 +1859,7 @@
           if (world.onCatchCursor) world.onCatchCursor(this);
           return;
         }
-      } else if (prey && prey.alive && !prey.taken && U.dist(mx, my, prey.x, prey.y) < 3.2 * u * this.tv('pontaria') && (prey.state !== 'fly' || prey.z < 26)) {
+      } else if (prey && prey.alive && !prey.taken && !prey.fingindo && U.dist(mx, my, prey.x, prey.y) < 3.2 * u * this.tv('pontaria') && (prey.state !== 'fly' || prey.z < 26)) {
         this.catchInsect(prey);
         return;
       }
@@ -2539,6 +2519,8 @@
   }
 
   Spider.PALETTES = PALETTES;
+  Spider.PADROES = PADROES;
+  Spider.TEMPER = TEMPER;
   Spider.SIZE_MUL = SIZE_MUL;
   Spider.TAM_MIN = TAM_MIN;
   Spider.TAM_MAX = TAM_MAX;

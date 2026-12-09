@@ -194,6 +194,7 @@
         <button data-tab="mudas" data-i18n="n.tabs.mudas">Mudas</button>
         <button data-tab="album" data-i18n="n.tabs.album">Álbum</button>
         <button data-tab="ajustes" data-i18n="n.tabs.ajustes">Ajustes</button>
+        <button data-tab="plus" data-i18n="n.tabs.plus">Plus</button>
         <button data-tab="novidades" data-i18n="n.tabs.novidades">Novidades</button>
       </nav>
       <div class="paineis" id="paineis">
@@ -275,17 +276,11 @@
             </div>
             <div class="ajustes">
               <h3 data-i18n="n.grp.telas">Telas e privacidade</h3>
-              <div class="linha"><label for="aj-allMonitors" data-i18n="allMonitors"></label><input type="checkbox" id="aj-allMonitors" data-k="allMonitors"></div>
-              <div id="monitores"></div>
               <div class="linha"><label for="aj-hideFullscreen" data-i18n="hideFullscreen"></label><input type="checkbox" id="aj-hideFullscreen" data-k="hideFullscreen"></div>
               <div class="linha"><label for="aj-hideFromCapture" data-i18n="hideFromCapture"></label><input type="checkbox" id="aj-hideFromCapture" data-k="hideFromCapture"></div>
               <div class="linha"><label for="aj-showStatus" data-i18n="showStatus"></label><input type="checkbox" id="aj-showStatus" data-k="showStatus"></div>
             </div>
-            <div class="ajustes">
-              <h3 data-i18n="n.grp.utilidades">Utilidades</h3>
-              <div class="linha"><label for="aj-keepAwake" data-i18n="keepAwake"></label><input type="checkbox" id="aj-keepAwake" data-k="keepAwake"></div>
-              <div class="dica-aj" data-i18n="n.keepAwakeHint"></div>
-            </div>
+            <div id="ajustesExtra"></div>
             <div class="ajustes">
               <h3 data-i18n="n.grp.sistema">Sistema</h3>
               <div class="linha"><label for="aj-lang" data-i18n="language">Idioma</label>
@@ -297,6 +292,7 @@
           <div class="rodape" data-i18n="n.footer">Aracne · criado por Edimar Ferla</div>
         </div>
 
+        <div class="painel" data-painel="plus"><div id="plus"></div></div>
         <div class="painel" data-painel="novidades">
           <h2 data-i18n="n.tabs.novidades">Novidades</h2>
           <div id="novidades"></div>

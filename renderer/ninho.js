@@ -52,13 +52,14 @@
   let acoesChave = '';
   function acoes(s, nome) {
     const lista = [
-      ['spawn', '🪰 ' + T('spawnInsect')],
       ['photo', '📷 ' + T('takePhoto', { name: nome })],
       ['toggle', (s.hidden ? '👁 ' + T('showSpider') : '🙈 ' + T('hideSpider'))],
       ['clearWeb', '🧹 ' + T('clearWeb')],
       ['help', '❔ ' + T('help')],
       ['update', '🔄 ' + (data.updateReady ? T('restartToUpdate', { v: data.updateReady }) : T('checkUpdates')), 'largo'],
     ];
+    // módulos extras podem acrescentar botões
+    if (window.AracneExt && AracneExt.acoes) try { AracneExt.acoes(lista, data, T); } catch (e) { console.error(e); }
     const chave = JSON.stringify(lista) + data.version;
     if (chave === acoesChave) return;
     acoesChave = chave;
@@ -182,8 +183,10 @@
   function conquistas(p, estados) {
     const lang = L();
     const ganhas = estados.reduce((a, e) => a + e.tem, 0), total = Conquistas.TOTAL;
-    const mestra = ganhas >= total;
-    const n = ganhas + (mestra ? 1 : 0);
+    const daBase = Conquistas.LISTA.reduce((a, c, i) => a + (Conquistas.base(c) ? estados[i].tem : 0), 0);
+    const mestra = daBase >= total;
+    const extras = Conquistas.MESTRAS_EXTRA.filter((M) => Conquistas.contar(p, M.conta) >= Conquistas.totalDe(M.conta));
+    const n = ganhas + (mestra ? 1 : 0) + extras.length;
     $('achSeen').textContent = n === 1 ? T('n.achCount1') : T('n.achCount', { n });
     if (!ganhas) { $('conquistas').innerHTML = `<div class="nota">${esc(T('n.achNone'))}</div>`; return; }
     const fmt = (v) => (Number.isInteger(v) ? v : v.toLocaleString(locale, { maximumFractionDigits: 1 }));
@@ -192,20 +195,33 @@
       html += `<div class="mestra" id="conq-mestra"><canvas width="260" height="260" id="medMestra"></canvas><div><b>${esc(Conquistas.MESTRA.nome[lang])}</b>
         ${esc(Conquistas.MESTRA.desc[lang].replace('{n}', total))}<br><span class="rar3">${esc(T('n.achDone'))}</span></div></div>`;
     }
+    // mestras de módulos extras (cada uma desenha a sua medalha)
+    for (const M of extras) {
+      html += `<div class="mestra"><canvas width="260" height="260" data-mestra="${esc(M.id)}"></canvas><div><b>${esc(M.nome[lang])}</b>
+        ${esc(M.desc[lang].replace('{n}', Conquistas.totalDe(M.conta)))}<br><span class="rar3">${esc(T('n.achDone'))}</span></div></div>`;
+    }
     for (const [gk, G] of Object.entries(Conquistas.GRUPOS)) {
       const doGrupo = Conquistas.LISTA.map((c, i) => [c, estados[i], i]).filter(([c, e]) => c.g === gk && e.tem > 0);
       if (!doGrupo.length) continue;
       html += `<div class="grupo-ach"><i style="background:${G.cor}"></i>${esc(G.nome[lang])}</div><div class="conqs">`;
       for (const [c, e, idx] of doGrupo) {
         let linha, frac = 1;
-        if (e.tem >= e.total) linha = T('n.achDone');
-        else {
-          const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : e.tem;
+        const metalDe = (i) => (c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : i);
+        if (e.tem >= e.total) {
+          // completa: lembra o que foi feito (a meta da última medalha)
+          const ult = e.total - 1, desc = Conquistas.texto(c, ult, lang);
+          linha = c.niveis.length > 1 ? T('n.achDoneTier', { tier: T('n.tiersCap')[metalDe(ult)], desc }) : T('n.achDoneOne', { desc });
+        } else {
+          const metal = metalDe(e.tem);
           linha = T('n.achNext', { tier: T('n.tiers')[metal], desc: Conquistas.texto(c, e.tem, lang) }) + (c.niveis[e.tem] > 1 ? ` (${fmt(Math.min(e.valor, e.prox))}/${e.prox})` : '');
           frac = e.frac;
         }
         html += `<div class="conq" id="conq-${c.id}"><div class="meds">`;
-        for (let i = 0; i < e.tem; i++) html += `<canvas width="108" height="108" data-c="${idx}" data-i="${i}"></canvas>`;
+        for (let i = 0; i < e.tem; i++) {
+          // passar o mouse na medalha mostra o que ela pediu
+          const dica = esc(T('n.achMedal', { tier: T('n.tiersCap')[metalDe(i)], desc: Conquistas.texto(c, i, lang) }));
+          html += `<canvas width="108" height="108" data-c="${idx}" data-i="${i}" title="${dica}" role="img" aria-label="${dica}"></canvas>`;
+        }
         html += `</div><div style="flex:1"><b>${esc(c.nome[lang])}</b>${esc(linha)}${e.tem < e.total ? `<div class="mini"><div style="width:${Math.round(frac * 100)}%;background:${G.cor}"></div></div>` : ''}</div></div>`;
       }
       html += '</div>';
@@ -213,6 +229,7 @@
     if (!mestra) html += `<div class="mais">${esc(T('n.achMore'))}</div>`;
     $('conquistas').innerHTML = html;
     if (mestra) Conquistas.desenharMestra($('medMestra'), true, 1, 0.6);
+    for (const cv of $('conquistas').querySelectorAll('[data-mestra]')) { const M = Conquistas.porId(cv.dataset.mestra); if (M && M.desenhar) M.desenhar(cv, true, 1, 0.6); }
     for (const cv of $('conquistas').querySelectorAll('.conq canvas')) Conquistas.desenhar(cv, Conquistas.LISTA[+cv.dataset.c], +cv.dataset.i, true, 1);
   }
 
@@ -478,7 +495,7 @@
   $('aj-tam').addEventListener('change', () => { if (tamPendente != null) enviarTamanho(tamPendente, true); setTimeout(atualizar, 300); });
 
   // ---------- ajustes (os mesmos do menu da bandeja) ----------
-  const PADRAO = { huntCursor: true, playCursor: true, senseScreen: true, senseInput: true, allMonitors: false, hideFullscreen: true, autoUpdate: true };
+  const PADRAO = { huntCursor: true, playCursor: true, senseScreen: true, senseInput: true, hideFullscreen: true, autoUpdate: true };
   function ajustes(s, sis) {
     for (const el of document.querySelectorAll('.grupos-ajustes [data-k]')) {
       if (document.activeElement === el) continue;
@@ -489,15 +506,20 @@
     if (document.activeElement !== $('aj-tam')) mostrarTamanho(s.sizeMul || 1);
     $('aj-senseInput').disabled = sis.hasInputHook === false;
     $('aj-playCursor').disabled = $('aj-playIdleMin').disabled = sis.canMoveCursor === false;
-    $('aj-keepAwake').disabled = sis.canKeepAwake === false;
     $('aj-hideFullscreen').disabled = sis.canFullscreen === false;
     $('linhaAutoUpdate').hidden = sis.canAutoUpdate === false;
-    // monitores (só aparece com mais de um)
-    const mons = sis.monitores || [];
-    if (mudou('mon', JSON.stringify(mons) + langAplicado)) {
-      $('monitores').innerHTML = mons.length > 1 ? mons.map((m) => `<div class="linha sub-linha"><label for="mon-${m.id}">${esc(m.primary ? T('monitorPrimary', { n: m.n }) : T('monitorN', { n: m.n }))} · ${m.w}×${m.h}</label><input type="checkbox" id="mon-${m.id}" data-mon="${m.id}"${m.on ? ' checked' : ''}${m.unico ? ' disabled' : ''}></div>`).join('') : '';
-      for (const el of $('monitores').querySelectorAll('[data-mon]')) el.addEventListener('change', () => { api.nestSet('monitor', { id: el.dataset.mon, on: el.checked }); setTimeout(atualizar, 300); });
-    }
+    // ajustes de módulos extras e a aba Plus
+    if (window.AracneExt && AracneExt.ajustes) try { AracneExt.ajustes($('ajustesExtra'), s, sis, data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
+    if (window.AracneExt && AracneExt.abaPlus) {
+      try { AracneExt.abaPlus($('plus'), data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
+    } else if (mudou('plus', langAplicado)) $('plus').innerHTML = abaPlusGratis();
+  }
+  // aba Plus na versão grátis: o que vem na Aracne Plus
+  function abaPlusGratis() {
+    const itens = T('n.plus.itens');
+    return `<div class="plus-convite"><h2>Aracne Plus</h2><p>${esc(T('n.plus.intro'))}</p>`
+      + `<ul>${(Array.isArray(itens) ? itens : []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
+      + `<p class="dica-aj">${esc(T('n.plus.onde'))}</p></div>`;
   }
   for (const el of document.querySelectorAll('.grupos-ajustes [data-k]')) {
     el.addEventListener('change', () => {

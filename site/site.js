@@ -3,6 +3,15 @@
 (function () {
   const REPO = 'F3RL4/aracne';
   const TXT = window.ARACNE_TXT;
+  // números que mudam com o jogo ({medalhas}, {total}, {aranhas}, {insetos})
+  (function preencher(obj) {
+    const n = { medalhas: window.Conquistas ? Conquistas.TOTAL + 1 : '', total: window.Conquistas ? Conquistas.TOTAL : '', aranhas: window.Progresso ? Progresso.ORDEM_VISUAIS.length : '', insetos: window.Insect ? Insect.ORDEM.length : '' };
+    for (const k of Object.keys(obj)) {
+      const v = obj[k];
+      if (typeof v === 'string') obj[k] = v.replace(/\{(medalhas|total|aranhas|insetos)\}/g, (m, c) => n[c]);
+      else if (v && typeof v === 'object') preencher(v);
+    }
+  })(TXT);
 
   // ---------- idioma: cada idioma tem sua página (raiz = inglês, /pt/ = português) ----------
   // Na primeira visita, quem é do Brasil (ou usa o navegador em português) vai para /pt/.
@@ -39,7 +48,7 @@
 
   function aplicarIdioma(l) {
     lang = l; T = TXT[l]; I = window.I18N ? I18N.make(l) : I;
-    for (const el of $$('[data-t]')) { const v = T[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v.replace('{v}', versao || '…'); }
+    for (const el of $$('[data-t]')) { const v = T[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v.replace('{v}', versao || '…').replace('{total}', window.Conquistas ? Conquistas.TOTAL : ''); }
     montar();
   }
   // trocar de idioma pelo botão: lembra a escolha (o link leva para a outra página)
@@ -193,7 +202,7 @@
     cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
     const ins = new Insect(tipo, 0, 0, 100, 100);
     ins.x = 0; ins.y = 0; ins.z = 0; ins.seed = 1.3;
-    const Z = (cv.clientWidth / 300) * (tipo === 'libelula' ? 5.2 : tipo === 'borboleta' ? 5.6 : 7);
+    const Z = (cv.clientWidth / 300) * (tipo === 'borboleta' || tipo === 'cigarra' ? 5.6 : 7);
     const anda = tipo === 'formiga';
     let tt = Math.random() * 3;
     const g = cv.getContext('2d');
@@ -227,7 +236,7 @@
     }
     const fm = $('#faixaMedalhas');
     if (fm && window.Conquistas) {
-      const amostra = [['cacadora', 2], ['bote', 1], ['tecela', 2], ['ponteiro', 0], ['companhia', 1], ['vagalume', 2], ['gourmet', 0], ['visual_pavao', 0], ['ferroada', 0], ['mudas', 2], ['coruja', 1], ['dragao', 2]];
+      const amostra = [['cacadora', 2], ['bote', 1], ['tecela', 2], ['ponteiro', 0], ['companhia', 1], ['cigarra', 2], ['gourmet', 0], ['visual_metalica', 0], ['ferroada', 0], ['mudas', 2], ['coruja', 1], ['dragao', 2]];
       fm.innerHTML = amostra.map(() => '<canvas width="156" height="156"></canvas>').join('');
       $$('canvas', fm).forEach((cv, i) => { const [id, n] = amostra[i]; Conquistas.desenhar(cv, Conquistas.porId(id), n, true, 1); });
       const mm = $('#mestra');
@@ -244,7 +253,7 @@
       const linhas = Progresso.ORDEM_VISUAIS.map((k) => {
         const v = Progresso.VISUAIS[k];
         let como = T.jaLiberada;
-        if (v.r === 3) como = I('n.lookLuck');
+        if (v.meta && v.meta.sorte) como = I('n.lookLuck');
         else if (v.r > 0) como = I('n.lookHints.' + k) + ' ' + T.ouSorte;
         return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('palettes.' + k))}</b><br><span style="color:var(--verde);font-size:13px">${esc(I('n.temper.' + k)[0])}</span></td><td><span class="tag r${v.r}">${esc(T.raridades[v.r])}</span></td><td>${esc(como)}</td></tr>`;
       }).join('');
@@ -268,7 +277,7 @@
         const g = cv.getContext('2d'), k = cv.dataset.k;
         const ins = new Insect(k, 0, 0, 100, 100);
         ins.x = 0; ins.y = 0; ins.z = 0; ins.state = 'land'; ins.heading = -0.5; ins.t = 1.3; ins.seed = 1.3;
-        const z = k === 'libelula' ? 4.4 : k === 'borboleta' ? 5 : 7.5;
+        const z = k === 'borboleta' || k === 'cigarra' ? 5 : 7.5;
         g.save(); g.translate(96, 74); g.scale(z, z); ins.draw(g); g.restore();
       }
     }
@@ -284,7 +293,7 @@
         });
         html += '</div>';
       }
-      html += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc)}</span></div></div>`;
+      html += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', window.Conquistas ? Conquistas.TOTAL : ''))}</span></div></div>`;
       gc.innerHTML = html;
       for (const cv of $$('.conq-linha canvas', gc)) Conquistas.desenhar(cv, Conquistas.LISTA[+cv.dataset.c], +cv.dataset.i, true, 1);
       Conquistas.desenharMestra($('#mestraGuia'), true, 1, 0.6);

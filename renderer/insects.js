@@ -8,34 +8,48 @@
     mosca: { label: 'uma mosca', speed: 170, size: 1.0, xp: 3, food: 0.25, weight: 32, rarity: 0, cor: '#5f8f96' },
     joaninha: { label: 'uma joaninha', speed: 70, size: 0.95, xp: 4, food: 0.3, weight: 13, rarity: 1, cor: '#c8432f' },
     mariposa: { label: 'uma mariposa', speed: 115, size: 1.6, xp: 6, food: 0.45, weight: 8, rarity: 2, cor: '#a5784c' },
-    vagalume: { label: 'um vaga-lume', speed: 60, size: 1.0, xp: 12, food: 0.8, weight: 2, rarity: 3, cor: '#b9d65a' },
   };
   Object.assign(TYPES, {
     // walker: só anda (não voa) · hopper: pousado, anda e dá pulos · flutter: voo ondulado
-    // darter: para no ar e dispara · hard: casca dura (demora a comer) · sting: ferroa se o bote falhar
+    // hard: casca dura (demora a comer) · sting: ferroa se o bote falhar
     varejeira: { label: 'uma varejeira', speed: 190, size: 1.1, xp: 3, food: 0.3, weight: 10, rarity: 0, cor: '#2fa36a' },
     formiga: { label: 'uma formiga', speed: 34, size: 1.0, xp: 2, food: 0.12, weight: 14, rarity: 0, cor: '#5a2616', walker: true },
     abelha: { label: 'uma abelha', speed: 130, size: 1.1, xp: 5, food: 0.35, weight: 6, rarity: 1, cor: '#e8b830', sting: true },
     besouro: { label: 'um besouro', speed: 60, size: 1.3, xp: 6, food: 0.5, weight: 5, rarity: 1, cor: '#3a7a4a', hard: true },
     gafanhoto: { label: 'um gafanhoto', speed: 90, size: 1.5, xp: 7, food: 0.55, weight: 5, rarity: 1, cor: '#7aa83c', hopper: true },
     borboleta: { label: 'uma borboleta', speed: 70, size: 1.9, xp: 9, food: 0.5, weight: 5, rarity: 2, cor: '#e8761e', flutter: true },
-    libelula: { label: 'uma libélula', speed: 230, size: 2.1, xp: 14, food: 0.9, weight: 1.2, rarity: 3, cor: '#2f7fd0', darter: true },
+    // canta pousada (e se distrai cantando)
+    cigarra: { label: 'uma cigarra', speed: 150, size: 1.6, xp: 8, food: 0.6, weight: 4, rarity: 2, cor: '#6a8a4a' },
   });
-  const ORDEM = ['mosquito', 'mosca', 'varejeira', 'formiga', 'joaninha', 'abelha', 'besouro', 'gafanhoto', 'mariposa', 'borboleta', 'vagalume', 'libelula'];
+  const ORDEM = ['mosquito', 'mosca', 'varejeira', 'formiga', 'joaninha', 'abelha', 'besouro', 'gafanhoto', 'mariposa', 'borboleta', 'cigarra'];
 
   function pickType() { return drawKind({}); }
 
+  // ---------- módulos extras ----------
+  // Um módulo pode acrescentar tipos (Insect.registrar), jeitos de voar (ESTILOS: voo/oscila/base),
+  // desenhos (DESENHOS) e ganchos de comportamento (GANCHOS[tipo]: criar, ameaca, foge, antes,
+  // perigos, rastro). "pode" decide quem pode aparecer.
+  const ESTILOS = {}, DESENHOS = {}, GANCHOS = {};
+  const ext = { pode: null };
+  const pode = (k) => !ext.pode || ext.pode(k) !== false;
+  function G(ins, nome, ...a) {
+    const g = GANCHOS[ins.type];
+    return g && g[nome] ? g[nome].apply(ins, a) : undefined;
+  }
+
   // Sorteio com garantia e bônus de companhia:
-  // - depois de 12 comuns seguidos, vem pelo menos um incomum; depois de 35 sem rara, vem uma rara ou melhor
+  // - depois de 12 comuns seguidos, vem pelo menos um incomum; depois de 35 sem rara, vem uma rara
+  //   (a garantia nunca entrega raríssima: essas só por sorte)
   // - com 30 min de companhia contínua, incomuns e melhores ficam 1,5× mais prováveis; com 1 h, 2×
-  // - o vaga-lume aparece mais à noite
+  // - a cigarra canta de dia (à noite aparece menos)
+  const NOITE = { cigarra: 0.4 };
   function drawKind(pity = {}, companhia = 0) {
     const min = (pity.semRara || 0) >= 35 ? 2 : (pity.semIncomum || 0) >= 12 ? 1 : 0;
     const bonus = companhia >= 3600 ? 2 : companhia >= 1800 ? 1.5 : 1;
     const hora = new Date().getHours();
     const noite = hora >= 19 || hora < 5;
-    const pool = ORDEM.filter((k) => TYPES[k].rarity >= min);
-    const w = pool.map((k) => TYPES[k].weight * (TYPES[k].rarity >= 1 ? bonus : 1) * (k === 'vagalume' && noite ? 2.5 : 1));
+    const pool = ORDEM.filter((k) => pode(k) && TYPES[k].rarity >= min && (min === 0 || TYPES[k].rarity < 3));
+    const w = pool.map((k) => TYPES[k].weight * (TYPES[k].rarity >= 1 ? bonus : 1) * (noite && NOITE[k] ? NOITE[k] : 1));
     let r = Math.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < pool.length; i++) { if ((r -= w[i]) < 0) return pool[i]; }
     return pool[pool.length - 1];
@@ -51,34 +65,35 @@
   // Voo: reta = retas curtas e curvas bruscas (mosca) · paira = quase parado no ar, subindo e
   // descendo (mosquito) · errante = muda de rumo toda hora, aos trancos a cada batida (mariposa) ·
   // plana = batidas e planeios em curvas largas (borboleta) · decidido = vai reto a um ponto e
-  // corrige pouco (abelha, gafanhoto) · desajeitado = lento e balançando (joaninha, besouro) ·
-  // deriva = devagar, ao sabor do ar (vaga-lume) · dardo = para no ar e dispara (libélula)
-  const VOO = { mosquito: 'paira', mariposa: 'errante', joaninha: 'desajeitado', besouro: 'desajeitado', vagalume: 'deriva' };
+  // corrige pouco (abelha, gafanhoto) · desajeitado = lento e balançando (joaninha, besouro)
+  const VOO = { mosquito: 'paira', mariposa: 'errante', joaninha: 'desajeitado', besouro: 'desajeitado', cigarra: 'decidido' };
   function estiloVoo(tipo, T) {
-    if (T.darter) return 'dardo';
+    if (VOO[tipo] && ESTILOS[VOO[tipo]]) return VOO[tipo];
     if (T.flutter) return 'plana';
     if (T.sting || T.hopper) return 'decidido';
     return VOO[tipo] || 'reta';
   }
   // chance por segundo de começar a pousar, depois de uns segundos no ar (a abelha pousa nas paradas)
-  const POUSA = { reta: 0.2, paira: 0.1, errante: 0.12, plana: 0.12, decidido: 0.05, desajeitado: 0.16, deriva: 0.1, dardo: 0.14 };
+  const POUSA = { reta: 0.2, paira: 0.1, errante: 0.12, plana: 0.12, decidido: 0.05, desajeitado: 0.16 };
   // quão rápido a velocidade no ar chega à desejada (por segundo)
-  const ACEL = { reta: 8, dardo: 14, paira: 3, errante: 5, plana: 2.5, decidido: 4, desajeitado: 3, deriva: 2 };
+  const ACEL = { reta: 8, paira: 3, errante: 5, plana: 2.5, decidido: 4, desajeitado: 3 };
   // batidas por segundo de quem bate devagar o bastante para se ver (nos outros a asa é um borrão)
   const BATIDA = { mariposa: 5, borboleta: 3.2 };
-  // atenção ao perigo: mosca e libélula percebem tudo; joaninha e besouro são lerdos para fugir
-  const VIGIA = { mosca: 1, varejeira: 1, libelula: 1, gafanhoto: 0.8, abelha: 0.7, borboleta: 0.7, mosquito: 0.6, formiga: 0.6, mariposa: 0.4, vagalume: 0.4, joaninha: 0.35, besouro: 0.3 };
+  // atenção ao perigo: a mosca percebe tudo; joaninha e besouro são lerdos para fugir
+  const VIGIA = { mosca: 1, varejeira: 1, gafanhoto: 0.8, abelha: 0.7, borboleta: 0.7, mosquito: 0.6, formiga: 0.6, mariposa: 0.4, joaninha: 0.35, besouro: 0.3, cigarra: 0.5 };
   // Pousado: chance de cada ação ao escolher a próxima (o resto é ficar parado) e o passo (px/s).
-  // Mosca e abelha também se limpam; mariposa, borboleta e libélula ficam quietas.
+  // Mosca e abelha também se limpam; mariposa e borboleta ficam quietas.
   const POUSADO = {
     mosca: { anda: 0.35, gira: 0.22, limpa: 0.25, v: 22 },
     varejeira: { anda: 0.35, gira: 0.22, limpa: 0.25, v: 24 },
     abelha: { anda: 0.3, gira: 0.22, limpa: 0.2, v: 18 },
     joaninha: { anda: 0.45, gira: 0.3, limpa: 0, v: 12 },
     besouro: { anda: 0.4, gira: 0.3, limpa: 0, v: 10 },
-    vagalume: { anda: 0.35, gira: 0.25, limpa: 0, v: 9 },
     mosquito: { anda: 0.12, gira: 0.18, limpa: 0, v: 10 },
+    cigarra: { anda: 0.1, gira: 0.14, limpa: 0, v: 9 },
   };
+  // quanto tempo fica pousado (s): a cigarra fica para cantar
+  const FICA = { cigarra: [12, 30] };
   const QUIETO = { anda: 0, gira: 0.08, limpa: 0, v: 0 };
 
   // ---------- áreas válidas (um retângulo por monitor; sem a lista, a caixa W×H) ----------
@@ -230,26 +245,6 @@
     ctx.fillStyle = 'rgba(40,30,20,0.6)'; ctx.beginPath(); ctx.arc(-s * 0.22, s * (pousada ? 0.28 : 0.6), s * 0.06, 0, TAU); ctx.fill();
     ctx.restore();
   }
-  // asa de libélula: longa, transparente, cheia de nervuras, com o pterostigma escuro perto da ponta
-  function asaLibelula(ctx, s) {
-    const c = s * 1.55, l = s * 0.2;
-    ctx.beginPath(); ctx.moveTo(0, -l * 0.3);
-    ctx.bezierCurveTo(c * 0.4, -l * 1.1, c * 0.9, -l * 0.9, c, -l * 0.1);
-    ctx.bezierCurveTo(c * 0.98, l * 0.6, c * 0.4, l * 1.0, 0, l * 0.4); ctx.closePath();
-    const g = ctx.createLinearGradient(0, 0, c, 0);
-    g.addColorStop(0, 'rgba(200,170,110,0.45)'); g.addColorStop(0.15, 'rgba(220,232,245,0.35)'); g.addColorStop(1, 'rgba(225,235,248,0.28)');
-    ctx.fillStyle = g; ctx.fill();
-    ctx.save(); ctx.clip();
-    ctx.strokeStyle = 'rgba(60,70,85,0.45)'; ctx.lineWidth = Math.max(0.2, s * 0.012);
-    for (const y of [-0.6, -0.25, 0.1, 0.45]) { ctx.beginPath(); ctx.moveTo(0, y * l); ctx.quadraticCurveTo(c * 0.5, y * l * 1.15, c, y * l * 0.4); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(60,70,85,0.25)';
-    for (let i = 1; i < 26; i++) { const x = (i / 26) * c; ctx.beginPath(); ctx.moveTo(x, -l); ctx.lineTo(x + s * 0.02, l); ctx.stroke(); }
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(60,70,85,0.6)'; ctx.lineWidth = Math.max(0.25, s * 0.016);
-    ctx.beginPath(); ctx.moveTo(0, -l * 0.3); ctx.bezierCurveTo(c * 0.4, -l * 1.1, c * 0.9, -l * 0.9, c, -l * 0.1); ctx.stroke();
-    ctx.fillStyle = 'rgba(40,35,30,0.75)'; ctx.beginPath(); ctx.ellipse(c * 0.86, -l * 0.62, s * 0.06, s * 0.025, -0.15, 0, TAU); ctx.fill();
-  }
-
   class Insect {
     constructor(type, x, y, W, H) {
       this.type = TYPES[type] ? type : pickType();
@@ -267,7 +262,6 @@
       this.t = 0;
       this.leaving = false;
       this.hop = null; this.hopIn = rand(1.5, 4); this.panic = 0;
-      this.darting = false; this.dartT = rand(0.3, 1);
       // voo
       this.estilo = estiloVoo(this.type, T);
       this.vh = T.speed * 0.8;             // velocidade no ar (px/s)
@@ -300,7 +294,11 @@
       this.struggle = 0;                   // força com que se debate agora (0 a 1; 0 fora da teia)
       this.energia = 1; this.surto = 0; this.surtoDur = 0; this.surtoT = 0; this.forca = 0; this.tentou = false;
       this.teia = null; this.fio = null; this.cede = null; this.livreT = 0;
+      // canto da cigarra; "fingindo": a aranha ignora; "semPouso": não pousa agora
+      this.cantoT = 0; this.cantoDur = 1; this.grito = 0;
+      this.fingindo = false; this.semPouso = false;
       if (T.walker) { this.state = 'land'; this.z = 0; this.landDur = Infinity; }
+      G(this, 'criar');
     }
 
     // a aranha saltou nele (spider.js chama no começo do bote): talvez perceba e escape para longe
@@ -309,12 +307,15 @@
       const longe = s ? Math.atan2(this.y - s.y, this.x - s.x) : this.heading + Math.PI;
       if (this.T.walker) { this.panic = 1.5; this.heading = longe + rand(-0.4, 0.4); return; }
       if (this.T.hopper && this.state === 'land' && !this.hop && chance(0.5)) { this.heading = longe + rand(-0.5, 0.5); this.startHop(1.4); return; }
+      if (G(this, 'ameaca', s, longe)) return;
       // chance de perceber o salto e escapar
       if (this.state === 'land' && chance(0.3)) this.takeoff(longe + rand(-0.5, 0.5));
       else if (this.state === 'fly' && chance(0.25)) this.foge(longe);
     }
     // levou um susto: pousado decola para longe (a formiga corre, o gafanhoto pula); no ar, desvia
     foge(longe) {
+      if (this.fingindo || G(this, 'foge', longe)) return;
+      if (this.type === 'cigarra') this.grito = 0.8; // espantada, solta um chiado
       const r = longe + rand(-0.5, 0.5);
       this.sustoT = 0.6;
       this.alerta = 0;
@@ -417,6 +418,7 @@
       this.zb = this.z;
       this.pouso = null; this.limpeza = null; this.acao = 'parada';
       this.giro = 0; this.pairaT = 0; this.destino = null; this.atraido = null;
+      this.cantoT = 0;
       if (rumo != null) {
         this.heading = this.rumo = rumo;
         this.fuga = rand(0.4, 0.8);
@@ -440,6 +442,8 @@
       this.asasT = Math.max(0, this.asasT - dt);
       this.sustoT = Math.max(0, this.sustoT - dt);
       this.livreT = Math.max(0, this.livreT - dt);
+      if (this.type === 'cigarra') this.cantar(dt);
+      if (G(this, 'antes', dt, world)) return;
       if (this.state === 'fly' || this.state === 'land') this.perigos(dt, world);
       if (this.state === 'fly') this.voar(dt, world);
       else if (this.state === 'land') {
@@ -456,7 +460,8 @@
     // ---------- percepção: a aranha e o ponteiro ----------
     perigos(dt, world) {
       if (this.sustoT > 0 || this.hop) return;
-      const vig = VIGIA[this.type] != null ? VIGIA[this.type] : 0.6;
+      const vig = (VIGIA[this.type] != null ? VIGIA[this.type] : 0.6) * (this.cantoT > 0 ? 0.35 : 1); // cantando, se distrai
+      if (G(this, 'perigos', dt, world)) return;
       for (const s of world.spiders || []) if (s && this.veAranha(dt, s, vig)) return;
       this.vePonteiro(world, vig);
     }
@@ -548,7 +553,7 @@
       this.z = Math.max(0.5, this.zb + this.osc);
       // pousa de vez em quando, depois de uns segundos no ar (perto da teia, às vezes nela)
       const taxa = T.hopper ? 0.35 : POUSA[e] || 0;
-      if (!this.leaving && !this.atraido && this.fuga <= 0 && !this.giro && this.st > 3 && chance(dt * taxa)) {
+      if (!this.leaving && !this.atraido && !this.semPouso && this.fuga <= 0 && !this.giro && this.st > 3 && chance(dt * taxa)) {
         const brilho = this.brilhoDaTeia(world);
         if (brilho) { this.atraido = brilho; this.atraidoT = 3 + Math.hypot(brilho.x - this.x, brilho.y - this.y) / (0.5 * T.speed); }
         else this.comecarPouso(world);
@@ -558,7 +563,10 @@
     }
     // cada jeito de voar mexe no rumo (e na altura-alvo) e devolve a velocidade desejada
     jeitoDeVoar(dt, world, volta) {
-      const T = this.T, e = this.estilo;
+      const T = this.T, ex = ESTILOS[this.estilo];
+      this.semPouso = false;
+      if (ex && ex.voo) { const v = ex.voo.call(this, dt, world, volta); if (v != null) return v; }
+      const e = ex && ex.base ? ex.base : this.estilo;
       if (e === 'reta') {
         // retas curtas (0,2–0,8 s) e curvas bruscas de 40° a 120° em ~50 ms; às vezes para no ar
         if (volta != null && Math.abs(angDiff(this.heading, volta)) > 0.6) {
@@ -661,27 +669,7 @@
         this.balanco = Math.sin(this.t * 7.5 + this.seed) * 0.16 + Math.sin(this.t * 12.1 + this.seed * 2) * 0.07;
         return T.speed * (0.75 + 0.25 * wobble(this.t * 0.9, this.seed + 5));
       }
-      if (e === 'deriva') {
-        // vaga-lume: devagar, ao sabor do ar
-        this.heading += wobble(this.t * 0.35, this.seed) * dt * 1.3;
-        if (volta != null) this.heading += angDiff(this.heading, volta) * dt * 2;
-        this.retaT -= dt;
-        if (this.retaT <= 0) { this.retaT = rand(1.5, 4); this.zAlvo = rand(10, 45); }
-        return T.speed * (0.45 + 0.25 * (0.5 + 0.5 * Math.sin(this.t * 0.4 + this.seed)));
-      }
-      // dardo (libélula): parada no ar, vira e dispara; borda logo à frente, para antes
-      if (this.darting && volta != null) { this.darting = false; this.dartT = rand(0.3, 0.8); }
-      this.dartT -= dt;
-      if (this.dartT <= 0) {
-        this.darting = !this.darting;
-        this.dartT = this.darting ? rand(0.25, 0.55) : rand(0.5, 1.6);
-        if (this.darting) {
-          this.sacada(volta != null ? angDiff(this.heading, volta) + rand(-0.5, 0.5) : rand(-1.6, 1.6), 0.08);
-          this.zAlvo = rand(10, 50);
-        }
-      }
-      if (volta != null && !this.darting) this.heading += angDiff(this.heading, volta) * dt * 3;
-      return T.speed * (this.darting ? 1.3 : 0.04);
+      return T.speed;
     }
     // abelha: próximo ponto, mais ou menos à frente; indo embora, para fora da tela
     escolherDestino(world) {
@@ -709,7 +697,10 @@
     }
     // sobe-e-desce de cada jeito de voar (somado à altura de cruzeiro)
     oscila(dt) {
-      switch (this.estilo) {
+      const ex = ESTILOS[this.estilo];
+      if (ex && ex.oscila) return ex.oscila.call(this, dt);
+      const e = ex && ex.base ? ex.base : this.estilo;
+      switch (e) {
         case 'paira': {
           // mosquito: de 2 a 4 vezes por segundo, a frequência variando devagar
           this.fz = 3 + wobble(this.t * 0.25, this.seed + 9);
@@ -719,13 +710,8 @@
         case 'errante': case 'plana': {
           // tranco para cima a cada batida (na descida da asa) e um pouco de queda na subida
           if (this.planaT > 0) return 0;
-          const p = this.bat % 1, A = this.estilo === 'plana' ? 5 : 4;
+          const p = this.bat % 1, A = e === 'plana' ? 5 : 4;
           return A * (p < 0.45 ? Math.sin((p / 0.45) * Math.PI / 2) : 1 - (p - 0.45) / 0.55);
-        }
-        case 'deriva': {
-          // vaga-lume: no lampejo desce um pouco e sobe (o "J" que ele desenha com a luz)
-          const ph = (((this.t * 2.2 + this.seed) % TAU) + TAU) % TAU;
-          return ph < Math.PI ? -3 * Math.sin(ph) + 6 * (ph / Math.PI) : 6 * (1 - (ph - Math.PI) / Math.PI);
         }
         case 'desajeitado': return 1.5 * Math.sin(this.t * 5 + this.seed);
         case 'decidido': return 1.2 * Math.sin(this.t * 3 + this.seed);
@@ -782,7 +768,8 @@
       this.state = 'land'; this.st = 0;
       this.z = this.zb = 0; this.vh = 0; this.osc = 0; this.pouso = null;
       this.asasT = 0.12;
-      this.landDur = this.T.hopper ? rand(15, 40) : rand(4, 14);
+      const fica = FICA[this.type];
+      this.landDur = this.T.hopper ? rand(15, 40) : fica ? rand(fica[0], fica[1]) : rand(4, 14);
       this.acao = 'parada'; this.acaoT = rand(0.3, 1.0); this.limpeza = null;
     }
 
@@ -839,6 +826,24 @@
         const parte = antes === 'cabeca' ? 'frente' : ['frente', 'cabeca', 'asas'][(Math.random() * 3) | 0];
         this.acao = 'limpa'; this.acaoT = rand(0.9, 2.6); this.limpeza = { parte };
       } else { this.acao = 'parada'; this.acaoT = rand(0.4, 2.5); }
+    }
+
+    // ---------- cigarra: canto ----------
+    // Pousada, canta em surtos de alguns segundos (sobe, zune e para); espantada, solta um chiado.
+    cantar(dt) {
+      this.grito = Math.max(0, this.grito - dt);
+      if (this.state !== 'land' || this.hop || this.z > 0.5) { this.cantoT = 0; return; }
+      if (this.cantoT > 0) this.cantoT -= dt;
+      else if (this.st > 1.5 && chance(dt * 0.3)) this.cantoDur = this.cantoT = rand(2.5, 6);
+    }
+    // força do canto agora (0 a 1)
+    canto() {
+      let k = 0;
+      if (this.cantoT > 0) {
+        const p = 1 - this.cantoT / this.cantoDur;
+        k = Math.min(1, p * 4, (1 - p) * 6) * (0.75 + 0.25 * Math.sin(this.t * 9));
+      }
+      return Math.max(k, this.grito / 0.8);
     }
 
     // ---------- teia ----------
@@ -937,6 +942,8 @@
       ctx.ellipse(sx(x, z), sy(y, z), s * 1.1 * k, s * 0.6 * k, h, 0, TAU);
       ctx.fill();
 
+      G(this, 'rastro', ctx, x, z, s);
+
       ctx.save();
       ctx.translate(px(x + jx, z), py(y + jy, z));
       ctx.rotate(h);
@@ -945,17 +952,17 @@
       const lx = -0.6, ly = -0.8;
       this._L = [lx * Math.cos(h) + ly * Math.sin(h), -lx * Math.sin(h) + ly * Math.cos(h)];
       if (this.state === 'caught' && this.st < 1.4) ctx.rotate(Math.sin(this.t * 55) * 0.08 * (1 - this.st / 1.4)); // paralisada
-      if (this.type === 'mariposa') this.drawMoth(ctx, s, flying);
+      if (DESENHOS[this.type]) DESENHOS[this.type].call(this, ctx, s, flying);
+      else if (this.type === 'mariposa') this.drawMoth(ctx, s, flying);
       else if (this.type === 'mosquito') this.drawMosquito(ctx, s, flying);
       else if (this.type === 'joaninha') this.drawLadybug(ctx, s, flying);
-      else if (this.type === 'vagalume') this.drawFirefly(ctx, s, flying);
       else if (this.type === 'varejeira') this.drawBlowfly(ctx, s, flying);
       else if (this.type === 'formiga') this.drawAnt(ctx, s, flying);
       else if (this.type === 'abelha') this.drawBee(ctx, s, flying);
       else if (this.type === 'besouro') this.drawBeetle(ctx, s, flying);
       else if (this.type === 'gafanhoto') this.drawHopper(ctx, s, flying);
       else if (this.type === 'borboleta') this.drawButterfly(ctx, s, flying);
-      else if (this.type === 'libelula') this.drawDragonfly(ctx, s, flying);
+      else if (this.type === 'cigarra') this.drawCicada(ctx, s, flying);
       else this.drawFly(ctx, s, flying);
       ctx.restore();
     }
@@ -1209,37 +1216,6 @@
       }
     }
 
-    // vaga-lume: élitros escuros de borda clara, pronoto rosado com mancha, lanterna que acende e apaga
-    drawFirefly(ctx, s, flying) {
-      const L = this._L;
-      const luz = Math.max(0, Math.sin(this.t * 2.2 + this.seed)) ** 2;
-      if (luz > 0.02) {
-        const g = ctx.createRadialGradient(-s * 0.75, 0, 0, -s * 0.75, 0, s * 3.4);
-        g.addColorStop(0, 'rgba(225,255,120,' + (0.6 * luz) + ')'); g.addColorStop(0.35, 'rgba(200,255,90,' + (0.22 * luz) + ')'); g.addColorStop(1, 'rgba(200,255,90,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(-s * 0.75, 0, s * 3.4, 0, TAU); ctx.fill();
-      }
-      if (!flying) this.legs6(ctx, s, this.mov({ cor: '#1c1a16', comp: 0.55, w: 0.065 }));
-      if (flying) {
-        const f = Math.sin(this.t * 60);
-        for (const side of [-1, 1]) membrana(ctx, s, 0, side * 0.08, 1.0, 0.32, side * (1.0 + f * 0.3), 'rgba(215,220,230,', 'rgba(80,80,70,0.4)', 2);
-      }
-      const r = Math.round, a = luz;
-      oval(ctx, -s * 0.78, 0, s * 0.3, s * 0.26, 0, ['rgb(240,255,' + r(170 + 60 * a) + ')', 'rgb(' + r(170 + 70 * a) + ',' + r(195 + 55 * a) + ',' + r(70 + 50 * a) + ')', 'rgb(' + r(110 + 60 * a) + ',' + r(130 + 60 * a) + ',40)'], L, 0.2);
-      const open = flying ? 0.4 : 0;
-      for (const side of [-1, 1]) {
-        ctx.save(); ctx.rotate(side * open);
-        ctx.beginPath(); ctx.ellipse(-s * 0.2, side * s * 0.005, s * 0.62, s * 0.3, 0, side > 0 ? 0 : Math.PI, side > 0 ? Math.PI : TAU); ctx.closePath(); ctx.save(); ctx.clip();
-        oval(ctx, -s * 0.2, 0, s * 0.62, s * 0.3, 0, ['#6a6050', '#2b2820', '#0e0d0a'], L, 0.1);
-        ctx.strokeStyle = 'rgba(230,210,150,0.7)'; ctx.lineWidth = Math.max(0.3, s * 0.04);
-        ctx.beginPath(); ctx.ellipse(-s * 0.2, 0, s * 0.6, s * 0.28, 0, side > 0 ? 0.2 : Math.PI + 0.2, side > 0 ? Math.PI - 0.2 : TAU - 0.2); ctx.stroke();
-        ctx.restore(); ctx.restore();
-      }
-      oval(ctx, s * 0.44, 0, s * 0.2, s * 0.27, 0, ['#ffd0b0', '#e07a4a', '#7a3010'], L, 0.25);
-      ctx.fillStyle = '#1a120c'; ctx.beginPath(); ctx.ellipse(s * 0.44, 0, s * 0.08, s * 0.1, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = '#2a241c'; ctx.lineWidth = Math.max(0.3, s * 0.03);
-      for (const side of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 0.6, side * s * 0.05); ctx.quadraticCurveTo(s * 0.85, side * s * 0.1, s * 1.0, side * s * 0.34); ctx.stroke(); }
-    }
-
     drawMoth(ctx, s, flying) {
       const L = this._L;
       // batida lenta e visível: a largura da asa vista de cima acompanha a fase do voo
@@ -1264,26 +1240,55 @@
       }
     }
 
-    // libélula: 4 asas abertas cheias de nervuras, abdômen comprido em segmentos, olhos enormes
-    drawDragonfly(ctx, s, flying) {
+    // cigarra: cabeça larga com os olhos nas pontas, tórax verde desenhado, asas transparentes de
+    // nervuras verdes em telhado, bem mais longas que o corpo. Cantando: ondas saindo do abdômen e o
+    // corpo vibrando.
+    drawCicada(ctx, s, flying) {
       const L = this._L;
-      const f = flying ? Math.sin(this.t * 70) * 0.1 : 0;
-      for (const side of [-1, 1]) for (const [x, a, k] of [[0.18, 0.12, 1], [-0.12, -0.18, 0.95]]) {
-        ctx.save(); ctx.translate(s * x, 0); ctx.rotate(side * (Math.PI / 2 - a + f));
-        asaLibelula(ctx, s * k);
+      const k = this.canto();
+      if (k > 0.02) this.ondasCanto(ctx, s, k);
+      ctx.save();
+      if (k > 0.02) ctx.translate(Math.sin(this.t * 95) * s * 0.015 * k, Math.cos(this.t * 83) * s * 0.012 * k);
+      if (!flying) this.legs6(ctx, s, this.mov({ cor: '#3a3a22', comp: 0.55, w: 0.085, base: [0.18, 0.14] }));
+      const ab = 1 + 0.05 * k * Math.sin(this.t * 40);
+      oval(ctx, -s * 0.42, 0, s * 0.6 * ab, s * 0.34, 0, ['#8a8a6a', '#3a3a2a', '#12120c'], L, 0.25);
+      ctx.strokeStyle = 'rgba(210,210,175,0.4)'; ctx.lineWidth = Math.max(0.3, s * 0.03);
+      for (const x of [-0.22, -0.4, -0.58, -0.76]) { ctx.beginPath(); ctx.ellipse(x * s, 0, s * 0.05, s * 0.3 * (1 - Math.abs(x + 0.42) * 0.7), 0, -1.3, 1.3); ctx.stroke(); }
+      oval(ctx, s * 0.14, 0, s * 0.3, s * 0.38, 0, ['#cfe69a', '#6a8a3a', '#22300e'], L, 0.3);
+      ctx.fillStyle = 'rgba(22,30,10,0.75)';
+      for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 0.14, side * s * 0.13, s * 0.15, s * 0.055, side * 0.5, 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.moveTo(-s * 0.12, 0); ctx.lineTo(-s * 0.02, -s * 0.1); ctx.lineTo(s * 0.06, 0); ctx.lineTo(-s * 0.02, s * 0.1); ctx.closePath(); ctx.fill();
+      oval(ctx, s * 0.48, 0, s * 0.13, s * 0.36, 0, ['#b4d080', '#4a6a2a', '#16200a'], L, 0.25);
+      for (const side of [-1, 1]) oval(ctx, s * 0.5, side * s * 0.38, s * 0.1, s * 0.09, 0, ['#f0b8a6', '#8a2a1a', '#2a0805'], L, 0.6);
+      ctx.fillStyle = '#e05a3a';
+      for (const y of [-0.07, 0, 0.07]) { ctx.beginPath(); ctx.arc(s * 0.5, y * s, s * 0.02, 0, TAU); ctx.fill(); }
+      ctx.strokeStyle = '#2a3018'; ctx.lineWidth = Math.max(0.3, s * 0.025);
+      for (const side of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 0.58, side * s * 0.2); ctx.lineTo(s * 0.72, side * s * 0.3); ctx.stroke(); }
+      if (flying) this.wings2(ctx, s, true, { x: 0.1, comp: 1.55, larg: 0.4, tinta: 'rgba(225,238,225,', veia: 'rgba(60,90,40,0.6)', hz: 75 });
+      else for (const side of [-1, 1]) {
+        membrana(ctx, s, 0.2, side * 0.08, 1.55, 0.36, Math.PI - side * 0.17, 'rgba(210,232,214,', 'rgba(40,66,26,0.75)', 4);
+        // nervura grossa da borda da frente, verde-escura (a marca da cigarra)
+        ctx.save(); ctx.translate(0.2 * s, side * 0.08 * s); ctx.rotate(Math.PI - side * 0.17);
+        ctx.strokeStyle = 'rgba(40,70,25,0.85)'; ctx.lineWidth = Math.max(0.5, s * 0.045);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(1.55 * s * 0.3, -0.36 * s * 0.9, 1.55 * s * 0.85, -0.36 * s * 0.75, 1.55 * s, -0.36 * s * 0.1); ctx.stroke();
         ctx.restore();
       }
-      if (!flying) this.legs6(ctx, s, this.mov({ cor: '#1a1a1a', comp: 0.45, w: 0.035, base: [0.1, 0.06] }));
-      for (let i = 0; i < 9; i++) {
-        const x = -s * (0.2 + i * 0.2), r = s * (0.085 - i * 0.003);
-        oval(ctx, x, 0, s * 0.11, r, 0, ['#9ad8ff', '#2f7fd0', '#0c2c5a'], L, 0.25);
-        ctx.fillStyle = 'rgba(8,16,30,0.85)'; ctx.fillRect(x - s * 0.11, -r, s * 0.025, r * 2);
+      ctx.restore();
+    }
+    // ondas do canto: arcos saindo dos dois lados do abdômen, sumindo ao se afastar
+    ondasCanto(ctx, s, k) {
+      ctx.save(); ctx.lineCap = 'round';
+      for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+        const f = (this.t * 1.6 + i / 3) % 1;
+        const r = s * (0.75 + f * 2);
+        const a = k * (1 - f);
+        const ini = side * Math.PI / 2 - 0.55, fim = side * Math.PI / 2 + 0.55;
+        ctx.strokeStyle = `rgba(255,255,235,${(0.35 * a).toFixed(3)})`; ctx.lineWidth = Math.max(1.4, s * 0.12) * (1 - f * 0.4);
+        ctx.beginPath(); ctx.arc(-s * 0.3, 0, r, ini, fim); ctx.stroke();
+        ctx.strokeStyle = `rgba(55,66,36,${(0.8 * a).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, s * 0.065) * (1 - f * 0.4);
+        ctx.beginPath(); ctx.arc(-s * 0.3, 0, r, ini, fim); ctx.stroke();
       }
-      oval(ctx, -s * 1.95, 0, s * 0.06, s * 0.05, 0, ['#2a3a4a', '#0a1018', '#000'], L, 0);
-      oval(ctx, s * 0.06, 0, s * 0.28, s * 0.17, 0, ['#8ac8f0', '#2a6a9a', '#0c2a40'], L, 0.3);
-      ctx.strokeStyle = 'rgba(10,20,30,0.65)'; ctx.lineWidth = Math.max(0.3, s * 0.025);
-      for (const y of [-0.08, 0.08]) { ctx.beginPath(); ctx.moveTo(-s * 0.15, y * s); ctx.lineTo(s * 0.25, y * s * 0.6); ctx.stroke(); }
-      for (const side of [-1, 1]) oval(ctx, s * 0.4, side * s * 0.1, s * 0.15, s * 0.15, 0, ['#c8fff4', '#2aa8a0', '#0a3a38'], L, 0.55);
+      ctx.restore();
     }
 
     // ---------- partes comuns ----------
@@ -1390,6 +1395,28 @@
 
   Insect.TYPES = TYPES;
   Insect.ORDEM = ORDEM;
+  // módulos extras
+  Insect.ext = ext;
+  Insect.ESTILOS = ESTILOS;
+  Insect.DESENHOS = DESENHOS;
+  Insect.GANCHOS = GANCHOS;
+  Insect.tabelas = { NOITE, VOO, POUSA, ACEL, BATIDA, VIGIA, POUSADO, FICA };
+  Insect.desenho = { oval, pata, membrana, leque, cerdas, pelos, asaBorboleta, asaMariposa };
+  Insect.areas = { areas, dentro, areaPerto, fora, rumoDentro };
+  // def: { tipo, ordem (posição), noite, voo, pousa, acel, batida, vigia, pousado, fica, estilo, desenho, ganchos }
+  Insect.registrar = function (k, def) {
+    TYPES[k] = def.tipo;
+    if (!ORDEM.includes(k)) ORDEM.splice(def.ordem != null ? def.ordem : ORDEM.length, 0, k);
+    if (def.noite != null) NOITE[k] = def.noite;
+    if (def.voo) VOO[k] = def.voo;
+    if (def.estilo) { ESTILOS[def.voo] = def.estilo; if (def.pousa != null) POUSA[def.voo] = def.pousa; if (def.acel != null) ACEL[def.voo] = def.acel; }
+    if (def.batida != null) BATIDA[k] = def.batida;
+    if (def.vigia != null) VIGIA[k] = def.vigia;
+    if (def.pousado) POUSADO[k] = def.pousado;
+    if (def.fica) FICA[k] = def.fica;
+    if (def.desenho) DESENHOS[k] = def.desenho;
+    if (def.ganchos) GANCHOS[k] = def.ganchos;
+  };
   Insect.pickType = pickType;
   Insect.drawKind = drawKind;
   Insect.applyPity = applyPity;

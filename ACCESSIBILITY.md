@@ -36,8 +36,7 @@ The settings below are in the tray menu (the spider icon next to the clock) and 
 - Turn off **Hunt the mouse cursor** so she doesn't pounce at your pointer, and **Notice changes on
   screen** and **Notice keyboard and clicks** so she doesn't react to what changes on the screen or to
   your typing and clicking.
-- She makes no sound, and nothing flashes fast: the firefly's light fades in and out about once every
-  3 seconds.
+- She makes no sound, and nothing flashes fast.
 
 ### Seeing her better
 
@@ -165,8 +164,7 @@ Os ajustes abaixo ficam no menu da bandeja (o ícone da aranha perto do relógio
 - Desligue **Caçar o cursor do mouse** para ela não pular no ponteiro, e **Perceber mudanças na tela**
   e **Perceber teclado e cliques** para ela não reagir ao que muda na tela nem ao que você digita e
   clica.
-- Ela não faz nenhum som, e nada pisca rápido: a luz do vaga-lume acende e apaga devagar, mais ou menos
-  uma vez a cada 3 segundos.
+- Ela não faz nenhum som, e nada pisca rápido.
 
 ### Para enxergar melhor
 
