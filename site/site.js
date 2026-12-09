@@ -6,9 +6,10 @@
   // números que mudam com o jogo ({medalhas}, {total}, {aranhas}, {insetos})
   (function preencher(obj) {
     const n = { medalhas: window.Conquistas ? Conquistas.TOTAL + 1 : '', total: window.Conquistas ? Conquistas.TOTAL : '', aranhas: window.Progresso ? Progresso.ORDEM_VISUAIS.length : '', insetos: window.Insect ? Insect.ORDEM.length : '' };
+    n.aranhasTodas = n.aranhas + Object.keys(TXT.pt.plusAranhas).length; n.insetosTodos = n.insetos + Object.keys(TXT.pt.plusInsetos).length;
     for (const k of Object.keys(obj)) {
       const v = obj[k];
-      if (typeof v === 'string') obj[k] = v.replace(/\{(medalhas|total|aranhas|insetos)\}/g, (m, c) => n[c]);
+      if (typeof v === 'string') obj[k] = v.replace(/\{(medalhas|total|aranhasTodas|insetosTodos|aranhas|insetos)\}/g, (m, c) => n[c]);
       else if (v && typeof v === 'object') preencher(v);
     }
   })(TXT);
@@ -17,6 +18,7 @@
   // Na primeira visita, quem é do Brasil (ou usa o navegador em português) vai para /pt/.
   // Robôs de busca não são redirecionados: cada versão é indexada no seu endereço.
   const PAGINA = document.documentElement.dataset.lang === 'pt' ? 'pt' : 'en';
+  const BASE = PAGINA === 'pt' ? '../' : '';
   function urlEm(l) {
     const arq = location.pathname.split('/').pop() || '';
     if (l === PAGINA) return arq + location.hash;
@@ -226,12 +228,12 @@
     if (rec) rec.innerHTML = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
     const ga = $('#galeriaAranhas');
     if (ga) {
-      ga.innerHTML = lista.map((k) => { const r = Progresso.VISUAIS[k].r; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p><p style="color:var(--verde)"><b>${esc(I('n.temper.' + k)[0])}</b> · ${esc(I('n.temper.' + k)[1])}</p></div></div>`; }).join('');
+      ga.innerHTML = lista.map((k) => { const r = Progresso.VISUAIS[k].r; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p><p style="color:var(--verde)"><b>${esc(I('n.temper.' + k)[0])}</b> · ${esc(I('n.temper.' + k)[1])}</p></div></div>`; }).join('') + TXT.PLUS.cartas(T, 'aranhas', BASE);
       for (const cv of $$('canvas', ga)) cenaAranha(cv, cv.dataset.k);
     }
     const gi = $('#galeriaInsetos');
     if (gi && window.Insect) {
-      gi.innerHTML = Insect.ORDEM.map((k) => { const r = Insect.TYPES[k].rarity; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('bugNames.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(T.bugInfo[k])}</p></div></div>`; }).join('');
+      gi.innerHTML = Insect.ORDEM.map((k) => { const r = Insect.TYPES[k].rarity; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('bugNames.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(T.bugInfo[k])}</p></div></div>`; }).join('') + TXT.PLUS.cartas(T, 'insetos', BASE);
       for (const cv of $$('canvas', gi)) cenaInseto(cv, cv.dataset.k);
     }
     const fm = $('#faixaMedalhas');
@@ -257,7 +259,7 @@
         else if (v.r > 0) como = I('n.lookHints.' + k) + ' ' + T.ouSorte;
         return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('palettes.' + k))}</b><br><span style="color:var(--verde);font-size:13px">${esc(I('n.temper.' + k)[0])}</span></td><td><span class="tag r${v.r}">${esc(T.raridades[v.r])}</span></td><td>${esc(como)}</td></tr>`;
       }).join('');
-      gv.innerHTML = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>${linhas}</table>`;
+      gv.innerHTML = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>${linhas}${TXT.PLUS.linhasAranhas(T, BASE)}</table>`;
       for (const cv of $$('canvas', gv)) {
         const g = cv.getContext('2d');
         const sp = new Spider(0, 0, { palette: cv.dataset.k, size: 'media', seed: 5 });
@@ -272,7 +274,7 @@
         const t = Insect.TYPES[k], pct = (t.weight / pesoTotal) * 100;
         return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en', { maximumFractionDigits: 1 })}%</td></tr>`;
       }).join('');
-      gi.innerHTML = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>${linhas}</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
+      gi.innerHTML = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>${linhas}${TXT.PLUS.linhasInsetos(T, BASE)}</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
       for (const cv of $$('canvas', gi)) {
         const g = cv.getContext('2d'), k = cv.dataset.k;
         const ins = new Insect(k, 0, 0, 100, 100);

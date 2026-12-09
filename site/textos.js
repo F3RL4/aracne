@@ -30,7 +30,7 @@
         ['🏅', 'Ninho, conquistas e álbum', '{medalhas} medalhas, {aranhas} aranhas para descobrir, guia de insetos, fotos e a personalidade que ela vai mostrando.'],
       ],
       plusTitulo: 'Ainda mais na Aracne Plus',
-      plusSub: 'Um extra opcional, de compra única, que chega em breve pela Microsoft Store. Tudo o que está acima continua na versão grátis.',
+      plusSub: 'Extra opcional, de compra única, em breve na Microsoft Store. Além das aranhas e dos insetos com a faixa Plus, ela traz:', soPlus: 'só na Plus',
       plusAranhasTitulo: 'Aranhas raríssimas, com comportamentos só delas',
       plusInsetosTitulo: 'Insetos raríssimos',
       plusRecTitulo: 'E também',
@@ -57,8 +57,8 @@
       palavras: 'pet virtual, pet de área de trabalho, aranha de estimação, papa-moscas, aranha saltadora, desktop pet, Windows 10, Windows 11, bichinho virtual',
       gPlusSub: 'Extra opcional, de compra única, em breve na Microsoft Store. Quem já usava a Aracne antes da versão 1.0 continua com as raríssimas e os ajustes que já tinha.',
       acaoTitulo: 'Veja ela em ação', acaoSub: 'Gravado de verdade: ela espreitando, saltando no inseto e brincando com o ponteiro.',
-      aranhasTitulo: '{aranhas} aranhas para descobrir', aranhasSub: 'Inspiradas em papa-moscas reais. As comuns já vêm liberadas; as raras aparecem com metas ou por sorte numa troca de pele.',
-      insetosTitulo: '{insetos} insetos, cada um do seu jeito', insetosSub: 'Uns voam, outros andam; um pula, um ferroa e um canta pousado.',
+      aranhasTitulo: '{aranhasTodas} aranhas para descobrir', aranhasSub: 'Inspiradas em papa-moscas reais. As comuns já vêm liberadas; as raras aparecem com metas ou por sorte numa troca de pele. As que têm a faixa Plus são da Aracne Plus.',
+      insetosTitulo: '{insetosTodos} insetos, cada um do seu jeito', insetosSub: 'Uns voam, outros andam; um pula, um ferroa e um canta pousado.',
       conqTitulo: '{medalhas} medalhas para conquistar', conqSub: 'Bronze, prata e ouro em caça, teia, ponteiro, convivência, travessuras e aranhas raras. E para quem pegar todas, a medalha mestra.',
       mestraNome: 'Lenda da área de trabalho', mestraDesc: 'A medalha mestra, só para quem ganhar todas as outras {total}.',
       verGuia: 'Ver o guia completo (com spoilers)', linkGuia: '📖 Guia completo', comoLiberar: '📖 Como liberar cada aranha →', verInsetosGuia: '📖 Chance e jeito de cada inseto →', verPlusGuia: '📖 Como liberar cada raríssima →', inicio: 'Início',
@@ -79,7 +79,7 @@
         ['Ela aparece em prints e gravações de tela?', 'Só se você quiser: nos Ajustes dá para escondê-la de prints e gravações.'],
         ['É seguro? Por que o Windows mostra um aviso?', 'Sim. O código é aberto e está no GitHub, onde é verificado automaticamente a cada mudança (análise de código CodeQL e alertas de segurança do Dependabot). O aviso do Windows aparece só porque o app ainda não tem assinatura digital paga: é só clicar em “Mais informações” e depois em “Executar assim mesmo”.'],
         ['É grátis mesmo? Até quando?', 'Grátis de verdade e para sempre: não é versão de teste, não expira, não pede cadastro e não tem anúncios. A aranha caça, tece, troca de pele, cresce e ganha medalhas sem você pagar nada.'],
-        ['E a Aracne Plus?', 'É um extra opcional, de compra única, para quem quiser ainda mais: aranhas e insetos raríssimos com comportamentos próprios, modelos de teia, andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser. Quem não comprar não perde nada do que a versão grátis tem.'],
+        ['E a Aracne Plus?', 'É um extra opcional, de compra única, para quem quiser ainda mais: aranhas e insetos raríssimos com comportamentos próprios, modelos de teia, andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser. Quem não comprar não perde nada do que a versão grátis tem, e quem já usava a Aracne antes da versão 1.0 continua com as raríssimas e os ajustes que já tinha.'],
         ['Como desinstalar?', 'Em Configurações do Windows → Aplicativos → Aracne. Na versão portátil, é só apagar o arquivo.'],
       ],
       passos: [
@@ -135,7 +135,7 @@
         ['🏅', 'Nest, achievements, album', '{medalhas} medals, {aranhas} spiders to discover, a bug guide, photos and the personality she shows over time.'],
       ],
       plusTitulo: 'Even more in Aracne Plus',
-      plusSub: 'An optional one-time extra, coming soon to the Microsoft Store. Everything above stays in the free version.',
+      plusSub: 'An optional one-time extra, coming soon to the Microsoft Store. Besides the spiders and bugs with the Plus ribbon, it brings:', soPlus: 'Plus only',
       plusAranhasTitulo: 'Ultra-rare spiders, with behaviors of their own',
       plusInsetosTitulo: 'Ultra-rare bugs',
       plusRecTitulo: 'And also',
@@ -162,8 +162,8 @@
       palavras: 'desktop pet, virtual pet, pet spider, jumping spider, screen mate, desktop buddy, Windows 10, Windows 11',
       gPlusSub: 'An optional one-time extra, coming soon to the Microsoft Store. Anyone who used Aracne before version 1.0 keeps the ultra-rares and settings they already had.',
       acaoTitulo: 'See her in action', acaoSub: 'Recorded for real: stalking, leaping on a bug and playing with the pointer.',
-      aranhasTitulo: '{aranhas} spiders to discover', aranhasSub: 'Inspired by real jumping spiders. Common looks come unlocked; rare ones show up through goals or by luck at a molt.',
-      insetosTitulo: '{insetos} bugs, each with its own ways', insetosSub: 'Some fly, some walk; one hops, one stings and one sings while perched.',
+      aranhasTitulo: '{aranhasTodas} spiders to discover', aranhasSub: 'Inspired by real jumping spiders. Common looks come unlocked; rare ones show up through goals or by luck at a molt. The ones with the Plus ribbon come with Aracne Plus.',
+      insetosTitulo: '{insetosTodos} bugs, each with its own ways', insetosSub: 'Some fly, some walk; one hops, one stings and one sings while perched.',
       conqTitulo: '{medalhas} medals to earn', conqSub: 'Bronze, silver and gold for hunting, web, pointer play, time together, mischief and rare spiders. And for whoever gets them all, the master medal.',
       mestraNome: 'Desktop legend', mestraDesc: 'The master medal, only for those who earn all the other {total}.',
       verGuia: 'See the full guide (spoilers)', linkGuia: '📖 Full guide', comoLiberar: '📖 How to unlock each spider →', verInsetosGuia: '📖 Chance and behavior of each bug →', verPlusGuia: '📖 How to unlock each ultra-rare →', inicio: 'Home',
@@ -184,7 +184,7 @@
         ['Does she show up in screenshots and screen recordings?', 'Only if you want her to: in Settings you can hide her from screenshots and recordings.'],
         ['Is it safe? Why does Windows show a warning?', 'Yes. The code is open on GitHub, where it is checked automatically on every change (CodeQL code scanning and Dependabot security alerts). The Windows warning only appears because the app does not have a paid code-signing certificate yet: click “More info” and then “Run anyway”.'],
         ['Is it really free? For how long?', 'Truly free, forever: it is not a trial, it never expires, there is no sign-up and no ads. Your spider hunts, weaves, molts, grows and earns medals without you paying anything.'],
-        ['What about Aracne Plus?', 'An optional one-time extra for those who want even more: ultra-rare spiders and bugs with behaviors of their own, web designs, roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. If you never buy it, you lose nothing the free version has.'],
+        ['What about Aracne Plus?', 'An optional one-time extra for those who want even more: ultra-rare spiders and bugs with behaviors of their own, web designs, roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. If you never buy it, you lose nothing the free version has, and anyone who used Aracne before version 1.0 keeps the ultra-rares and settings they already had.'],
         ['How do I uninstall it?', 'In Windows Settings → Apps → Aracne. For the portable version, just delete the file.'],
       ],
       passos: [
@@ -212,6 +212,25 @@
       },
     },
   };
+  // Itens da Aracne Plus nas galerias e no guia: só texto e mídia pronta (docs/plus/), nenhum código da Plus.
+  // base: '' na raiz, '../' nas páginas em /pt/.
+  const escP = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tagsPlus = (T) => `<span class="tag r3">${escP(T.raridades[3])}</span> <span class="tag plus">Plus</span>`;
+  Object.defineProperty(TXT, 'PLUS', { enumerable: false, value: {
+    cartas(T, tipo, base) {
+      const lista = tipo === 'aranhas' ? T.plusAranhas : T.plusInsetos, pre = base + 'docs/plus/' + (tipo === 'aranhas' ? 'aranha-' : 'inseto-');
+      return Object.entries(lista).map(([k, [nome, desc, jeito]]) =>
+        `<div class="carta plus"><span class="faixa-plus">Plus</span><video src="${pre}${k}.webm" poster="${pre}${k}.png" autoplay muted loop playsinline preload="metadata" aria-label="${escP(nome)}"></video><div class="info"><b>${escP(nome)}</b>${tagsPlus(T)}<p>${escP(desc)}</p>${jeito ? `<p style="color:var(--verde)"><b>${escP(jeito)}</b></p>` : ''}</div></div>`).join('');
+    },
+    linhasAranhas(T, base) {
+      return Object.entries(T.plusAranhas).map(([k, [nome, , jeito, como]]) =>
+        `<tr class="linha-plus"><td><img src="${base}docs/plus/aranha-${k}.png" alt="${escP(nome)}" width="192" height="144" loading="lazy"></td><td><b>${escP(nome)}</b><br><span style="color:var(--verde);font-size:13px">${escP(jeito)}</span></td><td>${tagsPlus(T)}</td><td>${escP(como)}</td></tr>`).join('');
+    },
+    linhasInsetos(T, base) {
+      return Object.entries(T.plusInsetos).map(([k, [nome, desc]]) =>
+        `<tr class="linha-plus"><td><img src="${base}docs/plus/inseto-${k}.png" alt="${escP(nome)}" width="192" height="144" loading="lazy"></td><td><b>${escP(nome)}</b></td><td>${tagsPlus(T)}</td><td>${escP(desc)}</td><td>${escP(T.soPlus)}</td></tr>`).join('');
+    },
+  } });
   if (typeof module !== 'undefined' && module.exports) module.exports = TXT;
   else root.ARACNE_TXT = TXT;
 })(typeof window !== 'undefined' ? window : this);

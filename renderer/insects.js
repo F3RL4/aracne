@@ -942,7 +942,7 @@
       ctx.ellipse(sx(x, z), sy(y, z), s * 1.1 * k, s * 0.6 * k, h, 0, TAU);
       ctx.fill();
 
-      G(this, 'rastro', ctx, x, z, s);
+      G(this, 'rastro', ctx, x, y, z, s);
 
       ctx.save();
       ctx.translate(px(x + jx, z), py(y + jy, z));

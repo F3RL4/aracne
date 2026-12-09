@@ -23,26 +23,26 @@ const { I18N, Progresso, Insect, Conquistas } = ctx;
 function preencherNumeros(obj, n) {
   for (const k of Object.keys(obj)) {
     const v = obj[k];
-    if (typeof v === 'string') obj[k] = v.replace(/\{(medalhas|total|aranhas|insetos)\}/g, (m, c) => n[c]);
+    if (typeof v === 'string') obj[k] = v.replace(/\{(medalhas|total|aranhasTodas|insetosTodos|aranhas|insetos)\}/g, (m, c) => n[c]);
     else if (v && typeof v === 'object') preencherNumeros(v, n);
   }
 }
-preencherNumeros(TXT, { medalhas: Conquistas.TOTAL + 1, total: Conquistas.TOTAL, aranhas: Progresso.ORDEM_VISUAIS.length, insetos: Insect.ORDEM.length });
+preencherNumeros(TXT, { medalhas: Conquistas.TOTAL + 1, total: Conquistas.TOTAL, aranhas: Progresso.ORDEM_VISUAIS.length, insetos: Insect.ORDEM.length, aranhasTodas: Progresso.ORDEM_VISUAIS.length + Object.keys(TXT.pt.plusAranhas).length, insetosTodos: Insect.ORDEM.length + Object.keys(TXT.pt.plusInsetos).length });
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- trechos que o site.js também monta (mesmo HTML, para não "piscar" ao animar) ----------
 function blocos(lang) {
-  const T = TXT[lang], I = I18N.make(lang);
+  const T = TXT[lang], I = I18N.make(lang), base = lang === 'pt' ? '../' : '', P = TXT.PLUS;
   const recursos = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
   const aranhas = Progresso.ORDEM_VISUAIS.map((k) => {
     const r = Progresso.VISUAIS[k].r, tp = I('n.temper.' + k);
     return `<div class="carta"><canvas data-k="${k}" role="img" aria-label="${esc(I('palettes.' + k))}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p><p style="color:var(--verde)"><b>${esc(tp[0])}</b> · ${esc(tp[1])}</p></div></div>`;
-  }).join('');
+  }).join('') + P.cartas(T, 'aranhas', base);
   const insetos = Insect.ORDEM.map((k) => {
     const r = Insect.TYPES[k].rarity;
     return `<div class="carta"><canvas data-k="${k}" role="img" aria-label="${esc(I('bugNames.' + k))}"></canvas><div class="info"><b>${esc(I('bugNames.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(T.bugInfo[k])}</p></div></div>`;
-  }).join('');
+  }).join('') + P.cartas(T, 'insetos', base);
   const requisitos = '<dl class="req">' + T.req.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
   const faq = T.faq.map(([p, r]) => `<details class="faq"><summary>${esc(p)}</summary><p>${esc(r)}</p></details>`).join('');
   const passos = T.passos.map(([t, d]) => `<div class="passo"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
@@ -52,12 +52,12 @@ function blocos(lang) {
     if (v.meta && v.meta.sorte) como = I('n.lookLuck');
     else if (v.r > 0) como = I('n.lookHints.' + k) + ' ' + T.ouSorte;
     return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('palettes.' + k))}</b><br><span style="color:var(--verde);font-size:13px">${esc(I('n.temper.' + k)[0])}</span></td><td><span class="tag r${v.r}">${esc(T.raridades[v.r])}</span></td><td>${esc(como)}</td></tr>`;
-  }).join('') + '</table>';
+  }).join('') + P.linhasAranhas(T, base) + '</table>';
   const pesoTotal = Insect.ORDEM.reduce((a, k) => a + Insect.TYPES[k].weight, 0);
   const gInsetos = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>` + Insect.ORDEM.map((k) => {
     const t = Insect.TYPES[k], pct = (t.weight / pesoTotal) * 100;
     return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en', { maximumFractionDigits: 1 })}%</td></tr>`;
-  }).join('') + `</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
+  }).join('') + P.linhasInsetos(T, base) + `</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
   let gConq = '';
   for (const [gk, G] of Object.entries(Conquistas.GRUPOS)) {
     gConq += `<div class="grupo-titulo"><i style="background:${G.cor}"></i>${esc(G.nome[lang])}</div><div class="conq-grade">`;
@@ -69,20 +69,8 @@ function blocos(lang) {
     gConq += '</div>';
   }
   gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', Conquistas.TOTAL))}</span></div></div>`;
-  // Aracne Plus: só texto e imagens prontas (docs/plus/), nenhum código da Plus vem para este repositório
-  const raro = `<span class="tag r3">${esc(T.raridades[3])}</span> <span class="tag plus">Plus</span>`;
-  const plusAranhas = Object.entries(T.plusAranhas).map(([k, [nome, desc, jeito]]) =>
-    `<div class="carta"><img src="docs/plus/aranha-${k}.png" alt="${esc(nome)}" width="576" height="432" loading="lazy"><div class="info"><b>${esc(nome)}</b>${raro}<p>${esc(desc)}</p><p style="color:var(--verde)"><b>${esc(jeito)}</b></p></div></div>`).join('');
-  const plusInsetos = Object.entries(T.plusInsetos).map(([k, [nome, desc]]) =>
-    `<div class="carta"><img src="docs/plus/inseto-${k}.png" alt="${esc(nome)}" width="576" height="432" loading="lazy"><div class="info"><b>${esc(nome)}</b>${raro}<p>${esc(desc)}</p></div></div>`).join('');
   const plusRecursos = T.plusRec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
-  const guiaPlus = `<p class="sub">${esc(T.gPlusSub)}</p>`
-    + `<h3 style="margin-top:22px">${esc(T.plusAranhasTitulo)}</h3><table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>`
-    + Object.entries(T.plusAranhas).map(([k, [nome, , jeito, como]]) => `<tr><td><img src="docs/plus/aranha-${k}.png" alt="${esc(nome)}" width="192" height="144" loading="lazy"></td><td><b>${esc(nome)}</b><br><span style="color:var(--verde);font-size:13px">${esc(jeito)}</span></td><td>${raro}</td><td>${esc(como)}</td></tr>`).join('') + '</table>'
-    + `<h3 style="margin-top:28px">${esc(T.plusInsetosTitulo)}</h3><table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th></tr>`
-    + Object.entries(T.plusInsetos).map(([k, [nome, desc]]) => `<tr><td><img src="docs/plus/inseto-${k}.png" alt="${esc(nome)}" width="192" height="144" loading="lazy"></td><td><b>${esc(nome)}</b></td><td>${raro}</td><td>${esc(desc)}</td></tr>`).join('') + '</table>'
-    + `<h3 style="margin-top:28px">${esc(T.plusRecTitulo)}</h3><div class="recursos">${plusRecursos}</div>`;
-  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq, plusAranhas, plusInsetos, plusRecursos, guiaPlus };
+  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq, plusRecursos };
 }
 
 // ---------- cabeçalho: título, descrição, idiomas alternativos e dados estruturados ----------
