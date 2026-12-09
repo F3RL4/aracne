@@ -1044,7 +1044,7 @@
     }
     preyValid(prey, world) {
       if (prey === 'cursor') return world.cursor.present && this.cursorCooldown <= 0;
-      // o escaravelho-dourado fingindo de morto não interessa
+      // inseto "fingindo" (de morto, por exemplo) não interessa
       return prey.alive && !prey.taken && !prey.fingindo;
     }
     cursorIsBugLike(world) {
