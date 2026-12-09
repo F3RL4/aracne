@@ -6,10 +6,10 @@
   // números que mudam com o jogo ({medalhas}, {total}, {aranhas}, {insetos})
   (function preencher(obj) {
     const n = { medalhas: window.Conquistas ? Conquistas.TOTAL + 1 : '', total: window.Conquistas ? Conquistas.TOTAL : '', aranhas: window.Progresso ? Progresso.ORDEM_VISUAIS.length : '', insetos: window.Insect ? Insect.ORDEM.length : '' };
-    n.aranhasTodas = n.aranhas + Object.keys(TXT.pt.plusAranhas).length; n.insetosTodos = n.insetos + Object.keys(TXT.pt.plusInsetos).length;
+    n.aranhasTodas = n.aranhas + Object.keys(TXT.pt.plusAranhas).length; n.insetosTodos = n.insetos + Object.keys(TXT.pt.plusInsetos).length; n.medalhasTodas = n.medalhas === '' ? '' : n.medalhas + TXT.PLUS.nMedalhas();
     for (const k of Object.keys(obj)) {
       const v = obj[k];
-      if (typeof v === 'string') obj[k] = v.replace(/\{(medalhas|total|aranhasTodas|insetosTodos|aranhas|insetos)\}/g, (m, c) => n[c]);
+      if (typeof v === 'string') obj[k] = v.replace(/\{(medalhasTodas|medalhas|total|aranhasTodas|insetosTodos|aranhas|insetos)\}/g, (m, c) => n[c]);
       else if (v && typeof v === 'object') preencher(v);
     }
   })(TXT);
@@ -225,7 +225,7 @@
     for (const c of [...cenas]) if (!document.body.contains(c.cv)) cenas.delete(c);
     const lista = window.Progresso ? Progresso.ORDEM_VISUAIS : [];
     const rec = $('#recursos');
-    if (rec) rec.innerHTML = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+    if (rec) rec.innerHTML = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('') + TXT.PLUS.recursos(T);
     const ga = $('#galeriaAranhas');
     if (ga) {
       ga.innerHTML = lista.map((k) => { const r = Progresso.VISUAIS[k].r; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p><p style="color:var(--verde)"><b>${esc(I('n.temper.' + k)[0])}</b> · ${esc(I('n.temper.' + k)[1])}</p></div></div>`; }).join('') + TXT.PLUS.cartas(T, 'aranhas', BASE);
@@ -241,8 +241,16 @@
       const amostra = [['cacadora', 2], ['bote', 1], ['tecela', 2], ['ponteiro', 0], ['companhia', 1], ['cigarra', 2], ['gourmet', 0], ['visual_metalica', 0], ['ferroada', 0], ['mudas', 2], ['coruja', 1], ['armadilha', 2]];
       fm.innerHTML = amostra.map(() => '<canvas width="156" height="156"></canvas>').join('');
       $$('canvas', fm).forEach((cv, i) => { const [id, n] = amostra[i]; Conquistas.desenhar(cv, Conquistas.porId(id), n, true, 1); });
+      fm.insertAdjacentHTML('beforeend', TXT.PLUS.faixa(BASE));
+      const mp = $('#mestraPlus');
+      if (mp) mp.innerHTML = TXT.PLUS.mestra(T, lang, BASE);
       const mm = $('#mestra');
       if (mm) { mm.width = mm.height = 440; Conquistas.desenharMestra(mm, true, 1, 0.6); }
+    }
+    for (const v of $$('.carta.plus video')) {
+      v.muted = true; v.defaultMuted = true; v.playsInline = true;
+      const tocar = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+      if (obs) new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting) tocar(); else v.pause(); } }).observe(v); else tocar();
     }
     const ps = $('#passos');
     if (ps) ps.innerHTML = T.passos.map(([t, d]) => `<div class="passo"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
@@ -293,9 +301,9 @@
           const niveis = c.niveis.map((n, i) => { const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : i; return `${T.metais[metal]}: ${Conquistas.texto(c, i, lang)}`; });
           html += `<div class="conq-linha"><div class="meds">${c.niveis.map((n, i) => `<canvas width="116" height="116" data-c="${idx}" data-i="${i}"></canvas>`).join('')}</div><div><b>${esc(c.nome[lang])}${c.secreta ? ' 🤫' : ''}</b>${niveis.map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>`;
         });
-        html += '</div>';
+        html += TXT.PLUS.conqGrupo(T, gk, lang, BASE) + '</div>';
       }
-      html += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', window.Conquistas ? Conquistas.TOTAL : ''))}</span></div></div>`;
+      html += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', window.Conquistas ? Conquistas.TOTAL : ''))}</span></div></div>` + TXT.PLUS.mestra(T, lang, BASE);
       gc.innerHTML = html;
       for (const cv of $$('.conq-linha canvas', gc)) Conquistas.desenhar(cv, Conquistas.LISTA[+cv.dataset.c], +cv.dataset.i, true, 1);
       Conquistas.desenharMestra($('#mestraGuia'), true, 1, 0.6);

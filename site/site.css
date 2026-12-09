@@ -81,11 +81,19 @@ h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.8px; margin: 0 0 10p
 .carta:hover { transform: translateY(-3px); }
 .carta canvas { width: 100%; aspect-ratio: 4 / 3; display: block; background: radial-gradient(ellipse at 50% 45%, #fffdf8, #ece5d7); }
 .carta video { width: 100%; height: auto; aspect-ratio: 4 / 3; display: block; object-fit: cover; background: radial-gradient(ellipse at 50% 45%, #fffdf8, #ece5d7); }
-.carta.plus { position: relative; }
+.carta.plus, .recurso.plus { position: relative; overflow: hidden; }
+.med-plus { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+.med-plus img { width: 78px; height: 78px; }
+.med-plus i { position: absolute; bottom: -4px; font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--verde); border-radius: 99px; padding: 1px 6px; }
+.mestra-plus { margin-top: 34px; }
+.mestra-plus img { width: 220px; height: 220px; filter: drop-shadow(0 10px 34px rgba(186,90,255,.55)); }
+.escura .tag.plus { background: var(--verde); color: #fff; }
+.conq-linha .meds img { width: 58px; height: 58px; }
+.conq-linha b .tag { display: inline-block; vertical-align: middle; margin-left: 4px; }
 .faixa-plus { position: absolute; top: 16px; right: -34px; z-index: 2; transform: rotate(45deg); background: var(--verde); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 4px 40px; box-shadow: 0 2px 6px rgba(0,0,0,.18); pointer-events: none; }
 .guia-tabela .tag { white-space: nowrap; }
 .tag.plus { background: rgba(31,111,99,.1); color: var(--verde); }
-.guia-tabela td img { display: block; width: 192px; height: auto; border-radius: 10px; background: radial-gradient(ellipse at 50% 45%, #fffdf8, #ece5d7); }
+.guia-tabela td img { width: 96px; height: 72px; display: block; }
 .carta .info { padding: 12px 16px 16px; }
 .carta b { font-size: 16px; display: block; }
 .carta p { margin: 6px 0 0; color: var(--suave); font-size: 13.5px; line-height: 1.45; }
@@ -98,6 +106,7 @@ h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.8px; margin: 0 0 10p
 .mestra-bloco { display: flex; gap: 28px; align-items: center; justify-content: center; flex-wrap: wrap; text-align: left; }
 .mestra-bloco canvas { width: 220px; height: 220px; filter: drop-shadow(0 10px 30px rgba(230,185,63,.35)); }
 .mestra-bloco b { font-size: 24px; display: block; }
+.mestra-bloco .btn { font-size: 13.5px; padding: 7px 14px; border-radius: 10px; }
 .centro { text-align: center; }
 .centro .sub { margin-left: auto; margin-right: auto; }
 

@@ -27,19 +27,14 @@
         ['🏃', 'Difícil de pegar', 'Chegue perto e ela desvia; clique e, quase sempre, escapa com um pulo. Erguida, encolhe as pernas e cai esperneando.'],
         ['🙈', 'Educada', 'Some sozinha em jogos, filmes e apresentações em tela cheia e, se você quiser, não aparece em prints e gravações.'],
         ['📏', 'Do tamanho que você quiser', 'De minúscula a gigante, numa barra no Ninho, sem perder a qualidade do desenho.'],
-        ['🏅', 'Ninho, conquistas e álbum', '{medalhas} medalhas, {aranhas} aranhas para descobrir, guia de insetos, fotos e a personalidade que ela vai mostrando.'],
+        ['🏅', 'Ninho, conquistas e álbum', '{medalhasTodas} medalhas, {aranhasTodas} aranhas para descobrir, guia de insetos, fotos e a personalidade que ela vai mostrando.'],
       ],
-      plusTitulo: 'Ainda mais na Aracne Plus',
-      plusSub: 'Extra opcional, de compra única, em breve na Microsoft Store. Além das aranhas e dos insetos com a faixa Plus, ela traz:', soPlus: 'só na Plus',
-      plusAranhasTitulo: 'Aranhas raríssimas, com comportamentos só delas',
-      plusInsetosTitulo: 'Insetos raríssimos',
-      plusRecTitulo: 'E também',
+      soPlus: 'só na Plus',
       plusRec: [
         ['🕸️', 'Modelos de teia', 'Escolha o desenho da teia ou deixe ela variar.'],
         ['🖥️', 'Todos os monitores', 'Ela passeia por todas as telas, ou só pelas que você escolher.'],
         ['☕', 'Manter o PC acordado', 'Ela não deixa a tela apagar nem bloquear enquanto você está longe.'],
         ['🪰', 'Soltar um inseto', 'Na hora que quiser, pelo menu da bandeja ou pelo Ninho.'],
-        ['🏅', 'Medalhas novas', 'Medalhas para cada raríssimo e a medalha mestra Lenda Plus.'],
       ],
       plusAranhas: {
         pavao: ['Aranha-pavão', 'A joia rara: abdômen colorido que ela ergue para dançar quando o ponteiro para por perto.', 'Dançarina', 'Só por sorte, numa troca de pele'],
@@ -53,15 +48,13 @@
         lua: ['Mariposa-lua', 'Verde-clara, de caudas longas. Quase só à noite, e voa em volta do ponteiro como se fosse uma lâmpada.'],
         escaravelho: ['Escaravelho-dourado', 'Casca de ouro que reluz. Ameaçado no chão, vira de costas e finge de morto até a aranha desistir.'],
       },
-      gPlus: 'Na Aracne Plus',
       palavras: 'pet virtual, pet de área de trabalho, aranha de estimação, papa-moscas, aranha saltadora, desktop pet, Windows 10, Windows 11, bichinho virtual',
-      gPlusSub: 'Extra opcional, de compra única, em breve na Microsoft Store. Quem já usava a Aracne antes da versão 1.0 continua com as raríssimas e os ajustes que já tinha.',
       acaoTitulo: 'Veja ela em ação', acaoSub: 'Gravado de verdade: ela espreitando, saltando no inseto e brincando com o ponteiro.',
       aranhasTitulo: '{aranhasTodas} aranhas para descobrir', aranhasSub: 'Inspiradas em papa-moscas reais. As comuns já vêm liberadas; as raras aparecem com metas ou por sorte numa troca de pele. As que têm a faixa Plus são da Aracne Plus.',
       insetosTitulo: '{insetosTodos} insetos, cada um do seu jeito', insetosSub: 'Uns voam, outros andam; um pula, um ferroa e um canta pousado.',
-      conqTitulo: '{medalhas} medalhas para conquistar', conqSub: 'Bronze, prata e ouro em caça, teia, ponteiro, convivência, travessuras e aranhas raras. E para quem pegar todas, a medalha mestra.',
+      conqTitulo: '{medalhasTodas} medalhas para conquistar', conqSub: 'Bronze, prata e ouro em caça, teia, ponteiro, convivência, travessuras e aranhas raras. E para quem pegar todas, a medalha mestra. As que têm a etiqueta Plus são da Aracne Plus.', soAntigos: 'só para quem já usava a Aracne antes da versão 1.0',
       mestraNome: 'Lenda da área de trabalho', mestraDesc: 'A medalha mestra, só para quem ganhar todas as outras {total}.',
-      verGuia: 'Ver o guia completo (com spoilers)', linkGuia: '📖 Guia completo', comoLiberar: '📖 Como liberar cada aranha →', verInsetosGuia: '📖 Chance e jeito de cada inseto →', verPlusGuia: '📖 Como liberar cada raríssima →', inicio: 'Início',
+      verGuia: 'Ver o guia completo (com spoilers)', linkGuia: '📖 Guia completo', comoLiberar: '📖 Como liberar cada aranha →', verInsetosGuia: '📖 Chance e jeito de cada inseto →', inicio: 'Início',
       instTitulo: 'Instalar leva um minuto',
       reqTitulo: 'Requisitos',
       req: [
@@ -132,19 +125,14 @@
         ['🏃', 'Hard to catch', 'Get close and she dodges; click her and she almost always escapes with a jump. Picked up, she tucks her legs and drops kicking.'],
         ['🙈', 'Polite', 'She hides by herself during fullscreen games, movies and presentations and, if you like, stays out of screenshots and recordings.'],
         ['📏', 'Any size you like', 'From tiny to giant, with a slider in the Nest, without losing drawing quality.'],
-        ['🏅', 'Nest, achievements, album', '{medalhas} medals, {aranhas} spiders to discover, a bug guide, photos and the personality she shows over time.'],
+        ['🏅', 'Nest, achievements, album', '{medalhasTodas} medals, {aranhasTodas} spiders to discover, a bug guide, photos and the personality she shows over time.'],
       ],
-      plusTitulo: 'Even more in Aracne Plus',
-      plusSub: 'An optional one-time extra, coming soon to the Microsoft Store. Besides the spiders and bugs with the Plus ribbon, it brings:', soPlus: 'Plus only',
-      plusAranhasTitulo: 'Ultra-rare spiders, with behaviors of their own',
-      plusInsetosTitulo: 'Ultra-rare bugs',
-      plusRecTitulo: 'And also',
+      soPlus: 'Plus only',
       plusRec: [
         ['🕸️', 'Web designs', 'Pick the design of her web or let her vary it.'],
         ['🖥️', 'All your monitors', 'She roams across every screen, or only the ones you choose.'],
         ['☕', 'Keep the PC awake', 'She stops the screen from turning off or locking while you are away.'],
         ['🪰', 'Release a bug', 'Whenever you like, from the tray menu or the Nest.'],
-        ['🏅', 'New medals', 'Medals for each ultra-rare and the Plus Legend master medal.'],
       ],
       plusAranhas: {
         pavao: ['Peacock spider', 'The rare jewel: a colorful abdomen she raises to dance when the pointer rests nearby.', 'Dancer', 'Only by luck, at a molt'],
@@ -158,15 +146,13 @@
         lua: ['Luna moth', 'Pale green with long tails. Almost only at night, and it circles the pointer as if it were a lamp.'],
         escaravelho: ['Golden scarab', 'A shiny golden shell. Threatened on the ground, it flips over and plays dead until the spider gives up.'],
       },
-      gPlus: 'In Aracne Plus',
       palavras: 'desktop pet, virtual pet, pet spider, jumping spider, screen mate, desktop buddy, Windows 10, Windows 11',
-      gPlusSub: 'An optional one-time extra, coming soon to the Microsoft Store. Anyone who used Aracne before version 1.0 keeps the ultra-rares and settings they already had.',
       acaoTitulo: 'See her in action', acaoSub: 'Recorded for real: stalking, leaping on a bug and playing with the pointer.',
       aranhasTitulo: '{aranhasTodas} spiders to discover', aranhasSub: 'Inspired by real jumping spiders. Common looks come unlocked; rare ones show up through goals or by luck at a molt. The ones with the Plus ribbon come with Aracne Plus.',
       insetosTitulo: '{insetosTodos} bugs, each with its own ways', insetosSub: 'Some fly, some walk; one hops, one stings and one sings while perched.',
-      conqTitulo: '{medalhas} medals to earn', conqSub: 'Bronze, silver and gold for hunting, web, pointer play, time together, mischief and rare spiders. And for whoever gets them all, the master medal.',
+      conqTitulo: '{medalhasTodas} medals to earn', conqSub: 'Bronze, silver and gold for hunting, web, pointer play, time together, mischief and rare spiders. And for whoever gets them all, the master medal. The ones tagged Plus come with Aracne Plus.', soAntigos: 'only for those who used Aracne before version 1.0',
       mestraNome: 'Desktop legend', mestraDesc: 'The master medal, only for those who earn all the other {total}.',
-      verGuia: 'See the full guide (spoilers)', linkGuia: '📖 Full guide', comoLiberar: '📖 How to unlock each spider →', verInsetosGuia: '📖 Chance and behavior of each bug →', verPlusGuia: '📖 How to unlock each ultra-rare →', inicio: 'Home',
+      verGuia: 'See the full guide (spoilers)', linkGuia: '📖 Full guide', comoLiberar: '📖 How to unlock each spider →', verInsetosGuia: '📖 Chance and behavior of each bug →', inicio: 'Home',
       instTitulo: 'Installing takes a minute',
       reqTitulo: 'Requirements',
       req: [
@@ -212,6 +198,26 @@
       },
     },
   };
+  // Medalhas da Aracne Plus (só texto; as imagens ficam em docs/plus/medalha-<id>-<nível>.png)
+  const MEDALHAS_PLUS = [
+    {"id":"vagalume","g":"caca","nome":{"pt":"Luz na escuridão","en":"Light in the dark"},"niveis":[[0,"Pegar um vaga-lume (raríssimo)","Catch a firefly (very rare)"],[1,"Pegar 5 vaga-lumes (raríssimos)","Catch 5 fireflies (very rare)"],[2,"Pegar 20 vaga-lumes (raríssimos)","Catch 20 fireflies (very rare)"]]},
+    {"id":"dragao","g":"caca","nome":{"pt":"Caçadora de dragões","en":"Dragon hunter"},"niveis":[[0,"Pegar uma libélula (raríssima)","Catch a dragonfly (very rare)"],[1,"Pegar 5 libélulas (raríssimas)","Catch 5 dragonflies (very rare)"],[2,"Pegar 20 libélulas (raríssimas)","Catch 20 dragonflies (very rare)"]]},
+    {"id":"dupla","g":"caca","nome":{"pt":"Dupla rara","en":"Rare pair"},"niveis":[[2,"Pegar um vaga-lume e uma libélula","Catch a firefly and a dragonfly"]]},
+    {"id":"luar","g":"caca","nome":{"pt":"Luar","en":"Moonlight"},"niveis":[[0,"Pegar uma mariposa-lua (raríssima)","Catch a luna moth (very rare)"],[1,"Pegar 3 mariposas-lua (raríssimas)","Catch 3 luna moths (very rare)"],[2,"Pegar 10 mariposas-lua (raríssimas)","Catch 10 luna moths (very rare)"]]},
+    {"id":"tesouro","g":"caca","nome":{"pt":"Caça ao tesouro","en":"Treasure hunt"},"niveis":[[0,"Pegar um escaravelho-dourado (raríssimo)","Catch a golden scarab (very rare)"],[1,"Pegar 3 escaravelhos-dourados (raríssimos)","Catch 3 golden scarabs (very rare)"],[2,"Pegar 10 escaravelhos-dourados (raríssimos)","Catch 10 golden scarabs (very rare)"]]},
+    {"id":"colecaoRara","g":"caca","nome":{"pt":"Coleção raríssima","en":"Very rare collection"},"niveis":[[2,"Pegar os 4 insetos raríssimos: vaga-lume, libélula, mariposa-lua e escaravelho-dourado","Catch all 4 very rare bugs: firefly, dragonfly, luna moth and golden scarab"]]},
+    {"id":"danca","g":"aranhas","nome":{"pt":"Pé de valsa","en":"Dancing queen"},"niveis":[[0,"Dançar para o ponteiro 1 vez (aranha-pavão)","Dance for the pointer once (peacock spider)"],[1,"Dançar para o ponteiro 25 vezes (aranha-pavão)","Dance for the pointer 25 times (peacock spider)"],[2,"Dançar para o ponteiro 150 vezes (aranha-pavão)","Dance for the pointer 150 times (peacock spider)"]]},
+    {"id":"pendulo","g":"aranhas","nome":{"pt":"Pêndulo","en":"Pendulum"},"niveis":[[0,"Balançar no fio pela tela 1 vez (radioativa)","Swing across the screen on her thread once (radioactive)"],[1,"Balançar no fio pela tela 20 vezes (radioativa)","Swing across the screen on her thread 20 times (radioactive)"],[2,"Balançar no fio pela tela 100 vezes (radioativa)","Swing across the screen on her thread 100 times (radioactive)"]]},
+    {"id":"penduradaM","g":"aranhas","nome":{"pt":"De ponta-cabeça","en":"Upside down"},"niveis":[[0,"Descansar pendurada embaixo da teia 1 vez (radioativa)","Rest hanging below the web once (radioactive)"],[1,"Descansar pendurada embaixo da teia 20 vezes (radioativa)","Rest hanging below the web 20 times (radioactive)"],[2,"Descansar pendurada embaixo da teia 100 vezes (radioativa)","Rest hanging below the web 100 times (radioactive)"]]},
+    {"id":"espelhos","g":"aranhas","nome":{"pt":"Bola de espelhos","en":"Mirror ball"},"niveis":[[0,"Fechar as placas no susto 5 vezes (espelhada)","Close her plates in a fright 5 times (mirror spider)"],[1,"Fechar as placas no susto 50 vezes (espelhada)","Close her plates in a fright 50 times (mirror spider)"],[2,"Fechar as placas no susto 250 vezes (espelhada)","Close her plates in a fright 250 times (mirror spider)"]]},
+    {"id":"fantasma","g":"aranhas","nome":{"pt":"Fantasminha","en":"Little ghost"},"niveis":[[0,"Sumir até sobrarem só os olhos 1 vez (albina)","Fade away until only her eyes show once (albino)"],[1,"Sumir até sobrarem só os olhos 25 vezes (albina)","Fade away until only her eyes show 25 times (albino)"],[2,"Sumir até sobrarem só os olhos 150 vezes (albina)","Fade away until only her eyes show 150 times (albino)"]]},
+    {"id":"visual_pavao","g":"aranhas","nome":{"pt":"Aranha-pavão","en":"Peacock spider"},"niveis":[[2,"Ganhar este visual raríssimo","Get this very rare look"]]},
+    {"id":"visual_radioativa","g":"aranhas","nome":{"pt":"Radioativa","en":"Radioactive"},"niveis":[[2,"Ganhar este visual raríssimo","Get this very rare look"]]},
+    {"id":"visual_espelho","g":"aranhas","nome":{"pt":"Espelhada","en":"Mirror spider"},"niveis":[[2,"Ganhar este visual raríssimo","Get this very rare look"]]},
+    {"id":"visual_albina","g":"aranhas","nome":{"pt":"Albina","en":"Albino jumper"},"niveis":[[2,"Ganhar este visual raríssimo","Get this very rare look"]]},
+    {"id":"fundadora","g":"juntos","fora":true,"nome":{"pt":"Fundadora","en":"Founder"},"niveis":[[2,"Estar com ela desde antes da versão 1.0","Be with her since before version 1.0"]]},
+  ];
+  const MESTRA_PLUS = {"nome":{"pt":"Lenda Plus","en":"Plus legend"},"desc":{"pt":"Ganhar todas as outras {n} medalhas, inclusive as da Plus","en":"Earn all the other {n} medals, Plus ones included"},"n":127};
   // Itens da Aracne Plus nas galerias e no guia: só texto e mídia pronta (docs/plus/), nenhum código da Plus.
   // base: '' na raiz, '../' nas páginas em /pt/.
   const escP = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -220,15 +226,30 @@
     cartas(T, tipo, base) {
       const lista = tipo === 'aranhas' ? T.plusAranhas : T.plusInsetos, pre = base + 'docs/plus/' + (tipo === 'aranhas' ? 'aranha-' : 'inseto-');
       return Object.entries(lista).map(([k, [nome, desc, jeito]]) =>
-        `<div class="carta plus"><span class="faixa-plus">Plus</span><video src="${pre}${k}.webm" poster="${pre}${k}.png" autoplay muted loop playsinline preload="metadata" aria-label="${escP(nome)}"></video><div class="info"><b>${escP(nome)}</b>${tagsPlus(T)}<p>${escP(desc)}</p>${jeito ? `<p style="color:var(--verde)"><b>${escP(jeito)}</b></p>` : ''}</div></div>`).join('');
+        `<div class="carta plus"><span class="faixa-plus">Plus</span><video src="${pre}${k}.webm" poster="${pre}${k}.jpg" autoplay muted loop playsinline preload="metadata" aria-label="${escP(nome)}"></video><div class="info"><b>${escP(nome)}</b>${tagsPlus(T)}<p>${escP(desc)}</p>${jeito ? `<p style="color:var(--verde)"><b>${escP(jeito)}</b></p>` : ''}</div></div>`).join('');
+    },
+    MEDALHAS: MEDALHAS_PLUS, MESTRA: MESTRA_PLUS,
+    // contagem para os títulos: níveis das medalhas Plus que qualquer um pode ganhar, mais a mestra Lenda Plus
+    nMedalhas() { return MEDALHAS_PLUS.filter((m) => !m.fora).reduce((a, m) => a + m.niveis.length, 0) + 1; },
+    recursos(T) {
+      return T.plusRec.map(([ic, t, d]) => `<div class="recurso plus"><span class="faixa-plus">Plus</span><div class="ic">${ic}</div><h3>${escP(t)}</h3><p>${escP(d)}</p></div>`).join('');
+    },
+    faixa(base) {
+      return [['luar', 2], ['danca', 1], ['fantasma', 0]].map(([id, i]) => `<span class="med-plus"><img src="${base}docs/plus/medalha-${id}-${i}.png" alt="" width="156" height="156" loading="lazy"><i>Plus</i></span>`).join('');
+    },
+    conqGrupo(T, g, lang, base) {
+      return MEDALHAS_PLUS.filter((m) => m.g === g).map((m) => `<div class="conq-linha plus"><div class="meds">${m.niveis.map((n, i) => `<img src="${base}docs/plus/medalha-${m.id}-${i}.png" alt="" width="116" height="116" loading="lazy">`).join('')}</div><div><b>${escP(m.nome[lang])} <span class="tag plus">Plus</span></b>${m.niveis.map((n) => `<span>${escP(T.metais[n[0]])}: ${escP(lang === 'pt' ? n[1] : n[2])}${m.fora ? ' · ' + escP(T.soAntigos) : ''}</span>`).join('')}</div></div>`).join('');
+    },
+    mestra(T, lang, base) {
+      return `<div class="mestra-bloco mestra-plus"><img src="${base}docs/plus/mestra-plus.png" alt="${escP(MESTRA_PLUS.nome[lang])}" width="440" height="440" loading="lazy"><div><b>${escP(MESTRA_PLUS.nome[lang])} <span class="tag plus">Plus</span></b><span>${escP(MESTRA_PLUS.desc[lang].replace('{n}', MESTRA_PLUS.n))}.</span></div></div>`;
     },
     linhasAranhas(T, base) {
       return Object.entries(T.plusAranhas).map(([k, [nome, , jeito, como]]) =>
-        `<tr class="linha-plus"><td><img src="${base}docs/plus/aranha-${k}.png" alt="${escP(nome)}" width="192" height="144" loading="lazy"></td><td><b>${escP(nome)}</b><br><span style="color:var(--verde);font-size:13px">${escP(jeito)}</span></td><td>${tagsPlus(T)}</td><td>${escP(como)}</td></tr>`).join('');
+        `<tr class="linha-plus"><td><img src="${base}docs/plus/guia-aranha-${k}.png" alt="${escP(nome)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b><br><span style="color:var(--verde);font-size:13px">${escP(jeito)}</span></td><td>${tagsPlus(T)}</td><td>${escP(como)}</td></tr>`).join('');
     },
     linhasInsetos(T, base) {
       return Object.entries(T.plusInsetos).map(([k, [nome, desc]]) =>
-        `<tr class="linha-plus"><td><img src="${base}docs/plus/inseto-${k}.png" alt="${escP(nome)}" width="192" height="144" loading="lazy"></td><td><b>${escP(nome)}</b></td><td>${tagsPlus(T)}</td><td>${escP(desc)}</td><td>${escP(T.soPlus)}</td></tr>`).join('');
+        `<tr class="linha-plus"><td><img src="${base}docs/plus/guia-inseto-${k}.png" alt="${escP(nome)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b></td><td>${tagsPlus(T)}</td><td>${escP(desc)}</td><td>${escP(T.soPlus)}</td></tr>`).join('');
     },
   } });
   if (typeof module !== 'undefined' && module.exports) module.exports = TXT;
