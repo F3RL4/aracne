@@ -57,7 +57,7 @@
       ['clearWeb', '🧹 ' + T('clearWeb')],
       ['help', '❔ ' + T('help')],
       ['update', '🔄 ' + (data.updateReady ? T('restartToUpdate', { v: data.updateReady }) : T('checkUpdates')), 'largo'],
-    ];
+    ].filter((a) => a[0] !== 'update' || !(data.sistema && data.sistema.canCheckUpdates === false));
     // módulos extras podem acrescentar botões
     if (window.AracneExt && AracneExt.acoes) try { AracneExt.acoes(lista, data, T); } catch (e) { console.error(e); }
     const chave = JSON.stringify(lista) + data.version;

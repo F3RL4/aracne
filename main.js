@@ -624,9 +624,10 @@ function buildMenu() {
     })) },
     { label: T('startWithWindows'), type: 'checkbox', checked: iniciaComWindows(), click: (i) => mudarInicio(i.checked) },
     { type: 'separator' },
-    upd.ready
+    // um build que se atualiza por outro canal (loja, instalador próprio) não procura versões no GitHub
+    ...(gancho('semAtualizacao') ? [] : [upd.ready
       ? { label: T('restartToUpdate', { v: upd.ready }), click: installUpdateNow }
-      : { label: upd.checking ? T('checking') : T('checkUpdates'), enabled: !upd.checking, click: () => checkUpdatesNow() },
+      : { label: upd.checking ? T('checking') : T('checkUpdates'), enabled: !upd.checking, click: () => checkUpdatesNow() }]),
     ...(canAutoUpdate() ? [{ label: T('autoUpdate'), type: 'checkbox', checked: S.autoUpdate !== false, click: (i) => setSetting('autoUpdate', i.checked) }] : []),
     { label: T('help'), click: showHelp },
     { label: T('openLogs'), click: () => shell.openPath(app.getPath('userData')) },
@@ -979,7 +980,7 @@ ipcMain.handle('nest-data', () => ({
   status: store.settings.hidden || fsHidden ? '' : lastStatus,
   // o que a aba Ajustes precisa mostrar além dos ajustes gravados
   sistema: {
-    startWithWindows: iniciaComWindows(), canAutoUpdate: canAutoUpdate(), hasInputHook: !!uIOhook,
+    startWithWindows: iniciaComWindows(), canAutoUpdate: canAutoUpdate(), canCheckUpdates: !gancho('semAtualizacao'), hasInputHook: !!uIOhook,
     canMoveCursor: !!SetCursorPos, canFullscreen: !!SHQueryUserNotificationState,
     ...(gancho('sistema') || {}),
   },
@@ -991,7 +992,7 @@ ipcMain.on('nest-action', async (_e, a) => {
   if (a === 'photo') { if (await takePhoto({ reason: 'manual' })) notify(T('photoOk'), T('photoOkBody')); }
   else if (a === 'toggle') setHidden(!store.settings.hidden);
   else if (a === 'clearWeb') { store.web = null; saveStore(); send('command', 'clear-web'); }
-  else if (a === 'update') checkUpdatesNow();
+  else if (a === 'update' && !gancho('semAtualizacao')) checkUpdatesNow();
   else if (a === 'help') showHelp();
   else if (a === 'logs') shell.openPath(app.getPath('userData'));
 });
