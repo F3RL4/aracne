@@ -186,6 +186,46 @@ for (const [modelo, lang, pagina, destino] of saidas) {
   console.log('gerado', destino);
 }
 
+// política de privacidade (PRIVACY.md, nas duas línguas) vira privacidade.html, endereço usado na Microsoft Store
+{
+  const md = fs.readFileSync(path.join(RAIZ, 'PRIVACY.md'), 'utf8');
+  const escH = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const fmt = (t) => escH(t)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+  const corpo = [];
+  for (const bloco of md.split(/\n\s*\n/)) {
+    const b = bloco.trim();
+    if (!b) continue;
+    if (b === '---') corpo.push('<hr>');
+    else if (b.startsWith('# ')) corpo.push(`<h1>${fmt(b.slice(2))}</h1>`);
+    else if (b.startsWith('## ')) { const t = b.slice(3); corpo.push(`<h2 id="${t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}">${fmt(t)}</h2>`); }
+    else if (b.startsWith('- ')) corpo.push('<ul>' + b.split(/\n(?=- )/).map((i) => `<li>${fmt(i.slice(2).replace(/\n\s*/g, ' '))}</li>`).join('') + '</ul>');
+    else corpo.push(`<p>${fmt(b.replace(/\n/g, ' '))}</p>`);
+  }
+  fs.writeFileSync(path.join(RAIZ, 'privacidade.html'), `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aracne · Privacy Policy · Política de privacidade</title>
+  <meta name="description" content="Aracne has no account, no ads and no analytics: it does not collect or send personal data. A Aracne não coleta nem envia dados pessoais.">
+  <link rel="canonical" href="${URL_BASE}privacidade.html">
+  <link rel="icon" href="build/icon.png">
+  <link rel="stylesheet" href="site/site.css">
+  <style>.politica{max-width:780px;padding-top:40px;padding-bottom:70px}.politica h1{font-size:clamp(28px,4vw,42px)}.politica h2{margin-top:34px;font-size:22px}.politica li{margin:8px 0}.politica p,.politica li{line-height:1.6}.politica code{font-size:.9em}</style>
+</head>
+<body>
+  <header class="topo"><div class="wrap"><a class="marca" href="./"><img src="build/icon.png" alt="Aracne" width="30" height="30">Aracne</a></div></header>
+  <main class="wrap politica">
+${corpo.join('\n')}
+  </main>
+</body>
+</html>
+`);
+  console.log('gerado privacidade.html');
+}
+
 // sitemap (com as versões de idioma) e robots
 const hoje = new Date().toISOString().slice(0, 10);
 const entrada = (arq, prio) => {
@@ -197,6 +237,11 @@ fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entrada('', '1.0')}
 ${entrada('guia.html', '0.8')}
+  <url>
+    <loc>${URL_BASE}privacidade.html</loc>
+    <lastmod>${hoje}</lastmod>
+    <priority>0.3</priority>
+  </url>
 </urlset>
 `);
 fs.writeFileSync(path.join(RAIZ, 'robots.txt'), `User-agent: *
