@@ -90,8 +90,7 @@ If Electron doesn't start after `npm install`, run `node node_modules/electron/i
 | Click the web (or click and drag) | the threads snap; she gets startled, then repairs them |
 | Leave the PC idle for a few minutes | comes to steal your pointer 😏 |
 
-**Tray icon** (next to the clock): click to hide/show; double-click opens the **Nest**; right-click opens the
-menu with size, look, web, pointer play, sensors and start with Windows.
+**Tray icon** (next to the clock): left or right click opens the menu; double-click opens the **Nest**. The menu has hide/show, size, look, web, pointer play, sensors and start with Windows.
 
 Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 

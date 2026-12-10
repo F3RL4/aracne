@@ -1096,8 +1096,14 @@ if (!app.requestSingleInstanceLock()) {
     tray = new Tray(trayIcon());
     // tema do Windows mudou: troca a cor do ícone da bandeja
     nativeTheme.on('updated', () => { if (tray) tray.setImage(trayIcon()); });
-    tray.on('click', () => setHidden(!store.settings.hidden));
-    tray.on('double-click', () => openNest());
+    // clique (esquerdo) abre o mesmo menu do botão direito; clique duplo abre o Ninho. O menu espera
+    // um instante para não atrapalhar o clique duplo. Esconder: item do menu ou Ctrl+Alt+Shift+S.
+    let menuDoClique = null;
+    tray.on('click', () => {
+      clearTimeout(menuDoClique);
+      menuDoClique = setTimeout(() => { if (tray && !tray.isDestroyed()) tray.popUpContextMenu(); }, 260);
+    });
+    tray.on('double-click', () => { clearTimeout(menuDoClique); openNest(); });
     buildMenu();
 
     globalShortcut.register('Control+Alt+Shift+S', () => setHidden(!store.settings.hidden));

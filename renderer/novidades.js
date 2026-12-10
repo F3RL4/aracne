@@ -9,6 +9,7 @@
         'Na Plus: aranhas e insetos raríssimos (o visual é segredo até você encontrar), andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser.',
         'Quem já usava a Aracne antes da 1.0 e tinha a aranha-pavão, o vaga-lume, a libélula ou esses ajustes continua com eles na versão da Microsoft Store, sem pagar nada, e ganha a medalha Fundadora.',
         'A política de privacidade está no site: a Aracne não coleta nem envia dados pessoais.',
+        'Clicar no ícone da bandeja (com o botão esquerdo ou o direito) agora abre o menu; ela não some mais sem querer. Para esconder: item do menu ou Ctrl+Alt+Shift+S.',
       ],
       en: [
         'Version 1.0! Aracne stays free, with no ads and no time limit. And now there is also Aracne Plus, an optional one-time extra on the Microsoft Store.',
@@ -16,6 +17,7 @@
         'In Plus: ultra-rare spiders and bugs (their looks stay secret until you find them), roaming across all monitors, keeping the PC awake and releasing a bug whenever you like.',
         'If you used Aracne before 1.0 and had the peacock spider, the firefly, the dragonfly or those settings, you keep them in the Microsoft Store version at no cost, plus the Founder medal.',
         'The privacy policy is on the website: Aracne does not collect or send personal data.',
+        'Clicking the tray icon (left or right button) now opens the menu, so she no longer disappears by accident. To hide her: the menu item or Ctrl+Alt+Shift+S.',
       ],
     },
     {

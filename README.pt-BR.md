@@ -86,7 +86,7 @@ Se o Electron não abrir depois do `npm install`, rode `node node_modules/electr
 | Clica na teia (ou clica e arrasta) | os fios arrebentam; ela se assusta e depois conserta |
 | Fica uns minutos sem usar o PC | vem buscar o seu ponteiro 😏 |
 
-**Ícone na bandeja** (perto do relógio): clique para esconder/mostrar; clique duplo abre o **Ninho**; botão direito abre o menu com
+**Ícone na bandeja** (perto do relógio): clique esquerdo ou direito abre o menu; clique duplo abre o **Ninho**. No menu ficam esconder/mostrar,
 tamanho, visual, teia, brincadeira com o ponteiro, sensores e iniciar com o Windows.
 
 Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
