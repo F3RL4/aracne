@@ -638,7 +638,7 @@ function buildMenu() {
       { label: T('testLooks'), click: () => send('command', 'unlock-looks-test') },
       { label: T('testMolt'), click: () => send('command', 'debug-molt') },
     ] }]),
-    { label: T('version', { v: app.getVersion() }), enabled: false },
+    { label: T('version', { v: app.getVersion() }), enabled: false, id: 'versao' },
     { type: 'separator' },
     { label: T('quit'), click: () => app.quit() },
   ];

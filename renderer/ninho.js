@@ -60,12 +60,15 @@
     ].filter((a) => a[0] !== 'update' || !(data.sistema && data.sistema.canCheckUpdates === false));
     // módulos extras podem acrescentar botões
     if (window.AracneExt && AracneExt.acoes) try { AracneExt.acoes(lista, data, T); } catch (e) { console.error(e); }
-    const chave = JSON.stringify(lista) + data.version;
+    // nome no rodapé: um módulo extra pode trocar (ex.: "Aracne Plus")
+    let nomeApp = 'Aracne';
+    if (window.AracneExt && AracneExt.nomeApp) try { nomeApp = AracneExt.nomeApp(data) || nomeApp; } catch (e) { console.error(e); }
+    const chave = JSON.stringify(lista) + data.version + nomeApp;
     if (chave === acoesChave) return;
     acoesChave = chave;
     $('acoes').innerHTML = lista.map(([k, l, c]) => `<button data-a="${k}" class="${c || ''}" title="${esc(l)}">${esc(l)}</button>`).join('');
     for (const b of $('acoes').querySelectorAll('button')) b.addEventListener('click', () => { api.nestAction(b.dataset.a); setTimeout(atualizar, 400); });
-    $('versao').textContent = 'Aracne ' + T('n.versionLabel', { v: data.version || '' });
+    $('versao').textContent = nomeApp + ' ' + T('n.versionLabel', { v: data.version || '' });
   }
 
   // ---------- personalidade ----------
