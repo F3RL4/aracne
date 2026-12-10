@@ -626,9 +626,22 @@
   }
   addEventListener('beforeunload', save);
 
+  let testeInseto = -1;
   function onCommand(cmd) {
     if (cmd === 'clear-web') { world.web = null; if (spider && spider.state === 'build') spider.setState('idle', { dur: 1 }); save(); }
-    else if (cmd === 'spawn-insect-test') spawnInsect(null, true);
+    else if (cmd === 'spawn-insect-test') {
+      // teste: passa por todos os tipos em ordem (os dos módulos extras também), um por clique
+      const tipos = Insect.ORDEM.filter((k) => !Insect.ext.pode || Insect.ext.pode(k) !== false);
+      testeInseto = (testeInseto + 1) % tipos.length;
+      spawnInsect(tipos[testeInseto], true);
+    } else if (cmd === 'unlock-looks-test' && spider) {
+      // teste: libera todos os visuais que este app tem (inclusive os de módulos extras)
+      spider.stats.looks = spider.stats.looks || [];
+      for (const k of Progresso.ORDEM_VISUAIS) {
+        if (!Progresso.liberado(k, spider.stats) && (!Progresso.ext.pode || Progresso.ext.pode(k) !== false)) spider.stats.looks.push(k);
+      }
+      save();
+    }
     else if (cmd === 'debug-molt' && spider) { spider.xp = Math.max(spider.xp, Progresso.xpDoNivel(spider.molted + 1)); spider.setState('molt', { dur: 6 }); }
     else if (cmd === 'hide') { hidden = true; telaZerar = true; save(); }
     else if (cmd === 'show') { hidden = false; telaZerar = true; }
