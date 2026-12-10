@@ -130,6 +130,34 @@
     .ajustes h3 { font-size: 13px; margin: 8px 0 2px; color: var(--acento); text-transform: uppercase; letter-spacing: .4px; }
     .ajustes .sub-linha { padding-left: 18px; }
     .ajustes .sub-linha label { color: var(--suave); }
+    /* aba Teia: galeria de modelos com miniaturas */
+    .teia-sec { margin: 16px 0 6px; }
+    .teia-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .teia-sec h3 { font-size: 13px; margin: 0 0 4px; color: var(--acento); text-transform: uppercase; letter-spacing: .4px; }
+    .teia-sec .dica-aj { padding: 0 0 8px; }
+    .teia-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+    .teia-galeria.grandes { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+    .teia-carta { font: inherit; color: inherit; text-align: left; background: var(--cartao); border: 2px solid var(--linha);
+      border-radius: 12px; padding: 6px; cursor: pointer; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 5px; }
+    .teia-carta:hover { border-color: color-mix(in srgb, var(--acento) 45%, var(--linha)); }
+    .teia-carta[aria-pressed="true"] { border-color: var(--acento); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 30%, transparent); }
+    .teia-carta:focus-visible, .teia-pilula:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+    .teia-carta canvas { width: 100%; border-radius: 8px; display: block; background: linear-gradient(135deg, #2a313a, #161a20); }
+    .teia-carta b { font-size: 12.5px; padding: 0 2px; }
+    .teia-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; background: var(--cartao); border: 1px solid var(--linha);
+      border-radius: 14px; padding: 10px 14px; box-shadow: var(--sombra); font-size: 13px; }
+    .teia-op, .teia-barra-extra { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .teia-barra-extra { gap: 10px 18px; }
+    .teia-cantos { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .teia-canto { font: inherit; min-width: 32px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--linha); background: transparent; color: inherit; cursor: pointer; }
+    .teia-canto:hover { border-color: color-mix(in srgb, var(--acento) 45%, var(--linha)); }
+    .teia-canto[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: #fff; }
+    .teia-canto:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+    .teia-pilulas { display: flex; gap: 6px; flex-wrap: wrap; }
+    .teia-pilula { font: inherit; font-size: 12px; color: var(--suave); background: transparent; border: 1px solid var(--linha);
+      border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+    .teia-pilula:hover { color: var(--texto, inherit); border-color: color-mix(in srgb, var(--acento) 45%, var(--linha)); }
+    .teia-pilula[aria-pressed="true"] { color: #fff; background: var(--acento); border-color: var(--acento); }
     .dica-aj { font-size: 12px; color: var(--suave); padding: 6px 0 4px; line-height: 1.45; }
     .linha label { cursor: pointer; }
     .linha[hidden] { display: none; }
@@ -258,13 +286,17 @@
 
         <div class="painel" data-painel="teia">
           <h2 data-i18n="n.tabs.teia">Teia</h2>
-          <div class="grupos-ajustes">
-            <div class="ajustes">
-              <h3 data-i18n="n.grp.ondeTece">Onde ela tece</h3>
-              <div class="linha"><label for="aj-webCorner" data-i18n="n.webCornerLabel">Canto da tela</label>
-                <select id="aj-webCorner" data-k="webCorner"><option value="random"></option><option value="auto"></option><option value="tl"></option><option value="tr"></option><option value="bl"></option><option value="br"></option><option value="off"></option></select></div>
-              <div class="dica-aj" data-i18n="n.webHint"></div>
-            </div>
+          <div class="teia-barra" id="teiaBarra">
+            <span class="teia-op"><span data-i18n="n.teiaCanto">Canto:</span> <span class="teia-cantos" id="teiaCantos"></span></span>
+            <label class="teia-op"><input type="checkbox" id="teiaVer"> <span data-i18n="n.teiaVer">Ver tecendo</span></label>
+            <label class="teia-op"><span data-i18n="n.teiaVel">Velocidade</span> <input type="range" id="teiaVel" min="0.25" max="4" step="0.25" value="1"></label>
+            <span class="teia-barra-extra" id="teiaBarraExtra"></span>
+          </div>
+          <div class="dica-aj" data-i18n="n.webHint"></div>
+          <div class="teia-sec" id="teiaModelosGratis">
+            <h3 data-i18n="n.teiaModelo">Modelo da teia</h3>
+            <div class="dica-aj" data-i18n="n.teiaDicaModelo"></div>
+            <div class="teia-galeria" id="teiaGaleria"></div>
           </div>
           <div id="teiaExtra"></div>
         </div>
@@ -323,6 +355,7 @@
   <script src="../progresso.js"></script>
   <script src="util.js"></script>
   <script src="web.js"></script>
+  <script src="modelos-teia.js"></script>
   <script src="spider.js"></script>
   <script src="insects.js"></script>
   <script src="conquistas.js"></script>

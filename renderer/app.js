@@ -291,6 +291,9 @@
     const p = world.primary;
     // cada espécie pode tecer do seu jeito (estilo de teia do visual); um módulo extra pode escolher outro
     let estilo = (Spider.PALETTES[sp.paletteKey] || {}).teia || null;
+    // modelo escolhido no Ninho (a orbicular, a de sempre, mantém a teia de cada espécie)
+    const modelo = world.settings.teiaModelo;
+    if ((modelo === 'canto' || modelo === 'irregular') && Web.ESTILOS[modelo]) estilo = modelo;
     if (window.AracneExt && AracneExt.estiloTeia) {
       try { const e = AracneExt.estiloTeia(sp, estilo, world); if (e !== undefined) estilo = e; } catch (e) { console.error(e); }
     }

@@ -17,7 +17,7 @@
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
     for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.dataset.i18nTitle);
     const opcoes = (id, dict) => { for (const o of $(id).options) if (dict[o.value]) o.textContent = dict[o.value]; };
-    opcoes('aj-webCorner', T('corners')); opcoes('aj-playIdleMin', T('playAfter'));
+    opcoes('aj-playIdleMin', T('playAfter'));
     montarTamanho();
     opcoes('aj-lang', { auto: T('langAuto') });
     albumVersao = -1; acoesChave = ''; chaves = {};
@@ -513,11 +513,105 @@
     $('linhaAutoUpdate').hidden = sis.canAutoUpdate === false;
     // ajustes de módulos extras e a aba Plus
     if (window.AracneExt && AracneExt.ajustes) try { AracneExt.ajustes($('ajustesExtra'), s, sis, data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
-    if (window.AracneExt && AracneExt.abaTeia) try { AracneExt.abaTeia($('teiaExtra'), s, data, { T, esc, api, mudou, atualizar, mostrarAba }); } catch (e) { console.error(e); }
+    galeriaTeia(s);
+    if (window.AracneExt && AracneExt.abaTeia) try { AracneExt.abaTeia($('teiaExtra'), s, data, { T, esc, api, mudou, atualizar, mostrarAba, cartaTeia, desenharMiniaturas, cantoTeia: () => cantoTeia, barra: $('teiaBarraExtra') }); } catch (e) { console.error(e); }
     if (window.AracneExt && AracneExt.abaPlus) {
       try { AracneExt.abaPlus($('plus'), data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
     } else if (mudou('plus', langAplicado)) $('plus').innerHTML = abaPlusGratis();
   }
+  // ---------- aba Teia: canto, modelos com miniatura (desenhadas pelo próprio motor) ----------
+  // Cantos num "mundo" 520×400, com zoom no canto escolhido até onde a teia vai (4:3); as grandes
+  // (módulos extras) numa tela 480×270. "Ver tecendo" anima as miniaturas (só a prévia).
+  const minis = new Set();
+  let verTecendo = false, velTeia = 1, cantoTeia = 'tl';
+  try { verTecendo = localStorage.getItem('teia-ver') === '1'; velTeia = Number(localStorage.getItem('teia-vel')) || 1; } catch { /* ignora */ }
+  function pintarMini(cv) {
+    const { w, vx, vy, k } = cv._mini;
+    const g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.setTransform(k * dpr, 0, 0, k * dpr, -vx * k * dpr, -vy * k * dpr);
+    w.draw(g, k * dpr);
+  }
+  function miniaturaTeia(cv, nome, grande, marcas, canto) {
+    const W = grande ? 480 : 520, H = grande ? 270 : 400;
+    const c = grande ? 'tl' : canto || 'tl';
+    const w = Web.create(c, W, H, grande ? 3.4 : 6.2, 20261210 + nome.length * 7919, 0, 0, nome === 'orbicular' ? null : nome);
+    w.marcas = marcas || null;
+    const b = w.bbox, dir = c[1] === 'r', baixo = c[0] === 'b';
+    const ext = grande ? 0 : Math.max(dir ? W - b.x : b.x + b.w, (baixo ? H - b.y : b.y + b.h) * 4 / 3) * 1.06;
+    const vw = grande ? W : Math.min(W, ext), vh = grande ? H : vw * 3 / 4;
+    const k = (grande ? 300 : 260) / vw;
+    cv.width = Math.round(vw * k * dpr); cv.height = Math.round(vh * k * dpr);
+    cv.style.aspectRatio = `${vw} / ${vh}`;
+    cv._mini = { w, vx: dir ? W - vw : 0, vy: baixo ? H - vh : 0, k, p: 0, pausa: 0 };
+    w.idx = verTecendo ? 0 : w.segs.length;
+    minis.add(cv);
+    pintarMini(cv);
+  }
+  let tAnim = 0;
+  function animarTeias(t) {
+    requestAnimationFrame(animarTeias);
+    const dt = Math.min(0.1, (t - tAnim) / 1000);
+    tAnim = t;
+    if (!verTecendo || abaAtual !== 'teia') return;
+    for (const cv of minis) {
+      if (!cv.isConnected) { minis.delete(cv); continue; }
+      const m = cv._mini, w = m.w, n = w.segs.length;
+      if (m.pausa > 0) { m.pausa -= dt; if (m.pausa <= 0) { m.p = 0; w.idx = 0; w.frac = 0; pintarMini(cv); } continue; }
+      m.p = Math.min(n, m.p + (n / 7) * velTeia * dt);
+      const idx = Math.floor(m.p);
+      if (idx === w.idx) continue;
+      w.idx = idx;
+      pintarMini(cv);
+      if (idx >= n) m.pausa = 1.6;
+    }
+  }
+  requestAnimationFrame(animarTeias);
+  function mudarVerTecendo(on) {
+    verTecendo = on;
+    try { localStorage.setItem('teia-ver', on ? '1' : '0'); } catch { /* ignora */ }
+    for (const cv of minis) { const m = cv._mini; m.p = 0; m.pausa = 0; m.w.idx = on ? 0 : m.w.segs.length; m.w.frac = 0; pintarMini(cv); }
+  }
+  $('teiaVer').checked = verTecendo;
+  $('teiaVel').value = String(velTeia);
+  $('teiaVer').addEventListener('change', () => mudarVerTecendo($('teiaVer').checked));
+  $('teiaVel').addEventListener('input', () => { velTeia = Number($('teiaVel').value) || 1; try { localStorage.setItem('teia-vel', String(velTeia)); } catch { /* ignora */ } });
+  const cartaTeia = (key, valor, atual, rotulo, grande) => `<button class="teia-carta" data-tk="${key}" data-tv="${valor}" aria-pressed="${valor === atual}">`
+    + `<canvas data-mini="${valor}" data-grande="${grande ? 1 : ''}"></canvas><b>${esc(rotulo)}</b></button>`;
+  // desenha as miniaturas de um elemento aos poucos (uma por quadro), para a aba abrir sem travar
+  function desenharMiniaturas(el, marcas) {
+    const fila = [...el.querySelectorAll('canvas[data-mini]')];
+    const canto = cantoTeia;
+    const passo = () => {
+      const cv = fila.shift();
+      if (!cv) return;
+      try { miniaturaTeia(cv, cv.dataset.mini, !!cv.dataset.grande, marcas, canto); } catch (e) { console.error(e); }
+      requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
+  // barra: canto da tela (setas e as opções aleatório, perto dela, não tecer)
+  function cantosTeia(s) {
+    const atual = s.webCorner || 'random';
+    cantoTeia = ['tl', 'tr', 'bl', 'br'].includes(atual) ? atual : 'tl';
+    if (!mudou('teiaCantos', atual + langAplicado)) return;
+    const nomes = T('corners') || {}, curtos = T('n.teiaCantosCurtos') || {};
+    const setas = { tl: '↖', tr: '↗', bl: '↙', br: '↘' };
+    $('teiaCantos').innerHTML = ['tl', 'tr', 'bl', 'br', 'random', 'auto', 'off'].map((c) => `<button class="teia-canto" data-canto="${c}" aria-pressed="${c === atual}"`
+      + ` title="${esc(nomes[c] || c)}" aria-label="${esc(nomes[c] || c)}">${esc(setas[c] || curtos[c] || c)}</button>`).join('');
+    for (const b of $('teiaCantos').querySelectorAll('[data-canto]')) b.addEventListener('click', () => { api.nestSet('webCorner', b.dataset.canto); setTimeout(atualizar, 250); });
+  }
+  function galeriaTeia(s) {
+    cantosTeia(s);
+    const atual = s.teiaModelo || 'orbicular';
+    if (!mudou('teiaGratis', atual + cantoTeia + langAplicado)) return;
+    const el = $('teiaGaleria');
+    el.innerHTML = ['orbicular', 'canto', 'irregular'].map((m) => cartaTeia('teiaModelo', m, atual, T('n.teiaModelos.' + m), false)).join('');
+    for (const b of el.querySelectorAll('[data-tk]')) b.addEventListener('click', () => { api.nestSet(b.dataset.tk, b.dataset.tv); setTimeout(atualizar, 250); });
+    desenharMiniaturas(el, null);
+  }
+
   // aba Plus na versão grátis: o que vem na Aracne Plus
   function abaPlusGratis() {
     const itens = T('n.plus.itens');

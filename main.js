@@ -162,7 +162,7 @@ process.on('uncaughtException', (e) => { restoreSystemCursor(); console.error(e)
 const TAMANHOS = { minuscula: 0.5, pequena: 0.75, media: 1, grande: 1.4, gigante: 2 };
 const DEFAULTS = {
   name: 'Ferlinha',
-  size: 'media', sizeMul: null, palette: 'noturna', webCorner: 'random',
+  size: 'media', sizeMul: null, palette: 'noturna', webCorner: 'random', teiaModelo: 'orbicular',
   senseScreen: true, senseInput: true, huntCursor: true,
   playCursor: true, playIdleMin: 2, autoUpdate: true,
   lang: 'auto', hideFullscreen: true, hideFromCapture: false,
@@ -963,6 +963,7 @@ const NEST_KEYS = {
   size: (v) => Object.prototype.hasOwnProperty.call(TAMANHOS, v),
   sizeMul: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0.5 && v <= 2,
   webCorner: (v) => ['random', 'auto', 'tl', 'tr', 'bl', 'br', 'off'].includes(v),
+  teiaModelo: (v) => ['orbicular', 'canto', 'irregular'].includes(v),
   playCursor: (v) => typeof v === 'boolean',
   huntCursor: (v) => typeof v === 'boolean',
   showStatus: (v) => typeof v === 'boolean',

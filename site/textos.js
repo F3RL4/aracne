@@ -20,7 +20,7 @@
       recSub: 'Nada de vídeo em loop: cada passo, salto e pelo é calculado na hora. Ela reage a você e ao que acontece na tela.',
       rec: [
         ['🦗', 'Caça de verdade', 'Espreita, agacha e dá o bote em moscas, mariposas, formigas e até cigarras.'],
-        ['🕸️', 'Tece a teia', 'Escolhe um canto da tela e tece fio por fio. Inseto que encosta, gruda.'],
+        ['🕸️', 'Tece a teia', 'Escolhe um canto da tela e tece fio por fio, em três desenhos: orbicular, de canto ou irregular. Inseto que encosta, gruda.'],
         ['🐚', 'Cresce trocando de pele', 'A cada nível ela troca de pele, e a pele velha vira medalha na coleção.'],
         ['🖱️', 'Brinca com o ponteiro', 'Persegue o cursor, foge se você chegar rápido e até rouba o ponteiro quando o PC fica parado.'],
         ['👀', 'Percebe a tela', 'Janela abrindo perto dela? Susto. Movimento longe? Ela vira e fica olhando.'],
@@ -31,7 +31,7 @@
       ],
       soPlus: 'só na Plus',
       plusRec: [
-        ['🕸️', 'Modelos de teia', 'Escolha o desenho da teia ou deixe ela variar.'],
+        ['🕸️', 'Mais teias', 'Nove desenhos, a teia surpresa (cada uma diferente), teias gigantes enquanto o PC descansa, orvalho de manhã e seda dourada para conquistar.'],
         ['🖥️', 'Todos os monitores', 'Ela passeia por todas as telas, ou só pelas que você escolher.'],
         ['☕', 'Manter o PC acordado', 'Ela não deixa a tela apagar nem bloquear enquanto você está longe.'],
         ['🪰', 'Soltar um inseto', 'Na hora que quiser, pelo menu da bandeja ou pelo Ninho.'],
@@ -73,7 +73,7 @@
         ['Ela aparece em prints e gravações de tela?', 'Só se você quiser: nos Ajustes dá para escondê-la de prints e gravações.'],
         ['É seguro? Por que o Windows mostra um aviso?', 'Sim. O código é aberto e está no GitHub, onde é verificado automaticamente a cada mudança (análise de código CodeQL e alertas de segurança do Dependabot). O aviso do Windows aparece só porque o app ainda não tem assinatura digital paga: é só clicar em “Mais informações” e depois em “Executar assim mesmo”.'],
         ['É grátis mesmo? Até quando?', 'Grátis de verdade e para sempre: não é versão de teste, não expira, não pede cadastro e não tem anúncios. A aranha caça, tece, troca de pele, cresce e ganha medalhas sem você pagar nada.'],
-        ['E a Aracne Plus?', 'É um extra opcional, de compra única, para quem quiser ainda mais: aranhas e insetos raríssimos com comportamentos próprios, modelos de teia, andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser. Quem não comprar não perde nada do que a versão grátis tem, e quem já usava a Aracne antes da versão 1.0 continua com as raríssimas e os ajustes que já tinha.'],
+        ['E a Aracne Plus?', 'É um extra opcional, de compra única, para quem quiser ainda mais: aranhas e insetos raríssimos com comportamentos próprios, mais modelos de teia, andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser. Quem não comprar não perde nada do que a versão grátis tem, e quem já usava a Aracne antes da versão 1.0 continua com as raríssimas e os ajustes que já tinha.'],
         ['Como desinstalar?', 'Em Configurações do Windows → Aplicativos → Aracne. Na versão portátil, é só apagar o arquivo.'],
       ],
       passos: [
@@ -119,7 +119,7 @@
       recSub: 'No looping videos: every step, leap and hair is computed live. She reacts to you and to what happens on screen.',
       rec: [
         ['🦗', 'Real hunting', 'She stalks, crouches and pounces on flies, moths, ants and even cicadas.'],
-        ['🕸️', 'Weaves her web', 'She picks a screen corner and weaves it thread by thread. Bugs that touch it get stuck.'],
+        ['🕸️', 'Weaves her web', 'She picks a screen corner and weaves it thread by thread, in three designs: orb, corner or tangle. Bugs that touch it get stuck.'],
         ['🐚', 'Grows by molting', 'Each level she sheds her skin, and the old skin becomes a medal in her collection.'],
         ['🖱️', 'Plays with your pointer', 'She chases the cursor, runs if you rush at her, and even steals the pointer when the PC sits idle.'],
         ['👀', 'Notices the screen', 'A window pops up next to her? Startled. Movement far away? She turns and watches.'],
@@ -130,7 +130,7 @@
       ],
       soPlus: 'Plus only',
       plusRec: [
-        ['🕸️', 'Web designs', 'Pick the design of her web or let her vary it.'],
+        ['🕸️', 'More webs', 'Nine designs, the surprise web (different every time), giant webs while the PC rests, morning dew and golden silk to earn.'],
         ['🖥️', 'All your monitors', 'She roams across every screen, or only the ones you choose.'],
         ['☕', 'Keep the PC awake', 'She stops the screen from turning off or locking while you are away.'],
         ['🪰', 'Release a bug', 'Whenever you like, from the tray menu or the Nest.'],
@@ -172,7 +172,7 @@
         ['Does she show up in screenshots and screen recordings?', 'Only if you want her to: in Settings you can hide her from screenshots and recordings.'],
         ['Is it safe? Why does Windows show a warning?', 'Yes. The code is open on GitHub, where it is checked automatically on every change (CodeQL code scanning and Dependabot security alerts). The Windows warning only appears because the app does not have a paid code-signing certificate yet: click “More info” and then “Run anyway”.'],
         ['Is it really free? For how long?', 'Truly free, forever: it is not a trial, it never expires, there is no sign-up and no ads. Your spider hunts, weaves, molts, grows and earns medals without you paying anything.'],
-        ['What about Aracne Plus?', 'An optional one-time extra for those who want even more: ultra-rare spiders and bugs with behaviors of their own, web designs, roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. If you never buy it, you lose nothing the free version has, and anyone who used Aracne before version 1.0 keeps the ultra-rares and settings they already had.'],
+        ['What about Aracne Plus?', 'An optional one-time extra for those who want even more: ultra-rare spiders and bugs with behaviors of their own, more web designs, roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. If you never buy it, you lose nothing the free version has, and anyone who used Aracne before version 1.0 keeps the ultra-rares and settings they already had.'],
         ['How do I uninstall it?', 'In Windows Settings → Apps → Aracne. For the portable version, just delete the file.'],
       ],
       passos: [

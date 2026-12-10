@@ -6,7 +6,8 @@
       pt: [
         'Versão 1.0! A Aracne continua grátis, sem anúncios e sem prazo. E agora existe também a Aracne Plus, um extra opcional na Microsoft Store, de compra única.',
         'Inseto raro novo: a cigarra, que canta pousada e se distrai enquanto canta. Hora do bote! E medalhas novas para caçar.',
-        'Na Plus: aranhas e insetos raríssimos (o visual é segredo até você encontrar), andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser.',
+        'Aba nova no Ninho: Teia. Escolha onde ela tece e o desenho (orbicular, de canto ou irregular), com miniaturas que mostram a teia sendo tecida.',
+        'Na Plus: aranhas e insetos raríssimos (o visual é segredo até você encontrar), andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser. E mais teias: nove desenhos, a teia surpresa, teias gigantes enquanto o PC descansa (ela recolhe a seda quando você volta), orvalho de manhã e seda dourada para conquistar.',
         'Quem já usava a Aracne antes da 1.0 e tinha a aranha-pavão, o vaga-lume, a libélula ou esses ajustes continua com eles na versão da Microsoft Store, sem pagar nada, e ganha a medalha Fundadora.',
         'A política de privacidade está no site: a Aracne não coleta nem envia dados pessoais.',
         'Clicar no ícone da bandeja (com o botão esquerdo ou o direito) agora abre o menu; ela não some mais sem querer. Para esconder: item do menu ou Ctrl+Alt+Shift+S.',
@@ -14,7 +15,8 @@
       en: [
         'Version 1.0! Aracne stays free, with no ads and no time limit. And now there is also Aracne Plus, an optional one-time extra on the Microsoft Store.',
         'New rare bug: the cicada, which sings while perched and gets distracted singing. Pounce time! Plus new medals to hunt.',
-        'In Plus: ultra-rare spiders and bugs (their looks stay secret until you find them), roaming across all monitors, keeping the PC awake and releasing a bug whenever you like.',
+        'New Nest tab: Web. Choose where she weaves and the design (orb, corner or tangle), with thumbnails that show the web being woven.',
+        'In Plus: ultra-rare spiders and bugs (their looks stay secret until you find them), roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. Plus more webs: nine designs, the surprise web, giant webs while the PC rests (she takes the silk back when you return), morning dew and golden silk to earn.',
         'If you used Aracne before 1.0 and had the peacock spider, the firefly, the dragonfly or those settings, you keep them in the Microsoft Store version at no cost, plus the Founder medal.',
         'The privacy policy is on the website: Aracne does not collect or send personal data.',
         'Clicking the tray icon (left or right button) now opens the menu, so she no longer disappears by accident. To hide her: the menu item or Ctrl+Alt+Shift+S.',
