@@ -634,7 +634,7 @@ function buildMenu() {
     // testes: só rodando do código-fonte (npm start); no app instalado ou portátil não aparecem,
     // porque a troca de pele simulada daria XP de verdade
     ...(app.isPackaged ? [] : [{ label: T('tests'), submenu: [
-      { label: T('testBug'), click: () => send('command', 'spawn-insect-test') },
+      { label: T('testBug'), click: () => send('command', 'spawn-insect-test'), id: 'testes-inicio' },
       { label: T('testLooks'), click: () => send('command', 'unlock-looks-test') },
       { label: T('testMolt'), click: () => send('command', 'debug-molt') },
     ] }]),

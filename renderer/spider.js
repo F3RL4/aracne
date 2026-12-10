@@ -1789,7 +1789,8 @@
       } else {
         const seg = web.current();
         const su = this.su();
-        const sp = (seg && seg.silk ? (seg.kind === 'spiral' ? 5.5 : 8) * su : 12 * su) * (web.repairing ? 2.2 : 1);
+        // web.ritmo: teias muito grandes podem ser tecidas mais depressa (módulos extras)
+        const sp = (seg && seg.silk ? (seg.kind === 'spiral' ? 5.5 : 8) * su : 12 * su) * (web.repairing ? 2.2 : 1) * (web.ritmo || 1);
         const faltava = web.needsWork;
         const [nx, ny, dir] = web.advance(sp * dt);
         [this.x, this.y] = this.keepIn(world, nx, ny, m);

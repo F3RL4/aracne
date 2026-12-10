@@ -2,12 +2,17 @@
 // Segmentos já tecidos são desenhados uma única vez num canvas de cache.
 (function () {
   const { rand, clamp, lerp, TAU } = U;
-  const KIND = ['frame', 'radial', 'hub', 'spiral', 'move'];
+  // 'deco': enfeite de seda grossa e sem cola (módulos extras)
+  const KIND = ['frame', 'radial', 'hub', 'spiral', 'move', 'deco'];
   const SPIRAL = KIND.indexOf('spiral');
   // nível de bagunça das teias: 0 = geometria perfeita, 1 = padrão, 2 = bem desleixada
   const BAGUNCA = 1;
-  // jeitos de tecer de módulos extras (Web.ESTILOS[nome] = { raio, capricho, Lx, Ly, sagB, raios, folga, voltas, trecho })
+  // jeitos de tecer de módulos extras (Web.ESTILOS[nome] = { raio, capricho, Lx, Ly, sagB, raios, folga, voltas, trecho }),
+  // ou { gerar(a) } que devolve a teia inteira: { hub, frame, segs, spiralStart }
   const ESTILOS = {};
+  // ganchos de módulos extras: cor(tipo, estilo, teia) troca o traço de um tipo de fio;
+  // enfeite(ctx, teia, pesos) desenha algo por cima da teia (depois de draw e drawPulled)
+  const EXT = {};
   // teia elástica: alcance de cada peso (px) e quanto o ponto embaixo dele cede com peso 1 (px)
   const PULL_R = 70, CEDE = 7;
   const TMP = [0, 0];
@@ -109,6 +114,10 @@
       this.idx = data.idx || 0;
       this.frac = data.frac || 0;
       this.spiralStart = data.spiralStart || 0;
+      // quando a teia foi começada (ms)
+      this.criada = data.criada || Date.now();
+      // marcas de módulos extras (ex.: outra cor de seda): vão junto para a janela da teia
+      this.marcas = data.marcas || null;
       // fios rompidos: índice do segmento -> ponto (0..1) onde partiu
       this.broken = new Map(Array.isArray(data.broken) ? data.broken : []);
       this.rfrac = 0; // progresso do conserto do fio atual
@@ -132,6 +141,10 @@
     static create(corner, W, H, u, seed, ox = 0, oy = 0, estilo = null) {
       const E = (estilo && ESTILOS[estilo]) || {};
       seed = seed != null ? seed >>> 0 : (Math.random() * 4294967295) >>> 0;
+      if (E.gerar) {
+        const g = E.gerar({ corner, W, H, u, seed, ox, oy, R: clamp(95 * (u / 6.2), 80, 230) * (E.raio || 1) });
+        return new Web({ corner, W, H, u, seed, ox, oy, hub: g.hub, frame: g.frame, segs: g.segs, idx: 0, frac: 0, spiralStart: g.spiralStart, estilo });
+      }
       const rnd = U.rng(seed || 1);
       const rand = (a, b) => a + rnd() * (b - a);
       const left = corner === 'tl' || corner === 'bl';
@@ -271,6 +284,8 @@
         w.idx = clamp(data.idx | 0, 0, n);
         w.frac = w.idx < n ? clamp(+data.frac || 0, 0, 1) : 0;
         w.broken = new Map((Array.isArray(data.broken) ? data.broken : []).filter(([i]) => i < w.idx));
+        if (data.criada) w.criada = data.criada;
+        if (data.marcas) w.marcas = data.marcas;
         return w;
       }
       // formato antigo (lista de segmentos): só serve se a tela não mudou
@@ -281,7 +296,7 @@
 
     serialize() {
       const base = { corner: this.corner, W: this.W, H: this.H, idx: this.idx, frac: this.frac, broken: [...this.broken] };
-      if (this.seed != null && this.u) return { ...base, u: this.u, seed: this.seed, ox: this.ox, oy: this.oy, ...(this.estilo ? { estilo: this.estilo } : {}) };
+      if (this.seed != null && this.u) return { ...base, u: this.u, seed: this.seed, ox: this.ox, oy: this.oy, criada: this.criada, ...(this.estilo ? { estilo: this.estilo } : {}), ...(this.marcas ? { marcas: this.marcas } : {}) };
       // teia antiga (sem semente): guarda a geometria inteira, como antes
       return { ...base, hub: this.hub, frame: this.frame, segs: this.segs, spiralStart: this.spiralStart };
     }
@@ -394,8 +409,15 @@
       return silk ? this.broken.size / silk : 0;
     }
     get repairing() { return this.broken.size > 0; }
-    // há trabalho: terminar de tecer ou consertar
-    get needsWork() { return !this.done || this.repairing; }
+    // há trabalho: terminar de tecer ou consertar (sendo recolhida, não)
+    get needsWork() { return !this.recolhendo && (!this.done || this.repairing); }
+    // Recolhe a teia: desfaz "n" fios, do último tecido para o primeiro. Devolve se acabou.
+    desfiar(n) {
+      const p = Math.max(0, this.idx + this.frac - n);
+      this.idx = Math.floor(p); this.frac = p - this.idx;
+      for (const k of [...this.broken.keys()]) if (k >= this.idx) this.broken.delete(k);
+      return p <= 0;
+    }
     // próximo fio a consertar: na mesma ordem em que a teia foi tecida
     repairIdx() {
       let best = Infinity;
@@ -476,6 +498,11 @@
     }
 
     styleFor(kind) {
+      const st = this.traco(kind);
+      return EXT.cor ? EXT.cor(kind, st, this) || st : st;
+    }
+    traco(kind) {
+      if (kind === 'deco') return { c: 'rgba(252,253,255,0.94)', w: 2.6 };
       if (kind === 'spiral') return { c: 'rgba(232,235,240,0.62)', w: 1.0 };
       if (kind === 'hub') return { c: 'rgba(232,235,240,0.68)', w: 0.9 };
       if (kind === 'frame') return { c: 'rgba(236,239,244,0.82)', w: 1.6 };
@@ -541,7 +568,7 @@
     drawPulled(ctx, pulls) {
       const P = (pulls || []).filter((p) => p && p.s > 0.002);
       const upTo = Math.min(this.idx, this.segs.length);
-      const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      const paths = KIND.map(() => new Path2D());
       const gotas = new Path2D();
       const add = (s, ate) => { const p = paths[s[4]]; if (p && s[5]) fioAoVivo(p, gotas, s, ate, P); };
       for (let i = 0; i < upTo; i++) if (!this.broken.has(i)) add(this.segs[i], 1);
@@ -554,6 +581,7 @@
       for (const [i, at] of this.broken) { const s = this.segs[i]; if (s && i < upTo && s[5]) this.drawBrokenLive(ctx, s, at, P); }
       // por tipo, na ordem em que são tecidos: sombra sutil (o fio fica um pouco acima da "parede") e o fio
       for (let k = 0; k < paths.length; k++) {
+        if (KIND[k] === 'move') continue;
         const st = this.styleFor(KIND[k]);
         ctx.lineWidth = st.w;
         ctx.strokeStyle = 'rgba(0,0,0,0.13)';
@@ -565,6 +593,7 @@
       ctx.fillStyle = 'rgba(242,245,250,0.55)';
       ctx.fill(gotas);
       ctx.restore();
+      if (EXT.enfeite) EXT.enfeite(ctx, this, P);
     }
     // fio rompido ao vivo: as duas pontas penduradas (como em drawSeg), presas onde a teia estiver agora
     drawBrokenLive(ctx, s, at, P) {
@@ -582,6 +611,8 @@
 
     draw(ctx, dpr) {
       const b = this.bbox;
+      // recolhendo (o progresso voltou): refaz o cache
+      if (this.cachedUpTo > this.idx) this.cache = null;
       if (!this.cache || this.cacheDpr !== dpr) {
         this.cache = document.createElement('canvas');
         this.cache.width = Math.max(1, b.w * dpr);
@@ -612,9 +643,12 @@
         this.drawSeg(ctx, this.segs[this.idx], this.frac);
         ctx.restore();
       }
+      if (EXT.enfeite) EXT.enfeite(ctx, this, null);
     }
   }
 
   Web.ESTILOS = ESTILOS;
+  Web.ext = EXT;
+  Web.KIND = KIND;
   window.Web = Web;
 })();
