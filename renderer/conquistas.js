@@ -101,9 +101,10 @@
   const NOMES_VISUAIS = {
     laranja: ['Real laranja', 'Orange regal'], limao: ['Verde-limão', 'Lime-green'], dourada: ['Dourada peluda', 'Golden furry'],
     formiga: ['Formiga', 'Ant-mimic'], dorso: ['Costas vermelhas', 'Red-backed'], metalica: ['Metálica', 'Metallic'],
+    cruzeira: ['Cruzeira', 'Cross orb-weaver'], caseira: ['Caseira', 'House cobweb spider'],
   };
   const RAR = { 1: ['incomum', 'uncommon'], 2: ['raro', 'rare'], 3: ['raríssimo', 'very rare'] };
-  const RAR_VISUAL = { laranja: 1, limao: 1, dourada: 1, formiga: 2, dorso: 2, metalica: 2 };
+  const RAR_VISUAL = { laranja: 1, limao: 1, dourada: 1, formiga: 2, dorso: 2, metalica: 2, cruzeira: 1, caseira: 1 };
   function medalhaVisual(k, pt, en, r, extra) {
     return {
       id: 'visual_' + k, g: 'aranhas', icone: 'visual', look: k, niveis: [1], metal: r - 1, oculto: true, extra: extra || undefined,

@@ -27,6 +27,8 @@
     laranja: { r: 1, meta: { bug: 'joaninha', n: 10 } },
     limao: { r: 1, meta: { bug: 'gafanhoto', n: 3 } },
     dourada: { r: 1, meta: { dias: 3 } },
+    cruzeira: { r: 1, meta: { teias: 10 } },
+    caseira: { r: 1, meta: { bug: 'mosquito', n: 25 } },
     formiga: { r: 2, meta: { bug: 'formiga', n: 15 } },
     dorso: { r: 2, meta: { ferroadas: 3 } },
     metalica: { r: 2, meta: { bug: 'cigarra', n: 5 } },
