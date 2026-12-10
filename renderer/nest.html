@@ -194,6 +194,7 @@
         <button data-tab="insetos" data-i18n="n.tabs.insetos">Insetos</button>
         <button data-tab="mudas" data-i18n="n.tabs.mudas">Mudas</button>
         <button data-tab="album" data-i18n="n.tabs.album">Álbum</button>
+        <button data-tab="teia" data-i18n="n.tabs.teia">Teia</button>
         <button data-tab="ajustes" data-i18n="n.tabs.ajustes">Ajustes</button>
         <button data-tab="plus" data-i18n="n.tabs.plus">Plus</button>
         <button data-tab="novidades" data-i18n="n.tabs.novidades">Novidades</button>
@@ -255,6 +256,19 @@
           <div class="album" id="album"></div>
         </div>
 
+        <div class="painel" data-painel="teia">
+          <h2 data-i18n="n.tabs.teia">Teia</h2>
+          <div class="grupos-ajustes">
+            <div class="ajustes">
+              <h3 data-i18n="n.grp.ondeTece">Onde ela tece</h3>
+              <div class="linha"><label for="aj-webCorner" data-i18n="n.webCornerLabel">Canto da tela</label>
+                <select id="aj-webCorner" data-k="webCorner"><option value="random"></option><option value="auto"></option><option value="tl"></option><option value="tr"></option><option value="bl"></option><option value="br"></option><option value="off"></option></select></div>
+              <div class="dica-aj" data-i18n="n.webHint"></div>
+            </div>
+          </div>
+          <div id="teiaExtra"></div>
+        </div>
+
         <div class="painel" data-painel="ajustes">
           <h2 data-i18n="n.settings">Ajustes</h2>
           <div class="grupos-ajustes">
@@ -262,8 +276,6 @@
               <h3 data-i18n="n.grp.aparencia">Aparência</h3>
               <div class="linha linha-tam"><label for="aj-tam" data-i18n="n.size">Tamanho</label><span class="tam-valor" id="aj-tam-valor"></span>
                 <div class="tam"><input type="range" id="aj-tam" min="0" max="1000" step="1"><div class="tam-marcas" id="aj-tam-marcas"></div></div></div>
-              <div class="linha"><label for="aj-webCorner" data-i18n="n.web">Teia</label>
-                <select id="aj-webCorner" data-k="webCorner"><option value="random"></option><option value="auto"></option><option value="tl"></option><option value="tr"></option><option value="bl"></option><option value="br"></option><option value="off"></option></select></div>
               <div class="dica-aj" data-i18n="n.speciesHint"></div>
             </div>
             <div class="ajustes">
@@ -310,6 +322,7 @@
   <script src="../i18n.js"></script>
   <script src="../progresso.js"></script>
   <script src="util.js"></script>
+  <script src="web.js"></script>
   <script src="spider.js"></script>
   <script src="insects.js"></script>
   <script src="conquistas.js"></script>

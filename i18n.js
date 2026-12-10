@@ -61,7 +61,7 @@
       n: {
         rename: 'Clique para mudar o nome', untilMolt: 'até a próxima troca de pele',
         xpProgress: '{de} / {para} XP · faltam {falta} para o nível {prox} (troca de pele)',
-        tabs: { resumo: 'Resumo', conquistas: 'Conquistas', aranhas: 'Aranhas', insetos: 'Insetos', mudas: 'Mudas', album: 'Álbum', ajustes: 'Ajustes', plus: 'Plus', novidades: 'Novidades' },
+        tabs: { resumo: 'Resumo', conquistas: 'Conquistas', aranhas: 'Aranhas', insetos: 'Insetos', mudas: 'Mudas', album: 'Álbum', teia: 'Teia', ajustes: 'Ajustes', plus: 'Plus', novidades: 'Novidades' },
         plus: {
           intro: 'A versão Plus traz mais para a sua aranha. A versão grátis continua completa: ela caça, tece, troca de pele e cresce do mesmo jeito.',
           itens: ['Aranhas raríssimas, com comportamentos só delas', 'Insetos raríssimos', 'Modelos de teia: escolher ou deixar aleatório', 'Andar por todos os monitores', 'Manter o PC acordado', 'Soltar um inseto agora', 'Medalhas novas e a medalha mestra Lenda Plus'],
@@ -85,7 +85,9 @@
           dorso: 'Preta com o dorso vermelho vivo e uma risca preta no meio.',
           metalica: 'Faixas iridescentes turquesa e laranja que mudam com a luz.',
         },
-        grp: { aparencia: 'Aparência', comportamento: 'Comportamento', telas: 'Telas e privacidade', sistema: 'Sistema' },
+        grp: { aparencia: 'Aparência', comportamento: 'Comportamento', telas: 'Telas e privacidade', sistema: 'Sistema', ondeTece: 'Onde ela tece' },
+        webCornerLabel: 'Canto da tela',
+        webHint: 'Ela tece num canto da tela e conserta os fios quando você rasga. "Limpar teia", ao lado, desmancha a de agora e ela tece outra depois.',
         speciesHint: 'A espécie se escolhe na aba Aranhas.',
         playAfterLabel: 'Começar a brincar',
         temperTitle: 'Temperamento',
@@ -191,7 +193,7 @@
       n: {
         rename: 'Click to change the name', untilMolt: 'until the next molt',
         xpProgress: '{de} / {para} XP · {falta} to level {prox} (molt)',
-        tabs: { resumo: 'Overview', conquistas: 'Achievements', aranhas: 'Spiders', insetos: 'Bugs', mudas: 'Molts', album: 'Album', ajustes: 'Settings', plus: 'Plus', novidades: 'What’s new' },
+        tabs: { resumo: 'Overview', conquistas: 'Achievements', aranhas: 'Spiders', insetos: 'Bugs', mudas: 'Molts', album: 'Album', teia: 'Web', ajustes: 'Settings', plus: 'Plus', novidades: 'What’s new' },
         plus: {
           intro: 'The Plus version brings more for your spider. The free version stays complete: she hunts, weaves, molts and grows just the same.',
           itens: ['Ultra-rare spiders, with behaviors of their own', 'Ultra-rare bugs', 'Web designs: pick one or leave it random', 'Roam across all monitors', 'Keep the PC awake', 'Release a bug now', 'New medals and the Plus Legend master medal'],
@@ -215,7 +217,9 @@
           dorso: 'Black with a bright red back and a black stripe down the middle.',
           metalica: 'Iridescent turquoise and orange bands that change with the light.',
         },
-        grp: { aparencia: 'Appearance', comportamento: 'Behavior', telas: 'Screens and privacy', sistema: 'System' },
+        grp: { aparencia: 'Appearance', comportamento: 'Behavior', telas: 'Screens and privacy', sistema: 'System', ondeTece: 'Where she weaves' },
+        webCornerLabel: 'Screen corner',
+        webHint: 'She weaves in a corner of the screen and fixes the threads when you tear them. "Clear web", on the side, takes the current one down and she weaves another later.',
         speciesHint: 'Pick the species in the Spiders tab.',
         playAfterLabel: 'Start playing',
         temperTitle: 'Temperament',

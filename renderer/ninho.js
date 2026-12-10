@@ -513,6 +513,7 @@
     $('linhaAutoUpdate').hidden = sis.canAutoUpdate === false;
     // ajustes de módulos extras e a aba Plus
     if (window.AracneExt && AracneExt.ajustes) try { AracneExt.ajustes($('ajustesExtra'), s, sis, data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
+    if (window.AracneExt && AracneExt.abaTeia) try { AracneExt.abaTeia($('teiaExtra'), s, data, { T, esc, api, mudou, atualizar, mostrarAba }); } catch (e) { console.error(e); }
     if (window.AracneExt && AracneExt.abaPlus) {
       try { AracneExt.abaPlus($('plus'), data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
     } else if (mudou('plus', langAplicado)) $('plus').innerHTML = abaPlusGratis();
