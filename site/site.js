@@ -14,16 +14,19 @@
     }
   })(TXT);
 
-  // ---------- idioma: cada idioma tem sua página (raiz = inglês, /pt/ = português) ----------
-  // Na primeira visita, quem é do Brasil (ou usa o navegador em português) vai para /pt/.
+  // ---------- idioma: cada idioma tem sua página (raiz = inglês, /pt/ = português, /es/ = espanhol) ----------
+  // Na primeira visita, quem é do Brasil (ou usa o navegador em português) vai para /pt/, e quem usa o navegador
+  // em espanhol vai para /es/.
   // Robôs de busca não são redirecionados: cada versão é indexada no seu endereço.
-  const PAGINA = document.documentElement.dataset.lang === 'pt' ? 'pt' : 'en';
-  const BASE = PAGINA === 'pt' ? '../' : '';
+  const IDIOMAS = ['pt', 'en', 'es'];
+  const PAGINA = IDIOMAS.includes(document.documentElement.dataset.lang) ? document.documentElement.dataset.lang : 'en';
+  const BASE = PAGINA === 'en' ? '' : '../';
   function urlEm(l) {
     const arq = location.pathname.split('/').pop() || '';
     if (l === PAGINA) return arq + location.hash;
-    return (l === 'pt' ? 'pt/' : '../') + arq + location.hash;
+    return BASE + (l === 'en' ? '' : l + '/') + arq + location.hash;
   }
+  const falaEspanhol = () => (navigator.languages || [navigator.language || '']).some((l) => /^es/i.test(l));
   function falaPortugues() {
     const langs = navigator.languages || [navigator.language || ''];
     if (langs.some((l) => /^pt/i.test(l))) return true;
@@ -34,9 +37,10 @@
   }
   {
     const q = new URLSearchParams(location.search).get('lang');
-    let quer = q === 'pt' || q === 'en' ? q : null;
-    if (!quer) { try { const v = localStorage.getItem('aracne-lang'); if (v === 'pt' || v === 'en') quer = v; } catch { /* ignora */ } }
+    let quer = IDIOMAS.includes(q) ? q : null;
+    if (!quer) { try { const v = localStorage.getItem('aracne-lang'); if (IDIOMAS.includes(v)) quer = v; } catch { /* ignora */ } }
     if (!quer && PAGINA === 'en' && falaPortugues()) quer = 'pt';
+    else if (!quer && PAGINA === 'en' && falaEspanhol()) quer = 'es';
     const robo = /bot|crawl|spider|slurp|bing|google|yandex|duckduck|baidu|facebookexternalhit|preview/i.test(navigator.userAgent);
     if (quer && quer !== PAGINA && !robo) { location.replace(urlEm(quer)); return; }
   }
@@ -280,7 +284,7 @@
       const pesoTotal = Insect.ORDEM.reduce((a, k) => a + Insect.TYPES[k].weight, 0);
       const linhas = Insect.ORDEM.map((k) => {
         const t = Insect.TYPES[k], pct = (t.weight / pesoTotal) * 100;
-        return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en', { maximumFractionDigits: 1 })}%</td></tr>`;
+        return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(lang === 'pt' ? 'pt-BR' : lang, { maximumFractionDigits: 1 })}%</td></tr>`;
       }).join('');
       gi.innerHTML = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>${linhas}${TXT.PLUS.linhasInsetos(T, BASE)}</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
       for (const cv of $$('canvas', gi)) {

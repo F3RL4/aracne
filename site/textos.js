@@ -209,6 +209,110 @@
         cigarra: 'Lands and sings in bursts, its body buzzing. While singing it is distracted: time to pounce. Rare.',
       },
     },
+    es: {
+      metaTitulo: 'Aracne · Araña mascota para el escritorio de Windows (gratis)',
+      metaDesc: 'Mascota virtual gratis para Windows 10 y 11: una araña saltarina realista que camina por la pantalla, caza {insetos} tipos de insecto, teje su telaraña, muda de piel y crece. {aranhas} arañas y {medalhas} medallas para coleccionar, sin anuncios.',
+      metaTituloGuia: 'Guía completa de Aracne · Cómo desbloquear todas las arañas, insectos y medallas',
+      metaDescGuia: 'Todo sobre Aracne: cómo desbloquear cada una de las {aranhas} arañas, cómo es y qué probabilidad tiene cada uno de los {insetos} insectos, qué hacer para ganar las {medalhas} medallas y qué trae Aracne Plus.',
+      imgAlt: 'La araña Ferlinha saltando sobre el puntero del mouse y después atrapando una mosca en el escritorio',
+      navAranhas: 'Arañas', navInsetos: 'Insectos', navConquistas: 'Logros', navGuia: 'Guía completa', navBaixar: 'Descargar', navPrivacidade: 'Privacidad',
+      titulo: 'Una <em>arañita mascota</em> en tu escritorio.',
+      lead: 'Ferlinha es una araña saltarina, la araña más simpática que existe: ojos grandes, curiosa y totalmente inofensiva. Pasea por la pantalla, caza insectos, teje su telaraña en un rincón y crece contigo. Y cuando dejas la PC, viene a jugar con tu puntero.',
+      baixar: 'Descargar en Microsoft Store', demo: 'Ver en el navegador',
+      baixarOpcoes: 'Otras opciones de descarga',
+      optLoja: 'Microsoft Store (recomendado)', optLojaDesc: 'Gratis, se actualiza sola y es donde está Aracne Plus',
+      optInst: 'Instalador directo', optInstDesc: 'Desde GitHub, solo la versión gratis; inicia con Windows y se actualiza solo',
+      optPort: 'Versión portátil', optPortDesc: 'Un solo archivo, funciona sin instalar (sin actualización automática)',
+      miniVersao: 'Versión {v} · gratis · sin anuncios · código abierto',
+      dica: 'mueve el mouse despacio cerca de ella 🙂',
+      recTitulo: 'Hecha de código, viva de verdad',
+      recSub: 'Nada de videos en bucle: cada paso, salto y pelo se calcula en el momento. Reacciona a ti y a lo que pasa en la pantalla.',
+      rec: [
+        ['🦗', 'Caza de verdad', 'Acecha, se agacha y salta sobre moscas, polillas, hormigas y hasta cigarras.'],
+        ['🕸️', 'Teje su telaraña', 'Elige un rincón de la pantalla y teje hilo por hilo, en tres diseños: orbicular, de esquina o irregular. El insecto que la toca, se queda pegado.'],
+        ['🐚', 'Crece mudando de piel', 'En cada nivel muda de piel, y la piel vieja se convierte en una medalla de la colección.'],
+        ['🖱️', 'Juega con el puntero', 'Persigue el cursor, huye si te acercas rápido y hasta te roba el puntero cuando la PC está inactiva.'],
+        ['👀', 'Nota la pantalla', '¿Se abre una ventana cerca de ella? Susto. ¿Movimiento lejos? Se gira y se queda mirando.'],
+        ['🏃', 'Difícil de atrapar', 'Acércate y se esquiva; haz clic y casi siempre se escapa de un salto. Si la levantas, encoge las patas y cae pataleando.'],
+        ['🙈', 'Educada', 'Se oculta sola en juegos, películas y presentaciones a pantalla completa y, si quieres, no aparece en capturas ni grabaciones.'],
+        ['📏', 'Del tamaño que quieras', 'De diminuta a gigante, con una barra en el Nido, sin perder calidad en el dibujo.'],
+        ['🏅', 'Nido, logros y álbum', '{medalhasTodas} medallas, {aranhasTodas} arañas por descubrir, guía de insectos, fotos y la personalidad que va mostrando.'],
+      ],
+      soPlus: 'solo en Plus',
+      plusRec: [
+        ['🕸️', 'Más telarañas', 'Nueve diseños, la telaraña sorpresa (cada una distinta), telarañas gigantes mientras la PC descansa, rocío por la mañana y seda dorada para conseguir.'],
+        ['🖥️', 'Todos los monitores', 'Pasea por todas las pantallas, o solo por las que elijas.'],
+        ['☕', 'Mantener la PC despierta', 'No deja que la pantalla se apague ni se bloquee mientras no estás.'],
+        ['🪰', 'Soltar un insecto', 'Cuando quieras, desde el menú de la bandeja o desde el Nido.'],
+      ],
+      plusAranhas: {
+        pavao: ['Araña pavo real', 'Cuando el puntero se detiene cerca, se luce con un baile.', 'Bailarina', 'Solo por suerte, en una muda de piel'],
+        radioativa: ['Araña radiactiva', 'Teje la clásica telaraña de esquina, descansa colgada debajo de ella y se columpia en un hilo por la pantalla.', 'Atrevida', 'Da 1.000 saltos y atrapa el puntero 100 veces, o por suerte en una muda de piel desde el nivel 10'],
+        espelho: ['Araña espejo', 'Destella cuando se gira; si se asusta, se cierra entera y después se abre despacio.', 'Arisca', 'Teje 50 telarañas y llévate 300 sustos, o por suerte en una muda de piel desde el nivel 10'],
+        albina: ['Saltarina albina', 'Si se queda quieta un rato, va desapareciendo como un fantasma hasta que solo quedan los ojos.', 'Reservada', '60 días de compañía, o por suerte en una muda de piel desde el nivel 10'],
+        argiope: ['Argiope', 'Teje la telaraña con un zigzag de seda gruesa en el centro y no abandona su puesto.', 'Firme', 'Atrapa 5 saltamontes y teje 25 telarañas, o por suerte en una muda de piel'],
+        zygiella: ['Plateada de hoja', 'Teje la telaraña con un sector vacío y espera escondida, con una pata en el hilo señal.', 'Recatada', 'Teje 40 telarañas y pasa 7 días con ella, o por suerte en una muda de piel'],
+        funil: ['Araña de embudo', 'Teje una sábana con un embudo en la esquina y es la más rápida de todas.', 'Ligera', 'Atrapa 60 moscas y teje 30 telarañas, o por suerte en una muda de piel'],
+        nephila: ['Araña de seda dorada', 'La joya de las tejedoras. Quien la encuentra gana la seda dorada para cualquier telaraña.', 'Majestuosa', 'Teje 100 telarañas y pasa 30 días con ella, o por suerte en una muda de piel desde el nivel 10'],
+      },
+      segredo: 'Su aspecto es secreto hasta que la encuentres.',
+      plusInsetos: {
+        vagalume: ['Luciérnaga', 'Brilla en la oscuridad y aparece mucho más de noche.'],
+        libelula: ['Libélula', 'Se queda quieta en el aire y sale disparada de repente; se escapa de la mitad de los saltos.'],
+        lua: ['Polilla luna', 'Casi solo de noche, y vuela alrededor del puntero como si fuera una lámpara.'],
+        escaravelho: ['Escarabajo dorado', 'Amenazado en el suelo, se da vuelta y se hace el muerto hasta que la araña se rinde.'],
+      },
+      palavras: 'mascota virtual, mascota de escritorio, araña mascota, araña saltarina, saltícido, desktop pet, Windows 10, Windows 11, mascota para PC',
+      acaoTitulo: 'Mírala en acción', acaoSub: 'Grabado de verdad: acechando, saltando sobre el insecto y jugando con el puntero.',
+      aranhasTitulo: '{aranhasTodas} arañas por descubrir', aranhasSub: 'Inspiradas en arañas saltarinas reales. Las comunes ya vienen desbloqueadas; las raras aparecen con metas o por suerte en una muda de piel. Las que tienen la franja Plus son de Aracne Plus.',
+      insetosTitulo: '{insetosTodos} insectos, cada uno a su manera', insetosSub: 'Unos vuelan, otros caminan; uno salta, uno pica y uno canta posado.',
+      conqTitulo: '{medalhasTodas} medallas para conseguir', conqSub: 'Bronce, plata y oro en caza, telaraña, puntero, convivencia, travesuras y arañas raras. Y para quien las consiga todas, la medalla maestra. Las que tienen la etiqueta Plus son de Aracne Plus.', soAntigos: 'solo para quien ya usaba Aracne antes de la versión 1.0',
+      mestraNome: 'Leyenda del escritorio', mestraDesc: 'La medalla maestra, solo para quien consiga las otras {total}.', mestraSegredo: '🔒 ¿Cómo es? Solo ganándola se ve.',
+      verGuia: 'Ver la guía completa (con spoilers)', linkGuia: '📖 Guía completa', comoLiberar: '📖 Cómo desbloquear cada araña →', verInsetosGuia: '📖 Probabilidad y forma de ser de cada insecto →', inicio: 'Inicio',
+      instTitulo: 'Instalarla toma un minuto',
+      reqTitulo: 'Requisitos',
+      req: [
+        ['Sistema', 'Windows 10 u 11 (64 bits)'],
+        ['Descarga', 'unos 120 MB (o la versión portátil, que funciona sin instalar)'],
+        ['Espacio en disco', 'unos 370 MB'],
+        ['Memoria', 'unos 250 MB de RAM; funciona bien en PC con 4 GB o más'],
+        ['Procesador', 'liviano: alrededor del 3% en una PC común'],
+        ['Tarjeta de video', 'cualquiera'],
+        ['Internet', 'solo para descargar y recibir actualizaciones'],
+      ],
+      faqTitulo: 'Preguntas frecuentes',
+      faq: [
+        ['¿Molesta en juegos, películas o presentaciones?', 'No. Cuando alguna app está a pantalla completa (juego, película, presentación), se oculta sola y vuelve cuando sales.'],
+        ['¿Aparece en capturas y grabaciones de pantalla?', 'Solo si quieres: en Ajustes puedes ocultarla de capturas y grabaciones.'],
+        ['¿Es segura? ¿Por qué Windows muestra un aviso?', 'Sí. El código es abierto y está en GitHub, donde se revisa automáticamente en cada cambio (análisis de código CodeQL y alertas de seguridad de Dependabot). En Microsoft Store ya viene firmada y se instala sin aviso. Si descargas el instalador directo desde GitHub, Windows puede avisar porque ese archivo no tiene firma digital paga: solo haz clic en “Más información” y después en “Ejecutar de todas formas”.'],
+        ['¿Es gratis de verdad? ¿Hasta cuándo?', 'Gratis de verdad y para siempre: no es una versión de prueba, no caduca, no pide registro y no tiene anuncios. La araña caza, teje, muda de piel, crece y gana medallas sin que pagues nada.'],
+        ['¿Y Aracne Plus?', 'Es un extra opcional, de compra única, para quien quiera todavía más: arañas e insectos rarísimos con comportamientos propios, más modelos de telaraña, andar por todos los monitores, mantener la PC despierta y soltar un insecto cuando quieras. Quien no la compre no pierde nada de lo que tiene la versión gratis, y quien ya usaba Aracne antes de la versión 1.0 conserva las rarísimas y los ajustes que ya tenía.'],
+        ['¿Cómo se desinstala?', 'En Configuración de Windows → Aplicaciones → Aracne. En la versión portátil, solo borra el archivo.'],
+      ],
+      passos: [
+        ['Descárgala en Microsoft Store', 'Haz clic en “Descargar en Microsoft Store” y después en Obtener. En la flechita de al lado están el instalador directo y la versión portátil.'],
+        ['Abre Aracne', 'Aparece en tu pantalla y queda un ícono de araña en la bandeja, junto al reloj.'],
+        ['Visita el Nido', 'Haz doble clic en el ícono de la bandeja para abrir el Nido: nombre, aspecto, logros y ajustes.'],
+      ],
+      aviso: '<b>¿Descargaste el instalador directo y Windows avisó “Windows protegió su PC”?</b> Es porque ese archivo no tiene firma digital paga (en Microsoft Store el aviso no aparece). Haz clic en <b>Más información → Ejecutar de todas formas</b>. El código es abierto y está en GitHub.',
+      rodape: 'Aracne · hecho con cariño por Edimar Ferla · licencia PolyForm Noncommercial',
+      raridades: ['común', 'poco común', 'rara', 'rarísima'],
+      guiaTitulo: 'Guía completa de Aracne', guiaSub: 'Todo lo que se puede descubrir: cómo desbloquear cada araña, cómo se comporta cada insecto y qué hacer para ganar todas las medallas. ¡Atención: spoilers!',
+      gVisuais: 'Arañas y cómo desbloquearlas', gInsetos: 'Insectos', gConquistas: 'Logros y medallas',
+      colAranha: 'Araña', colRaridade: 'Rareza', colComo: 'Cómo desbloquear', colInseto: 'Insecto', colJeito: 'Forma de ser', colChance: 'Probabilidad',
+      jaLiberada: 'Ya viene desbloqueada', ouSorte: 'o por suerte en una muda de piel', colTemper: 'Forma de ser',
+      metais: ['Bronce', 'Plata', 'Oro'],
+      chanceNota: 'Probabilidad de que aparezca cada insecto (de día; de noche la cigarra aparece mucho menos).',
+      voltar: '← Volver al inicio',
+      bugInfo: {
+        mosquito: 'Vuela en zigzag, liviano y lento.', mosca: 'Rápida y desconfiada.', varejeira: 'Mosca verde metálica, todavía más rápida.',
+        formiga: 'No vuela: entra caminando por el borde de la pantalla y huye corriendo.', joaninha: 'Vuela despacio y se posa bastante.',
+        abelha: 'Si el salto falla, pica y la araña queda aturdida.', besouro: 'Caparazón duro: tarda casi el doble en comérselo.',
+        gafanhoto: 'Camina y da grandes saltos, con las alas rosadas abiertas.', mariposa: 'Vuelo suave; se posa y se queda quieta.',
+        borboleta: 'Vuelo lento y ondulado. Hermosa y rara.',
+        cigarra: 'Se posa y canta a ratos, con el cuerpo vibrando. Mientras canta, se distrae: es el momento de saltar. Rara.',
+      },
+    },
   };
   // Medalhas da Aracne Plus (só texto; as imagens ficam em docs/plus/medalha-<id>-<nível>.png)
   const MEDALHAS_PLUS = [
@@ -235,9 +339,12 @@
     {"id":"fioDeOuro","g":"teia","nome":{"pt":"Fio de ouro","en":"Golden thread"},"niveis":[[0,"Tecer 1 teia de seda dourada","Weave 1 golden silk web"],[1,"Tecer 10 teias de seda dourada","Weave 10 golden silk webs"],[2,"Tecer 50 teias de seda dourada","Weave 50 golden silk webs"]]},
     {"id":"fundadora","g":"juntos","fora":true,"nome":{"pt":"Fundadora","en":"Founder"},"niveis":[[2,"Estar com ela desde antes da versão 1.0","Be with her since before version 1.0"]]},
   ];
-  const MESTRA_PLUS = {"nome":{"pt":"Lenda Plus","en":"Plus legend"},"desc":{"pt":"Ganhar todas as outras {n} medalhas, inclusive as da Plus","en":"Earn all the other {n} medals, Plus ones included"},"n":138};
+  // espanhol das medalhas Plus: nome e um texto por nível
+  const MEDALHAS_PLUS_ES = {"vagalume": ["Luz en la oscuridad", ["Atrapar una luciérnaga (rarísima)", "Atrapar 5 luciérnagas (rarísimas)", "Atrapar 20 luciérnagas (rarísimas)"]], "dragao": ["Cazadora de dragones", ["Atrapar una libélula (rarísima)", "Atrapar 5 libélulas (rarísimas)", "Atrapar 20 libélulas (rarísimas)"]], "dupla": ["Pareja rara", ["Atrapar una luciérnaga y una libélula"]], "luar": ["Luz de luna", ["Atrapar una polilla luna (rarísima)", "Atrapar 3 polillas luna (rarísimas)", "Atrapar 10 polillas luna (rarísimas)"]], "tesouro": ["Búsqueda del tesoro", ["Atrapar un escarabajo dorado (rarísimo)", "Atrapar 3 escarabajos dorados (rarísimos)", "Atrapar 10 escarabajos dorados (rarísimos)"]], "colecaoRara": ["Colección rarísima", ["Atrapar los 4 insectos rarísimos: luciérnaga, libélula, polilla luna y escarabajo dorado"]], "danca": ["Bailarina", ["Bailar para el puntero 1 vez (araña pavo real)", "Bailar para el puntero 25 veces (araña pavo real)", "Bailar para el puntero 150 veces (araña pavo real)"]], "pendulo": ["Péndulo", ["Columpiarse en el hilo por la pantalla 1 vez (radiactiva)", "Columpiarse en el hilo por la pantalla 20 veces (radiactiva)", "Columpiarse en el hilo por la pantalla 100 veces (radiactiva)"]], "penduradaM": ["Patas arriba", ["Descansar colgada debajo de la telaraña 1 vez (radiactiva)", "Descansar colgada debajo de la telaraña 20 veces (radiactiva)", "Descansar colgada debajo de la telaraña 100 veces (radiactiva)"]], "espelhos": ["Bola de espejos", ["Cerrar las placas en un susto 5 veces (araña espejo)", "Cerrar las placas en un susto 50 veces (araña espejo)", "Cerrar las placas en un susto 250 veces (araña espejo)"]], "fantasma": ["Fantasmita", ["Desaparecer hasta que solo queden los ojos 1 vez (albina)", "Desaparecer hasta que solo queden los ojos 25 veces (albina)", "Desaparecer hasta que solo queden los ojos 150 veces (albina)"]], "visual_pavao": ["Araña pavo real", ["Conseguir este aspecto rarísimo"]], "visual_radioativa": ["Radiactiva", ["Conseguir este aspecto rarísimo"]], "visual_espelho": ["Araña espejo", ["Conseguir este aspecto rarísimo"]], "visual_albina": ["Albina", ["Conseguir este aspecto rarísimo"]], "visual_argiope": ["Argiope", ["Conseguir este aspecto raro"]], "visual_zygiella": ["Plateada de hoja", ["Conseguir este aspecto raro"]], "visual_funil": ["De embudo", ["Conseguir este aspecto raro"]], "visual_nephila": ["Seda dorada", ["Conseguir este aspecto rarísimo"]], "tecelas": ["Familia tejedora", ["Tener 3 de las 6 arañas tejedoras", "Tener las 6 arañas tejedoras"]], "fioDeOuro": ["Hilo de oro", ["Tejer 1 telaraña de seda dorada", "Tejer 10 telarañas de seda dorada", "Tejer 50 telarañas de seda dorada"]], "fundadora": ["Fundadora", ["Estar con ella desde antes de la versión 1.0"]]};
+  for (const m of MEDALHAS_PLUS) { const e = MEDALHAS_PLUS_ES[m.id]; if (e) { m.nome.es = e[0]; m.niveis.forEach((n, i) => { n[3] = e[1][i]; }); } }
+  const MESTRA_PLUS = {"nome":{"pt":"Lenda Plus","en":"Plus legend","es":"Leyenda Plus"},"desc":{"pt":"Ganhar todas as outras {n} medalhas, inclusive as da Plus","en":"Earn all the other {n} medals, Plus ones included","es":"Conseguir las otras {n} medallas, incluidas las de la Plus"},"n":138};
   // Itens da Aracne Plus nas galerias e no guia: só texto e mídia pronta (docs/plus/), nenhum código da Plus.
-  // base: '' na raiz, '../' nas páginas em /pt/.
+  // base: '' na raiz, '../' nas páginas em /pt/ e /es/.
   const escP = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // toda aranha e todo inseto da Plus fica em segredo no site (casulo "?"); aqui só a raridade das que não são raríssimas
   const RAR_PLUS = { argiope: 2, zygiella: 2, funil: 2 };
@@ -258,7 +365,7 @@
       return [['luar', 2], ['danca', 1], ['fantasma', 0]].map(([id, i]) => `<span class="med-plus"><img src="${base}docs/plus/medalha-${id}-${i}.png" alt="" width="156" height="156" loading="lazy"><i>Plus</i></span>`).join('');
     },
     conqGrupo(T, g, lang, base) {
-      return MEDALHAS_PLUS.filter((m) => m.g === g).map((m) => `<div class="conq-linha plus"><div class="meds">${m.niveis.map((n, i) => `<img src="${base}docs/plus/medalha-${m.id}-${i}.png" alt="" width="116" height="116" loading="lazy">`).join('')}</div><div><b>${escP(m.nome[lang])} <span class="tag plus">Plus</span></b>${m.niveis.map((n) => `<span>${escP(T.metais[n[0]])}: ${escP(lang === 'pt' ? n[1] : n[2])}${m.fora ? ' · ' + escP(T.soAntigos) : ''}</span>`).join('')}</div></div>`).join('');
+      return MEDALHAS_PLUS.filter((m) => m.g === g).map((m) => `<div class="conq-linha plus"><div class="meds">${m.niveis.map((n, i) => `<img src="${base}docs/plus/medalha-${m.id}-${i}.png" alt="" width="116" height="116" loading="lazy">`).join('')}</div><div><b>${escP(m.nome[lang])} <span class="tag plus">Plus</span></b>${m.niveis.map((n) => `<span>${escP(T.metais[n[0]])}: ${escP(lang === 'pt' ? n[1] : lang === 'es' ? n[3] || n[2] : n[2])}${m.fora ? ' · ' + escP(T.soAntigos) : ''}</span>`).join('')}</div></div>`).join('');
     },
     mestra(T, lang, base) {
       return `<div class="mestra-bloco mestra-plus"><img src="${base}docs/plus/mestra-plus.png" alt="${escP(MESTRA_PLUS.nome[lang])}" width="440" height="440" loading="lazy"><div><b>${escP(MESTRA_PLUS.nome[lang])} <span class="tag plus">Plus</span></b><span>${escP(MESTRA_PLUS.desc[lang].replace('{n}', MESTRA_PLUS.n))}.</span><span class="segredo-txt">${escP(T.mestraSegredo)}</span></div></div>`;

@@ -1,5 +1,5 @@
 // Gera as páginas estáticas do site (bom para buscadores): index.html e guia.html em inglês na raiz,
-// e pt/index.html e pt/guia.html em português. Os textos já vão no HTML; o site.js depois só anima.
+// pt/ em português e es/ em espanhol. Os textos já vão no HTML; o site.js depois só anima.
 // Uso: npm run site
 const fs = require('fs');
 const path = require('path');
@@ -9,6 +9,13 @@ const RAIZ = path.join(__dirname, '..');
 const URL_BASE = 'https://f3rl4.github.io/aracne/';
 const TXT = require('./textos.js');
 const versao = require('../package.json').version;
+// idiomas do site: pasta, código para hreflang/lang, locale do Open Graph e de números
+const IDIOMAS = {
+  en: { pasta: '', hl: 'en', og: 'en_US', num: 'en', sub: 'Desktop pet' },
+  pt: { pasta: 'pt/', hl: 'pt-BR', og: 'pt_BR', num: 'pt-BR', sub: 'Pet virtual para a área de trabalho' },
+  es: { pasta: 'es/', hl: 'es', og: 'es_ES', num: 'es', sub: 'Mascota virtual para el escritorio' },
+};
+const LANGS = Object.keys(IDIOMAS);
 
 // carrega o motor do app num contexto isolado só para ler listas e nomes (nada é desenhado aqui)
 const ctx = { console, Math, Date, JSON };
@@ -33,7 +40,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 // ---------- trechos que o site.js também monta (mesmo HTML, para não "piscar" ao animar) ----------
 function blocos(lang) {
-  const T = TXT[lang], I = I18N.make(lang), base = lang === 'pt' ? '../' : '', P = TXT.PLUS;
+  const T = TXT[lang], I = I18N.make(lang), base = lang === 'en' ? '' : '../', P = TXT.PLUS;
   const recursos = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('') + P.recursos(T);
   const aranhas = Progresso.ORDEM_VISUAIS.map((k) => {
     const r = Progresso.VISUAIS[k].r, tp = I('n.temper.' + k);
@@ -56,7 +63,7 @@ function blocos(lang) {
   const pesoTotal = Insect.ORDEM.reduce((a, k) => a + Insect.TYPES[k].weight, 0);
   const gInsetos = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>` + Insect.ORDEM.map((k) => {
     const t = Insect.TYPES[k], pct = (t.weight / pesoTotal) * 100;
-    return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en', { maximumFractionDigits: 1 })}%</td></tr>`;
+    return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(IDIOMAS[lang].num, { maximumFractionDigits: 1 })}%</td></tr>`;
   }).join('') + P.linhasInsetos(T, base) + `</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
   let gConq = '';
   for (const [gk, G] of Object.entries(Conquistas.GRUPOS)) {
@@ -76,8 +83,9 @@ function blocos(lang) {
 function cabecalho(lang, pagina) {
   const T = TXT[lang];
   const arq = pagina === 'guia' ? 'guia.html' : '';
-  const urlEn = URL_BASE + arq, urlPt = URL_BASE + 'pt/' + arq;
-  const url = lang === 'pt' ? urlPt : urlEn;
+  const urlDe = (l) => URL_BASE + IDIOMAS[l].pasta + arq;
+  const urlEn = urlDe('en');
+  const url = urlDe(lang);
   const titulo = pagina === 'guia' ? T.metaTituloGuia : T.metaTitulo;
   const desc = pagina === 'guia' ? T.metaDescGuia : T.metaDesc;
   const img = URL_BASE + 'docs/social-preview.png';
@@ -88,7 +96,7 @@ function cabecalho(lang, pagina) {
     alternateName: 'Ferlinha',
     description: T.metaDesc,
     applicationCategory: 'EntertainmentApplication',
-    applicationSubCategory: lang === 'pt' ? 'Pet virtual para a área de trabalho' : 'Desktop pet',
+    applicationSubCategory: IDIOMAS[lang].sub,
     operatingSystem: 'Windows 10, Windows 11',
     softwareVersion: versao,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -99,13 +107,13 @@ function cabecalho(lang, pagina) {
     featureList: T.rec.map(([, t, d]) => t + ': ' + d),
     keywords: T.palavras,
     url,
-    inLanguage: lang === 'pt' ? 'pt-BR' : 'en',
+    inLanguage: IDIOMAS[lang].hl,
     isAccessibleForFree: true,
     license: 'https://polyformproject.org/licenses/noncommercial/1.0.0/',
     author: { '@type': 'Person', name: 'Edimar Ferla', url: 'https://github.com/F3RL4' },
     codeRepository: 'https://github.com/F3RL4/aracne',
   };
-  const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Aracne', url: URL_BASE, inLanguage: ['en', 'pt-BR'] };
+  const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Aracne', url: URL_BASE, inLanguage: LANGS.map((l) => IDIOMAS[l].hl) };
   const dados = pagina === 'guia'
     ? { '@context': 'https://schema.org', '@type': 'Article', headline: T.guiaTitulo, description: desc, url, inLanguage: app.inLanguage, image: img, author: app.author, about: { '@type': 'SoftwareApplication', name: 'Aracne' } }
     : app;
@@ -118,16 +126,15 @@ function cabecalho(lang, pagina) {
     `  <meta name="theme-color" content="#1f6f63">`,
     `  <meta name="author" content="Edimar Ferla">`,
     `  <link rel="canonical" href="${url}">`,
-    `  <link rel="alternate" hreflang="en" href="${urlEn}">`,
-    `  <link rel="alternate" hreflang="pt-BR" href="${urlPt}">`,
+    ...LANGS.map((l) => `  <link rel="alternate" hreflang="${IDIOMAS[l].hl}" href="${urlDe(l)}">`),
     `  <link rel="alternate" hreflang="x-default" href="${urlEn}">`,
     `  <meta property="og:type" content="${pagina === 'guia' ? 'article' : 'website'}">`,
     `  <meta property="og:site_name" content="Aracne">`,
     `  <meta property="og:title" content="${esc(titulo)}">`,
     `  <meta property="og:description" content="${esc(desc)}">`,
     `  <meta property="og:url" content="${url}">`,
-    `  <meta property="og:locale" content="${lang === 'pt' ? 'pt_BR' : 'en_US'}">`,
-    `  <meta property="og:locale:alternate" content="${lang === 'pt' ? 'en_US' : 'pt_BR'}">`,
+    `  <meta property="og:locale" content="${IDIOMAS[lang].og}">`,
+    ...LANGS.filter((l) => l !== lang).map((l) => `  <meta property="og:locale:alternate" content="${IDIOMAS[l].og}">`),
     `  <meta property="og:image" content="${img}">`,
     `  <meta property="og:image:width" content="1280">`,
     `  <meta property="og:image:height" content="640">`,
@@ -148,13 +155,13 @@ function gerar(modelo, lang, pagina) {
   const T = TXT[lang];
   let html = fs.readFileSync(path.join(__dirname, modelo), 'utf8');
   const arq = pagina === 'guia' ? 'guia.html' : '';
-  html = html.split('{{HTMLLANG}}').join(lang === 'pt' ? 'pt-BR' : 'en').split('{{L}}').join(lang);
+  html = html.split('{{HTMLLANG}}').join(IDIOMAS[lang].hl).split('{{L}}').join(lang);
   html = html.split('{{HEAD}}').join(cabecalho(lang, pagina));
   html = html.split('{{imgAlt}}').join(esc(T.imgAlt));
   html = html.split('{{baixarOpcoes}}').join(esc(T.baixarOpcoes));
-  const linkPt = lang === 'pt' ? arq || './' : 'pt/' + arq;
-  const linkEn = lang === 'en' ? arq || './' : '../' + arq;
-  html = html.split('{{LANG}}').join(`<div class="lang"><a data-l="pt" href="${linkPt}" hreflang="pt-BR" lang="pt-BR"${lang === 'pt' ? ' class="on" aria-current="true"' : ''}>PT</a><a data-l="en" href="${linkEn}" hreflang="en" lang="en"${lang === 'en' ? ' class="on" aria-current="true"' : ''}>EN</a></div>`);
+  // link para a mesma página em outro idioma, relativo à pasta desta
+  const linkDe = (l) => (l === lang ? arq || './' : (lang === 'en' ? '' : '../') + IDIOMAS[l].pasta + arq || './');
+  html = html.split('{{LANG}}').join('<div class="lang">' + ['pt', 'en', 'es'].map((l) => `<a data-l="${l}" href="${linkDe(l)}" hreflang="${IDIOMAS[l].hl}" lang="${IDIOMAS[l].hl}"${l === lang ? ' class="on" aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('') + '</div>');
   // carimbo nos .css/.js locais: depois de cada mudança o navegador baixa de novo (sem cache velho)
   const carimbo = versao + '-' + Date.now().toString(36);
   html = html.replace(/\b(src|href)="(?!https?:)([^"?#]+\.(?:js|css))"/g, (m0, at, arq2) => at + '="' + arq2 + '?v=' + carimbo + '"');
@@ -169,8 +176,8 @@ function gerar(modelo, lang, pagina) {
   for (const [id, conteudo] of Object.entries(B)) {
     html = html.replace(new RegExp(`(<div[^>]*\\bid="${id}"[^>]*>)(</div>)`), (m, a, b) => a + conteudo + b);
   }
-  // páginas em pt ficam em /pt/: ajusta os caminhos relativos (menos os links da própria pasta)
-  if (lang === 'pt') html = html.replace(/\b(src|href)="(?!https?:|#|mailto:|\.\.\/|data:|\.\/|guia\.html)/g, (m, attr) => `${attr}="../`);
+  // páginas em pt e es ficam em /pt/ e /es/: ajusta os caminhos relativos (menos os links da própria pasta)
+  if (lang !== 'en') html = html.replace(/\b(src|href)="(?!https?:|#|mailto:|\.\.\/|data:|\.\/|guia\.html)/g, (m, attr) => `${attr}="../`);
   return html;
 }
 
@@ -179,8 +186,11 @@ const saidas = [
   ['modelo-guia.html', 'en', 'guia', 'guia.html'],
   ['modelo-inicio.html', 'pt', 'inicio', 'pt/index.html'],
   ['modelo-guia.html', 'pt', 'guia', 'pt/guia.html'],
+  ['modelo-inicio.html', 'es', 'inicio', 'es/index.html'],
+  ['modelo-guia.html', 'es', 'guia', 'es/guia.html'],
 ];
 fs.mkdirSync(path.join(RAIZ, 'pt'), { recursive: true });
+fs.mkdirSync(path.join(RAIZ, 'es'), { recursive: true });
 for (const [modelo, lang, pagina, destino] of saidas) {
   fs.writeFileSync(path.join(RAIZ, destino), gerar(modelo, lang, pagina));
   console.log('gerado', destino);
@@ -208,8 +218,8 @@ for (const [modelo, lang, pagina, destino] of saidas) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aracne · Privacy Policy · Política de privacidade</title>
-  <meta name="description" content="Aracne has no account, no ads and no analytics: it does not collect or send personal data. A Aracne não coleta nem envia dados pessoais.">
+  <title>Aracne · Privacy Policy · Política de privacidade · Política de privacidad</title>
+  <meta name="description" content="Aracne has no account, no ads and no analytics: it does not collect or send personal data. A Aracne não coleta nem envia dados pessoais. Aracne no recoge ni envía datos personales.">
   <link rel="canonical" href="${URL_BASE}privacidade.html">
   <link rel="icon" href="build/icon.png">
   <link rel="stylesheet" href="site/site.css">
@@ -229,9 +239,9 @@ ${corpo.join('\n')}
 // sitemap (com as versões de idioma) e robots
 const hoje = new Date().toISOString().slice(0, 10);
 const entrada = (arq, prio) => {
-  const en = URL_BASE + arq, pt = URL_BASE + 'pt/' + arq;
-  const alt = `\n    <xhtml:link rel="alternate" hreflang="en" href="${en}"/>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${pt}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${en}"/>`;
-  return [en, pt].map((u) => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${hoje}</lastmod>\n    <priority>${prio}</priority>${alt}\n  </url>`).join('\n');
+  const urls = LANGS.map((l) => URL_BASE + IDIOMAS[l].pasta + arq);
+  const alt = LANGS.map((l, i) => `\n    <xhtml:link rel="alternate" hreflang="${IDIOMAS[l].hl}" href="${urls[i]}"/>`).join('') + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${urls[0]}"/>`;
+  return urls.map((u) => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${hoje}</lastmod>\n    <priority>${prio}</priority>${alt}\n  </url>`).join('\n');
 };
 fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

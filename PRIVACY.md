@@ -1,8 +1,8 @@
-# Privacy Policy · Política de privacidade
+# Privacy Policy · Política de privacidade · Política de privacidad
 
-*Last updated / Última atualização: 2026-12-09*
+*Last updated / Última atualização / Última actualización: 2026-12-11*
 
-**English** · [Português](#português)
+**English** · [Português](#português) · [Español](#español)
 
 Aracne is a desktop pet: a little jumping spider that lives on your Windows desktop. It is made by Edimar Ferla
 (publisher "EdiFerla" on the Microsoft Store). This policy covers the free version and Aracne Plus, whether installed
@@ -102,3 +102,55 @@ A Aracne não coleta dados pessoais de ninguém, inclusive de crianças.
 
 Se esta política mudar, a versão nova será publicada aqui com a data nova. Dúvidas:
 [abra uma issue no GitHub](https://github.com/F3RL4/aracne/issues).
+
+---
+
+## Español
+
+Aracne es una mascota para el escritorio: una arañita saltarina que vive en Windows. La hace Edimar Ferla (editor
+"EdiFerla" en Microsoft Store). Esta política vale para la versión gratis y para Aracne Plus, instaladas desde GitHub o
+desde Microsoft Store.
+
+**En resumen: Aracne no tiene cuenta, anuncios ni estadísticas de uso. No recoge, no vende y no envía tus datos
+personales. Todo lo que necesita se queda en tu PC.**
+
+## Qué lee la app, y por qué
+
+- **Pantalla.** Para que reaccione a lo que pasa en la pantalla (asustarse, mirar cosas), la app toma una muestra pequeña
+  y de resolución muy baja de la pantalla y la convierte en una cuadrícula de 32×18 valores de brillo, algunas veces por
+  segundo. Esa cuadrícula se compara con la anterior **solo en memoria**: nunca se guarda, se graba ni se envía. Se puede
+  desactivar en el Nido (Ajustes).
+- **Teclado y clics.** Solo sabe *que* se pulsó una tecla o un botón, para que aparezcan insectos mientras trabajas. La
+  app **nunca sabe qué tecla** se pulsó y nunca registra lo que escribes. También se puede desactivar.
+- **Puntero del mouse.** La app lee dónde está el puntero para que ella lo mire, lo persiga o lo evite. En el juego
+  opcional de cuando no estás, puede mover el puntero y lo devuelve en cuanto mueves el mouse. Se puede desactivar el
+  juego.
+- **Fotos.** Cuando pides una foto, y en algunos momentos especiales (una muda de piel, la primera vez que atrapa un tipo
+  nuevo de insecto), la app guarda una imagen pequeña del área alrededor de la araña en su álbum. Esas imágenes quedan
+  **solo en tu PC**, el álbum guarda como máximo 60, y puedes borrar cualquiera en el Nido.
+
+## Qué se guarda en tu PC
+
+Los ajustes, el progreso de la araña, su telaraña, el álbum y un pequeño registro de errores se guardan en la carpeta de
+la propia app (`%APPDATA%\aracne` en la versión de GitHub; la carpeta privada de la app en la versión de Microsoft
+Store). Nada de esa carpeta se envía a ningún lado. Desinstalar la versión de la Store borra la carpeta; en la versión de
+GitHub, puedes borrarla después de desinstalar.
+
+## Acceso a internet
+
+- **Versión de GitHub:** la única conexión es con GitHub, para buscar y descargar versiones nuevas (como máximo una vez
+  por semana, o cuando lo pides). Se puede desactivar la búsqueda automática.
+- **Versión de Microsoft Store:** las actualizaciones y la compra de Aracne Plus las gestiona Microsoft Store. Para saber
+  si tienes Aracne Plus, la app le pregunta a la Store por tu licencia; el pago lo procesa por completo Microsoft, según
+  la [Declaración de privacidad de Microsoft](https://privacy.microsoft.com/es-es/privacystatement). La app nunca ve tus
+  datos de pago.
+- **Las claves de licencia de Aracne Plus** se comprueban sin internet, en tu PC.
+
+## Niños
+
+Aracne no recoge datos personales de nadie, tampoco de niños.
+
+## Cambios y contacto
+
+Si esta política cambia, la versión nueva se publicará aquí con la fecha nueva. Preguntas:
+[abre un issue en GitHub](https://github.com/F3RL4/aracne/issues).

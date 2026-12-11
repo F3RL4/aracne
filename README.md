@@ -2,7 +2,7 @@
 
 # 🕷️ Aracne
 
-**English** · [Português](README.pt-BR.md)
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
 
 ### Meet **Ferlinha**: the mischievous little spider who moves into your desktop
 

@@ -2,7 +2,7 @@
 
 # 🕷️ Aracne
 
-[English](README.md) · **Português**
+[English](README.md) · **Português** · [Español](README.es.md)
 
 ### Conheça a **Ferlinha**: a parceira arteira que vai morar no seu desktop
 

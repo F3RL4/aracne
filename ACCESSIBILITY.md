@@ -104,7 +104,7 @@ promise when a fix will ship.
 ## Supported environments
 
 - Windows 10 and 11.
-- English and Portuguese: Aracne follows the Windows language, or you can pick one in the tray menu
+- English, Portuguese and Spanish: Aracne follows the Windows language, or you can pick one in the tray menu
   (**Language**).
 - The online demo shows the same spider in a web browser and has the same barriers.
 
@@ -115,7 +115,7 @@ These priorities guide both the maintainer and contributions:
 - **She can always be paused.** Anything that moves the pointer, reacts to the screen or may startle
   gets its own switch, and hiding her stops everything.
 - **Settings within reach of the keyboard.** New controls in the Nest are real buttons and form
-  fields, with a label in both languages (`i18n.js`).
+  fields, with a label in every language (`i18n.js`).
 - **No fast flashing.** Nothing flashes more than 3 times per second.
 - **Color is never the only signal** in new screens (the calendar above is a known exception).
 
@@ -126,7 +126,7 @@ Pull requests that change her behavior or the Nest should say how they affect th
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) maintains Aracne and this document, and reviews it
 whenever a release changes how she behaves or the Nest.
 
-Last reviewed: December 2026 (version 1.0.1).
+Last reviewed: December 2026 (version 1.0.2).
 
 ---
 
@@ -238,7 +238,7 @@ para prometer quando a correção sai.
 ## Ambientes com suporte
 
 - Windows 10 e 11.
-- Português e inglês: o Aracne segue o idioma do Windows, ou você escolhe no menu da bandeja
+- Português, inglês e espanhol: o Aracne segue o idioma do Windows, ou você escolhe no menu da bandeja
   (**Idioma**).
 - A demo online mostra a mesma aranha no navegador e tem as mesmas barreiras.
 
@@ -249,7 +249,7 @@ Estas prioridades valem para o mantenedor e para as contribuições:
 - **Ela sempre pode ser pausada.** Tudo o que mexe no ponteiro, reage à tela ou pode assustar ganha um
   botão próprio para desligar, e escondê-la para tudo.
 - **Ajustes ao alcance do teclado.** Controles novos no Ninho são botões e campos de verdade, com
-  rótulo nos dois idiomas (`i18n.js`).
+  rótulo em todos os idiomas (`i18n.js`).
 - **Nada piscando rápido.** Nada pisca mais de 3 vezes por segundo.
 - **A cor nunca é o único sinal** em telas novas (o calendário, citado acima, é uma exceção conhecida).
 
@@ -260,4 +260,4 @@ Pull requests que mudam o comportamento dela ou o Ninho devem contar como afetam
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém o Aracne e este documento, e revisa o texto
 sempre que uma versão muda o jeito dela ou o Ninho.
 
-Última revisão: dezembro de 2026 (versão 1.0.1).
+Última revisão: dezembro de 2026 (versão 1.0.2).
