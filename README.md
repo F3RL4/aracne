@@ -18,7 +18,7 @@ and when you step away from your PC, she comes for your mouse pointer.*
 [![Dependabot](https://img.shields.io/badge/Dependabot-active-025E8C?logo=dependabot&logoColor=white)](https://github.com/F3RL4/aracne/security/dependabot)
 [![Security policy](https://img.shields.io/badge/security-policy-2ea44f?logo=github)](SECURITY.md)
 
-**[🌐 Website](https://f3rl4.github.io/aracne/)** · **[⬇ Download](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Full guide](https://f3rl4.github.io/aracne/guia.html)**
+**[🌐 Website](https://f3rl4.github.io/aracne/)** · **[⬇ Microsoft Store](https://apps.microsoft.com/detail/9P8JLPX15J3L)** · **[Direct download](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Full guide](https://f3rl4.github.io/aracne/guia.html)**
 
 </div>
 
@@ -47,7 +47,7 @@ step and the abdomen sways with momentum. She moves like a real spider:
 - 🐞 **11 bugs with rarity**: mosquito, fly, blowfly, ants that walk in from the screen edge, ladybug, bee (miss the pounce and it stings!), hard-shelled beetle, hopping grasshopper, moth, butterfly and the rare **cicada** that sings while perched, with a pity system and a bonus for keeping her company.
 - 🕸️ **Elastic web**: threads give under her weight and under struggling bugs.
 - 🙈 **Polite**: hides during fullscreen apps and presentations; optionally hides from screenshots.
-- ✨ **Aracne Plus** (coming to the Microsoft Store, one-time purchase): ultra-rare spiders and bugs, web designs, roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. The free version stays complete.
+- ✨ **Aracne Plus** (on the Microsoft Store, one-time purchase): ultra-rare spiders and bugs, web designs, roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. The free version stays complete.
 - 🏅 **Achievements**: 36 achievements with bronze, silver and gold medals (hunting, web, pointer, time together, growth, mischief and one medal for each rare spider), some of them secret, plus the master medal for whoever earns them all. Level progress (XP) is shown in the Nest, the status box and the tray menu.
 - 🎨 **11 looks**: black long-legs (default), black spotted, striped, zebra, orange regal, ant-mimic (walks with her front legs raised like antennae), gray wall, lime-green, golden furry, metallic and red-backed jumpers, in any size from tiny to giant (a slider in the Nest). Common looks come unlocked; the others are earned through goals (eat 10 ladybugs, get stung 3 times, catch 5 cicadas…) or by luck at a molt.
 - 🌍 **English and Portuguese**, following your Windows language.
@@ -56,12 +56,12 @@ Everything is **drawn in code**, no images.
 
 ## 📦 Install
 
-Download it from the [**Releases**](https://github.com/F3RL4/aracne/releases/latest) page:
+Get it from the [**Microsoft Store**](https://apps.microsoft.com/detail/9P8JLPX15J3L) (signed, updates itself, and where Aracne Plus lives), or download the free version from the [**Releases**](https://github.com/F3RL4/aracne/releases/latest) page:
 
 - **Aracne-Instalador-x.y.z.exe**: installer (creates shortcuts, uninstalls through Windows, **updates itself**).
 - **Aracne-Portatil-x.y.z.exe**: portable, just run it.
 
-> Windows may show "Windows protected your PC" because the app isn't signed with a paid certificate.
+> With the direct download, Windows may show "Windows protected your PC" because those files aren't signed with a paid certificate.
 > Click **More info → Run anyway**.
 
 Or run it from source (requires [Node.js](https://nodejs.org) 20+):
@@ -106,7 +106,7 @@ Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 
 ## 🗺️ Roadmap
 
-Coming next: several spiders at once, clearer growth, an optional full-screen web, a Microsoft Store release and more.
+Coming next: several spiders at once, clearer growth, better behaviors for the weaver spiders and more.
 See the full [ROADMAP](ROADMAP.md). Ideas? Open an [issue](https://github.com/F3RL4/aracne/issues).
 
 ## 💛 Support

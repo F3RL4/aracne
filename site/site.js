@@ -57,7 +57,7 @@
   for (const a of $$('.lang a')) a.addEventListener('click', () => { try { localStorage.setItem('aracne-lang', a.dataset.l); } catch { /* ignora */ } });
 
   // ---------- versão e link de download (última release no GitHub) ----------
-  const links = { inst: `https://github.com/${REPO}/releases/latest`, port: `https://github.com/${REPO}/releases/latest` };
+  const links = { loja: 'https://apps.microsoft.com/detail/9P8JLPX15J3L', inst: `https://github.com/${REPO}/releases/latest`, port: `https://github.com/${REPO}/releases/latest` };
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then((r) => (r.ok ? r.json() : null)).then((rel) => {
     if (!rel) return;
     versao = String(rel.tag_name || '').replace(/^v/, '');
