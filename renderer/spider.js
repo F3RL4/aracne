@@ -16,6 +16,15 @@
 
   // Proporções por tipo de corpo. "pernalta": aranha preta de pernas longas e finas.
   function pairsFor(pal) {
+    // pernas sob medida (módulos extras): comp = comprimento por par, fino, pelo, alcance, restA por par
+    if (pal.pernas) {
+      const p = pal.pernas, por = (v, i, pad) => (Array.isArray(v) ? v[i] : v == null ? pad : v);
+      return PAIRS.map((d, i) => {
+        const c = por(p.comp, i, 1);
+        return { ...d, restA: por(p.restA, i, d.restA), restR: d.restR * c * por(p.alcance, i, 1), femur: d.femur * c, tibia: d.tibia * c,
+          w: d.w * por(p.fino, i, 1), hair: d.hair * por(p.pelo, i, 1) };
+      });
+    }
     if (pal.morph === 'longas') return PAIRS.map((d) => ({ ...d, restR: d.restR * 1.25, femur: d.femur * 1.35, tibia: d.tibia * 1.4, w: d.w * 0.72, hair: d.hair * 0.4 }));
     if (pal.morph === 'formiga') return PAIRS.map((d, i) => ({ ...d, restR: d.restR * 1.12, femur: d.femur * 1.15, tibia: d.tibia * 1.2, w: d.w * 0.68, hair: d.hair * 0.25, restA: i === 0 ? 0.3 : d.restA }));
     if (pal.morph !== 'pernalta') return PAIRS;
@@ -74,11 +83,6 @@
       mark: '#fbf3e4', mark2: '#1a1210', leg: '#4a2412', legHi: '#b0683a', band: '#e8c9a8', legHair: 'rgba(90,45,20,0.8)',
       palp: '#f0dcc4', chel: ['#0a2e2a', '#2fbf96', '#3a6fd8', '#6a3aa8'], eyeRing: '#f3d9b0', pattern: 'preta',
     },
-    pavao: {
-      nome: 'Pavão', body: '#1a1512', bodyHi: '#4a3a30', hair: ['#2a2220', '#3a302a', '#151110'],
-      mark: '#ff6a2a', mark2: '#2fb8e8', leg: '#2a2220', legHi: '#6a5a50', band: '#f2f0ea', legHair: 'rgba(60,50,45,0.8)',
-      palp: '#f2efe8', chel: ['#151110', '#2a2220', '#3a302a', '#1a1512'], eyeRing: '#ff8a4a', pattern: 'pavao', scale: 0.85, dance: true,
-    },
     formiga: {
       nome: 'Formiga', morph: 'formiga', body: '#4a1e12', bodyHi: '#b0583a', edge: '#1a0804', hair: ['#5a2616', '#7a3a22', '#3a160c'],
       mark: '#c8664a', mark2: '#1a0c08', leg: '#5a2a18', legHi: '#b06a48', band: '#7a3a22', legHair: 'rgba(90,40,25,0.5)',
@@ -112,16 +116,15 @@
     },
   });
 
-  const VIVID = new Set(['pavao', 'faixas', 'dorso', 'limao', 'formiga']);
+  // padrões de módulos extras: PADROES[nome] = { ceph(g, pal), abd(g, pal, rnd, inAbd, furStrokes) }
+  const PADROES = {};
+  const VIVID_BASE = new Set(['faixas', 'dorso', 'limao', 'formiga']);
+  const VIVID = { has: (p) => VIVID_BASE.has(p) || !!PADROES[p] };
   // marcas vivas (escamas coloridas): desenhadas por cima da pelagem
   function cephVivid(g, pal) {
     const p = pal.pattern;
-    if (p === 'pavao') {
-      g.fillStyle = pal.mark; g.globalAlpha = 0.55;
-      g.beginPath(); g.ellipse(-0.35, 0, 0.6, 0.42, 0, 0, TAU); g.fill();
-      g.fillStyle = '#f4f2ec'; g.globalAlpha = 0.85;
-      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(-0.15, sd * 0.86, 0.95, 0.15, 0, 0, TAU); g.fill(); }
-    } else if (p === 'faixas') {
+    if (PADROES[p]) { if (PADROES[p].ceph) PADROES[p].ceph(g, pal); g.globalAlpha = 1; return; }
+    if (p === 'faixas') {
       const lg = g.createLinearGradient(0, -1.1, 0, 1.1);
       lg.addColorStop(0, pal.mark2); lg.addColorStop(0.25, pal.mark); lg.addColorStop(0.5, '#3a6fd8');
       lg.addColorStop(0.75, pal.mark); lg.addColorStop(1, pal.mark2);
@@ -143,19 +146,8 @@
   }
   function abdVivid(g, pal, rnd, inAbd) {
     const p = pal.pattern;
-    if (p === 'pavao') {
-      const rg = g.createRadialGradient(-1.2, 0, 0.1, -1.4, 0, 1.7);
-      rg.addColorStop(0, '#ffb04a'); rg.addColorStop(0.6, pal.mark); rg.addColorStop(1, '#a8281a');
-      g.fillStyle = rg; g.globalAlpha = 0.92; g.fillRect(-3.2, -1.4, 3.3, 2.8);
-      g.globalAlpha = 1; g.lineCap = 'round';
-      for (let i = 0; i < 3; i++) {
-        g.strokeStyle = i % 2 ? '#f4f2ec' : pal.mark2; g.lineWidth = 0.2;
-        g.beginPath(); g.ellipse(-0.35, 0, 0.9 + i * 0.62, 0.55 + i * 0.32, 0, Math.PI * 0.62, Math.PI * 1.38); g.stroke();
-      }
-      g.fillStyle = '#c2201a';
-      g.beginPath(); g.moveTo(-0.5, 0); g.lineTo(-1.5, -0.45); g.lineTo(-1.2, 0); g.lineTo(-1.5, 0.45); g.closePath(); g.fill();
-      furStrokes(g, rnd, 260, inAbd, () => Math.PI, [pal.mark, '#ffb04a', pal.mark2], 0.1, 0.03, 0.35);
-    } else if (p === 'faixas') {
+    if (PADROES[p]) { if (PADROES[p].abd) PADROES[p].abd(g, pal, rnd, inAbd, furStrokes); g.globalAlpha = 1; return; }
+    if (p === 'faixas') {
       for (let i = 0; i < 6; i++) {
         const x = -0.35 - i * 0.46;
         const c = i % 2 ? pal.mark2 : pal.mark;
@@ -206,7 +198,6 @@
     formiga: { passeio: 0.4, salto: 0.75, medo: 1.2, pausa: 0.8 },             // desconfiada (zigue-zague)
     dorso: { salto: 1.25, curioso: 1.3, medo: 0.5, vel: 1.1 },                 // brava
     metalica: { gira: 0.25, pausa: 1.1 },                                      // exibida
-    pavao: { curioso: 1.3, medo: 0.8 },                                        // dançarina (a dança está no update)
   };
   for (const k of Object.keys(TEMPER)) if (PALETTES[k]) PALETTES[k].temper = TEMPER[k];
 
@@ -422,7 +413,7 @@
       g.fillStyle = eg;
       g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
     };
-    if (pal.morph === 'pernalta') {
+    if (pal.morph === 'pernalta' || pal.olhos === 'pequenos') {
       // oito olhos pequenos agrupados na frente (sem os olhões de papa-moscas)
       for (const s of [-1, 1]) {
         smallEye(1.12, s * 0.12, 0.09);
@@ -463,7 +454,7 @@
   function buildAbdSprite(pal, u, dpr, seed) {
     const k = u * dpr;
     const al = pal.abdLen || 1;
-    const W = 3.6 * al, H = 2.8;
+    const W = 3.6 * al, H = 2.8 * Math.max(1, pal.abdSY || 1);
     const c = makeCanvas(W * k, H * k);
     const g = c.getContext('2d');
     // origem = pedicelo (frente do abdômen); o abdômen se estende para -x
@@ -1062,7 +1053,8 @@
     }
     preyValid(prey, world) {
       if (prey === 'cursor') return world.cursor.present && this.cursorCooldown <= 0;
-      return prey.alive && !prey.taken;
+      // inseto "fingindo" (de morto, por exemplo) não interessa
+      return prey.alive && !prey.taken && !prey.fingindo;
     }
     cursorIsBugLike(world) {
       const c = world.cursor;
@@ -1084,7 +1076,7 @@
       const N = this.notice();
       const naTeia = this.senteATeia(world);
       for (const ins of world.insects) {
-        if (!ins.alive || ins.taken) continue;
+        if (!ins.alive || ins.taken || ins.fingindo) continue;
         const d = U.dist(this.x, this.y, ins.x, ins.y);
         let score = d;
         if (ins.state === 'web') {
@@ -1502,12 +1494,9 @@
       const av = angDiff(h0, this.heading) / Math.max(dt, 1e-3);
       this.angVel = lerp(this.angVel, av, Math.min(1, dt * 20));
 
-      // aranha-pavão: com o cursor parado por perto ela "dança" (ergue o leque e o 3º par de pernas)
-      let querDanca = 0;
-      if (PALETTES[this.paletteKey].dance && this.state === 'idle' && grounded) {
-        const cc = world.cursor;
-        if (cc.present && world.t - cc.lastMove > 0.8 && U.dist(this.x, this.y, cc.x, cc.y) < this.notice() * 0.9) querDanca = 1;
-      }
+      // exibição (ergue o abdômen e o 3º par de pernas): um visual de módulo extra pode pedir
+      const palQ = PALETTES[this.paletteKey];
+      const querDanca = palQ.exibe ? palQ.exibe.call(this, dt, world, grounded) || 0 : 0;
       this.danceK = lerp(this.danceK || 0, querDanca, Math.min(1, dt * (querDanca ? 2.5 : 5)));
 
       // abdômen: mola angular presa ao pedicelo (atrasa nas sacadas, passa um pouco e volta)
@@ -1781,8 +1770,8 @@
       this.stats.molts.push({ level: this.molted, date: Date.now(), type: tipo });
       this.stats.levelBugs = {};
       if (this.world && this.world.onMolt) this.world.onMolt(this);
-      // a cada muda, chance de ganhar um visual novo (a pavão só vem assim)
-      const visual = Progresso.sorteioMuda(this.stats);
+      // a cada muda, chance de ganhar um visual novo
+      const visual = Progresso.sorteioMuda(this.stats, Math.random, this.molted);
       if (visual && this.world && this.world.onLook) this.world.onLook(this, visual);
       this.teneral = 1; // recém-saída da pele: mais clara, escurece aos poucos
       this.x += Math.cos(this.heading) * 1.2 * u; // dá um passinho para fora da pele velha
@@ -1809,7 +1798,8 @@
       } else {
         const seg = web.current();
         const su = this.su();
-        const sp = (seg && seg.silk ? (seg.kind === 'spiral' ? 5.5 : 8) * su : 12 * su) * (web.repairing ? 2.2 : 1);
+        // web.ritmo: teias muito grandes podem ser tecidas mais depressa (módulos extras)
+        const sp = (seg && seg.silk ? (seg.kind === 'spiral' ? 5.5 : 8) * su : 12 * su) * (web.repairing ? 2.2 : 1) * (web.ritmo || 1);
         const faltava = web.needsWork;
         const [nx, ny, dir] = web.advance(sp * dt);
         [this.x, this.y] = this.keepIn(world, nx, ny, m);
@@ -1879,7 +1869,7 @@
           if (world.onCatchCursor) world.onCatchCursor(this);
           return;
         }
-      } else if (prey && prey.alive && !prey.taken && U.dist(mx, my, prey.x, prey.y) < 3.2 * u * this.tv('pontaria') && (prey.state !== 'fly' || prey.z < 26)) {
+      } else if (prey && prey.alive && !prey.taken && !prey.fingindo && U.dist(mx, my, prey.x, prey.y) < 3.2 * u * this.tv('pontaria') && (prey.state !== 'fly' || prey.z < 26)) {
         this.catchInsect(prey);
         return;
       }
@@ -2263,6 +2253,28 @@
           ctx.lineTo(lerp(a[0], b[0], 0.94), lerp(a[1], b[1], 0.94));
           ctx.stroke();
         }
+        // listras ao longo da perna (listras = quantas por segmento; corListra, opcional)
+        if (pal.listras) {
+          ctx.strokeStyle = pal.corListra || pal.band;
+          ctx.globalAlpha = 0.95;
+          for (let j = 0; j < 3; j++) {
+            const [a, b, lw] = segs[j], n = pal.listras;
+            ctx.lineWidth = lw * 1.02;
+            for (let q = 0; q < n; q++) {
+              const t0 = (q + 0.2) / n, t1 = (q + 0.55) / n;
+              ctx.beginPath(); ctx.moveTo(lerp(a[0], b[0], t0), lerp(a[1], b[1], t0)); ctx.lineTo(lerp(a[0], b[0], t1), lerp(a[1], b[1], t1)); ctx.stroke();
+            }
+          }
+        }
+        // tufos de pelos na tíbia ("polainas"; tufos = espessura, só nos pares indicados): borda felpuda
+        if (pal.tufos && pal.tufos[L.pair] && u * dpr >= 3) {
+          const [a, b, lw] = segs[1], k = pal.tufos[L.pair];
+          ctx.strokeStyle = pal.corTufo || pal.leg;
+          for (const [larg, al] of [[k, 0.28], [k * 0.72, 0.55], [k * 0.45, 0.95]]) {
+            ctx.globalAlpha = al; ctx.lineWidth = lw * larg;
+            ctx.beginPath(); ctx.moveTo(lerp(a[0], b[0], 0.12), lerp(a[1], b[1], 0.12)); ctx.lineTo(lerp(a[0], b[0], 0.8), lerp(a[1], b[1], 0.8)); ctx.stroke();
+          }
+        }
         ctx.globalAlpha = 1;
         // pelos (todos num único Path2D para desempenho); minúscula, não dá para ver pelo nenhum
         if (u * dpr < 4) continue;
@@ -2538,7 +2550,64 @@
     }
   }
 
+  // ---- tecelãs (aranhas de teia, olhos pequenos): cruzeira e caseira ----
+  (function () {
+    const elipse = (g, x, y, rx, ry, cor, a) => { g.globalAlpha = a == null ? 1 : a; g.fillStyle = cor; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); };
+    // folium: a "folha" escura no meio do abdômen das orbiculares
+    function folium(g, cor, borda, a, larg) {
+      const w = (i, n) => larg * Math.sin(((i + 0.4) / (n + 0.6)) * Math.PI) * (i % 2 ? 0.78 : 1);
+      g.globalAlpha = a; g.fillStyle = cor; g.beginPath(); g.moveTo(-0.25, 0);
+      for (let i = 0; i <= 5; i++) g.lineTo(-0.25 - (i / 5) * 2.75, -w(i, 5));
+      for (let i = 5; i >= 0; i--) g.lineTo(-0.25 - (i / 5) * 2.75, w(i, 5));
+      g.closePath(); g.fill();
+      if (borda) { g.strokeStyle = borda; g.lineWidth = 0.06; g.globalAlpha = a * 0.9; g.stroke(); }
+    }
+    PADROES.cruzeira = {
+      abd(g, pal, rnd) {
+        folium(g, '#4a2a14', '#f0e2c4', 0.55, 0.95);
+        const pts = [];
+        for (let i = 0; i < 6; i++) pts.push([-0.55 - i * 0.26, 0]);
+        for (const s of [-1, 1]) for (let i = 1; i <= 3; i++) pts.push([-1.05, s * i * 0.22]);
+        for (const [x, y] of pts) elipse(g, x, y, 0.1, 0.085, '#fbf4e4', 0.95);
+        for (let i = 0; i < 14; i++) elipse(g, -0.6 - rnd() * 2.3, (rnd() - 0.5) * 1.8, 0.05, 0.05, '#f3e6c8', 0.6);
+      },
+      ceph(g) { elipse(g, 0.1, 0, 0.75, 0.14, '#2a170a', 0.5); },
+    };
+    PADROES.caseira = {
+      abd(g, pal, rnd) {
+        for (let i = 0; i < 40; i++) elipse(g, -0.3 - rnd() * 2.7, (rnd() - 0.5) * 2.4, 0.06 + rnd() * 0.12, 0.05 + rnd() * 0.1, rnd() < 0.5 ? '#3a2c1e' : '#c8b494', 0.45);
+        for (let i = 0; i < 4; i++) {
+          const x = -1.35 - i * 0.38, w = 0.85 - i * 0.16;
+          g.globalAlpha = 0.85; g.strokeStyle = '#f2ead8'; g.lineWidth = 0.09; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(x + 0.22, -w); g.lineTo(x, 0); g.lineTo(x + 0.22, w); g.stroke();
+          g.strokeStyle = '#1e160e'; g.globalAlpha = 0.7;
+          g.beginPath(); g.moveTo(x + 0.33, -w); g.lineTo(x + 0.11, 0); g.lineTo(x + 0.33, w); g.stroke();
+        }
+      },
+    };
+    Object.assign(PALETTES, {
+      cruzeira: {
+        nome: 'Cruzeira', olhos: 'pequenos', body: '#8a5428', bodyHi: '#d49a5c', edge: '#2a1608', hair: ['#a06a3a', '#c48a54', '#6a3e1c'],
+        mark: '#f5ead2', mark2: '#3a200c', leg: '#7a4a22', legHi: '#d6a46a', band: '#e8c894', legHair: 'rgba(120,80,40,0.7)',
+        palp: '#a8744a', chel: ['#3a200c', '#5a3416', '#6a3e1c', '#2a1608'], eyeRing: '#2a1608', pattern: 'cruzeira',
+        abdLen: 1.3, abdSY: 1.28, furK: 0.45, scale: 1.0, cephSY: 0.9, listras: 2, corListra: '#3a200c',
+        pernas: { comp: [1.3, 1.22, 0.85, 1.12], fino: 0.78, pelo: 0.7, restA: [0.6, 1.2, 2.05, 2.6] },
+        temper: { teia: 1.5, pausa: 1.3, salto: 0.8 },
+      },
+      caseira: {
+        nome: 'Caseira', olhos: 'pequenos', body: '#7a6448', bodyHi: '#cdb48c', edge: '#2a2014', hair: ['#9a8262', '#b89e7a', '#6a5438'],
+        mark: '#f2ead8', mark2: '#1e160e', leg: '#c89a5a', legHi: '#f0d4a4', band: '#3a2a18', legHair: 'rgba(150,120,80,0.4)',
+        palp: '#b8905a', chel: ['#3a2a18', '#5a4428', '#6a5030', '#2a2014'], eyeRing: '#2a2014', pattern: 'caseira',
+        abdLen: 1.1, abdSY: 1.32, furK: 0.2, scale: 0.78, cephSY: 0.84, listras: 2, corListra: '#3a2a18',
+        pernas: { comp: [1.55, 1.1, 0.85, 1.25], fino: 0.6, pelo: 0.3, restA: [0.55, 1.15, 2.05, 2.6] },
+        temper: { teia: 1.4, medo: 1.15, salto: 0.85 },
+      },
+    });
+  })();
+
   Spider.PALETTES = PALETTES;
+  Spider.PADROES = PADROES;
+  Spider.TEMPER = TEMPER;
   Spider.SIZE_MUL = SIZE_MUL;
   Spider.TAM_MIN = TAM_MIN;
   Spider.TAM_MAX = TAM_MAX;

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://f3rl4.github.io/aracne/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://f3rl4.github.io/aracne/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://f3rl4.github.io/aracne/pt/"/>
@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://f3rl4.github.io/aracne/pt/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://f3rl4.github.io/aracne/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://f3rl4.github.io/aracne/pt/"/>
@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://f3rl4.github.io/aracne/guia.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://f3rl4.github.io/aracne/guia.html"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://f3rl4.github.io/aracne/pt/guia.html"/>
@@ -26,10 +26,15 @@
   </url>
   <url>
     <loc>https://f3rl4.github.io/aracne/pt/guia.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://f3rl4.github.io/aracne/guia.html"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://f3rl4.github.io/aracne/pt/guia.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://f3rl4.github.io/aracne/guia.html"/>
+  </url>
+  <url>
+    <loc>https://f3rl4.github.io/aracne/privacidade.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.3</priority>
   </url>
 </urlset>

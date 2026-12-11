@@ -18,7 +18,7 @@ and when you step away from your PC, she comes for your mouse pointer.*
 [![Dependabot](https://img.shields.io/badge/Dependabot-active-025E8C?logo=dependabot&logoColor=white)](https://github.com/F3RL4/aracne/security/dependabot)
 [![Security policy](https://img.shields.io/badge/security-policy-2ea44f?logo=github)](SECURITY.md)
 
-**[🌐 Website](https://f3rl4.github.io/aracne/)** · **[⬇ Download](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Full guide](https://f3rl4.github.io/aracne/guia.html)**
+**[🌐 Website](https://f3rl4.github.io/aracne/)** · **[⬇ Microsoft Store](https://apps.microsoft.com/detail/9P8JLPX15J3L)** · **[Direct download](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Full guide](https://f3rl4.github.io/aracne/guia.html)**
 
 </div>
 
@@ -30,7 +30,7 @@ It isn't a looping GIF. **Every leg is simulated**: feet stay planted, knees ben
 step and the abdomen sways with momentum. She moves like a real spider:
 
 - 🦵 **Jerky, nervous walking**: short bursts, little pauses to "think" and snappy turns on the spot.
-- 🎯 **Real hunting**: every now and then a bug shows up (or release one from the menu).
+- 🎯 **Real hunting**: every now and then a bug shows up.
   She stalks it, crouches, **pounces in ~0.1 s** and lands softly.
 - 🕸️ **Weaves her own web** tucked into a corner of the screen (random, or the one you pick), thread by thread:
   radial spokes, a capture spiral from the outside in, and the little imperfections of a real web.
@@ -44,24 +44,24 @@ step and the abdomen sways with momentum. She moves like a real spider:
 - 🪺 **The Nest**: her profile, with level, age, the personality she has shown (glutton, cursor hunter, night owl…),
   a **time-together calendar**, a **molt collection** (medals tinted with the bug she ate most), a **bug guide**,
   a **photo album** and all the settings. You can even rename her.
-- 🐞 **12 bugs with rarity**: mosquito, fly, blowfly, ants that walk in from the screen edge, ladybug, bee (miss the pounce and it stings!), hard-shelled beetle, hopping grasshopper, moth, butterfly, and the very rare glowing **firefly** and hover-and-dart **dragonfly**, with a pity system and a bonus for keeping her company.
+- 🐞 **11 bugs with rarity**: mosquito, fly, blowfly, ants that walk in from the screen edge, ladybug, bee (miss the pounce and it stings!), hard-shelled beetle, hopping grasshopper, moth, butterfly and the rare **cicada** that sings while perched, with a pity system and a bonus for keeping her company.
 - 🕸️ **Elastic web**: threads give under her weight and under struggling bugs.
 - 🙈 **Polite**: hides during fullscreen apps and presentations; optionally hides from screenshots.
-- 🖥️ **Multiple monitors**: she roams across all your screens (or stays on the main one, if you prefer).
-- 🏅 **Achievements**: 38 achievements with bronze, silver and gold medals (hunting, web, pointer, time together, growth, mischief and one medal for each rare spider), some of them secret, plus the master medal for whoever earns them all. Level progress (XP) is shown in the Nest, the status box and the tray menu.
-- 🎨 **12 looks**: black long-legs (default), black spotted, striped, zebra, orange regal, peacock spider (she dances when the pointer rests nearby), ant-mimic (walks with her front legs raised like antennae), gray wall, lime-green, golden furry, metallic and red-backed jumpers, in any size from tiny to giant (a slider in the Nest). Common looks come unlocked; the others are earned through goals (eat 10 ladybugs, get stung 3 times, catch a dragonfly…) or by luck at a molt, and the peacock only by luck.
+- ✨ **Aracne Plus** (on the Microsoft Store, one-time purchase): ultra-rare spiders and bugs, web designs, roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. The free version stays complete.
+- 🏅 **Achievements**: 36 achievements with bronze, silver and gold medals (hunting, web, pointer, time together, growth, mischief and one medal for each rare spider), some of them secret, plus the master medal for whoever earns them all. Level progress (XP) is shown in the Nest, the status box and the tray menu.
+- 🎨 **11 looks**: black long-legs (default), black spotted, striped, zebra, orange regal, ant-mimic (walks with her front legs raised like antennae), gray wall, lime-green, golden furry, metallic and red-backed jumpers, in any size from tiny to giant (a slider in the Nest). Common looks come unlocked; the others are earned through goals (eat 10 ladybugs, get stung 3 times, catch 5 cicadas…) or by luck at a molt.
 - 🌍 **English and Portuguese**, following your Windows language.
 
 Everything is **drawn in code**, no images.
 
 ## 📦 Install
 
-Download it from the [**Releases**](https://github.com/F3RL4/aracne/releases/latest) page:
+Get it from the [**Microsoft Store**](https://apps.microsoft.com/detail/9P8JLPX15J3L) (signed, updates itself, and where Aracne Plus lives), or download the free version from the [**Releases**](https://github.com/F3RL4/aracne/releases/latest) page:
 
 - **Aracne-Instalador-x.y.z.exe**: installer (creates shortcuts, uninstalls through Windows, **updates itself**).
 - **Aracne-Portatil-x.y.z.exe**: portable, just run it.
 
-> Windows may show "Windows protected your PC" because the app isn't signed with a paid certificate.
+> With the direct download, Windows may show "Windows protected your PC" because those files aren't signed with a paid certificate.
 > Click **More info → Run anyway**.
 
 Or run it from source (requires [Node.js](https://nodejs.org) 20+):
@@ -90,8 +90,7 @@ If Electron doesn't start after `npm install`, run `node node_modules/electron/i
 | Click the web (or click and drag) | the threads snap; she gets startled, then repairs them |
 | Leave the PC idle for a few minutes | comes to steal your pointer 😏 |
 
-**Tray icon** (next to the clock): click to hide/show; double-click opens the **Nest**; right-click opens the
-menu with size, look, web, pointer play, sensors and start with Windows.
+**Tray icon** (next to the clock): left or right click opens the menu; double-click opens the **Nest**. The menu has hide/show, size, look, web, pointer play, sensors and start with Windows.
 
 Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 
@@ -103,10 +102,11 @@ Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 - **Pointer**: only moved during the idle-time game, and handed back the instant you move the mouse.
   You can turn it off in the menu.
 - **Updates**: the only internet access is checking GitHub for new versions (at most once a week, or when you ask) (you can turn automatic checks off in the menu). No account, no telemetry.
+- Full [privacy policy](PRIVACY.md).
 
 ## 🗺️ Roadmap
 
-Coming next: several spiders at once, clearer growth, an optional full-screen web, a Microsoft Store release and more.
+Coming next: several spiders at once, clearer growth, better behaviors for the weaver spiders and more.
 See the full [ROADMAP](ROADMAP.md). Ideas? Open an [issue](https://github.com/F3RL4/aracne/issues).
 
 ## 💛 Support

@@ -49,7 +49,6 @@ img { max-width: 100%; }
 .heroi canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .heroi .wrap { position: relative; z-index: 2; padding-top: 110px; padding-bottom: 80px; pointer-events: none; }
 .heroi .texto { max-width: 560px; pointer-events: auto; }
-.selo { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; color: var(--verde); background: rgba(31,111,99,.08); border: 1px solid rgba(31,111,99,.18); padding: 5px 12px; border-radius: 999px; }
 h1 { font-size: clamp(38px, 5.4vw, 64px); line-height: 1.04; letter-spacing: -1.5px; margin: 18px 0 18px; }
 h1 em { font-style: normal; color: var(--verde); }
 .lead { font-size: 19px; color: #4b443b; margin: 0 0 30px; }
@@ -81,6 +80,20 @@ h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.8px; margin: 0 0 10p
 .carta { background: #fff; border: 1px solid var(--linha); border-radius: 18px; overflow: hidden; box-shadow: var(--sombra); transition: transform .15s; }
 .carta:hover { transform: translateY(-3px); }
 .carta canvas { width: 100%; aspect-ratio: 4 / 3; display: block; background: radial-gradient(ellipse at 50% 45%, #fffdf8, #ece5d7); }
+.carta video { width: 100%; height: auto; aspect-ratio: 4 / 3; display: block; object-fit: cover; background: radial-gradient(ellipse at 50% 45%, #fffdf8, #ece5d7); }
+.carta.plus, .recurso.plus { position: relative; overflow: hidden; }
+.med-plus { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+.med-plus img { width: 78px; height: 78px; }
+.med-plus i { position: absolute; bottom: -4px; font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--verde); border-radius: 99px; padding: 1px 6px; }
+.mestra-plus { margin-top: 34px; }
+.mestra-plus img { width: 220px; height: 220px; filter: drop-shadow(0 10px 34px rgba(186,90,255,.55)); }
+.escura .tag.plus { background: var(--verde); color: #fff; }
+.conq-linha .meds img { width: 58px; height: 58px; }
+.conq-linha b .tag { display: inline-block; vertical-align: middle; margin-left: 4px; }
+.faixa-plus { position: absolute; top: 16px; right: -34px; z-index: 2; transform: rotate(45deg); background: var(--verde); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 4px 40px; box-shadow: 0 2px 6px rgba(0,0,0,.18); pointer-events: none; }
+.guia-tabela .tag { white-space: nowrap; }
+.tag.plus { background: rgba(31,111,99,.1); color: var(--verde); }
+.guia-tabela td img { width: 96px; height: 72px; display: block; }
 .carta .info { padding: 12px 16px 16px; }
 .carta b { font-size: 16px; display: block; }
 .carta p { margin: 6px 0 0; color: var(--suave); font-size: 13.5px; line-height: 1.45; }
@@ -93,6 +106,7 @@ h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.8px; margin: 0 0 10p
 .mestra-bloco { display: flex; gap: 28px; align-items: center; justify-content: center; flex-wrap: wrap; text-align: left; }
 .mestra-bloco canvas { width: 220px; height: 220px; filter: drop-shadow(0 10px 30px rgba(230,185,63,.35)); }
 .mestra-bloco b { font-size: 24px; display: block; }
+.mestra-bloco .btn { font-size: 13.5px; padding: 7px 14px; border-radius: 10px; }
 .centro { text-align: center; }
 .centro .sub { margin-left: auto; margin-right: auto; }
 
@@ -154,3 +168,11 @@ footer a { color: #dfe9e4; }
   .menu a.opc { display: none; }
   .heroi .wrap { padding-top: 70px; }
 }
+
+/* raríssimas: só a silhueta (o visual é segredo) */
+.carta .casulo { aspect-ratio: 4/3; display: grid; place-items: center; overflow: hidden; background: radial-gradient(70% 78% at 50% 45%, #fffdf8, #ece5d7); }
+.carta .casulo img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 0; animation: casulo 3.6s ease-in-out infinite; }
+@keyframes casulo { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@media (prefers-reduced-motion: reduce) { .carta .casulo img { animation: none; } }
+.mestra-bloco .segredo-txt { display: block; margin-top: 6px; font-style: italic; opacity: .75; font-size: 14px; }
+.carta .segredo-txt { color: var(--suave); font-size: 13px; font-style: italic; margin-top: 6px; }

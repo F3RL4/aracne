@@ -19,35 +19,45 @@ for (const f of ['i18n.js', 'progresso.js', 'renderer/util.js', 'renderer/insect
 }
 const { I18N, Progresso, Insect, Conquistas } = ctx;
 
+// números que mudam com o jogo ({medalhas}, {total}, {aranhas}, {insetos}) entram nos textos aqui
+function preencherNumeros(obj, n) {
+  for (const k of Object.keys(obj)) {
+    const v = obj[k];
+    if (typeof v === 'string') obj[k] = v.replace(/\{(medalhasTodas|medalhas|total|aranhasTodas|insetosTodos|aranhas|insetos)\}/g, (m, c) => n[c]);
+    else if (v && typeof v === 'object') preencherNumeros(v, n);
+  }
+}
+preencherNumeros(TXT, { medalhas: Conquistas.TOTAL + 1, total: Conquistas.TOTAL, aranhas: Progresso.ORDEM_VISUAIS.length, insetos: Insect.ORDEM.length, aranhasTodas: Progresso.ORDEM_VISUAIS.length + Object.keys(TXT.pt.plusAranhas).length, insetosTodos: Insect.ORDEM.length + Object.keys(TXT.pt.plusInsetos).length, medalhasTodas: Conquistas.TOTAL + 1 + TXT.PLUS.nMedalhas() });
+
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- trechos que o site.js também monta (mesmo HTML, para não "piscar" ao animar) ----------
 function blocos(lang) {
-  const T = TXT[lang], I = I18N.make(lang);
-  const recursos = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+  const T = TXT[lang], I = I18N.make(lang), base = lang === 'pt' ? '../' : '', P = TXT.PLUS;
+  const recursos = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('') + P.recursos(T);
   const aranhas = Progresso.ORDEM_VISUAIS.map((k) => {
     const r = Progresso.VISUAIS[k].r, tp = I('n.temper.' + k);
     return `<div class="carta"><canvas data-k="${k}" role="img" aria-label="${esc(I('palettes.' + k))}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p><p style="color:var(--verde)"><b>${esc(tp[0])}</b> · ${esc(tp[1])}</p></div></div>`;
-  }).join('');
+  }).join('') + P.cartas(T, 'aranhas', base);
   const insetos = Insect.ORDEM.map((k) => {
     const r = Insect.TYPES[k].rarity;
     return `<div class="carta"><canvas data-k="${k}" role="img" aria-label="${esc(I('bugNames.' + k))}"></canvas><div class="info"><b>${esc(I('bugNames.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(T.bugInfo[k])}</p></div></div>`;
-  }).join('');
+  }).join('') + P.cartas(T, 'insetos', base);
   const requisitos = '<dl class="req">' + T.req.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
   const faq = T.faq.map(([p, r]) => `<details class="faq"><summary>${esc(p)}</summary><p>${esc(r)}</p></details>`).join('');
   const passos = T.passos.map(([t, d]) => `<div class="passo"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
   const gVisuais = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>` + Progresso.ORDEM_VISUAIS.map((k) => {
     const v = Progresso.VISUAIS[k];
     let como = T.jaLiberada;
-    if (v.r === 3) como = I('n.lookLuck');
+    if (v.meta && v.meta.sorte) como = I('n.lookLuck');
     else if (v.r > 0) como = I('n.lookHints.' + k) + ' ' + T.ouSorte;
     return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('palettes.' + k))}</b><br><span style="color:var(--verde);font-size:13px">${esc(I('n.temper.' + k)[0])}</span></td><td><span class="tag r${v.r}">${esc(T.raridades[v.r])}</span></td><td>${esc(como)}</td></tr>`;
-  }).join('') + '</table>';
+  }).join('') + P.linhasAranhas(T, base) + '</table>';
   const pesoTotal = Insect.ORDEM.reduce((a, k) => a + Insect.TYPES[k].weight, 0);
   const gInsetos = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>` + Insect.ORDEM.map((k) => {
     const t = Insect.TYPES[k], pct = (t.weight / pesoTotal) * 100;
     return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en', { maximumFractionDigits: 1 })}%</td></tr>`;
-  }).join('') + `</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
+  }).join('') + P.linhasInsetos(T, base) + `</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
   let gConq = '';
   for (const [gk, G] of Object.entries(Conquistas.GRUPOS)) {
     gConq += `<div class="grupo-titulo"><i style="background:${G.cor}"></i>${esc(G.nome[lang])}</div><div class="conq-grade">`;
@@ -56,10 +66,10 @@ function blocos(lang) {
       const niveis = c.niveis.map((n, i) => { const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : i; return `${T.metais[metal]}: ${Conquistas.texto(c, i, lang)}`; });
       gConq += `<div class="conq-linha"><div class="meds">${c.niveis.map((n, i) => `<canvas width="116" height="116" data-c="${idx}" data-i="${i}"></canvas>`).join('')}</div><div><b>${esc(c.nome[lang])}${c.secreta ? ' 🤫' : ''}</b>${niveis.map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>`;
     });
-    gConq += '</div>';
+    gConq += P.conqGrupo(T, gk, lang, base) + '</div>';
   }
-  gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc)}</span></div></div>`;
-  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq };
+  gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', Conquistas.TOTAL))}</span><span class="segredo-txt">${esc(T.mestraSegredo)}</span></div></div>` + P.mestra(T, lang, base);
+  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq, mestraPlus: P.mestra(T, lang, base) };
 }
 
 // ---------- cabeçalho: título, descrição, idiomas alternativos e dados estruturados ----------
@@ -82,10 +92,12 @@ function cabecalho(lang, pagina) {
     operatingSystem: 'Windows 10, Windows 11',
     softwareVersion: versao,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    downloadUrl: 'https://github.com/F3RL4/aracne/releases/latest',
-    installUrl: 'https://github.com/F3RL4/aracne/releases/latest',
+    downloadUrl: 'https://apps.microsoft.com/detail/9P8JLPX15J3L',
+    installUrl: 'https://apps.microsoft.com/detail/9P8JLPX15J3L',
     image: img,
-    screenshot: URL_BASE + 'docs/ferlinha-acao.gif',
+    screenshot: [URL_BASE + 'docs/ferlinha-acao.gif', URL_BASE + 'docs/ferlinha.gif'],
+    featureList: T.rec.map(([, t, d]) => t + ': ' + d),
+    keywords: T.palavras,
     url,
     inLanguage: lang === 'pt' ? 'pt-BR' : 'en',
     isAccessibleForFree: true,
@@ -150,7 +162,7 @@ function gerar(modelo, lang, pagina) {
   html = html.replace(/(<(\w+)\b[^>]*\bdata-t="(\w+)"[^>]*>)([\s\S]*?)(<\/\2>)/g, (m, abre, tag, chave, dentro, fecha) => {
     const v = T[chave];
     if (typeof v !== 'string') return m;
-    return abre + v.replace('{v}', versao) + fecha;
+    return abre + v.replace('{v}', versao).replace('{total}', Conquistas.TOTAL) + fecha;
   });
   // blocos montados (cartões, tabelas)
   const B = blocos(lang);
@@ -174,6 +186,46 @@ for (const [modelo, lang, pagina, destino] of saidas) {
   console.log('gerado', destino);
 }
 
+// política de privacidade (PRIVACY.md, nas duas línguas) vira privacidade.html, endereço usado na Microsoft Store
+{
+  const md = fs.readFileSync(path.join(RAIZ, 'PRIVACY.md'), 'utf8');
+  const escH = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const fmt = (t) => escH(t)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+  const corpo = [];
+  for (const bloco of md.split(/\n\s*\n/)) {
+    const b = bloco.trim();
+    if (!b) continue;
+    if (b === '---') corpo.push('<hr>');
+    else if (b.startsWith('# ')) corpo.push(`<h1>${fmt(b.slice(2))}</h1>`);
+    else if (b.startsWith('## ')) { const t = b.slice(3); corpo.push(`<h2 id="${t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}">${fmt(t)}</h2>`); }
+    else if (b.startsWith('- ')) corpo.push('<ul>' + b.split(/\n(?=- )/).map((i) => `<li>${fmt(i.slice(2).replace(/\n\s*/g, ' '))}</li>`).join('') + '</ul>');
+    else corpo.push(`<p>${fmt(b.replace(/\n/g, ' '))}</p>`);
+  }
+  fs.writeFileSync(path.join(RAIZ, 'privacidade.html'), `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aracne · Privacy Policy · Política de privacidade</title>
+  <meta name="description" content="Aracne has no account, no ads and no analytics: it does not collect or send personal data. A Aracne não coleta nem envia dados pessoais.">
+  <link rel="canonical" href="${URL_BASE}privacidade.html">
+  <link rel="icon" href="build/icon.png">
+  <link rel="stylesheet" href="site/site.css">
+  <style>.politica{max-width:780px;padding-top:40px;padding-bottom:70px}.politica h1{font-size:clamp(28px,4vw,42px)}.politica h2{margin-top:34px;font-size:22px}.politica li{margin:8px 0}.politica p,.politica li{line-height:1.6}.politica code{font-size:.9em}</style>
+</head>
+<body>
+  <header class="topo"><div class="wrap"><a class="marca" href="./"><img src="build/icon.png" alt="Aracne" width="30" height="30">Aracne</a></div></header>
+  <main class="wrap politica">
+${corpo.join('\n')}
+  </main>
+</body>
+</html>
+`);
+  console.log('gerado privacidade.html');
+}
+
 // sitemap (com as versões de idioma) e robots
 const hoje = new Date().toISOString().slice(0, 10);
 const entrada = (arq, prio) => {
@@ -185,6 +237,11 @@ fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entrada('', '1.0')}
 ${entrada('guia.html', '0.8')}
+  <url>
+    <loc>${URL_BASE}privacidade.html</loc>
+    <lastmod>${hoje}</lastmod>
+    <priority>0.3</priority>
+  </url>
 </urlset>
 `);
 fs.writeFileSync(path.join(RAIZ, 'robots.txt'), `User-agent: *

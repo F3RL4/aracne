@@ -42,14 +42,10 @@
       nome: { pt: 'Formigueiro', en: 'Anthill' }, desc: { pt: ['Comer 1 formiga', 'Comer {n} formigas'], en: ['Eat 1 ant', 'Eat {n} ants'] } },
     { id: 'quebranozes', g: 'caca', icone: 'besouro', niveis: [3, 25, 100], v: (st) => bug(st, 'besouro'),
       nome: { pt: 'Quebra-nozes', en: 'Nutcracker' }, desc: { pt: ['Comer 1 besouro', 'Comer {n} besouros (casca dura!)'], en: ['Eat 1 beetle', 'Eat {n} beetles (hard shell!)'] } },
-    { id: 'gourmet', g: 'caca', icone: 'talheres', niveis: [12], v: (st) => Object.values(st.bugs || {}).filter((b) => b.n > 0).length,
-      nome: { pt: 'Gourmet', en: 'Gourmet' }, desc: { pt: ['', 'Provar os {n} tipos de inseto'], en: ['', 'Taste all {n} kinds of bug'] } },
-    { id: 'vagalume', g: 'caca', icone: 'vagalume', niveis: [1, 5, 20], v: (st) => bug(st, 'vagalume'),
-      nome: { pt: 'Luz na escuridão', en: 'Light in the dark' }, desc: { pt: ['Pegar um vaga-lume (raríssimo)', 'Pegar {n} vaga-lumes (raríssimos)'], en: ['Catch a firefly (very rare)', 'Catch {n} fireflies (very rare)'] } },
-    { id: 'dragao', g: 'caca', icone: 'libelula', niveis: [1, 5, 20], v: (st) => bug(st, 'libelula'),
-      nome: { pt: 'Caçadora de dragões', en: 'Dragon hunter' }, desc: { pt: ['Pegar uma libélula (raríssima)', 'Pegar {n} libélulas (raríssimas)'], en: ['Catch a dragonfly (very rare)', 'Catch {n} dragonflies (very rare)'] } },
-    { id: 'dupla', g: 'caca', icone: 'estrela', niveis: [2], v: (st) => (bug(st, 'vagalume') > 0 ? 1 : 0) + (bug(st, 'libelula') > 0 ? 1 : 0),
-      nome: { pt: 'Dupla rara', en: 'Rare pair' }, desc: { pt: ['', 'Pegar os dois insetos raríssimos: o vaga-lume e a libélula'], en: ['', 'Catch both very rare bugs: the firefly and the dragonfly'] } },
+    { id: 'gourmet', g: 'caca', icone: 'talheres', niveis: [10], v: (st) => Object.values(st.bugs || {}).filter((b) => b.n > 0).length,
+      nome: { pt: 'Gourmet', en: 'Gourmet' }, desc: { pt: ['', 'Provar {n} tipos diferentes de inseto'], en: ['', 'Taste {n} different kinds of bug'] } },
+    { id: 'cigarra', g: 'caca', icone: 'cigarra', niveis: [1, 10, 40], v: (st) => bug(st, 'cigarra'),
+      nome: { pt: 'Fim do concerto', en: "Concert's over" }, desc: { pt: ['Pegar uma cigarra (rara)', 'Pegar {n} cigarras (raras)'], en: ['Catch a cicada (rare)', 'Catch {n} cicadas (rare)'] } },
 
     { id: 'tecela', g: 'teia', icone: 'teia', niveis: [1, 25, 100], v: (st) => st.webs || 0,
       nome: { pt: 'Tecelã', en: 'Weaver' }, desc: { pt: ['Terminar 1 teia', 'Terminar {n} teias'], en: ['Finish 1 web', 'Finish {n} webs'] } },
@@ -90,7 +86,7 @@
       nome: { pt: 'Pele nova', en: 'New skin' }, desc: { pt: ['Trocar de pele 1 vez', 'Trocar de pele {n} vezes'], en: ['Molt once', 'Molt {n} times'] } },
     { id: 'tintas', g: 'cresce', icone: 'gotas', niveis: [2, 5, 8], v: (st) => new Set((st.molts || []).map((m) => m.type).filter(Boolean)).size,
       nome: { pt: 'Pele colorida', en: 'Colorful skin' }, desc: { pt: ['', 'Mudas tingidas por {n} insetos diferentes'], en: ['', 'Molts tinted by {n} different bugs'] } },
-    { id: 'visuais', g: 'cresce', icone: 'paleta', niveis: [6, 9, 12], v: (st) => (root.Progresso ? Progresso.liberados(st).length : 0),
+    { id: 'visuais', g: 'cresce', icone: 'paleta', niveis: [6, 8, 11], v: (st) => (root.Progresso ? Progresso.liberados(st).length : 0),
       nome: { pt: 'Colecionadora', en: 'Collector' }, desc: { pt: ['', 'Liberar {n} visuais'], en: ['', 'Unlock {n} looks'] } },
 
     { id: 'ferroada', g: 'arte', icone: 'abelha', niveis: [1, 10, 30], v: (st) => st.stings || 0,
@@ -104,20 +100,29 @@
   // Até ganhar, o nome fica escondido — o visual se descobre no Ninho.
   const NOMES_VISUAIS = {
     laranja: ['Real laranja', 'Orange regal'], limao: ['Verde-limão', 'Lime-green'], dourada: ['Dourada peluda', 'Golden furry'],
-    formiga: ['Formiga', 'Ant-mimic'], dorso: ['Costas vermelhas', 'Red-backed'], metalica: ['Metálica', 'Metallic'], pavao: ['Aranha-pavão', 'Peacock spider'],
+    formiga: ['Formiga', 'Ant-mimic'], dorso: ['Costas vermelhas', 'Red-backed'], metalica: ['Metálica', 'Metallic'],
+    cruzeira: ['Cruzeira', 'Cross orb-weaver'], caseira: ['Caseira', 'House cobweb spider'],
   };
   const RAR = { 1: ['incomum', 'uncommon'], 2: ['raro', 'rare'], 3: ['raríssimo', 'very rare'] };
-  for (const [k, [pt, en]] of Object.entries(NOMES_VISUAIS)) {
-    const r = { laranja: 1, limao: 1, dourada: 1, formiga: 2, dorso: 2, metalica: 2, pavao: 3 }[k];
-    LISTA.push({
-      id: 'visual_' + k, g: 'aranhas', icone: 'visual', look: k, niveis: [1], metal: r - 1, oculto: true,
+  const RAR_VISUAL = { laranja: 1, limao: 1, dourada: 1, formiga: 2, dorso: 2, metalica: 2, cruzeira: 1, caseira: 1 };
+  function medalhaVisual(k, pt, en, r, extra) {
+    return {
+      id: 'visual_' + k, g: 'aranhas', icone: 'visual', look: k, niveis: [1], metal: r - 1, oculto: true, extra: extra || undefined,
       v: (st) => ((st.looks || []).includes(k) ? 1 : 0),
       nome: { pt, en },
       desc: { pt: [`Ganhar este visual ${RAR[r][0]}`, ''], en: [`Get this ${RAR[r][1]} look`, ''] },
-    });
+    };
   }
-  // total de medalhas comuns (sem a mestra)
-  const TOTAL = LISTA.reduce((a, c) => a + c.niveis.length, 0);
+  for (const [k, [pt, en]] of Object.entries(NOMES_VISUAIS)) LISTA.push(medalhaVisual(k, pt, en, RAR_VISUAL[k]));
+
+  // módulos extras: medalhas marcadas com "extra" não contam para a mestra principal; cada
+  // mestra a mais (MESTRAS_EXTRA) diz quais medalhas pede. Ícones novos entram em ICONES.
+  const MESTRAS_EXTRA = [];
+  const ICONES = {};
+  function registrar(c) { const i = LISTA.findIndex((x) => x.id === c.id); if (i >= 0) LISTA[i] = c; else LISTA.push(c); }
+  const base = (c) => !c.extra;
+  // total de medalhas que a mestra principal pede (sem a mestra)
+  const totalDe = (filtro = base) => LISTA.filter(filtro).reduce((a, c) => a + c.niveis.length, 0);
   const MESTRA = {
     id: 'mestra', nome: { pt: 'Lenda da área de trabalho', en: 'Desktop legend' },
     desc: { pt: 'Ganhar todas as outras {n} medalhas', en: 'Earn all the other {n} medals' },
@@ -137,15 +142,16 @@
     const prox = c.niveis[tem];
     return { valor: numero(c, v), tem, total: c.niveis.length, prox, frac: prox ? Math.min(1, v / prox) : 1 };
   }
-  function contar(pet) { let n = 0; for (const c of LISTA) n += estado(c, pet).tem; return n; }
+  function contar(pet, filtro) { let n = 0; for (const c of LISTA) if (!filtro || filtro(c)) n += estado(c, pet).tem; return n; }
   // medalhas ganhas (id:nível), com a mestra quando tiver todas — para avisar só das novas
   function medalhas(pet) {
     const out = [];
     for (const c of LISTA) { const e = estado(c, pet); for (let i = 0; i < e.tem; i++) out.push(c.id + ':' + i); }
-    if (out.length >= TOTAL) out.push('mestra:0');
+    if (contar(pet, base) >= totalDe()) out.push('mestra:0');
+    for (const M of MESTRAS_EXTRA) if (contar(pet, M.conta) >= totalDe(M.conta)) out.push(M.id + ':0');
     return out;
   }
-  const porId = (id) => (id === 'mestra' ? MESTRA : LISTA.find((c) => c.id === id));
+  const porId = (id) => (id === 'mestra' ? MESTRA : MESTRAS_EXTRA.find((M) => M.id === id) || LISTA.find((c) => c.id === id));
 
   // ---------- desenho ----------
   const TAU = Math.PI * 2;
@@ -173,11 +179,11 @@
     g.save();
     g.strokeStyle = cor; g.fillStyle = cor; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 2.2;
     const furo = (fn) => { g.save(); g.globalCompositeOperation = 'destination-out'; fn(); g.restore(); };
-    const inseto = (tipo, k, h) => {
+    const inseto = (tipo, k, h, tt) => {
       if (!root.Insect) return;
       const ins = new Insect(tipo, 0, 0, 100, 100);
       ins.x = 0; ins.y = 0; ins.z = 0; ins.state = 'land'; ins.heading = h == null ? -Math.PI / 2 : h; ins.seed = 0;
-      ins.t = tipo === 'vagalume' ? 1.5 : t || 0.4; // vaga-lume com a luz apagada (o brilho viraria um borrão na gravação)
+      ins.t = tt != null ? tt : t || 0.4;
       g.save(); g.scale(k, k); ins.draw(g); g.restore();
     };
     const teia = () => {
@@ -185,13 +191,13 @@
       for (let i = 0; i < 8; i++) { const a = i * TAU / 8; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 15, Math.sin(a) * 15); g.stroke(); }
       for (const r of [5, 9.5, 14]) { g.beginPath(); for (let i = 0; i <= 8; i++) { const a = i * TAU / 8; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); }
     };
+    if (ICONES[nome]) { ICONES[nome](g, { inseto, furo, cor, t, fundo, TAU }); g.restore(); return; }
     switch (nome) {
       case 'mosca': inseto('mosca', 3.2); break;
       case 'formiga': inseto('formiga', 3.2); break;
       case 'abelha': inseto('abelha', 3.0); break;
       case 'besouro': inseto('besouro', 2.6); break;
-      case 'vagalume': inseto('vagalume', 3.4); break;
-      case 'libelula': inseto('libelula', 1.6, -Math.PI / 2 - 0.6); break;
+      case 'cigarra': inseto('cigarra', 2.2); break;
       case 'salto':
         g.setLineDash([2.5, 3.5]); g.beginPath(); g.moveTo(-14, 9); g.quadraticCurveTo(0, -18, 14, 9); g.stroke(); g.setLineDash([]);
         g.beginPath(); g.moveTo(14, 9); g.lineTo(9, 7); g.moveTo(14, 9); g.lineTo(13, 3.5); g.stroke();
@@ -309,10 +315,6 @@
       case 'paleta':
         g.beginPath(); g.ellipse(0, 0, 14, 11, -0.2, 0, TAU); g.fill();
         for (const [x, y, r] of [[5, 5, 3], [-7, -3, 2.4], [-2, -7, 2.4], [5, -5, 2.4], [-8, 4, 2.4]]) furo(() => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); });
-        break;
-      case 'leque':
-        g.beginPath(); g.moveTo(0, 9); g.arc(0, 9, 17, Math.PI, 0); g.closePath(); g.fill();
-        furo(() => { g.lineWidth = 1.3; for (const r of [7, 11.5]) { g.beginPath(); g.arc(0, 9, r, Math.PI, 0); g.stroke(); } for (let i = 1; i < 6; i++) { const a = Math.PI + i * Math.PI / 6; g.beginPath(); g.moveTo(0, 9); g.lineTo(Math.cos(a) * 17, 9 + Math.sin(a) * 17); g.stroke(); } });
         break;
       case 'susto':
         g.lineWidth = 2;
@@ -460,12 +462,13 @@
     if (ganha && tier === 2) louros(g, 21.5, METAIS[2][2]);
     disco(g, m, 20);
     if (ganha && tier === 1) perolas(g, 18.2, 'rgba(255,255,255,0.85)');
-    if (c.icone === 'visual') {
+    // visual ainda não ganho: emblema genérico (o visual é segredo até ganhar)
+    if (c.icone === 'visual' && ganha) {
       g.save(); g.beginPath(); g.arc(0, 0, 15.5, 0, TAU); g.clip();
       g.fillStyle = ganha ? 'rgba(255,252,240,0.55)' : 'rgba(255,255,255,0.25)'; g.fillRect(-16, -16, 32, 32);
       aranhaNoCentro(g, c.look, !ganha);
       g.restore();
-    } else gravar(g, c.icone, 0, 0, 0.66, ganha ? { sombra: m[3], luz: 'rgba(255,255,255,0.7)' } : { sombra: '#a59b8a', luz: 'rgba(255,255,255,0.6)', alfa: 0.75 });
+    } else gravar(g, c.icone === 'visual' ? 'oficial' : c.icone, 0, 0, 0.66, ganha ? { sombra: m[3], luz: 'rgba(255,255,255,0.7)' } : { sombra: '#a59b8a', luz: 'rgba(255,255,255,0.6)', alfa: 0.75 });
     if (ganha) brilho(g, 20);
     passador(g, m);
     if (!ganha && frac > 0) {
@@ -473,6 +476,30 @@
       g.beginPath(); g.arc(0, 0, 22.4, -Math.PI / 2, -Math.PI / 2 + TAU * frac); g.stroke();
     }
     if (c.niveis.length > 1) for (let i = 0; i <= nivel; i++) estrela(g, (i - nivel / 2) * 5.6, 25.5, 2.2, ganha ? m[2] : '#c4bbab');
+  }
+
+  // medalha-mistério (mestra que ainda não pode ser mostrada): disco prateado com "?", sem o desenho
+  // de verdade. 'cor' tinge a fita e o brilho em volta.
+  function desenharSegredo(cv, cor = '#c9a24a', frac = 0) {
+    const g = cv.getContext('2d'), S = cv.width, k = S / 64;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
+    g.scale(k, k); g.translate(32, 35);
+    const prata = METAIS[1];
+    const h = g.createRadialGradient(0, 0, 8, 0, 0, 31);
+    h.addColorStop(0, 'rgba(255,255,255,0.5)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = h; g.beginPath(); g.arc(0, 0, 31, 0, TAU); g.fill();
+    fita(g, [cor], true);
+    g.fillStyle = 'rgba(60,40,20,0.14)'; g.beginPath(); g.ellipse(1, 2.5, 21, 21, 0, 0, TAU); g.fill();
+    disco(g, prata, 20);
+    g.font = '800 22px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillText('?', 0.6, 1.9);
+    g.fillStyle = prata[2]; g.fillText('?', 0, 1.2);
+    brilho(g, 20);
+    passador(g, prata);
+    if (frac > 0) {
+      g.strokeStyle = cor; g.lineWidth = 2.2; g.lineCap = 'round';
+      g.beginPath(); g.arc(0, 0, 22.4, -Math.PI / 2, -Math.PI / 2 + TAU * frac); g.stroke();
+    }
   }
 
   // a medalha mestra: raios dourados, fita com as cores de todos os grupos,
@@ -524,7 +551,11 @@
     }
   }
 
-  const api = { LISTA, GRUPOS, TOTAL, MESTRA, estado, contar, medalhas, porId, texto, desenhar, desenharMestra, icone };
+  const api = {
+    LISTA, GRUPOS, MESTRA, MESTRAS_EXTRA, ICONES, estado, contar, medalhas, porId, texto, desenhar, desenharMestra, desenharSegredo, icone,
+    registrar, medalhaVisual, base, totalDe,
+    get TOTAL() { return totalDe(); },
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Conquistas = api;
 })(typeof window !== 'undefined' ? window : this);

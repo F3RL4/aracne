@@ -2,7 +2,7 @@
 // cursor global, teclado/cliques globais (uiohook) e percepção de mudanças na tela.
 const {
   app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage,
-  globalShortcut, desktopCapturer, Notification, powerMonitor, nativeTheme, dialog, shell, net, powerSaveBlocker,
+  globalShortcut, desktopCapturer, Notification, powerMonitor, nativeTheme, dialog, shell, net,
 } = require('electron');
 const path = require('path');
 const I18N = require('./i18n');
@@ -12,6 +12,24 @@ const Conquistas = require('./renderer/conquistas');
 let LANG = 'en';
 let T = I18N.make(LANG);
 const fs = require('fs');
+
+// Ganchos para módulos extras: um build com módulos a mais preenche global.aracneExt antes de
+// carregar este arquivo. Sem módulos, nenhum gancho existe e tudo segue o padrão.
+const ext = global.aracneExt || {};
+function gancho(nome, ...args) {
+  if (typeof ext[nome] !== 'function') return undefined;
+  try { return ext[nome](...args); } catch (e) { console.error('gancho', nome, e); return undefined; }
+}
+// Iniciar com o Windows. Um módulo extra pode cuidar disso (num pacote MSIX, por exemplo, o
+// registro é virtual e vale a "tarefa de início" do pacote).
+function iniciaComWindows() {
+  const v = gancho('inicioLer');
+  return typeof v === 'boolean' ? v : app.getLoginItemSettings().openAtLogin;
+}
+function mudarInicio(on) {
+  if (gancho('inicioMudar', !!on)) return;
+  app.setLoginItemSettings({ openAtLogin: !!on });
+}
 
 if (process.platform === 'win32') {
   // Janela transparente via DirectComposition fica invisível (ou preta) em algumas placas de
@@ -27,7 +45,6 @@ try { ({ uIOhook } = require('uiohook-napi')); } catch { uIOhook = null; }
 
 // mover o ponteiro de verdade (brincadeira da aranha) — chamada nativa do Windows via koffi
 let SetCursorPos = null;
-let toqueFantasma = null; // aperta e solta F15 (tecla que não existe no teclado): conta como atividade no Windows
 let leftDown = () => false; // botão esquerdo pressionado agora?
 // esconder o ponteiro do sistema enquanto ela o "morde" (a página desenha uma seta embaixo dela)
 let sysCursor = null;
@@ -35,14 +52,6 @@ try {
   const koffi = require('koffi');
   const u32 = koffi.load('user32.dll');
   SetCursorPos = u32.func('int __stdcall SetCursorPos(int x, int y)');
-  try {
-    const KEYBDINPUT = koffi.struct('KEYBDINPUT', { wVk: 'uint16', wScan: 'uint16', dwFlags: 'uint32', time: 'uint32', dwExtraInfo: 'uintptr' });
-    const MOUSEINPUT = koffi.struct('MOUSEINPUT', { dx: 'int32', dy: 'int32', mouseData: 'uint32', dwFlags: 'uint32', time: 'uint32', dwExtraInfo: 'uintptr' });
-    const INPUT = koffi.struct('INPUT', { type: 'uint32', u: koffi.union('INPUT_U', { mi: MOUSEINPUT, ki: KEYBDINPUT }) });
-    const SendInput = u32.func('uint32 __stdcall SendInput(uint32 n, INPUT *inputs, int size)');
-    const tecla = (solta) => ({ type: 1, u: { ki: { wVk: 0x7E, wScan: 0, dwFlags: solta ? 2 : 0, time: 0, dwExtraInfo: 0x41524143 } } });
-    toqueFantasma = () => SendInput(2, [tecla(false), tecla(true)], koffi.sizeof(INPUT)) === 2;
-  } catch { toqueFantasma = null; }
   const GetAsyncKeyState = u32.func('int16 __stdcall GetAsyncKeyState(int vk)');
   leftDown = () => (GetAsyncKeyState(0x01) & 0x8000) !== 0;
   const CreateCursor = u32.func('void * __stdcall CreateCursor(void *inst, int x, int y, int w, int h, const uint8 *andMask, const uint8 *xorMask)');
@@ -153,13 +162,14 @@ process.on('uncaughtException', (e) => { restoreSystemCursor(); console.error(e)
 const TAMANHOS = { minuscula: 0.5, pequena: 0.75, media: 1, grande: 1.4, gigante: 2 };
 const DEFAULTS = {
   name: 'Ferlinha',
-  size: 'media', sizeMul: null, palette: 'noturna', webCorner: 'random',
+  size: 'media', sizeMul: null, palette: 'noturna', webCorner: 'random', teiaModelo: 'orbicular',
   senseScreen: true, senseInput: true, huntCursor: true,
-  playCursor: true, playIdleMin: 2, allMonitors: false, autoUpdate: true,
-  lang: 'auto', hideFullscreen: true, hideFromCapture: false, monitors: null,
-  showStatus: false, hidden: false, keepAwake: false,
+  playCursor: true, playIdleMin: 2, autoUpdate: true,
+  lang: 'auto', hideFullscreen: true, hideFromCapture: false,
+  showStatus: false, hidden: false,
+  ...(gancho('padroes') || {}),
 };
-const store = { settings: { ...DEFAULTS }, pet: null, web: null, album: [], lastVersion: null };
+const store = { settings: { ...DEFAULTS }, pet: null, web: null, album: [], lastVersion: null, legado: null };
 let win = null;
 let tray = null;
 let hideTimer = null;
@@ -175,6 +185,13 @@ function loadStore() {
     store.web = s.web || null;
     store.album = Array.isArray(s.album) ? s.album : [];
     store.lastVersion = s.lastVersion || null;
+    store.legado = s.legado || null;
+    // campos que esta versão não conhece ficam guardados como estavam (nada do save se perde)
+    for (const k of Object.keys(s)) if (!(k in store)) store[k] = s[k];
+    // save de antes da 1.0: anota uma vez de que versão a pessoa veio
+    if (!store.legado && (!store.lastVersion || +String(store.lastVersion).split('.')[0] < 1) && (store.pet || store.lastVersion)) {
+      store.legado = { versao: store.lastVersion || 'antiga', em: new Date().toISOString().slice(0, 10) };
+    }
   } catch { primeiraExecucao = true; /* primeira execução */ }
   // tamanho agora é um número (50% a 200%); quem vem de antes mantém o que tinha escolhido
   if (!Number.isFinite(store.settings.sizeMul)) store.settings.sizeMul = TAMANHOS[store.settings.size] || 1;
@@ -224,16 +241,10 @@ function overlayWindow(extra = {}) {
   return w;
 }
 
-// monitores onde ela pode andar (todos, ou só os escolhidos; sem escolha válida, o principal)
+// monitores onde ela pode andar: o principal (um gancho pode devolver outra lista)
 function telasUsadas() {
-  const prim = screen.getPrimaryDisplay();
-  const all = screen.getAllDisplays();
-  if (store.settings.allMonitors !== false) return all;
-  if (Array.isArray(store.settings.monitors) && store.settings.monitors.length) {
-    const sel = all.filter((dd) => store.settings.monitors.includes(String(dd.id)));
-    if (sel.length) return sel;
-  }
-  return [prim];
+  const ds = gancho('telas', store.settings);
+  return Array.isArray(ds) && ds.length ? ds : [screen.getPrimaryDisplay()];
 }
 // tela de referência (onde ela nasce, tece e de onde vem a percepção da tela):
 // o principal, se estiver entre os escolhidos; senão, o primeiro escolhido
@@ -400,7 +411,7 @@ function pollCursor() {
 // ---------- teclado / cliques globais (só sabe que algo aconteceu, nunca qual tecla) ----------
 function startInputHook() {
   if (!uIOhook) return;
-  uIOhook.on('keydown', () => { if (store.settings.senseInput && Date.now() - ultimoToque > 400) send('input', 'key'); });
+  uIOhook.on('keydown', () => { if (store.settings.senseInput && !gancho('teclaPropria')) send('input', 'key'); });
   uIOhook.on('mousedown', () => { if (store.settings.senseInput) send('input', 'click'); });
   uIOhook.on('wheel', () => { if (store.settings.senseInput) send('input', 'wheel'); });
   try { uIOhook.start(); } catch (e) { console.error('uiohook indisponível', e); uIOhook = null; }
@@ -526,63 +537,26 @@ function trayLabel() {
 }
 const looksOf = (pet) => (pet && pet.stats) || {};
 
-// ---------- PC acordado: não deixa a tela apagar nem bloquear ----------
-// 1) pede ao Windows para manter a tela ligada (powerSaveBlocker);
-// 2) se o PC ficar parado por um tempo, aperta a tecla fantasma F15 (zera o contador de inatividade,
-//    que é o que faz a tela bloquear em PCs com política de bloqueio por tempo).
-let bloqueioTela = null, ultimoToque = 0, ociosoAntes = 0, toqueEm = 0;
-function aplicarAcordado() {
-  const on = !!store.settings.keepAwake;
-  if (on && (bloqueioTela == null || !powerSaveBlocker.isStarted(bloqueioTela))) bloqueioTela = powerSaveBlocker.start('prevent-display-sleep');
-  if (!on && bloqueioTela != null) { try { powerSaveBlocker.stop(bloqueioTela); } catch { /* ignora */ } bloqueioTela = null; }
-}
-function tocar() {
-  if (!toqueFantasma) return;
-  ociosoAntes = ociosoReal(); toqueEm = Date.now(); ultimoToque = toqueEm;
-  try { toqueFantasma(); } catch { /* ignora */ }
-}
-// tempo parado de verdade: os toques do app zeram o contador do Windows, então descontamos
-function ociosoReal() {
-  const sis = powerMonitor.getSystemIdleTime();
-  if (toqueEm) {
-    const desde = (Date.now() - toqueEm) / 1000;
-    if (sis >= desde - 1.5) return ociosoAntes + desde;
-    toqueEm = 0; // a pessoa mexeu de verdade depois do toque
-  }
-  return sis;
-}
-setInterval(() => {
-  if (store.settings.keepAwake && powerMonitor.getSystemIdleTime() >= 40) tocar();
-}, 15000);
-
-function marcarMonitor(id, on) {
-  const cur = new Set(telasUsadas().map((x) => String(x.id)));
-  if (on) cur.add(id); else cur.delete(id);
-  if (!cur.size) { buildMenu(); return; } // precisa ficar em pelo menos um
-  store.settings.monitors = [...cur];
-  setSetting('allMonitors', cur.size === screen.getAllDisplays().length);
-  onDisplaysChanged();
-}
-function listaMonitores() {
-  const prim = screen.getPrimaryDisplay().id;
-  const usadas = new Set(telasUsadas().map((d) => d.id));
-  return screen.getAllDisplays().map((dd, i) => ({
-    id: String(dd.id), n: i + 1, primary: dd.id === prim, w: dd.size.width, h: dd.size.height,
-    on: usadas.has(dd.id), unico: usadas.size === 1 && usadas.has(dd.id),
-  }));
-}
 // um ajuste mudou (pelo menu ou pelo Ninho): grava e aplica o que precisa
 function aplicarAjuste(key, value) {
-  if (key === 'startWithWindows') { app.setLoginItemSettings({ openAtLogin: !!value }); buildMenu(); return; }
+  if (key === 'startWithWindows') { mudarInicio(value); buildMenu(); return; }
   if (key === 'lang') { store.settings.lang = value; applyLang(); saveStore(); send('lang', LANG); buildMenu(); return; }
   // tamanho pelo nome (jeito antigo): vira o número correspondente
   if (key === 'size') { setSetting('sizeMul', TAMANHOS[value] || 1); return; }
+  if (gancho('ajuste', key, value)) return;
   setSetting(key, value);
-  if (key === 'allMonitors') onDisplaysChanged();
-  else if (key === 'hideFullscreen') pollFullscreen();
+  if (key === 'hideFullscreen') pollFullscreen();
   else if (key === 'hideFromCapture') applyCaptureProtection();
-  else if (key === 'keepAwake') aplicarAcordado();
 }
+
+// o que os ganchos podem usar daqui
+function apiExt() {
+  return {
+    app, screen, store, T: (...a) => T(...a), lang: () => LANG, send, saveStore, setSetting, buildMenu, aplicarAjuste,
+    telasUsadas, onDisplaysChanged, notify: (...a) => notify(...a), openNest: (...a) => openNest(...a),
+  };
+}
+ext.api = apiExt;
 
 function setSetting(key, value) {
   store.settings[key] = value;
@@ -608,7 +582,7 @@ function buildMenu() {
     label, type: 'radio', checked: S[key] === value, click: () => setSetting(key, value),
   }));
   const opts = (key, dict) => Object.keys(dict).map((k) => [isNaN(+k) ? k : +k, dict[k]]);
-  const menu = Menu.buildFromTemplate([
+  const modelo = [
     { label: trayLabel(), enabled: false },
     { label: T('openNest'), click: openNest },
     { label: T('takePhoto', { name: S.name || 'Ferlinha' }), enabled: !S.hidden && !fsHidden, click: async () => { if (await takePhoto({ reason: 'manual' })) notify(T('photoOk'), T('photoOkBody'), abrirEm('album')); } },
@@ -632,22 +606,7 @@ function buildMenu() {
       { type: 'separator' },
       { label: T('clearWeb'), click: () => { store.web = null; saveStore(); send('command', 'clear-web'); } },
     ] },
-    { label: T('spawnInsect'), click: () => send('command', 'spawn-insect') },
-    { type: 'separator' },
-    { label: T('monitors'), submenu: [
-      { label: T('allMonitors'), type: 'checkbox', checked: S.allMonitors !== false, click: (i) => { setSetting('allMonitors', i.checked); onDisplaysChanged(); } },
-      { type: 'separator' },
-      ...screen.getAllDisplays().map((dd, i) => {
-        const prim = dd.id === screen.getPrimaryDisplay().id;
-        const usadas = telasUsadas();
-        const sel = usadas.some((u) => u.id === dd.id);
-        return {
-          label: (prim ? T('monitorPrimary', { n: i + 1 }) : T('monitorN', { n: i + 1 })) + `  ${dd.size.width}×${dd.size.height}`,
-          type: 'checkbox', checked: sel, enabled: !(sel && usadas.length === 1),
-          click: (it) => marcarMonitor(String(dd.id), it.checked),
-        };
-      }),
-    ] },
+    { type: 'separator', id: 'antes-dos-ajustes' },
     { label: T('huntCursor'), type: 'checkbox', checked: S.huntCursor, click: (i) => setSetting('huntCursor', i.checked) },
     { label: T('playCursor') + (SetCursorPos ? '' : T('unavailable')), enabled: !!SetCursorPos, submenu: [
       { label: T('on'), type: 'checkbox', checked: S.playCursor, click: (i) => setSetting('playCursor', i.checked) },
@@ -663,25 +622,28 @@ function buildMenu() {
       label: l, type: 'radio', checked: (S.lang || 'auto') === v,
       click: () => { store.settings.lang = v; applyLang(); saveStore(); send('lang', LANG); buildMenu(); },
     })) },
-    { label: T('keepAwake') + (toqueFantasma ? '' : T('unavailable')), type: 'checkbox', checked: !!S.keepAwake, click: (i) => aplicarAjuste('keepAwake', i.checked) },
-    { label: T('startWithWindows'), type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }) },
+    { label: T('startWithWindows'), type: 'checkbox', checked: iniciaComWindows(), click: (i) => mudarInicio(i.checked) },
     { type: 'separator' },
-    upd.ready
+    // um build que se atualiza por outro canal (loja, instalador próprio) não procura versões no GitHub
+    ...(gancho('semAtualizacao') ? [] : [upd.ready
       ? { label: T('restartToUpdate', { v: upd.ready }), click: installUpdateNow }
-      : { label: upd.checking ? T('checking') : T('checkUpdates'), enabled: !upd.checking, click: () => checkUpdatesNow() },
+      : { label: upd.checking ? T('checking') : T('checkUpdates'), enabled: !upd.checking, click: () => checkUpdatesNow() }]),
     ...(canAutoUpdate() ? [{ label: T('autoUpdate'), type: 'checkbox', checked: S.autoUpdate !== false, click: (i) => setSetting('autoUpdate', i.checked) }] : []),
     { label: T('help'), click: showHelp },
     { label: T('openLogs'), click: () => shell.openPath(app.getPath('userData')) },
     // testes: só rodando do código-fonte (npm start); no app instalado ou portátil não aparecem,
     // porque a troca de pele simulada daria XP de verdade
     ...(app.isPackaged ? [] : [{ label: T('tests'), submenu: [
-      { label: T('testBug'), click: () => send('command', 'spawn-insect-test') },
+      { label: T('testBug'), click: () => send('command', 'spawn-insect-test'), id: 'testes-inicio' },
+      { label: T('testLooks'), click: () => send('command', 'unlock-looks-test') },
       { label: T('testMolt'), click: () => send('command', 'debug-molt') },
     ] }]),
-    { label: T('version', { v: app.getVersion() }), enabled: false },
+    { label: T('version', { v: app.getVersion() }), enabled: false, id: 'versao' },
     { type: 'separator' },
     { label: T('quit'), click: () => app.quit() },
-  ]);
+  ];
+  gancho('menu', modelo, S);
+  const menu = Menu.buildFromTemplate(modelo);
   if (tray) {
     tray.setContextMenu(menu);
     tray.setToolTip(trayLabel());
@@ -891,7 +853,8 @@ let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch { autoUpdater = null; }
 const RELEASES_URL = 'https://github.com/F3RL4/aracne/releases/latest';
 const isPortable = !!process.env.PORTABLE_EXECUTABLE_DIR;
-const canAutoUpdate = () => app.isPackaged && !isPortable && !!autoUpdater;
+// um build com módulos extras pode ter outro canal de atualização (gancho 'semAtualizacao')
+const canAutoUpdate = () => app.isPackaged && !isPortable && !!autoUpdater && !gancho('semAtualizacao');
 const upd = { ready: null, checking: false };
 const isNewer = (a, b) => {
   const pa = String(a).replace(/^v/, '').split('.').map(Number), pb = String(b).replace(/^v/, '').split('.').map(Number);
@@ -1000,7 +963,7 @@ const NEST_KEYS = {
   size: (v) => Object.prototype.hasOwnProperty.call(TAMANHOS, v),
   sizeMul: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0.5 && v <= 2,
   webCorner: (v) => ['random', 'auto', 'tl', 'tr', 'bl', 'br', 'off'].includes(v),
-  allMonitors: (v) => typeof v === 'boolean',
+  teiaModelo: (v) => ['orbicular', 'canto', 'irregular'].includes(v),
   playCursor: (v) => typeof v === 'boolean',
   huntCursor: (v) => typeof v === 'boolean',
   showStatus: (v) => typeof v === 'boolean',
@@ -1010,31 +973,33 @@ const NEST_KEYS = {
   hideFullscreen: (v) => typeof v === 'boolean',
   hideFromCapture: (v) => typeof v === 'boolean',
   autoUpdate: (v) => typeof v === 'boolean',
-  keepAwake: (v) => typeof v === 'boolean',
   startWithWindows: (v) => typeof v === 'boolean',
   lang: (v) => ['auto', 'pt', 'en'].includes(v),
+  ...(gancho('ajustesValidos') || {}),
 };
 ipcMain.handle('nest-data', () => ({
   settings: store.settings, pet: store.pet, lang: LANG, albumVersion, albumCount: store.album.length, version: app.getVersion(), updateReady: upd.ready,
   status: store.settings.hidden || fsHidden ? '' : lastStatus,
   // o que a aba Ajustes precisa mostrar além dos ajustes gravados
   sistema: {
-    startWithWindows: app.getLoginItemSettings().openAtLogin, canAutoUpdate: canAutoUpdate(), hasInputHook: !!uIOhook,
-    canMoveCursor: !!SetCursorPos, canKeepAwake: !!toqueFantasma, canFullscreen: !!SHQueryUserNotificationState, monitores: listaMonitores(),
+    startWithWindows: iniciaComWindows(), canAutoUpdate: canAutoUpdate(), canCheckUpdates: !gancho('semAtualizacao'), hasInputHook: !!uIOhook,
+    canMoveCursor: !!SetCursorPos, canFullscreen: !!SHQueryUserNotificationState,
+    ...(gancho('sistema') || {}),
   },
+  extra: gancho('ninho') || null,
 }));
 // botões de ação do Ninho (os mesmos do menu da bandeja)
 ipcMain.on('nest-action', async (_e, a) => {
-  if (a === 'spawn') send('command', 'spawn-insect');
-  else if (a === 'photo') { if (await takePhoto({ reason: 'manual' })) notify(T('photoOk'), T('photoOkBody')); }
+  if (gancho('acao', a)) return;
+  if (a === 'photo') { if (await takePhoto({ reason: 'manual' })) notify(T('photoOk'), T('photoOkBody')); }
   else if (a === 'toggle') setHidden(!store.settings.hidden);
   else if (a === 'clearWeb') { store.web = null; saveStore(); send('command', 'clear-web'); }
-  else if (a === 'update') checkUpdatesNow();
+  else if (a === 'update' && !gancho('semAtualizacao')) checkUpdatesNow();
   else if (a === 'help') showHelp();
   else if (a === 'logs') shell.openPath(app.getPath('userData'));
 });
 ipcMain.on('nest-set', (_e, key, value) => {
-  if (key === 'monitor' && value && typeof value.id === 'string') { marcarMonitor(value.id, !!value.on); return; }
+  if (gancho('ajusteNinho', key, value)) return;
   if (!NEST_KEYS[key] || !NEST_KEYS[key](value)) return;
   aplicarAjuste(key, key === 'name' ? value.trim() : value);
 });
@@ -1042,7 +1007,7 @@ ipcMain.on('nest-set', (_e, key, value) => {
 // ---------- IPC ----------
 ipcMain.handle('init', () => ({
   settings: store.settings, pet: store.pet, web: store.web, hasInputHook: !!uIOhook, canMoveCursor: !!SetCursorPos, lang: LANG,
-  area: areaInfo,
+  area: areaInfo, extra: gancho('init') || null,
 }));
 // janela da aranha segue a aranha
 ipcMain.on('win-rect-sync', (e, r) => { placeWin(r); e.returnValue = true; });
@@ -1067,7 +1032,7 @@ ipcMain.on('set-cursor', (_e, p) => {
   // coordenadas da área de trabalho (DIP) -> pixels físicos da tela
   const pt = screen.dipToScreenPoint({ x: Math.round(area.x + x), y: Math.round(area.y + y) });
   try { SetCursorPos(pt.x, pt.y); } catch { /* ignora */ }
-  if (store.settings.keepAwake && Date.now() - ultimoToque > 20000) tocar();
+  gancho('cursorMovido');
 });
 ipcMain.on('interactive', (_e, on) => { lastBeat = Date.now(); setInteractive(on); });
 ipcMain.on('beat', (_e, s) => { lastBeat = Date.now(); if (validSpot(s)) spiderSpot = s; });
@@ -1102,10 +1067,11 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     // mesmo identificador do instalador (avisos do Windows abrem o app instalado);
     // em desenvolvimento, outro identificador para não misturar com o instalado
+    // (num pacote MSIX o identificador já vem do pacote e não pode ser trocado)
     const APP_ID = app.isPackaged ? 'io.github.f3rl4.aracne' : 'io.github.f3rl4.aracne.dev';
-    app.setAppUserModelId(APP_ID);
+    if (!process.windowsStore) app.setAppUserModelId(APP_ID);
     // versões antigas registravam o 'Iniciar com o Windows' com outro nome: migra
-    if (app.isPackaged) {
+    if (app.isPackaged && !process.windowsStore) {
       try {
         if (app.getLoginItemSettings({ name: 'aracne.desktop' }).openAtLogin) {
           app.setLoginItemSettings({ openAtLogin: false, name: 'aracne.desktop' });
@@ -1118,7 +1084,7 @@ if (!app.requestSingleInstanceLock()) {
     // A pasta de build (win-unpacked), usada só para testar o pacote, não se registra: senão o
     // Windows passaria a abrir essa cópia no lugar da instalada.
     if (primeiraExecucao && app.isPackaged && !isPortable && !/[\\/]win-unpacked[\\/]/i.test(process.execPath)) {
-      try { app.setLoginItemSettings({ openAtLogin: true }); } catch { /* ignora */ }
+      try { mudarInicio(true); } catch { /* ignora */ }
     }
     applyLang();
     createWindow();
@@ -1131,8 +1097,14 @@ if (!app.requestSingleInstanceLock()) {
     tray = new Tray(trayIcon());
     // tema do Windows mudou: troca a cor do ícone da bandeja
     nativeTheme.on('updated', () => { if (tray) tray.setImage(trayIcon()); });
-    tray.on('click', () => setHidden(!store.settings.hidden));
-    tray.on('double-click', () => openNest());
+    // clique (esquerdo) abre o mesmo menu do botão direito; clique duplo abre o Ninho. O menu espera
+    // um instante para não atrapalhar o clique duplo. Esconder: item do menu ou Ctrl+Alt+Shift+S.
+    let menuDoClique = null;
+    tray.on('click', () => {
+      clearTimeout(menuDoClique);
+      menuDoClique = setTimeout(() => { if (tray && !tray.isDestroyed()) tray.popUpContextMenu(); }, 260);
+    });
+    tray.on('double-click', () => { clearTimeout(menuDoClique); openNest(); });
     buildMenu();
 
     globalShortcut.register('Control+Alt+Shift+S', () => setHidden(!store.settings.hidden));
@@ -1140,8 +1112,8 @@ if (!app.requestSingleInstanceLock()) {
 
     setInterval(pollCursor, 16);
     // há quanto tempo o PC está sem uso (segundos) — para a brincadeira com o ponteiro
-    setInterval(() => send('idle', ociosoReal()), 1000);
-    aplicarAcordado();
+    setInterval(() => { const sis = powerMonitor.getSystemIdleTime(); const o = gancho('ocioso', sis); send('idle', Number.isFinite(o) ? o : sis); }, 1000);
+    gancho('pronto', apiExt());
     // monitores mudaram: a fonte de captura precisa ser descoberta de novo
     // (só quando muda de verdade: mudar a área útil, p. ex. a barra de tarefas, não conta;
     // e espera assentar, porque reabrir a captura de tela é caro e pode fazer a tela piscar)

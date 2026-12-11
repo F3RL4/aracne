@@ -17,7 +17,7 @@
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
     for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.dataset.i18nTitle);
     const opcoes = (id, dict) => { for (const o of $(id).options) if (dict[o.value]) o.textContent = dict[o.value]; };
-    opcoes('aj-webCorner', T('corners')); opcoes('aj-playIdleMin', T('playAfter'));
+    opcoes('aj-playIdleMin', T('playAfter'));
     montarTamanho();
     opcoes('aj-lang', { auto: T('langAuto') });
     albumVersao = -1; acoesChave = ''; chaves = {};
@@ -52,19 +52,23 @@
   let acoesChave = '';
   function acoes(s, nome) {
     const lista = [
-      ['spawn', '🪰 ' + T('spawnInsect')],
       ['photo', '📷 ' + T('takePhoto', { name: nome })],
       ['toggle', (s.hidden ? '👁 ' + T('showSpider') : '🙈 ' + T('hideSpider'))],
       ['clearWeb', '🧹 ' + T('clearWeb')],
       ['help', '❔ ' + T('help')],
       ['update', '🔄 ' + (data.updateReady ? T('restartToUpdate', { v: data.updateReady }) : T('checkUpdates')), 'largo'],
-    ];
-    const chave = JSON.stringify(lista) + data.version;
+    ].filter((a) => a[0] !== 'update' || !(data.sistema && data.sistema.canCheckUpdates === false));
+    // módulos extras podem acrescentar botões
+    if (window.AracneExt && AracneExt.acoes) try { AracneExt.acoes(lista, data, T); } catch (e) { console.error(e); }
+    // nome no rodapé: um módulo extra pode trocar (ex.: "Aracne Plus")
+    let nomeApp = 'Aracne';
+    if (window.AracneExt && AracneExt.nomeApp) try { nomeApp = AracneExt.nomeApp(data) || nomeApp; } catch (e) { console.error(e); }
+    const chave = JSON.stringify(lista) + data.version + nomeApp;
     if (chave === acoesChave) return;
     acoesChave = chave;
     $('acoes').innerHTML = lista.map(([k, l, c]) => `<button data-a="${k}" class="${c || ''}" title="${esc(l)}">${esc(l)}</button>`).join('');
     for (const b of $('acoes').querySelectorAll('button')) b.addEventListener('click', () => { api.nestAction(b.dataset.a); setTimeout(atualizar, 400); });
-    $('versao').textContent = 'Aracne ' + T('n.versionLabel', { v: data.version || '' });
+    $('versao').textContent = nomeApp + ' ' + T('n.versionLabel', { v: data.version || '' });
   }
 
   // ---------- personalidade ----------
@@ -182,8 +186,10 @@
   function conquistas(p, estados) {
     const lang = L();
     const ganhas = estados.reduce((a, e) => a + e.tem, 0), total = Conquistas.TOTAL;
-    const mestra = ganhas >= total;
-    const n = ganhas + (mestra ? 1 : 0);
+    const daBase = Conquistas.LISTA.reduce((a, c, i) => a + (Conquistas.base(c) ? estados[i].tem : 0), 0);
+    const mestra = daBase >= total;
+    const extras = Conquistas.MESTRAS_EXTRA.filter((M) => Conquistas.contar(p, M.conta) >= Conquistas.totalDe(M.conta));
+    const n = ganhas + (mestra ? 1 : 0) + extras.length;
     $('achSeen').textContent = n === 1 ? T('n.achCount1') : T('n.achCount', { n });
     if (!ganhas) { $('conquistas').innerHTML = `<div class="nota">${esc(T('n.achNone'))}</div>`; return; }
     const fmt = (v) => (Number.isInteger(v) ? v : v.toLocaleString(locale, { maximumFractionDigits: 1 }));
@@ -192,20 +198,33 @@
       html += `<div class="mestra" id="conq-mestra"><canvas width="260" height="260" id="medMestra"></canvas><div><b>${esc(Conquistas.MESTRA.nome[lang])}</b>
         ${esc(Conquistas.MESTRA.desc[lang].replace('{n}', total))}<br><span class="rar3">${esc(T('n.achDone'))}</span></div></div>`;
     }
+    // mestras de módulos extras (cada uma desenha a sua medalha)
+    for (const M of extras) {
+      html += `<div class="mestra"><canvas width="260" height="260" data-mestra="${esc(M.id)}"></canvas><div><b>${esc(M.nome[lang])}</b>
+        ${esc(M.desc[lang].replace('{n}', Conquistas.totalDe(M.conta)))}<br><span class="rar3">${esc(T('n.achDone'))}</span></div></div>`;
+    }
     for (const [gk, G] of Object.entries(Conquistas.GRUPOS)) {
       const doGrupo = Conquistas.LISTA.map((c, i) => [c, estados[i], i]).filter(([c, e]) => c.g === gk && e.tem > 0);
       if (!doGrupo.length) continue;
       html += `<div class="grupo-ach"><i style="background:${G.cor}"></i>${esc(G.nome[lang])}</div><div class="conqs">`;
       for (const [c, e, idx] of doGrupo) {
         let linha, frac = 1;
-        if (e.tem >= e.total) linha = T('n.achDone');
-        else {
-          const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : e.tem;
+        const metalDe = (i) => (c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : i);
+        if (e.tem >= e.total) {
+          // completa: lembra o que foi feito (a meta da última medalha)
+          const ult = e.total - 1, desc = Conquistas.texto(c, ult, lang);
+          linha = c.niveis.length > 1 ? T('n.achDoneTier', { tier: T('n.tiersCap')[metalDe(ult)], desc }) : T('n.achDoneOne', { desc });
+        } else {
+          const metal = metalDe(e.tem);
           linha = T('n.achNext', { tier: T('n.tiers')[metal], desc: Conquistas.texto(c, e.tem, lang) }) + (c.niveis[e.tem] > 1 ? ` (${fmt(Math.min(e.valor, e.prox))}/${e.prox})` : '');
           frac = e.frac;
         }
         html += `<div class="conq" id="conq-${c.id}"><div class="meds">`;
-        for (let i = 0; i < e.tem; i++) html += `<canvas width="108" height="108" data-c="${idx}" data-i="${i}"></canvas>`;
+        for (let i = 0; i < e.tem; i++) {
+          // passar o mouse na medalha mostra o que ela pediu
+          const dica = esc(T('n.achMedal', { tier: T('n.tiersCap')[metalDe(i)], desc: Conquistas.texto(c, i, lang) }));
+          html += `<canvas width="108" height="108" data-c="${idx}" data-i="${i}" title="${dica}" role="img" aria-label="${dica}"></canvas>`;
+        }
         html += `</div><div style="flex:1"><b>${esc(c.nome[lang])}</b>${esc(linha)}${e.tem < e.total ? `<div class="mini"><div style="width:${Math.round(frac * 100)}%;background:${G.cor}"></div></div>` : ''}</div></div>`;
       }
       html += '</div>';
@@ -213,6 +232,7 @@
     if (!mestra) html += `<div class="mais">${esc(T('n.achMore'))}</div>`;
     $('conquistas').innerHTML = html;
     if (mestra) Conquistas.desenharMestra($('medMestra'), true, 1, 0.6);
+    for (const cv of $('conquistas').querySelectorAll('[data-mestra]')) { const M = Conquistas.porId(cv.dataset.mestra); if (M && M.desenhar) M.desenhar(cv, true, 1, 0.6); }
     for (const cv of $('conquistas').querySelectorAll('.conq canvas')) Conquistas.desenhar(cv, Conquistas.LISTA[+cv.dataset.c], +cv.dataset.i, true, 1);
   }
 
@@ -478,7 +498,7 @@
   $('aj-tam').addEventListener('change', () => { if (tamPendente != null) enviarTamanho(tamPendente, true); setTimeout(atualizar, 300); });
 
   // ---------- ajustes (os mesmos do menu da bandeja) ----------
-  const PADRAO = { huntCursor: true, playCursor: true, senseScreen: true, senseInput: true, allMonitors: false, hideFullscreen: true, autoUpdate: true };
+  const PADRAO = { huntCursor: true, playCursor: true, senseScreen: true, senseInput: true, hideFullscreen: true, autoUpdate: true };
   function ajustes(s, sis) {
     for (const el of document.querySelectorAll('.grupos-ajustes [data-k]')) {
       if (document.activeElement === el) continue;
@@ -489,15 +509,115 @@
     if (document.activeElement !== $('aj-tam')) mostrarTamanho(s.sizeMul || 1);
     $('aj-senseInput').disabled = sis.hasInputHook === false;
     $('aj-playCursor').disabled = $('aj-playIdleMin').disabled = sis.canMoveCursor === false;
-    $('aj-keepAwake').disabled = sis.canKeepAwake === false;
     $('aj-hideFullscreen').disabled = sis.canFullscreen === false;
     $('linhaAutoUpdate').hidden = sis.canAutoUpdate === false;
-    // monitores (só aparece com mais de um)
-    const mons = sis.monitores || [];
-    if (mudou('mon', JSON.stringify(mons) + langAplicado)) {
-      $('monitores').innerHTML = mons.length > 1 ? mons.map((m) => `<div class="linha sub-linha"><label for="mon-${m.id}">${esc(m.primary ? T('monitorPrimary', { n: m.n }) : T('monitorN', { n: m.n }))} · ${m.w}×${m.h}</label><input type="checkbox" id="mon-${m.id}" data-mon="${m.id}"${m.on ? ' checked' : ''}${m.unico ? ' disabled' : ''}></div>`).join('') : '';
-      for (const el of $('monitores').querySelectorAll('[data-mon]')) el.addEventListener('change', () => { api.nestSet('monitor', { id: el.dataset.mon, on: el.checked }); setTimeout(atualizar, 300); });
+    // ajustes de módulos extras e a aba Plus
+    if (window.AracneExt && AracneExt.ajustes) try { AracneExt.ajustes($('ajustesExtra'), s, sis, data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
+    galeriaTeia(s);
+    if (window.AracneExt && AracneExt.abaTeia) try { AracneExt.abaTeia($('teiaExtra'), s, data, { T, esc, api, mudou, atualizar, mostrarAba, cartaTeia, desenharMiniaturas, cantoTeia: () => cantoTeia, barra: $('teiaBarraExtra') }); } catch (e) { console.error(e); }
+    if (window.AracneExt && AracneExt.abaPlus) {
+      try { AracneExt.abaPlus($('plus'), data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
+    } else if (mudou('plus', langAplicado)) $('plus').innerHTML = abaPlusGratis();
+  }
+  // ---------- aba Teia: canto, modelos com miniatura (desenhadas pelo próprio motor) ----------
+  // Cantos num "mundo" 520×400, com zoom no canto escolhido até onde a teia vai (4:3); as grandes
+  // (módulos extras) numa tela 480×270. "Ver tecendo" anima as miniaturas (só a prévia).
+  const minis = new Set();
+  let verTecendo = false, velTeia = 1, cantoTeia = 'tl';
+  try { verTecendo = localStorage.getItem('teia-ver') === '1'; velTeia = Number(localStorage.getItem('teia-vel')) || 1; } catch { /* ignora */ }
+  function pintarMini(cv) {
+    const { w, vx, vy, k } = cv._mini;
+    const g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.setTransform(k * dpr, 0, 0, k * dpr, -vx * k * dpr, -vy * k * dpr);
+    w.draw(g, k * dpr);
+  }
+  function miniaturaTeia(cv, nome, grande, marcas, canto) {
+    const W = grande ? 480 : 520, H = grande ? 270 : 400;
+    const c = grande ? 'tl' : canto || 'tl';
+    const w = Web.create(c, W, H, grande ? 3.4 : 6.2, 20261210 + nome.length * 7919, 0, 0, nome === 'orbicular' ? null : nome);
+    w.marcas = marcas || null;
+    const b = w.bbox, dir = c[1] === 'r', baixo = c[0] === 'b';
+    const ext = grande ? 0 : Math.max(dir ? W - b.x : b.x + b.w, (baixo ? H - b.y : b.y + b.h) * 4 / 3) * 1.06;
+    const vw = grande ? W : Math.min(W, ext), vh = grande ? H : vw * 3 / 4;
+    const k = (grande ? 300 : 260) / vw;
+    cv.width = Math.round(vw * k * dpr); cv.height = Math.round(vh * k * dpr);
+    cv.style.aspectRatio = `${vw} / ${vh}`;
+    cv._mini = { w, vx: dir ? W - vw : 0, vy: baixo ? H - vh : 0, k, p: 0, pausa: 0 };
+    w.idx = verTecendo ? 0 : w.segs.length;
+    minis.add(cv);
+    pintarMini(cv);
+  }
+  let tAnim = 0;
+  function animarTeias(t) {
+    requestAnimationFrame(animarTeias);
+    const dt = Math.min(0.1, (t - tAnim) / 1000);
+    tAnim = t;
+    if (!verTecendo || abaAtual !== 'teia') return;
+    for (const cv of minis) {
+      if (!cv.isConnected) { minis.delete(cv); continue; }
+      const m = cv._mini, w = m.w, n = w.segs.length;
+      if (m.pausa > 0) { m.pausa -= dt; if (m.pausa <= 0) { m.p = 0; w.idx = 0; w.frac = 0; pintarMini(cv); } continue; }
+      m.p = Math.min(n, m.p + (n / 7) * velTeia * dt);
+      const idx = Math.floor(m.p);
+      if (idx === w.idx) continue;
+      w.idx = idx;
+      pintarMini(cv);
+      if (idx >= n) m.pausa = 1.6;
     }
+  }
+  requestAnimationFrame(animarTeias);
+  function mudarVerTecendo(on) {
+    verTecendo = on;
+    try { localStorage.setItem('teia-ver', on ? '1' : '0'); } catch { /* ignora */ }
+    for (const cv of minis) { const m = cv._mini; m.p = 0; m.pausa = 0; m.w.idx = on ? 0 : m.w.segs.length; m.w.frac = 0; pintarMini(cv); }
+  }
+  $('teiaVer').checked = verTecendo;
+  $('teiaVel').value = String(velTeia);
+  $('teiaVer').addEventListener('change', () => mudarVerTecendo($('teiaVer').checked));
+  $('teiaVel').addEventListener('input', () => { velTeia = Number($('teiaVel').value) || 1; try { localStorage.setItem('teia-vel', String(velTeia)); } catch { /* ignora */ } });
+  const cartaTeia = (key, valor, atual, rotulo, grande) => `<button class="teia-carta" data-tk="${key}" data-tv="${valor}" aria-pressed="${valor === atual}">`
+    + `<canvas data-mini="${valor}" data-grande="${grande ? 1 : ''}"></canvas><b>${esc(rotulo)}</b></button>`;
+  // desenha as miniaturas de um elemento aos poucos (uma por quadro), para a aba abrir sem travar
+  function desenharMiniaturas(el, marcas) {
+    const fila = [...el.querySelectorAll('canvas[data-mini]')];
+    const canto = cantoTeia;
+    const passo = () => {
+      const cv = fila.shift();
+      if (!cv) return;
+      try { miniaturaTeia(cv, cv.dataset.mini, !!cv.dataset.grande, marcas, canto); } catch (e) { console.error(e); }
+      requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
+  // barra: canto da tela (setas e as opções aleatório, perto dela, não tecer)
+  function cantosTeia(s) {
+    const atual = s.webCorner || 'random';
+    cantoTeia = ['tl', 'tr', 'bl', 'br'].includes(atual) ? atual : 'tl';
+    if (!mudou('teiaCantos', atual + langAplicado)) return;
+    const nomes = T('corners') || {}, curtos = T('n.teiaCantosCurtos') || {};
+    const setas = { tl: '↖', tr: '↗', bl: '↙', br: '↘' };
+    $('teiaCantos').innerHTML = ['tl', 'tr', 'bl', 'br', 'random', 'auto', 'off'].map((c) => `<button class="teia-canto" data-canto="${c}" aria-pressed="${c === atual}"`
+      + ` title="${esc(nomes[c] || c)}" aria-label="${esc(nomes[c] || c)}">${esc(setas[c] || curtos[c] || c)}</button>`).join('');
+    for (const b of $('teiaCantos').querySelectorAll('[data-canto]')) b.addEventListener('click', () => { api.nestSet('webCorner', b.dataset.canto); setTimeout(atualizar, 250); });
+  }
+  function galeriaTeia(s) {
+    cantosTeia(s);
+    const atual = s.teiaModelo || 'orbicular';
+    if (!mudou('teiaGratis', atual + cantoTeia + langAplicado)) return;
+    const el = $('teiaGaleria');
+    el.innerHTML = ['orbicular', 'canto', 'irregular'].map((m) => cartaTeia('teiaModelo', m, atual, T('n.teiaModelos.' + m), false)).join('');
+    for (const b of el.querySelectorAll('[data-tk]')) b.addEventListener('click', () => { api.nestSet(b.dataset.tk, b.dataset.tv); setTimeout(atualizar, 250); });
+    desenharMiniaturas(el, null);
+  }
+
+  // aba Plus na versão grátis: o que vem na Aracne Plus
+  function abaPlusGratis() {
+    const itens = T('n.plus.itens');
+    return `<div class="plus-convite"><h2>Aracne Plus</h2><p>${esc(T('n.plus.intro'))}</p>`
+      + `<ul>${(Array.isArray(itens) ? itens : []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
+      + `<p class="dica-aj">${esc(T('n.plus.onde'))}</p></div>`;
   }
   for (const el of document.querySelectorAll('.grupos-ajustes [data-k]')) {
     el.addEventListener('change', () => {

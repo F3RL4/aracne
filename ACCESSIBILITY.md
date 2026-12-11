@@ -36,12 +36,11 @@ The settings below are in the tray menu (the spider icon next to the clock) and 
 - Turn off **Hunt the mouse cursor** so she doesn't pounce at your pointer, and **Notice changes on
   screen** and **Notice keyboard and clicks** so she doesn't react to what changes on the screen or to
   your typing and clicking.
-- She makes no sound, and nothing flashes fast: the firefly's light fades in and out about once every
-  3 seconds.
+- She makes no sound, and nothing flashes fast.
 
 ### Seeing her better
 
-- **Size** goes from Tiny (50%) to Giant (200%): tray menu → **Size**, or Nest → Settings → Appearance.
+- **Size** goes from Tiny (50%) to Giant (200%): tray menu → **Size**, or Nest → Spiders tab.
 - On dark wallpapers the black default look can be hard to see. The **Gray wall jumper** and the
   **Striped jumper**, available from the start, are lighter: tray menu → **Species**, or the Nest's
   Spiders tab.
@@ -72,6 +71,9 @@ pointer rests, turn this off: tray menu → **Play with the pointer when the PC 
   color only.
 - **The size slider reads out numbers from 0 to 1000** to screen readers instead of the size. The
   marks under it (Tiny to Giant) are buttons and read fine.
+- **In Aracne Plus, two ultra-rare spiders are harder to follow:** one fades until only her eyes show when
+  she stays still, and another swings across the screen on a thread. Choosing a different look in the
+  Nest avoids both.
 - **The text in the Nest is small** (mostly 11 to 14 px) and there's no zoom. It follows the display scale
   in Windows (Settings → System → Display → Scale).
 - **The arrow she carries is always the standard size**, even if you use a larger pointer.
@@ -124,7 +126,7 @@ Pull requests that change her behavior or the Nest should say how they affect th
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) maintains Aracne and this document, and reviews it
 whenever a release changes how she behaves or the Nest.
 
-Last reviewed: December 2026 (version 0.4.3).
+Last reviewed: December 2026 (version 1.0.1).
 
 ---
 
@@ -165,13 +167,12 @@ Os ajustes abaixo ficam no menu da bandeja (o ícone da aranha perto do relógio
 - Desligue **Caçar o cursor do mouse** para ela não pular no ponteiro, e **Perceber mudanças na tela**
   e **Perceber teclado e cliques** para ela não reagir ao que muda na tela nem ao que você digita e
   clica.
-- Ela não faz nenhum som, e nada pisca rápido: a luz do vaga-lume acende e apaga devagar, mais ou menos
-  uma vez a cada 3 segundos.
+- Ela não faz nenhum som, e nada pisca rápido.
 
 ### Para enxergar melhor
 
 - **Tamanho** vai de Minúscula (50%) a Gigante (200%): menu da bandeja → **Tamanho**, ou Ninho →
-  Ajustes → Aparência.
+  aba Aranhas.
 - Em papéis de parede escuros, o visual preto padrão pode ficar difícil de ver. A **Papa-moscas cinza
   de parede** e a **Papa-moscas listrada**, liberadas desde o começo, são mais claras: menu da bandeja
   → **Espécie**, ou a aba Aranhas do Ninho.
@@ -203,6 +204,9 @@ parado** → desmarque **Ligado**, ou Ninho → Ajustes → Comportamento.
   com tons de cor.
 - **A barra de tamanho lê números de 0 a 1000** no leitor de tela, em vez do tamanho. As marcas
   embaixo dela (Minúscula a Gigante) são botões e são lidas direito.
+- **Na Aracne Plus, duas aranhas raríssimas são mais difíceis de acompanhar:** uma vai sumindo até
+  sobrarem só os olhos quando fica parada, e outra se balança num fio pela tela. Escolher outro visual
+  no Ninho evita as duas.
 - **O texto do Ninho é pequeno** (quase todo entre 11 e 14 px) e não tem zoom. Ele segue a escala da tela do Windows
   (Configurações → Sistema → Tela → Escala).
 - **A seta que ela carrega tem sempre o tamanho padrão**, mesmo se você usa um ponteiro maior.
@@ -256,4 +260,4 @@ Pull requests que mudam o comportamento dela ou o Ninho devem contar como afetam
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém o Aracne e este documento, e revisa o texto
 sempre que uma versão muda o jeito dela ou o Ninho.
 
-Última revisão: dezembro de 2026 (versão 0.4.3).
+Última revisão: dezembro de 2026 (versão 1.0.1).

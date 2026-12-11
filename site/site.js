@@ -3,11 +3,22 @@
 (function () {
   const REPO = 'F3RL4/aracne';
   const TXT = window.ARACNE_TXT;
+  // números que mudam com o jogo ({medalhas}, {total}, {aranhas}, {insetos})
+  (function preencher(obj) {
+    const n = { medalhas: window.Conquistas ? Conquistas.TOTAL + 1 : '', total: window.Conquistas ? Conquistas.TOTAL : '', aranhas: window.Progresso ? Progresso.ORDEM_VISUAIS.length : '', insetos: window.Insect ? Insect.ORDEM.length : '' };
+    n.aranhasTodas = n.aranhas + Object.keys(TXT.pt.plusAranhas).length; n.insetosTodos = n.insetos + Object.keys(TXT.pt.plusInsetos).length; n.medalhasTodas = n.medalhas === '' ? '' : n.medalhas + TXT.PLUS.nMedalhas();
+    for (const k of Object.keys(obj)) {
+      const v = obj[k];
+      if (typeof v === 'string') obj[k] = v.replace(/\{(medalhasTodas|medalhas|total|aranhasTodas|insetosTodos|aranhas|insetos)\}/g, (m, c) => n[c]);
+      else if (v && typeof v === 'object') preencher(v);
+    }
+  })(TXT);
 
   // ---------- idioma: cada idioma tem sua página (raiz = inglês, /pt/ = português) ----------
   // Na primeira visita, quem é do Brasil (ou usa o navegador em português) vai para /pt/.
   // Robôs de busca não são redirecionados: cada versão é indexada no seu endereço.
   const PAGINA = document.documentElement.dataset.lang === 'pt' ? 'pt' : 'en';
+  const BASE = PAGINA === 'pt' ? '../' : '';
   function urlEm(l) {
     const arq = location.pathname.split('/').pop() || '';
     if (l === PAGINA) return arq + location.hash;
@@ -39,14 +50,14 @@
 
   function aplicarIdioma(l) {
     lang = l; T = TXT[l]; I = window.I18N ? I18N.make(l) : I;
-    for (const el of $$('[data-t]')) { const v = T[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v.replace('{v}', versao || '…'); }
+    for (const el of $$('[data-t]')) { const v = T[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v.replace('{v}', versao || '…').replace('{total}', window.Conquistas ? Conquistas.TOTAL : ''); }
     montar();
   }
   // trocar de idioma pelo botão: lembra a escolha (o link leva para a outra página)
   for (const a of $$('.lang a')) a.addEventListener('click', () => { try { localStorage.setItem('aracne-lang', a.dataset.l); } catch { /* ignora */ } });
 
   // ---------- versão e link de download (última release no GitHub) ----------
-  const links = { inst: `https://github.com/${REPO}/releases/latest`, port: `https://github.com/${REPO}/releases/latest` };
+  const links = { loja: 'https://apps.microsoft.com/detail/9P8JLPX15J3L', inst: `https://github.com/${REPO}/releases/latest`, port: `https://github.com/${REPO}/releases/latest` };
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then((r) => (r.ok ? r.json() : null)).then((rel) => {
     if (!rel) return;
     versao = String(rel.tag_name || '').replace(/^v/, '');
@@ -193,7 +204,7 @@
     cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
     const ins = new Insect(tipo, 0, 0, 100, 100);
     ins.x = 0; ins.y = 0; ins.z = 0; ins.seed = 1.3;
-    const Z = (cv.clientWidth / 300) * (tipo === 'libelula' ? 5.2 : tipo === 'borboleta' ? 5.6 : 7);
+    const Z = (cv.clientWidth / 300) * (tipo === 'borboleta' || tipo === 'cigarra' ? 5.6 : 7);
     const anda = tipo === 'formiga';
     let tt = Math.random() * 3;
     const g = cv.getContext('2d');
@@ -214,24 +225,32 @@
     for (const c of [...cenas]) if (!document.body.contains(c.cv)) cenas.delete(c);
     const lista = window.Progresso ? Progresso.ORDEM_VISUAIS : [];
     const rec = $('#recursos');
-    if (rec) rec.innerHTML = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+    if (rec) rec.innerHTML = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('') + TXT.PLUS.recursos(T);
     const ga = $('#galeriaAranhas');
     if (ga) {
-      ga.innerHTML = lista.map((k) => { const r = Progresso.VISUAIS[k].r; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p><p style="color:var(--verde)"><b>${esc(I('n.temper.' + k)[0])}</b> · ${esc(I('n.temper.' + k)[1])}</p></div></div>`; }).join('');
+      ga.innerHTML = lista.map((k) => { const r = Progresso.VISUAIS[k].r; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p><p style="color:var(--verde)"><b>${esc(I('n.temper.' + k)[0])}</b> · ${esc(I('n.temper.' + k)[1])}</p></div></div>`; }).join('') + TXT.PLUS.cartas(T, 'aranhas', BASE);
       for (const cv of $$('canvas', ga)) cenaAranha(cv, cv.dataset.k);
     }
     const gi = $('#galeriaInsetos');
     if (gi && window.Insect) {
-      gi.innerHTML = Insect.ORDEM.map((k) => { const r = Insect.TYPES[k].rarity; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('bugNames.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(T.bugInfo[k])}</p></div></div>`; }).join('');
+      gi.innerHTML = Insect.ORDEM.map((k) => { const r = Insect.TYPES[k].rarity; return `<div class="carta"><canvas data-k="${k}"></canvas><div class="info"><b>${esc(I('bugNames.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(T.bugInfo[k])}</p></div></div>`; }).join('') + TXT.PLUS.cartas(T, 'insetos', BASE);
       for (const cv of $$('canvas', gi)) cenaInseto(cv, cv.dataset.k);
     }
     const fm = $('#faixaMedalhas');
     if (fm && window.Conquistas) {
-      const amostra = [['cacadora', 2], ['bote', 1], ['tecela', 2], ['ponteiro', 0], ['companhia', 1], ['vagalume', 2], ['gourmet', 0], ['visual_pavao', 0], ['ferroada', 0], ['mudas', 2], ['coruja', 1], ['dragao', 2]];
+      const amostra = [['cacadora', 2], ['bote', 1], ['tecela', 2], ['ponteiro', 0], ['companhia', 1], ['cigarra', 2], ['gourmet', 0], ['visual_metalica', 0], ['ferroada', 0], ['mudas', 2], ['coruja', 1], ['armadilha', 2]];
       fm.innerHTML = amostra.map(() => '<canvas width="156" height="156"></canvas>').join('');
       $$('canvas', fm).forEach((cv, i) => { const [id, n] = amostra[i]; Conquistas.desenhar(cv, Conquistas.porId(id), n, true, 1); });
+      fm.insertAdjacentHTML('beforeend', TXT.PLUS.faixa(BASE));
+      const mp = $('#mestraPlus');
+      if (mp) mp.innerHTML = TXT.PLUS.mestra(T, lang, BASE);
       const mm = $('#mestra');
-      if (mm) { mm.width = mm.height = 440; Conquistas.desenharMestra(mm, true, 1, 0.6); }
+      if (mm) { mm.width = mm.height = 440; Conquistas.desenharSegredo(mm); }
+    }
+    for (const v of $$('.carta.plus video')) {
+      v.muted = true; v.defaultMuted = true; v.playsInline = true;
+      const tocar = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+      if (obs) new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting) tocar(); else v.pause(); } }).observe(v); else tocar();
     }
     const ps = $('#passos');
     if (ps) ps.innerHTML = T.passos.map(([t, d]) => `<div class="passo"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
@@ -244,11 +263,11 @@
       const linhas = Progresso.ORDEM_VISUAIS.map((k) => {
         const v = Progresso.VISUAIS[k];
         let como = T.jaLiberada;
-        if (v.r === 3) como = I('n.lookLuck');
+        if (v.meta && v.meta.sorte) como = I('n.lookLuck');
         else if (v.r > 0) como = I('n.lookHints.' + k) + ' ' + T.ouSorte;
         return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('palettes.' + k))}</b><br><span style="color:var(--verde);font-size:13px">${esc(I('n.temper.' + k)[0])}</span></td><td><span class="tag r${v.r}">${esc(T.raridades[v.r])}</span></td><td>${esc(como)}</td></tr>`;
       }).join('');
-      gv.innerHTML = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>${linhas}</table>`;
+      gv.innerHTML = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>${linhas}${TXT.PLUS.linhasAranhas(T, BASE)}</table>`;
       for (const cv of $$('canvas', gv)) {
         const g = cv.getContext('2d');
         const sp = new Spider(0, 0, { palette: cv.dataset.k, size: 'media', seed: 5 });
@@ -263,12 +282,12 @@
         const t = Insect.TYPES[k], pct = (t.weight / pesoTotal) * 100;
         return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en', { maximumFractionDigits: 1 })}%</td></tr>`;
       }).join('');
-      gi.innerHTML = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>${linhas}</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
+      gi.innerHTML = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>${linhas}${TXT.PLUS.linhasInsetos(T, BASE)}</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
       for (const cv of $$('canvas', gi)) {
         const g = cv.getContext('2d'), k = cv.dataset.k;
         const ins = new Insect(k, 0, 0, 100, 100);
         ins.x = 0; ins.y = 0; ins.z = 0; ins.state = 'land'; ins.heading = -0.5; ins.t = 1.3; ins.seed = 1.3;
-        const z = k === 'libelula' ? 4.4 : k === 'borboleta' ? 5 : 7.5;
+        const z = k === 'borboleta' || k === 'cigarra' ? 5 : 7.5;
         g.save(); g.translate(96, 74); g.scale(z, z); ins.draw(g); g.restore();
       }
     }
@@ -282,12 +301,12 @@
           const niveis = c.niveis.map((n, i) => { const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : i; return `${T.metais[metal]}: ${Conquistas.texto(c, i, lang)}`; });
           html += `<div class="conq-linha"><div class="meds">${c.niveis.map((n, i) => `<canvas width="116" height="116" data-c="${idx}" data-i="${i}"></canvas>`).join('')}</div><div><b>${esc(c.nome[lang])}${c.secreta ? ' 🤫' : ''}</b>${niveis.map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>`;
         });
-        html += '</div>';
+        html += TXT.PLUS.conqGrupo(T, gk, lang, BASE) + '</div>';
       }
-      html += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc)}</span></div></div>`;
+      html += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', window.Conquistas ? Conquistas.TOTAL : ''))}</span></div></div>` + TXT.PLUS.mestra(T, lang, BASE);
       gc.innerHTML = html;
       for (const cv of $$('.conq-linha canvas', gc)) Conquistas.desenhar(cv, Conquistas.LISTA[+cv.dataset.c], +cv.dataset.i, true, 1);
-      Conquistas.desenharMestra($('#mestraGuia'), true, 1, 0.6);
+      Conquistas.desenharSegredo($('#mestraGuia'));
     }
   }
 

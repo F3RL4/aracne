@@ -18,7 +18,7 @@ e, quando você larga o PC, vem buscar o seu ponteiro.*
 [![Dependabot](https://img.shields.io/badge/Dependabot-ativo-025E8C?logo=dependabot&logoColor=white)](https://github.com/F3RL4/aracne/security/dependabot)
 [![Security policy](https://img.shields.io/badge/seguran%C3%A7a-pol%C3%ADtica-2ea44f?logo=github)](SECURITY.md)
 
-**[🌐 Site](https://f3rl4.github.io/aracne/pt/)** · **[⬇ Baixar](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Guia completo](https://f3rl4.github.io/aracne/pt/guia.html)**
+**[🌐 Site](https://f3rl4.github.io/aracne/pt/)** · **[⬇ Microsoft Store](https://apps.microsoft.com/detail/9P8JLPX15J3L)** · **[Download direto](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Guia completo](https://f3rl4.github.io/aracne/pt/guia.html)**
 
 </div>
 
@@ -30,7 +30,7 @@ Não é um GIF em loop. **Cada perna é simulada**: os pés ficam cravados no ch
 o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como uma aranha de verdade:
 
 - 🦵 **Anda aos trancos**: arrancadas curtas e nervosas, pausas para "pensar" e giros secos no próprio eixo.
-- 🎯 **Caça de verdade**: de tempos em tempos aparece um inseto (ou solte um pelo menu).
+- 🎯 **Caça de verdade**: de tempos em tempos aparece um inseto.
   Ela espreita, se agacha, **salta em ~0,1 s** e pousa amortecendo.
 - 🕸️ **Tece a própria teia** encaixada num canto da tela (aleatório ou o que você escolher), fio a fio:
   raios em leque, espiral de captura de fora para dentro e aquelas imperfeições de teia de verdade.
@@ -42,23 +42,23 @@ o corpo afunda a cada passo e o abdômen balança com o embalo. Ela se move como
   Erguida, ela encolhe as pernas, e cai esperneando quando você solta.
 - 👀 **Percebe o que acontece na tela**: se assusta com mudanças bruscas, olha para o que se mexe e se acostuma com o que se repete.
 - 🪺 **Ninho**: o perfil dela, com nível, idade, trocas de pele, a personalidade que ela foi mostrando (comilona, arteira, esquiva, medrosa…), os números da convivência e os ajustes. Dá até para trocar o nome.
-- 🐞 **12 insetos com raridade**: mosquito, mosca, varejeira, formigas que entram andando pela borda da tela, joaninha, abelha (se errar o bote, leva ferroada!), besouro de casca dura, gafanhoto que pula, mariposa, borboleta e os raríssimos **vaga-lume** que brilha e **libélula** que para no ar e dispara, com garantia e bônus por companhia.
+- 🐞 **11 insetos com raridade**: mosquito, mosca, varejeira, formigas que entram andando pela borda da tela, joaninha, abelha (se errar o bote, leva ferroada!), besouro de casca dura, gafanhoto que pula, mariposa, borboleta e a rara **cigarra**, que canta pousada, com garantia e bônus por companhia.
 - 🕸️ **Teia elástica**: os fios cedem com o peso dela e dos insetos presos.
 - 🙈 **Educada**: some durante apps em tela cheia e apresentações; opcionalmente, some dos prints.
-- 🖥️ **Vários monitores**: ela passeia por todas as telas (dá para limitar ao monitor principal).
-- 🏅 **Conquistas**: 38 conquistas com medalhas de bronze, prata e ouro (caça, teia, ponteiro, convivência, crescimento, travessuras e uma medalha para cada aranha rara), algumas secretas, e a medalha mestra para quem ganhar todas. O progresso de nível (XP) aparece no Ninho, na caixinha de status e no menu da bandeja.
-- 🎨 **12 visuais**: pernalta preta (padrão), papa-moscas preta de pintas, listrada, zebra, real laranja, aranha-pavão (dança quando o ponteiro fica parado perto), formiga (anda com as pernas da frente erguidas como antenas), cinza de parede, verde-limão, dourada peluda, metálica e de costas vermelhas, no tamanho que quiser, de minúscula a gigante (uma barra no Ninho). Os comuns já vêm liberados; os outros se ganham por metas (comer 10 joaninhas, levar 3 ferroadas, pegar uma libélula…) ou por sorte numa troca de pele, e a pavão só por sorte.
+- ✨ **Aracne Plus** (na Microsoft Store, compra única): aranhas e insetos raríssimos, modelos de teia, andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser. A versão grátis continua completa.
+- 🏅 **Conquistas**: 36 conquistas com medalhas de bronze, prata e ouro (caça, teia, ponteiro, convivência, crescimento, travessuras e uma medalha para cada aranha rara), algumas secretas, e a medalha mestra para quem ganhar todas. O progresso de nível (XP) aparece no Ninho, na caixinha de status e no menu da bandeja.
+- 🎨 **11 visuais**: pernalta preta (padrão), papa-moscas preta de pintas, listrada, zebra, real laranja, formiga (anda com as pernas da frente erguidas como antenas), cinza de parede, verde-limão, dourada peluda, metálica e de costas vermelhas, no tamanho que quiser, de minúscula a gigante (uma barra no Ninho). Os comuns já vêm liberados; os outros se ganham por metas (comer 10 joaninhas, levar 3 ferroadas, pegar 5 cigarras…) ou por sorte numa troca de pele.
 
 Tudo é **desenhado por código**, sem nenhuma imagem.
 
 ## 📦 Instalar
 
-Baixe na página de [**Releases**](https://github.com/F3RL4/aracne/releases/latest):
+Baixe na [**Microsoft Store**](https://apps.microsoft.com/detail/9P8JLPX15J3L) (assinada, se atualiza sozinha e é onde fica a Aracne Plus), ou baixe a versão grátis na página de [**Releases**](https://github.com/F3RL4/aracne/releases/latest):
 
 - **Aracne-Instalador-x.y.z.exe**: instala, cria atalho, pode ser desinstalado pelo Windows e **se atualiza sozinho**.
 - **Aracne-Portatil-x.y.z.exe**: roda direto, sem instalar.
 
-> O Windows pode mostrar o aviso "O Windows protegeu o computador" porque o app não tem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**.
+> No download direto, o Windows pode mostrar o aviso "O Windows protegeu o computador" porque esses arquivos não têm assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**.
 
 Ou rode a partir do código (precisa do [Node.js](https://nodejs.org) 20+):
 
@@ -86,7 +86,7 @@ Se o Electron não abrir depois do `npm install`, rode `node node_modules/electr
 | Clica na teia (ou clica e arrasta) | os fios arrebentam; ela se assusta e depois conserta |
 | Fica uns minutos sem usar o PC | vem buscar o seu ponteiro 😏 |
 
-**Ícone na bandeja** (perto do relógio): clique para esconder/mostrar; clique duplo abre o **Ninho**; botão direito abre o menu com
+**Ícone na bandeja** (perto do relógio): clique esquerdo ou direito abre o menu; clique duplo abre o **Ninho**. No menu ficam esconder/mostrar,
 tamanho, visual, teia, brincadeira com o ponteiro, sensores e iniciar com o Windows.
 
 Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
@@ -98,10 +98,11 @@ Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
 - **Ponteiro**: só é movido na brincadeira, com o PC parado, e é devolvido no instante em que você mexe o mouse.
   Dá para desligar no menu.
 - **Atualizações**: o único acesso à internet é consultar o GitHub em busca de versões novas (no máximo uma vez por semana, ou quando você pedir) (dá para desligar a verificação automática no menu). Sem conta, sem telemetria.
+- [Política de privacidade](PRIVACY.md) completa.
 
 ## 🗺️ Próximos passos
 
-Vêm aí: várias aranhas ao mesmo tempo, crescimento mais claro, teia em tela cheia opcional, versão na Microsoft Store e mais.
+Vêm aí: várias aranhas ao mesmo tempo, crescimento mais claro, comportamentos próprios para as aranhas tecelãs e mais.
 Veja o [ROADMAP](ROADMAP.md#português) completo. Ideias? Abra uma [issue](https://github.com/F3RL4/aracne/issues).
 
 ## 💛 Apoie

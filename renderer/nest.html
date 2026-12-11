@@ -130,8 +130,38 @@
     .ajustes h3 { font-size: 13px; margin: 8px 0 2px; color: var(--acento); text-transform: uppercase; letter-spacing: .4px; }
     .ajustes .sub-linha { padding-left: 18px; }
     .ajustes .sub-linha label { color: var(--suave); }
+    /* aba Teia: galeria de modelos com miniaturas */
+    .teia-sec { margin: 16px 0 6px; }
+    .teia-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .teia-sec h3 { font-size: 13px; margin: 0 0 4px; color: var(--acento); text-transform: uppercase; letter-spacing: .4px; }
+    .teia-sec .dica-aj { padding: 0 0 8px; }
+    .teia-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+    .teia-galeria.grandes { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+    .teia-carta { font: inherit; color: inherit; text-align: left; background: var(--cartao); border: 2px solid var(--linha);
+      border-radius: 12px; padding: 6px; cursor: pointer; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 5px; }
+    .teia-carta:hover { border-color: color-mix(in srgb, var(--acento) 45%, var(--linha)); }
+    .teia-carta[aria-pressed="true"] { border-color: var(--acento); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 30%, transparent); }
+    .teia-carta:focus-visible, .teia-pilula:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+    .teia-carta canvas { width: 100%; border-radius: 8px; display: block; background: linear-gradient(135deg, #2a313a, #161a20); }
+    .teia-carta b { font-size: 12.5px; padding: 0 2px; }
+    .tam-aranha { max-width: 560px; margin: 4px 0 18px; }
+    .teia-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; background: var(--cartao); border: 1px solid var(--linha);
+      border-radius: 14px; padding: 10px 14px; box-shadow: var(--sombra); font-size: 13px; }
+    .teia-op, .teia-barra-extra { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .teia-barra-extra { gap: 10px 18px; }
+    .teia-cantos { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .teia-canto { font: inherit; min-width: 32px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--linha); background: transparent; color: inherit; cursor: pointer; }
+    .teia-canto:hover { border-color: color-mix(in srgb, var(--acento) 45%, var(--linha)); }
+    .teia-canto[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: #fff; }
+    .teia-canto:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+    .teia-pilulas { display: flex; gap: 6px; flex-wrap: wrap; }
+    .teia-pilula { font: inherit; font-size: 12px; color: var(--suave); background: transparent; border: 1px solid var(--linha);
+      border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+    .teia-pilula:hover { color: var(--texto, inherit); border-color: color-mix(in srgb, var(--acento) 45%, var(--linha)); }
+    .teia-pilula[aria-pressed="true"] { color: #fff; background: var(--acento); border-color: var(--acento); }
     .dica-aj { font-size: 12px; color: var(--suave); padding: 6px 0 4px; line-height: 1.45; }
     .linha label { cursor: pointer; }
+    .linha[hidden] { display: none; }
     .linha { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--linha); gap: 12px; }
     .linha:last-child { border-bottom: 0; }
     select { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--linha); background: #fff; }
@@ -190,10 +220,12 @@
         <button data-tab="resumo" data-i18n="n.tabs.resumo">Resumo</button>
         <button data-tab="conquistas" data-i18n="n.tabs.conquistas">Conquistas</button>
         <button data-tab="aranhas" data-i18n="n.tabs.aranhas">Aranhas</button>
+        <button data-tab="teia" data-i18n="n.tabs.teia">Teia</button>
         <button data-tab="insetos" data-i18n="n.tabs.insetos">Insetos</button>
         <button data-tab="mudas" data-i18n="n.tabs.mudas">Mudas</button>
         <button data-tab="album" data-i18n="n.tabs.album">Álbum</button>
         <button data-tab="ajustes" data-i18n="n.tabs.ajustes">Ajustes</button>
+        <button data-tab="plus" data-i18n="n.tabs.plus">Plus</button>
         <button data-tab="novidades" data-i18n="n.tabs.novidades">Novidades</button>
       </nav>
       <div class="paineis" id="paineis">
@@ -232,6 +264,10 @@
               <button class="botao" id="vitUsar"></button>
             </div>
           </div>
+          <div class="ajustes tam-aranha">
+            <div class="linha linha-tam"><label for="aj-tam" data-i18n="n.size">Tamanho</label><span class="tam-valor" id="aj-tam-valor"></span>
+              <div class="tam"><input type="range" id="aj-tam" min="0" max="1000" step="1"><div class="tam-marcas" id="aj-tam-marcas"></div></div></div>
+          </div>
           <h2><span data-i18n="n.looksTitle">Visuais</span> <small id="looksSeen"></small></h2>
           <div class="grade-cards" id="visuais"></div>
           <div class="mais" data-i18n="n.lookMore"></div>
@@ -253,17 +289,26 @@
           <div class="album" id="album"></div>
         </div>
 
+        <div class="painel" data-painel="teia">
+          <h2 data-i18n="n.tabs.teia">Teia</h2>
+          <div class="teia-barra" id="teiaBarra">
+            <span class="teia-op"><span data-i18n="n.teiaCanto">Canto:</span> <span class="teia-cantos" id="teiaCantos"></span></span>
+            <label class="teia-op"><input type="checkbox" id="teiaVer"> <span data-i18n="n.teiaVer">Ver tecendo</span></label>
+            <label class="teia-op"><span data-i18n="n.teiaVel">Velocidade</span> <input type="range" id="teiaVel" min="0.25" max="4" step="0.25" value="1"></label>
+            <span class="teia-barra-extra" id="teiaBarraExtra"></span>
+          </div>
+          <div class="dica-aj" data-i18n="n.webHint"></div>
+          <div class="teia-sec" id="teiaModelosGratis">
+            <h3 data-i18n="n.teiaModelo">Modelo da teia</h3>
+            <div class="dica-aj" data-i18n="n.teiaDicaModelo"></div>
+            <div class="teia-galeria" id="teiaGaleria"></div>
+          </div>
+          <div id="teiaExtra"></div>
+        </div>
+
         <div class="painel" data-painel="ajustes">
           <h2 data-i18n="n.settings">Ajustes</h2>
           <div class="grupos-ajustes">
-            <div class="ajustes">
-              <h3 data-i18n="n.grp.aparencia">Aparência</h3>
-              <div class="linha linha-tam"><label for="aj-tam" data-i18n="n.size">Tamanho</label><span class="tam-valor" id="aj-tam-valor"></span>
-                <div class="tam"><input type="range" id="aj-tam" min="0" max="1000" step="1"><div class="tam-marcas" id="aj-tam-marcas"></div></div></div>
-              <div class="linha"><label for="aj-webCorner" data-i18n="n.web">Teia</label>
-                <select id="aj-webCorner" data-k="webCorner"><option value="random"></option><option value="auto"></option><option value="tl"></option><option value="tr"></option><option value="bl"></option><option value="br"></option><option value="off"></option></select></div>
-              <div class="dica-aj" data-i18n="n.speciesHint"></div>
-            </div>
             <div class="ajustes">
               <h3 data-i18n="n.grp.comportamento">Comportamento</h3>
               <div class="linha"><label for="aj-huntCursor" data-i18n="huntCursor"></label><input type="checkbox" id="aj-huntCursor" data-k="huntCursor"></div>
@@ -275,17 +320,11 @@
             </div>
             <div class="ajustes">
               <h3 data-i18n="n.grp.telas">Telas e privacidade</h3>
-              <div class="linha"><label for="aj-allMonitors" data-i18n="allMonitors"></label><input type="checkbox" id="aj-allMonitors" data-k="allMonitors"></div>
-              <div id="monitores"></div>
               <div class="linha"><label for="aj-hideFullscreen" data-i18n="hideFullscreen"></label><input type="checkbox" id="aj-hideFullscreen" data-k="hideFullscreen"></div>
               <div class="linha"><label for="aj-hideFromCapture" data-i18n="hideFromCapture"></label><input type="checkbox" id="aj-hideFromCapture" data-k="hideFromCapture"></div>
               <div class="linha"><label for="aj-showStatus" data-i18n="showStatus"></label><input type="checkbox" id="aj-showStatus" data-k="showStatus"></div>
             </div>
-            <div class="ajustes">
-              <h3 data-i18n="n.grp.utilidades">Utilidades</h3>
-              <div class="linha"><label for="aj-keepAwake" data-i18n="keepAwake"></label><input type="checkbox" id="aj-keepAwake" data-k="keepAwake"></div>
-              <div class="dica-aj" data-i18n="n.keepAwakeHint"></div>
-            </div>
+            <div id="ajustesExtra"></div>
             <div class="ajustes">
               <h3 data-i18n="n.grp.sistema">Sistema</h3>
               <div class="linha"><label for="aj-lang" data-i18n="language">Idioma</label>
@@ -297,6 +336,7 @@
           <div class="rodape" data-i18n="n.footer">Aracne · criado por Edimar Ferla</div>
         </div>
 
+        <div class="painel" data-painel="plus"><div id="plus"></div></div>
         <div class="painel" data-painel="novidades">
           <h2 data-i18n="n.tabs.novidades">Novidades</h2>
           <div id="novidades"></div>
@@ -313,6 +353,8 @@
   <script src="../i18n.js"></script>
   <script src="../progresso.js"></script>
   <script src="util.js"></script>
+  <script src="web.js"></script>
+  <script src="modelos-teia.js"></script>
   <script src="spider.js"></script>
   <script src="insects.js"></script>
   <script src="conquistas.js"></script>

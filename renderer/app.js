@@ -261,7 +261,7 @@
   function syncWebWindow() {
     syncWebPull();
     const web = world.web;
-    const id = web ? `${web.seed != null ? web.seed : 'antiga'}:${web.corner}:${web.W}x${web.H}@${web.ox},${web.oy}` : null;
+    const id = web ? `${web.seed != null ? web.seed : 'antiga'}:${web.corner}:${web.W}x${web.H}@${web.ox},${web.oy}:${web.marcas ? JSON.stringify(web.marcas) : ''}` : null;
     if (id !== webSentId) {
       webSentId = id; webSentKey = '';
       api.webSet(web ? { data: web.serialize(), W: web.W, H: web.H, bbox: web.bbox } : null);
@@ -286,11 +286,45 @@
     const pref = world.settings.webCorner || 'random';
     if (pref === 'off') return null;
     const corner = pref === 'auto' ? nearestCorner(sp.x, sp.y)
-      : pref === 'random' ? U.pick(['tl', 'tr', 'bl', 'br']) : pref;
+      // quem descansa pendurada sob a teia prefere os cantos de cima
+      : pref === 'random' ? U.pick((Spider.PALETTES[sp.paletteKey] || {}).pendura ? ['tl', 'tr', 'tl', 'tr', 'bl', 'br'] : ['tl', 'tr', 'bl', 'br']) : pref;
     const p = world.primary;
-    world.web = Web.create(corner, p.w, p.h, sp.u, undefined, p.x, p.y);
+    // cada espécie pode tecer do seu jeito (estilo de teia do visual); um módulo extra pode escolher outro
+    let estilo = (Spider.PALETTES[sp.paletteKey] || {}).teia || null;
+    // modelo escolhido no Ninho (a orbicular, a de sempre, mantém a teia de cada espécie)
+    const modelo = world.settings.teiaModelo;
+    if ((modelo === 'canto' || modelo === 'irregular') && Web.ESTILOS[modelo]) estilo = modelo;
+    if (window.AracneExt && AracneExt.estiloTeia) {
+      try { const e = AracneExt.estiloTeia(sp, estilo, world); if (e !== undefined) estilo = e; } catch (e) { console.error(e); }
+    }
+    world.web = Web.create(corner, p.w, p.h, sp.u, undefined, p.x, p.y, estilo);
     return world.web;
   };
+  // Teia temporária (módulos extras): troca a teia por outra e guarda a de antes, que volta quando
+  // a temporária é recolhida (ela recolhe a seda fio por fio) ou destruída.
+  world.teiaGuardada = undefined;
+  function trocarTeia(nova) {
+    if (world.teiaGuardada === undefined) world.teiaGuardada = world.web || null;
+    world.web = nova;
+    if (spider && ['idle', 'rest', 'home', 'build', 'walk'].includes(spider.state)) spider.setState('build', {});
+  }
+  function recolherTeia(segundos = 14) {
+    const w = world.web;
+    if (!w || world.teiaGuardada === undefined || w.recolhendo) return;
+    w.recolhendo = { porS: Math.max(1, (w.idx + w.frac) / segundos) };
+    if (spider && ['idle', 'rest', 'home', 'build', 'walk'].includes(spider.state)) spider.setState('home', {});
+  }
+  function devolverTeia() {
+    if (world.teiaGuardada === undefined) return;
+    world.web = world.teiaGuardada;
+    world.teiaGuardada = undefined;
+    if (spider && ['rest', 'home', 'build'].includes(spider.state)) spider.setState('idle', { dur: 1 });
+    save();
+  }
+  function passoRecolher(dt) {
+    const w = world.web;
+    if (w && w.recolhendo && w.desfiar(w.recolhendo.porS * dt)) devolverTeia();
+  }
   // conta cada teia uma vez só (o aviso também vem depois de um conserto)
   world.onWebDone = (web) => {
     if (spider && web && !web.counted) { web.counted = true; spider.stats.webs++; }
@@ -596,7 +630,9 @@
   // ---------- persistência ----------
   function save() {
     if (!api || !spider) return;
-    api.savePet({ pet: spider.serialize(), web: world.web ? world.web.serialize() : null });
+    // com uma teia temporária, guarda a de sempre
+    const web = world.teiaGuardada !== undefined ? world.teiaGuardada : world.web;
+    api.savePet({ pet: spider.serialize(), web: web ? web.serialize() : null });
   }
   setInterval(save, 15000);
   // metas de visuais (comer tantas joaninhas, dias juntos...): confere de tempos em tempos
@@ -624,17 +660,35 @@
   }
   addEventListener('beforeunload', save);
 
+  let testeInseto = -1;
   function onCommand(cmd) {
     if (cmd === 'clear-web') { world.web = null; if (spider && spider.state === 'build') spider.setState('idle', { dur: 1 }); save(); }
-    else if (cmd === 'spawn-insect') spawnInsect();
-    else if (cmd === 'spawn-insect-test') spawnInsect(null, true);
+    else if (cmd === 'spawn-insect-test') {
+      // teste: passa por todos os tipos em ordem (os dos módulos extras também), um por clique
+      const tipos = Insect.ORDEM.filter((k) => !Insect.ext.pode || Insect.ext.pode(k) !== false);
+      testeInseto = (testeInseto + 1) % tipos.length;
+      spawnInsect(tipos[testeInseto], true);
+    } else if (cmd === 'unlock-looks-test' && spider) {
+      // teste: libera todos os visuais que este app tem (inclusive os de módulos extras)
+      spider.stats.looks = spider.stats.looks || [];
+      for (const k of Progresso.ORDEM_VISUAIS) {
+        if (!Progresso.liberado(k, spider.stats) && (!Progresso.ext.pode || Progresso.ext.pode(k) !== false)) spider.stats.looks.push(k);
+      }
+      save();
+    }
     else if (cmd === 'debug-molt' && spider) { spider.xp = Math.max(spider.xp, Progresso.xpDoNivel(spider.molted + 1)); spider.setState('molt', { dur: 6 }); }
     else if (cmd === 'hide') { hidden = true; telaZerar = true; save(); }
     else if (cmd === 'show') { hidden = false; telaZerar = true; }
     else if (cmd === 'save') save();
     else if (cmd === 'photo-taken' && spider) { spider.stats.photos = (spider.stats.photos || 0) + 1; save(); }
     else if (cmd === 'screen-changed') { stopScreenSampler(); setTimeout(startScreenSampler, 1500); }
+    else if (window.AracneExt && AracneExt.comando) AracneExt.comando(cmd, extApi);
   }
+  // o que os módulos extras podem usar daqui
+  const extApi = {
+    spawnInsect: (...a) => spawnInsect(...a), world: () => world, spider: () => spider, save: () => save(),
+    trocarTeia, recolherTeia, devolverTeia,
+  };
 
   // ---------- loop ----------
   let last = performance.now(), lastTick = last, rafIv = 1000 / 60, ticks = 0, beatT = -1;
@@ -678,6 +732,8 @@
 
     if (spider && !hidden) {
       updateAttraction();
+      passoRecolher(dt);
+      if (window.AracneExt && AracneExt.quadro) AracneExt.quadro(dt, extApi);
       for (const ins of world.insects) ins.update(dt, world);
       world.insects = world.insects.filter((i) => i.alive);
       if (demo) {
@@ -784,7 +840,7 @@
       web.wasTorn = true;
       spider.webTorn(world, hits);
       // estrago grande: ela abandona a teia e, mais tarde, tece outra
-      if (web.damage() > 0.55) world.web = null;
+      if (web.damage() > 0.55) { if (world.teiaGuardada !== undefined) devolverTeia(); else world.web = null; }
       save();
     }
     tearFrom = [c.x, c.y];
