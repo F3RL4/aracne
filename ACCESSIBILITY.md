@@ -40,7 +40,7 @@ The settings below are in the tray menu (the spider icon next to the clock) and 
 
 ### Seeing her better
 
-- **Size** goes from Tiny (50%) to Giant (200%): tray menu → **Size**, or Nest → Settings → Appearance.
+- **Size** goes from Tiny (50%) to Giant (200%): tray menu → **Size**, or Nest → Spiders tab.
 - On dark wallpapers the black default look can be hard to see. The **Gray wall jumper** and the
   **Striped jumper**, available from the start, are lighter: tray menu → **Species**, or the Nest's
   Spiders tab.
@@ -126,7 +126,7 @@ Pull requests that change her behavior or the Nest should say how they affect th
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) maintains Aracne and this document, and reviews it
 whenever a release changes how she behaves or the Nest.
 
-Last reviewed: December 2026 (version 1.0.0).
+Last reviewed: December 2026 (version 1.0.1).
 
 ---
 
@@ -172,7 +172,7 @@ Os ajustes abaixo ficam no menu da bandeja (o ícone da aranha perto do relógio
 ### Para enxergar melhor
 
 - **Tamanho** vai de Minúscula (50%) a Gigante (200%): menu da bandeja → **Tamanho**, ou Ninho →
-  Ajustes → Aparência.
+  aba Aranhas.
 - Em papéis de parede escuros, o visual preto padrão pode ficar difícil de ver. A **Papa-moscas cinza
   de parede** e a **Papa-moscas listrada**, liberadas desde o começo, são mais claras: menu da bandeja
   → **Espécie**, ou a aba Aranhas do Ninho.
@@ -260,4 +260,4 @@ Pull requests que mudam o comportamento dela ou o Ninho devem contar como afetam
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém o Aracne e este documento, e revisa o texto
 sempre que uma versão muda o jeito dela ou o Ninho.
 
-Última revisão: dezembro de 2026 (versão 1.0.0).
+Última revisão: dezembro de 2026 (versão 1.0.1).
