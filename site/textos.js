@@ -42,9 +42,9 @@
         radioativa: ['Aranha radioativa', 'Faz a teia de canto clássica, descansa pendurada embaixo dela e se balança num fio pela tela.', 'Ousada', 'Dê 1.000 saltos e pegue o ponteiro 100 vezes, ou por sorte numa troca de pele a partir do nível 10'],
         espelho: ['Aranha espelhada', 'Faísca quando se vira; no susto, se fecha toda e depois se abre devagar.', 'Arisca', 'Teça 50 teias e leve 300 sustos, ou por sorte numa troca de pele a partir do nível 10'],
         albina: ['Papa-moscas albina', 'Parada um tempo, vai sumindo como um fantasma até sobrarem só os olhos.', 'Reservada', '60 dias de companhia, ou por sorte numa troca de pele a partir do nível 10'],
-        argiope: ['Argiope', 'Listras amarelas e pretas e cabeça prateada; tece a teia com o zigue-zague de seda no centro.', 'Firme', 'Pegue 5 gafanhotos e teça 25 teias, ou por sorte numa troca de pele'],
-        zygiella: ['Prateada de folha', 'Abdômen prateado com uma folha escura desenhada; faz a teia com uma fatia vazia e espera escondida.', 'Recatada', 'Teça 40 teias e fique 7 dias com ela, ou por sorte numa troca de pele'],
-        funil: ['Aranha de funil', 'Peluda, com listras no peito e espinhos nas pernas; tece o lençol com funil e é a mais ligeira de todas.', 'Ligeira', 'Pegue 60 moscas e teça 30 teias, ou por sorte numa troca de pele'],
+        argiope: ['Argiope', 'Tece a teia com um zigue-zague de seda grossa no centro e não larga o posto.', 'Firme', 'Pegue 5 gafanhotos e teça 25 teias, ou por sorte numa troca de pele'],
+        zygiella: ['Prateada de folha', 'Faz a teia com uma fatia vazia e espera escondida, com uma perna no fio-sinal.', 'Recatada', 'Teça 40 teias e fique 7 dias com ela, ou por sorte numa troca de pele'],
+        funil: ['Aranha de funil', 'Tece um lençol com funil no canto e é a mais ligeira de todas.', 'Ligeira', 'Pegue 60 moscas e teça 30 teias, ou por sorte numa troca de pele'],
         nephila: ['Aranha seda-dourada', 'A joia das tecelãs. Quem a encontra ganha a seda dourada para qualquer teia.', 'Majestosa', 'Teça 100 teias e fique 30 dias com ela, ou por sorte numa troca de pele a partir do nível 10'],
       },
       segredo: 'O visual é segredo até você encontrar.',
@@ -146,9 +146,9 @@
         radioativa: ['Radioactive spider', 'She weaves the classic corner web, rests hanging below it and swings across the screen on a thread.', 'Daring', 'Make 1,000 jumps and catch the pointer 100 times, or by luck at a molt from level 10'],
         espelho: ['Mirror spider', 'She sparkles as she turns; when startled, she closes up and slowly opens again.', 'Skittish', 'Weave 50 webs and get startled 300 times, or by luck at a molt from level 10'],
         albina: ['Albino jumper', 'Still for a while, she fades like a ghost until only her eyes are left.', 'Reserved', '60 days together, or by luck at a molt from level 10'],
-        argiope: ['Argiope', 'Yellow and black stripes and a silver head; weaves the web with a zigzag of silk in the middle.', 'Steady', 'Catch 5 grasshoppers and weave 25 webs, or by luck at a molt'],
-        zygiella: ['Silver leaf spider', 'Silver abdomen with a dark leaf drawn on it; her web has an empty slice and she waits hidden.', 'Shy', 'Weave 40 webs and spend 7 days together, or by luck at a molt'],
-        funil: ['Funnel-web weaver', 'Hairy, with a striped chest and spiny legs; weaves the sheet with a funnel and is the quickest of all.', 'Nimble', 'Catch 60 flies and weave 30 webs, or by luck at a molt'],
+        argiope: ['Argiope', 'Weaves her web with a zigzag of thick silk in the middle and never leaves her post.', 'Steady', 'Catch 5 grasshoppers and weave 25 webs, or by luck at a molt'],
+        zygiella: ['Silver leaf spider', 'Her web has an empty slice, and she waits hidden with one leg on the signal thread.', 'Shy', 'Weave 40 webs and spend 7 days together, or by luck at a molt'],
+        funil: ['Funnel-web weaver', 'Weaves a sheet with a funnel in the corner and is the quickest of all.', 'Nimble', 'Catch 60 flies and weave 30 webs, or by luck at a molt'],
         nephila: ['Golden silk spider', 'The jewel of the weavers. Whoever finds her gets golden silk for any web.', 'Majestic', 'Weave 100 webs and spend 30 days together, or by luck at a molt from level 10'],
       },
       segredo: 'Its look stays a secret until you find it.',
@@ -239,15 +239,14 @@
   // Itens da Aracne Plus nas galerias e no guia: só texto e mídia pronta (docs/plus/), nenhum código da Plus.
   // base: '' na raiz, '../' nas páginas em /pt/.
   const escP = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // raras da Plus mostram o visual (vídeo gravado do app); raríssimas ficam em segredo
+  // toda aranha e todo inseto da Plus fica em segredo no site (casulo "?"); aqui só a raridade das que não são raríssimas
   const RAR_PLUS = { argiope: 2, zygiella: 2, funil: 2 };
   const tagsPlus = (T, r = 3) => `<span class="tag r${r}">${escP(T.raridades[r])}</span> <span class="tag plus">Plus</span>`;
   Object.defineProperty(TXT, 'PLUS', { enumerable: false, value: {
     cartas(T, tipo, base) {
       const lista = tipo === 'aranhas' ? T.plusAranhas : T.plusInsetos;
-      return Object.entries(lista).map(([k, [nome, desc, jeito]]) => tipo === 'aranhas' && RAR_PLUS[k]
-        ? `<div class="carta plus"><span class="faixa-plus">Plus</span><video src="${base}docs/plus/aranha-${k}.webm" poster="${base}docs/plus/aranha-${k}.jpg" autoplay loop muted playsinline preload="none" width="432" height="324" aria-label="${escP(nome)}"></video><div class="info"><b>${escP(nome)}</b>${tagsPlus(T, RAR_PLUS[k])}<p>${escP(desc)}</p>${jeito ? `<p style="color:var(--verde)"><b>${escP(jeito)}</b></p>` : ''}</div></div>`
-        : `<div class="carta plus misterio"><span class="faixa-plus">Plus</span><div class="casulo"><img src="${base}docs/plus/misterio.png" alt="${escP(nome + ' · ' + T.segredo)}" width="432" height="324" loading="lazy"></div><div class="info"><b>${escP(nome)}</b>${tagsPlus(T)}<p>${escP(desc)}</p>${jeito ? `<p style="color:var(--verde)"><b>${escP(jeito)}</b></p>` : ''}<p class="segredo-txt">🔒 ${escP(T.segredo)}</p></div></div>`).join('');
+      return Object.entries(lista).map(([k, [nome, desc, jeito]]) =>
+        `<div class="carta plus misterio"><span class="faixa-plus">Plus</span><div class="casulo"><img src="${base}docs/plus/misterio.png" alt="${escP(nome + ' · ' + T.segredo)}" width="432" height="324" loading="lazy"></div><div class="info"><b>${escP(nome)}</b>${tagsPlus(T, (tipo === 'aranhas' && RAR_PLUS[k]) || 3)}<p>${escP(desc)}</p>${jeito ? `<p style="color:var(--verde)"><b>${escP(jeito)}</b></p>` : ''}<p class="segredo-txt">🔒 ${escP(T.segredo)}</p></div></div>`).join('');
     },
     MEDALHAS: MEDALHAS_PLUS, MESTRA: MESTRA_PLUS,
     // contagem para os títulos: níveis das medalhas Plus que qualquer um pode ganhar, mais a mestra Lenda Plus
@@ -266,7 +265,7 @@
     },
     linhasAranhas(T, base) {
       return Object.entries(T.plusAranhas).map(([k, [nome, , jeito, como]]) =>
-        `<tr class="linha-plus"><td><img src="${base}docs/plus/${RAR_PLUS[k] ? 'guia-aranha-' + k : 'misterio-guia'}.png" alt="${escP(RAR_PLUS[k] ? nome : nome + ' · ' + T.segredo)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b><br><span style="color:var(--verde);font-size:13px">${escP(jeito)}</span></td><td>${tagsPlus(T, RAR_PLUS[k] || 3)}</td><td>${escP(como)}</td></tr>`).join('');
+        `<tr class="linha-plus"><td><img src="${base}docs/plus/misterio-guia.png" alt="${escP(nome + ' · ' + T.segredo)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b><br><span style="color:var(--verde);font-size:13px">${escP(jeito)}</span></td><td>${tagsPlus(T, RAR_PLUS[k] || 3)}</td><td>${escP(como)}</td></tr>`).join('');
     },
     linhasInsetos(T, base) {
       return Object.entries(T.plusInsetos).map(([k, [nome, desc]]) =>
