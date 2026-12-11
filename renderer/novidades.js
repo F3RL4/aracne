@@ -2,6 +2,21 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '1.0.2',
+      pt: [
+        "Agora em espanhol! Escolha o idioma no menu da bandeja, em Idioma (ou deixe no automático, que segue o idioma do Windows).",
+        "Na versão da Microsoft Store, o Ninho avisa quando sai uma versão nova, com um botão que leva direto à atualização.",
+      ],
+      en: [
+        "Now in Spanish! Pick the language in the tray menu, under Language (or leave it on automatic, which follows your Windows language).",
+        "In the Microsoft Store version, the Nest lets you know when a new version is out, with a button that takes you straight to the update.",
+      ],
+      es: [
+        "¡Ahora en español! Elige el idioma en el menú de la bandeja, en Idioma (o déjalo en automático, que sigue el idioma de Windows).",
+        "En la versión de Microsoft Store, el Nido avisa cuando sale una versión nueva, con un botón que lleva directo a la actualización.",
+      ],
+    },
+    {
       v: '1.0.1',
       pt: [
         'Aba nova no Ninho: Teia. Escolha onde ela tece e o desenho (orbicular, de canto ou irregular), com miniaturas que mostram a teia sendo tecida.',
@@ -16,6 +31,13 @@
         'In Plus: four more weavers (the argiope, the silver leaf spider, the funnel-web weaver and a very rare one that brings golden silk) and more webs: nine designs, the surprise web, giant webs while the PC rests (she takes the silk back when you return), morning dew and golden silk to earn.',
         'Clicking the tray icon (left or right button) now opens the menu, so she no longer disappears by accident. To hide her: the menu item or Ctrl+Alt+Shift+S.',
         'Her size is now set in the Spiders tab of the Nest.',
+      ],
+      es: [
+        "Pestaña nueva en el Nido: Telaraña. Elige dónde teje y el diseño (orbicular, de esquina o irregular), con miniaturas que muestran la telaraña mientras se teje.",
+        "Dos arañas tejedoras nuevas para conseguir: la araña de jardín, con la cruz de puntitos blancos en el abdomen, y la araña casera, la de telaraña irregular que vive en los rincones de la casa.",
+        "En la Plus: cuatro tejedoras más (la argiope, la plateada de hoja, la de embudo y una rarísima que trae la seda dorada) y más telarañas: nueve diseños, la telaraña sorpresa, telarañas gigantes mientras la PC descansa (recoge la seda cuando vuelves), rocío por la mañana y seda dorada para conseguir.",
+        "Hacer clic en el ícono de la bandeja (con el botón izquierdo o el derecho) ahora abre el menú; ya no desaparece sin querer. Para ocultarla: el ítem del menú o Ctrl+Alt+Shift+S.",
+        "El tamaño de la araña ahora se ajusta en la pestaña Arañas del Nido.",
       ],
     },
     {
@@ -34,16 +56,29 @@
         'If you used Aracne before 1.0 and had the peacock spider, the firefly, the dragonfly or those settings, you keep them in the Microsoft Store version at no cost, plus the Founder medal.',
         'The privacy policy is on the website: Aracne does not collect or send personal data.',
       ],
+      es: [
+        "¡Versión 1.0! Aracne sigue siendo gratis, sin anuncios y sin límite de tiempo. Y ahora también existe Aracne Plus, un extra opcional en Microsoft Store, de compra única.",
+        "Insecto raro nuevo: la cigarra, que canta posada y se distrae mientras canta. ¡Hora del salto! Y medallas nuevas para cazar.",
+        "En la Plus: arañas e insectos rarísimos (su aspecto es secreto hasta que los encuentras), andar por todos los monitores, mantener la PC despierta y soltar un insecto cuando quieras.",
+        "Quien ya usaba Aracne antes de la 1.0 y tenía la araña pavo real, la luciérnaga, la libélula o esos ajustes los conserva en la versión de Microsoft Store, sin pagar nada, y gana la medalla Fundadora.",
+        "La política de privacidad está en el sitio: Aracne no recoge ni envía datos personales.",
+      ],
     },
     {
       v: '0.4.4',
       pt: ['Atualização por baixo dos panos: o Aracne agora roda sobre uma versão mais nova do Electron (45.6.1), com correções de segurança e estabilidade. Nada muda no jeito dela.'],
       en: ['Under-the-hood update: Aracne now runs on a newer Electron (45.6.1), with security and stability fixes. Nothing changes in how she behaves.'],
+      es: [
+        "Actualización interna: Aracne ahora funciona sobre una versión más nueva de Electron (45.6.1), con arreglos de seguridad y estabilidad. Nada cambia en su forma de ser.",
+      ],
     },
     {
       v: '0.4.3',
       pt: ['As fotos voltam a mostrar a sua tela de verdade mesmo com “Esconder de prints e gravações de tela” ligado: a aranha (e a teia e os insetos) entram desenhados por cima, e ela continua fora de prints e gravações.'],
       en: ['Photos show your real screen again even with “Hide from screenshots and screen recordings” on: the spider (plus her web and bugs) is drawn on top, and she still stays out of screenshots and recordings.'],
+      es: [
+        "Las fotos vuelven a mostrar tu pantalla real incluso con “Ocultar de capturas y grabaciones de pantalla” activado: la araña (y la telaraña y los insectos) se dibujan encima, y ella sigue fuera de capturas y grabaciones.",
+      ],
     },
     {
       v: '0.4.2',
@@ -55,6 +90,10 @@
         'Size your way: in Settings, a slider goes from the new Tiny (half of Medium) up to Giant. It snaps to the marks; in between, any size works. The spider changes on screen as you drag.',
         'Existing users keep their current size. The tray menu also got Tiny.',
       ],
+      es: [
+        "Tamaño a tu gusto: en Ajustes, una barra va desde la nueva Diminuta (la mitad de la Mediana) hasta la Gigante. Cerca de las marcas se ajusta sola; entre ellas, vale cualquier tamaño. La araña cambia en pantalla mientras arrastras.",
+        "Quien ya la usaba conserva el mismo tamaño. El menú de la bandeja también ganó la Diminuta.",
+      ],
     },
     {
       v: '0.4.1',
@@ -65,6 +104,10 @@
       en: [
         'The silk thread she leaves when jumping (and fleeing) now stays visible twice as long.',
         'The “Tests” menu is gone from the tray (it was only meant for development).',
+      ],
+      es: [
+        "El hilo de seda que suelta al saltar (y al huir) ahora queda a la vista el doble de tiempo.",
+        "El menú “Pruebas” salió de la bandeja (era solo para desarrollo).",
       ],
     },
     {
@@ -85,6 +128,14 @@
         'Livelier bugs: each one flies its own way (the fly in short dashes with sharp turns, the mosquito hovering, the moth in jerks), lands by slowing down, walks, cleans itself and flees from her.',
         'A real web: only bugs that touch a thread get stuck, trapped bugs struggle and tire out (big ones sometimes tear free) and the web sags under the weight. After molting, she is pale and slowly darkens.',
       ],
+      es: [
+        "Movimiento mucho más realista: se ve cada pata subir y apoyarse, gira dando pasitos (sin girar de golpe) y todo es más fluido, también en monitores de 75 a 165 Hz.",
+        "Más atenta a ti: se gira para mirar el puntero desde lejos (y se va acostumbrando a él), nota cuando viene rápido hacia ella y, cuando vuelves a la PC, se gira para verte.",
+        "Quieta, se queda tranquila como las de verdad, pero de vez en cuando se limpia los ojos con los palpos, se pasa una pata por los quelíceros o da un temblorcito con el abdomen.",
+        "Agárrala y suéltala: sale con el impulso y baja colgada de un hilo de seda. Con el puntero quieto encima de ella, levanta las patas delanteras y retrocede mirándote. Al cambiar de ventana, solo se encoge (ya no huye porque sí).",
+        "Insectos más vivos: cada uno vuela a su manera (la mosca en rectas y giros bruscos, el mosquito flotando, la polilla a tirones), se posa frenando, camina, se limpia y huye de ella.",
+        "Telaraña de verdad: solo se pega quien toca un hilo, el insecto atrapado forcejea y se cansa (los grandes a veces la rompen y escapan) y la telaraña se hunde con el peso. Después de mudar de piel, queda clarita y se oscurece de a poco.",
+      ],
     },
     {
       v: '0.3.7',
@@ -96,16 +147,26 @@
         'Lighter: the spider now senses the screen in a new way and uses much less memory (about 100 MB less) without slowing the pointer.',
         'New installs now show the spider only on the main monitor and start with Windows (you can change both in Settings).',
       ],
+      es: [
+        "Más liviana: la araña ahora percibe la pantalla de una forma nueva y usa mucha menos memoria (unos 100 MB menos) sin trabar el puntero.",
+        "Las instalaciones nuevas muestran la araña solo en el monitor principal e inician con Windows (se puede cambiar en Ajustes).",
+      ],
     },
     {
       v: '0.3.6',
       pt: ['Monitores: agora dá para escolher qualquer um, até só o segundo monitor, sem precisar incluir o principal.'],
       en: ['Monitors: you can now pick any of them, even just the second one, without having to include the main monitor.'],
+      es: [
+        "Monitores: ahora puedes elegir cualquiera, incluso solo el segundo monitor, sin tener que incluir el principal.",
+      ],
     },
     {
       v: '0.3.5',
       pt: ['Ajustes de texto no Ninho (explicação do “Manter o PC acordado”).'],
       en: ['Text tweaks in the Nest (the “Keep the PC awake” explanation).'],
+      es: [
+        "Ajustes de texto en el Nido (la explicación de “Mantener la PC despierta”).",
+      ],
     },
     {
       v: '0.3.4',
@@ -117,6 +178,10 @@
         'New: “Keep the PC awake”. Turn it on in Settings and the spider stops the screen from locking (and when she grabs the pointer, that counts as activity). Off by default.',
         'The Nest Settings tab now has every option from the tray menu, organized in groups.',
       ],
+      es: [
+        "Nuevo: “Mantener la PC despierta”. Actívalo en Ajustes y la araña no deja que la pantalla se bloquee (y cuando atrapa el puntero, eso cuenta como actividad). Viene desactivado.",
+        "La pestaña Ajustes del Nido ahora tiene todas las opciones del menú de la bandeja, organizadas por grupo.",
+      ],
     },
     {
       v: '0.3.3',
@@ -127,6 +192,10 @@
       en: [
         'Each spider species now has its own temperament: calm, curious, shy, restless, brave, fierce, show-off, dancer… and it changes how she behaves.',
         'The temperament shows in the Nest Overview and in the Spiders showcase.',
+      ],
+      es: [
+        "Cada especie de araña ahora tiene su temperamento: tranquila, curiosa, tímida, inquieta, valiente, brava, presumida, bailarina… y eso cambia su forma de comportarse.",
+        "El temperamento aparece en el Resumen del Nido y en la vitrina de Arañas.",
       ],
     },
     {
@@ -147,6 +216,14 @@
         'Redrawn bugs, much more realistic.',
         'This what’s-new window after every update.',
       ],
+      es: [
+        "Nido nuevo: más ancho, con pestañas (Resumen, Logros, Arañas, Insectos, Mudas, Álbum, Ajustes y Novedades) y sin tener que desplazarse tanto.",
+        "Vitrina de arañas: mira cada aspecto en movimiento antes de elegirlo.",
+        "Sin spoilers: logros, aspectos e insectos solo aparecen después de descubiertos.",
+        "Hacer clic en el aviso de Windows abre el Nido directo en la medalla, el aspecto o el insecto nuevo, resaltado.",
+        "Insectos redibujados, mucho más realistas.",
+        "Esta ventana de novedades en cada actualización.",
+      ],
     },
     {
       v: '0.3.1',
@@ -160,11 +237,19 @@
         'Looks with rarity: rare ones are earned through goals or by luck at a molt.',
         'Slower leveling, with XP shown in the Nest, the status box and the menu.',
       ],
+      es: [
+        "Logros con medallas de bronce, plata y oro, algunos secretos, y la medalla maestra para quien las consiga todas.",
+        "Aspectos con rareza: los raros se ganan con metas o por suerte en una muda de piel.",
+        "Nivel más lento, con la XP a la vista en el Nido, en el cuadro de información y en el menú.",
+      ],
     },
     {
       v: '0.3.0',
       pt: ['8 visuais novos de aranha e 7 insetos novos (formiga que anda, gafanhoto que pula, libélula que para no ar…).'],
       en: ['8 new spider looks and 7 new bugs (walking ants, hopping grasshoppers, hovering dragonflies…).'],
+      es: [
+        "8 aspectos nuevos de araña y 7 insectos nuevos (hormiga que camina, saltamontes que salta, libélula que se queda quieta en el aire…).",
+      ],
     },
   ];
   if (typeof module !== 'undefined' && module.exports) module.exports = NOVIDADES;

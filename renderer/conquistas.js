@@ -17,15 +17,16 @@
   }
   const nivelDe = (p) => (root.Progresso ? Progresso.nivel(Progresso.xpDe(p)) : 0);
 
+  const TRAD = {}; // traduções a mais por medalha (ver traduzir)
   // grupo: cor da fita
   const GRUPOS = {
-    caca: { cor: '#b5462f', nome: { pt: 'Caça', en: 'Hunting' } },
-    teia: { cor: '#2f7f73', nome: { pt: 'Teia', en: 'Web' } },
-    ponteiro: { cor: '#3a63b0', nome: { pt: 'Ponteiro', en: 'Pointer' } },
-    juntos: { cor: '#b0497a', nome: { pt: 'Convivência', en: 'Together' } },
-    cresce: { cor: '#7650a8', nome: { pt: 'Crescimento', en: 'Growth' } },
-    arte: { cor: '#c27a1c', nome: { pt: 'Travessuras', en: 'Mischief' } },
-    aranhas: { cor: '#1f6f8f', nome: { pt: 'Aranhas raras', en: 'Rare spiders' } },
+    caca: { cor: '#b5462f', nome: { pt: 'Caça', en: 'Hunting', es: 'Caza' } },
+    teia: { cor: '#2f7f73', nome: { pt: 'Teia', en: 'Web', es: 'Telaraña' } },
+    ponteiro: { cor: '#3a63b0', nome: { pt: 'Ponteiro', en: 'Pointer', es: 'Puntero' } },
+    juntos: { cor: '#b0497a', nome: { pt: 'Convivência', en: 'Together', es: 'Convivencia' } },
+    cresce: { cor: '#7650a8', nome: { pt: 'Crescimento', en: 'Growth', es: 'Crecimiento' } },
+    arte: { cor: '#c27a1c', nome: { pt: 'Travessuras', en: 'Mischief', es: 'Travesuras' } },
+    aranhas: { cor: '#1f6f8f', nome: { pt: 'Aranhas raras', en: 'Rare spiders', es: 'Arañas raras' } },
   };
   // niveis: alvos de bronze/prata/ouro ([n] = só ouro) · desc: [singular, plural] · secreta: só aparece depois de ganha
   const LISTA = [
@@ -103,34 +104,81 @@
     formiga: ['Formiga', 'Ant-mimic'], dorso: ['Costas vermelhas', 'Red-backed'], metalica: ['Metálica', 'Metallic'],
     cruzeira: ['Cruzeira', 'Cross orb-weaver'], caseira: ['Caseira', 'House cobweb spider'],
   };
-  const RAR = { 1: ['incomum', 'uncommon'], 2: ['raro', 'rare'], 3: ['raríssimo', 'very rare'] };
+  const NOMES_VISUAIS_ES = {
+    laranja: 'Real naranja', limao: 'Verde lima', dourada: 'Dorada peluda', formiga: 'Hormiga', dorso: 'Espalda roja', metalica: 'Metálica',
+    cruzeira: 'Araña de jardín', caseira: 'Araña casera',
+  };
+  const RAR = { 1: ['incomum', 'uncommon', 'poco común'], 2: ['raro', 'rare', 'raro'], 3: ['raríssimo', 'very rare', 'rarísimo'] };
   const RAR_VISUAL = { laranja: 1, limao: 1, dourada: 1, formiga: 2, dorso: 2, metalica: 2, cruzeira: 1, caseira: 1 };
-  function medalhaVisual(k, pt, en, r, extra) {
+  function medalhaVisual(k, pt, en, r, extra, es) {
     return {
       id: 'visual_' + k, g: 'aranhas', icone: 'visual', look: k, niveis: [1], metal: r - 1, oculto: true, extra: extra || undefined,
       v: (st) => ((st.looks || []).includes(k) ? 1 : 0),
-      nome: { pt, en },
-      desc: { pt: [`Ganhar este visual ${RAR[r][0]}`, ''], en: [`Get this ${RAR[r][1]} look`, ''] },
+      nome: { pt, en, es: es || en },
+      desc: { pt: [`Ganhar este visual ${RAR[r][0]}`, ''], en: [`Get this ${RAR[r][1]} look`, ''], es: [`Conseguir este aspecto ${RAR[r][2]}`, ''] },
     };
   }
-  for (const [k, [pt, en]] of Object.entries(NOMES_VISUAIS)) LISTA.push(medalhaVisual(k, pt, en, RAR_VISUAL[k]));
+  for (const [k, [pt, en]] of Object.entries(NOMES_VISUAIS)) LISTA.push(medalhaVisual(k, pt, en, RAR_VISUAL[k], undefined, NOMES_VISUAIS_ES[k]));
+
+  traduzir('es', {
+    cacadora: ['Cazadora', ['Comer 1 presa', 'Comer {n} presas']],
+    bote: ['Salto certero', ['Dar 1 salto', 'Dar {n} saltos']],
+    banquete: ['Banquete', ['', 'Comer {n} presas seguidas (con 2 min como máximo entre una y otra)']],
+    raros: ['Cazadora de raros', ['Atrapar 1 insecto raro o rarísimo', 'Atrapar {n} insectos raros o rarísimos']],
+    formigueiro: ['Hormiguero', ['Comer 1 hormiga', 'Comer {n} hormigas']],
+    quebranozes: ['Cascanueces', ['Comer 1 escarabajo', 'Comer {n} escarabajos (¡caparazón duro!)']],
+    gourmet: ['Gourmet', ['', 'Probar {n} tipos distintos de insecto']],
+    cigarra: ['Fin del concierto', ['Atrapar una cigarra (rara)', 'Atrapar {n} cigarras (raras)']],
+    tecela: ['Tejedora', ['Terminar 1 telaraña', 'Terminar {n} telarañas']],
+    armadilha: ['Trampa', ['Comer 1 insecto atrapado en la telaraña', 'Comer {n} insectos atrapados en la telaraña']],
+    remendo: ['No se rinde', ['Rehacer la telaraña rota 1 vez', 'Rehacer la telaraña rota {n} veces']],
+    ponteiro: ['Atrapa-punteros', ['Atrapar el puntero 1 vez', 'Atrapar el puntero {n} veces']],
+    gatorato: ['El gato y el ratón', ['Abalanzarse sobre el puntero 1 vez', 'Abalanzarse sobre el puntero {n} veces']],
+    reboque: ['Remolcadora', ['Arrastrar el puntero 1 vez', 'Arrastrar el puntero {n} veces']],
+    esquiva: ['Escurridiza', ['Escaparse de ti 1 vez', 'Escaparse de ti {n} veces']],
+    colo: ['En brazos', ['Ser agarrada con el mouse 1 vez', 'Ser agarrada con el mouse {n} veces']],
+    companhia: ['Compañera', ['1 h de compañía', '{n} h de compañía']],
+    fiel: ['Fiel', ['1 día de compañía', '{n} días de compañía']],
+    rotina: ['Rutina', ['', '{n} días seguidos juntos']],
+    maratona: ['Maratón', ['', '{n} h juntos en un solo día']],
+    aniversario: ['Cumpleaños', ['', 'Cumplir {n} días de vida']],
+    coruja: ['Búho', ['1 h juntos de madrugada (0–5 h)', '{n} h juntos de madrugada (0–5 h)']],
+    madrugada: ['Madrugadora', ['1 h juntos al amanecer (5–8 h)', '{n} h juntos al amanecer (5–8 h)']],
+    gigante: ['Gigante', ['', 'Llegar al nivel {n}']],
+    mudas: ['Piel nueva', ['Mudar de piel 1 vez', 'Mudar de piel {n} veces']],
+    tintas: ['Piel de colores', ['', 'Mudas teñidas por {n} insectos distintos']],
+    visuais: ['Coleccionista', ['', 'Desbloquear {n} aspectos']],
+    ferroada: ['¡Ay!', ['Recibir 1 picadura de abeja', 'Recibir {n} picaduras de abeja']],
+    susto: ['Con el corazón en la boca', ['Asustarse con la pantalla 1 vez', 'Asustarse con la pantalla {n} veces']],
+    fotos: ['Modelo', ['Salir en 1 foto', 'Salir en {n} fotos']],
+  });
 
   // módulos extras: medalhas marcadas com "extra" não contam para a mestra principal; cada
   // mestra a mais (MESTRAS_EXTRA) diz quais medalhas pede. Ícones novos entram em ICONES.
   const MESTRAS_EXTRA = [];
   const ICONES = {};
-  function registrar(c) { const i = LISTA.findIndex((x) => x.id === c.id); if (i >= 0) LISTA[i] = c; else LISTA.push(c); }
+  // traduções a mais: traduzir('es', { id: [nome, [singular, plural]] }) — vale também para medalhas registradas depois
+  function aplicarTrad(c) {
+    const t = TRAD[c.id]; if (!t) return;
+    for (const [lang, [nome, desc]] of Object.entries(t)) { if (nome) c.nome[lang] = nome; if (desc) c.desc[lang] = desc; }
+  }
+  function traduzir(lang, mapa) {
+    for (const [id, v] of Object.entries(mapa)) { (TRAD[id] = TRAD[id] || {})[lang] = v; const c = LISTA.find((x) => x.id === id); if (c) aplicarTrad(c); }
+  }
+  function registrar(c) { aplicarTrad(c); const i = LISTA.findIndex((x) => x.id === c.id); if (i >= 0) LISTA[i] = c; else LISTA.push(c); }
   const base = (c) => !c.extra;
   // total de medalhas que a mestra principal pede (sem a mestra)
   const totalDe = (filtro = base) => LISTA.filter(filtro).reduce((a, c) => a + c.niveis.length, 0);
   const MESTRA = {
-    id: 'mestra', nome: { pt: 'Lenda da área de trabalho', en: 'Desktop legend' },
-    desc: { pt: 'Ganhar todas as outras {n} medalhas', en: 'Earn all the other {n} medals' },
+    id: 'mestra', nome: { pt: 'Lenda da área de trabalho', en: 'Desktop legend', es: 'Leyenda del escritorio' },
+    desc: { pt: 'Ganhar todas as outras {n} medalhas', en: 'Earn all the other {n} medals', es: 'Conseguir las otras {n} medallas' },
   };
 
   // texto da meta de um nível ("Comer 250 presas")
+  // texto no idioma pedido, senão inglês, senão português
+  const noIdioma = (o, lang) => (o[lang] != null ? o[lang] : o.en != null ? o.en : o.pt);
   function texto(c, i, lang) {
-    const n = c.niveis[i], d = c.desc[lang] || c.desc.pt;
+    const n = c.niveis[i], d = noIdioma(c.desc, lang);
     return (n === 1 && d[0] ? d[0] : d[1] || d[0]).replace('{n}', n);
   }
   const numero = (c, v) => (c.horas ? Math.floor(v * 10) / 10 : Math.floor(v));
@@ -553,7 +601,7 @@
 
   const api = {
     LISTA, GRUPOS, MESTRA, MESTRAS_EXTRA, ICONES, estado, contar, medalhas, porId, texto, desenhar, desenharMestra, desenharSegredo, icone,
-    registrar, medalhaVisual, base, totalDe,
+    registrar, traduzir, medalhaVisual, base, totalDe,
     get TOTAL() { return totalDe(); },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

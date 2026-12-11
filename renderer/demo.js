@@ -40,7 +40,7 @@
   icones.innerHTML = L.icones.map((n) => `<div>${n}</div>`).join('');
   document.body.appendChild(icones);
 
-  const nomesVisual = (window.I18N && I18N.make(pt ? 'pt' : 'en')('palettes')) || {};
+  const nomesVisual = (window.I18N && I18N.make(I18N.pick(navigator.language))('palettes')) || {};
   const painel = document.createElement('div');
   painel.className = 'demo-painel';
   painel.innerHTML = `<button class="fechar" title="${L.esconder}">✕</button><h1>${L.titulo}</h1><p>${L.desc}</p>

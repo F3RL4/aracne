@@ -6,13 +6,14 @@
   const $ = (id) => document.getElementById(id);
   let data = null, albumVersao = -1;
   let T = (k) => k, langAplicado = null, locale = 'pt-BR';
-  const L = () => (langAplicado === 'en' ? 'en' : 'pt');
+  const L = () => (I18N.LANGS.includes(langAplicado) ? langAplicado : 'pt');
+  const D = (o) => I18N.de(o, L());
 
   // ---------- idioma ----------
   function traduzir(lang) {
     if (!window.I18N || lang === langAplicado) return;
     langAplicado = lang; T = I18N.make(lang);
-    locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+    locale = I18N.localeDe(lang);
     document.documentElement.lang = locale;
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
     for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.dataset.i18nTitle);
@@ -195,18 +196,18 @@
     const fmt = (v) => (Number.isInteger(v) ? v : v.toLocaleString(locale, { maximumFractionDigits: 1 }));
     let html = '';
     if (mestra) {
-      html += `<div class="mestra" id="conq-mestra"><canvas width="260" height="260" id="medMestra"></canvas><div><b>${esc(Conquistas.MESTRA.nome[lang])}</b>
-        ${esc(Conquistas.MESTRA.desc[lang].replace('{n}', total))}<br><span class="rar3">${esc(T('n.achDone'))}</span></div></div>`;
+      html += `<div class="mestra" id="conq-mestra"><canvas width="260" height="260" id="medMestra"></canvas><div><b>${esc(D(Conquistas.MESTRA.nome))}</b>
+        ${esc(D(Conquistas.MESTRA.desc).replace('{n}', total))}<br><span class="rar3">${esc(T('n.achDone'))}</span></div></div>`;
     }
     // mestras de módulos extras (cada uma desenha a sua medalha)
     for (const M of extras) {
-      html += `<div class="mestra"><canvas width="260" height="260" data-mestra="${esc(M.id)}"></canvas><div><b>${esc(M.nome[lang])}</b>
-        ${esc(M.desc[lang].replace('{n}', Conquistas.totalDe(M.conta)))}<br><span class="rar3">${esc(T('n.achDone'))}</span></div></div>`;
+      html += `<div class="mestra"><canvas width="260" height="260" data-mestra="${esc(M.id)}"></canvas><div><b>${esc(D(M.nome))}</b>
+        ${esc(D(M.desc).replace('{n}', Conquistas.totalDe(M.conta)))}<br><span class="rar3">${esc(T('n.achDone'))}</span></div></div>`;
     }
     for (const [gk, G] of Object.entries(Conquistas.GRUPOS)) {
       const doGrupo = Conquistas.LISTA.map((c, i) => [c, estados[i], i]).filter(([c, e]) => c.g === gk && e.tem > 0);
       if (!doGrupo.length) continue;
-      html += `<div class="grupo-ach"><i style="background:${G.cor}"></i>${esc(G.nome[lang])}</div><div class="conqs">`;
+      html += `<div class="grupo-ach"><i style="background:${G.cor}"></i>${esc(D(G.nome))}</div><div class="conqs">`;
       for (const [c, e, idx] of doGrupo) {
         let linha, frac = 1;
         const metalDe = (i) => (c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : i);
@@ -225,7 +226,7 @@
           const dica = esc(T('n.achMedal', { tier: T('n.tiersCap')[metalDe(i)], desc: Conquistas.texto(c, i, lang) }));
           html += `<canvas width="108" height="108" data-c="${idx}" data-i="${i}" title="${dica}" role="img" aria-label="${dica}"></canvas>`;
         }
-        html += `</div><div style="flex:1"><b>${esc(c.nome[lang])}</b>${esc(linha)}${e.tem < e.total ? `<div class="mini"><div style="width:${Math.round(frac * 100)}%;background:${G.cor}"></div></div>` : ''}</div></div>`;
+        html += `</div><div style="flex:1"><b>${esc(D(c.nome))}</b>${esc(linha)}${e.tem < e.total ? `<div class="mini"><div style="width:${Math.round(frac * 100)}%;background:${G.cor}"></div></div>` : ''}</div></div>`;
       }
       html += '</div>';
     }
@@ -377,14 +378,14 @@
   // ---------- novidades ----------
   function novidades() {
     const lista = window.NOVIDADES || [];
-    $('novidades').innerHTML = lista.map((n) => `<div class="cartao versao-bloco"><h3>${esc(T('n.whatsNew', { v: n.v }))}</h3><ul>${(n[L()] || n.pt).map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+    $('novidades').innerHTML = lista.map((n) => `<div class="cartao versao-bloco"><h3>${esc(T('n.whatsNew', { v: n.v }))}</h3><ul>${D(n).map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
   }
   function abrirModalNovidades() {
     const lista = window.NOVIDADES || [];
     const n = lista.find((x) => x.v === data.version) || lista[0];
     if (!n) return;
     $('modalTitulo').textContent = '✨ ' + T('n.whatsNew', { v: n.v });
-    $('modalLista').innerHTML = (n[L()] || n.pt).map((i) => `<li>${esc(i)}</li>`).join('');
+    $('modalLista').innerHTML = D(n).map((i) => `<li>${esc(i)}</li>`).join('');
     $('modalOk').textContent = T('n.whatsNewOk');
     $('modalNovidades').hidden = false;
   }

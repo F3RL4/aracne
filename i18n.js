@@ -286,27 +286,177 @@
         photoDelete: '🗑 Delete photo', photoDeleteSure: 'Really delete? Click again', photoClose: 'Close',
       },
     },
+    es: {
+      trayLabel: '{name} · nivel {level} ({pct}%) · {prey} presas',
+      looksLocked: '🔒 {n} aspectos por descubrir (míralos en el Nido)',
+      noteLook: '¡{name} consiguió un aspecto nuevo: {look}!', noteLookBody: 'Elígelo en el Nido, en Aspectos.',
+      noteMedal: '🏅 ¡{name} ganó la medalla de {tier}: {medal}!', noteMedalBody: 'Mírala en Logros, en el Nido.',
+      noteMedals: '🏅 ¡{name} ya tiene {n} medallas!', noteMaster: '🏆 ¡{name} se convirtió en una Leyenda del escritorio!', noteMasterBody: 'Todas las medallas conseguidas. La medalla maestra está en el Nido.',
+      openNest: 'Abrir el Nido (perfil y ajustes)',
+      hideSpider: 'Ocultar araña', showSpider: 'Mostrar araña', hideFor: 'Ocultar durante',
+      minutes: '{n} minutos', hours: '{n} hora(s)',
+      size: 'Tamaño', sizes: { minuscula: 'Diminuta', pequena: 'Pequeña', media: 'Mediana', grande: 'Grande', gigante: 'Gigante' },
+      species: 'Especie',
+      palettes: { noturna: 'Zancuda negra', preta: 'Saltarina negra de puntos', listrada: 'Saltarina rayada', zebra: 'Saltarina cebra', laranja: 'Saltarina real naranja', formiga: 'Saltarina hormiga', parede: 'Saltarina gris de pared', limao: 'Saltarina verde lima', dourada: 'Saltarina dorada peluda', metalica: 'Saltarina metálica', dorso: 'Saltarina de espalda roja', cruzeira: 'Araña de jardín', caseira: 'Araña casera' },
+      web: 'Telaraña',
+      corners: { random: 'Esquina al azar', auto: 'Esquina más cercana a ella', tl: 'Esquina superior izquierda', tr: 'Esquina superior derecha', bl: 'Esquina inferior izquierda', br: 'Esquina inferior derecha', off: 'No tejer' },
+      clearWeb: 'Limpiar telaraña', huntCursor: 'Cazar el cursor del mouse',
+      playCursor: 'Jugar con el puntero cuando la PC está inactiva', on: 'Activado',
+      playAfter: { 1: 'Después de 1 minuto inactiva', 2: 'Después de 2 minutos', 5: 'Después de 5 minutos', 10: 'Después de 10 minutos' },
+      senseScreen: 'Notar cambios en la pantalla', senseInput: 'Notar teclado y clics', unavailable: ' (no disponible)',
+      showStatus: 'Mostrar cuadro de información (lo que está haciendo)', startWithWindows: 'Iniciar con Windows', quit: 'Salir',
+      version: 'Aracne v{v}', checkUpdates: 'Buscar actualizaciones', checking: 'Buscando actualizaciones…',
+      restartToUpdate: 'Reiniciar y actualizar a la v{v}', autoUpdate: 'Actualizar automáticamente',
+      upToDate: 'Ya tienes la versión más reciente (v{v}).', updateFound: '¡Encontré la versión {v}! Se está descargando y te aviso cuando esté lista.',
+      updateReadyTitle: 'Actualización lista', updateReady: 'La versión {v} ya se descargó. Usa "Reiniciar y actualizar" en el menú de la bandeja, o se instalará cuando cierres la app.',
+      updatePortable: 'Hay una versión nueva: v{v}. La versión portátil no se actualiza sola; descarga la nueva en la página de versiones.',
+      download: 'Abrir página de descarga', later: 'Ahora no', ok: 'OK',
+      updateAskTitle: 'Actualización de Aracne', updateAsk: 'La versión {v} está lista para instalar.', updateAskDetail: '¿Reiniciar ahora para actualizar? Solo toma unos segundos y {name} vuelve tal como estaba.', restartNow: 'Reiniciar ahora', updateLater: 'Después',
+      takePhoto: 'Tomar foto de {name}', photoOk: '📷 Foto tomada', photoOkBody: 'Está en el álbum del Nido. Haz clic para verla.',
+      noteMolt: '¡{name} mudó de piel! Ahora es nivel {level}', noteMoltBody: 'La piel vieja quedó guardada en la colección del Nido.',
+      noteRare: '¡{name} atrapó {bug} ({rarity})!', noteRareBody: 'Míralo en la guía de insectos del Nido.',
+      rarities: { 0: 'común', 1: 'poco común', 2: 'rara', 3: 'rarísima' },
+      hideFullscreen: 'Ocultar durante apps a pantalla completa y presentaciones',
+      fullscreenTitle: 'Hay una app a pantalla completa adelante', fullscreenBody: '{name} vuelve cuando salgas de la pantalla completa. Puedes desactivarlo en el menú de la bandeja.',
+      hideFromCapture: 'Ocultar de capturas y grabaciones de pantalla',
+      language: 'Idioma', langAuto: 'Automático (de Windows)',
+      help: 'Cómo usar', openLogs: 'Abrir carpeta de registros', tests: 'Pruebas',
+      testBug: 'Soltar el siguiente insecto (pasa por todos)', testLooks: 'Desbloquear todas las arañas', testMolt: 'Simular muda de piel',
+      showSpiderUntil: 'Mostrar araña (oculta hasta las {time})',
+      helpTitle: 'Cómo usar Aracne',
+      helpText: '{name} vive en tu escritorio.\n\n• Ícono en la bandeja (junto al reloj; en Windows 11 puede estar escondido en la flechita ^): haz clic (izquierdo o derecho) para el menú, doble clic para abrir el Nido. Para ocultarla, usa el menú o Ctrl+Alt+Shift+S.\n• Haz clic y arrastra la araña para agarrarla (¡si puedes!).\n• Haz clic en la telaraña para romper los hilos; ella la arregla.\n• Mueve el mouse despacio cerca de ella y puede saltarte encima.\n• Deja la PC inactiva unos minutos y viene a buscar el puntero.\n\nAtajos: Ctrl+Alt+Shift+S oculta/muestra · Ctrl+Alt+Shift+Q sale.',
+      updateError: 'No pude buscar actualizaciones ahora. Revisa la conexión a internet y vuelve a intentarlo.',
+      alreadyRunningTitle: 'Aracne', alreadyRunning: 'Ya está en tu pantalla. Usa el ícono de la bandeja para configurarla.',
+      arrivedTitle: 'Llegó Aracne', arrived: 'Haz clic en el ícono de la bandeja para ver las opciones. Doble clic abre el Nido. Ctrl+Alt+Shift+S la oculta, Ctrl+Alt+Shift+Q sale.',
+      nest: 'Nido',
+      level: 'nivel', prey: 'presas', hunger: 'hambre', webProgress: 'telaraña',
+      demoHint: 'demo: mueve el mouse despacio · de vez en cuando aparece un insecto · teclas = vibración',
+      states: {
+        idle: 'observando', walk: 'paseando', stalk: 'acechando', crouch: 'preparando el salto', leap: '¡saltando!', balanco: 'columpiándose en el hilo', pendurada: 'colgada debajo de la telaraña',
+        hold: 'atrapó el cursor', eat: 'comiendo', build: 'tejiendo la telaraña', home: 'volviendo a la telaraña', rest: 'descansando en la telaraña',
+        flee: 'huyendo', freeze: 'paralizada, mirando', carried: 'la están llevando', fall: 'cayendo', stunned: 'aturdida',
+        molt: 'mudando de piel', fetch: 'yendo por el puntero', tow: '¡arrastrando el puntero, traviesa!', retreat: 'retrocediendo, atenta', olhar: 'atenta, vigilando',
+      },
+      theCursor: 'el cursor', anInsect: 'un insecto',
+      bugs: { mosca: 'una mosca', mosquito: 'un mosquito', mariposa: 'una polilla', joaninha: 'una mariquita', varejeira: 'una mosca verde', formiga: 'una hormiga', abelha: 'una abeja', besouro: 'un escarabajo', gafanhoto: 'un saltamontes', borboleta: 'una mariposa', cigarra: 'una cigarra' },
+      bugNames: { mosca: 'Mosca', mosquito: 'Mosquito', mariposa: 'Polilla', joaninha: 'Mariquita', varejeira: 'Mosca verde', formiga: 'Hormiga', abelha: 'Abeja', besouro: 'Escarabajo', gafanhoto: 'Saltamontes', borboleta: 'Mariposa', cigarra: 'Cigarra' },
+      n: {
+        rename: 'Haz clic para cambiar el nombre', untilMolt: 'hasta la próxima muda de piel',
+        xpProgress: '{de} / {para} XP · faltan {falta} para el nivel {prox} (muda de piel)',
+        tabs: { resumo: 'Resumen', conquistas: 'Logros', aranhas: 'Arañas', insetos: 'Insectos', mudas: 'Mudas', album: 'Álbum', teia: 'Telaraña', ajustes: 'Ajustes', plus: 'Plus', novidades: 'Novedades' },
+        plus: {
+          intro: 'La versión Plus trae más para tu araña. La versión gratis sigue completa: caza, teje, muda de piel y crece igual.',
+          itens: ['Arañas rarísimas, con comportamientos solo suyos', 'Insectos rarísimos', 'Modelos de telaraña: elegir o dejar al azar', 'Andar por todos los monitores', 'Mantener la PC despierta', 'Soltar un insecto ahora', 'Medallas nuevas y la medalla maestra Leyenda Plus'],
+          onde: 'En Microsoft Store. Compra única, sin suscripción.',
+        },
+        achCount: '{n} medallas', achCount1: '1 medalla', achNone: 'Todavía no hay medallas. Sigue con ella: los logros aparecen aquí a medida que se descubren.',
+        achNext: 'Siguiente, {tier}: {desc}', achDoneTier: '¡Completa! {tier}: {desc}', achDoneOne: '¡Completa! {desc}', achMedal: '{tier}: {desc}', achMore: 'Hay más logros escondidos por ahí…',
+        looksCount: '{n} aspectos descubiertos', lookUse: 'Usar este aspecto', lookInUseCap: 'En uso ✓', lookMore: 'Otros aspectos aparecen a medida que ella va viviendo…',
+        guideCount: '{n} insectos descubiertos', guideMore: 'Otros insectos pueden aparecer de vez en cuando…',
+        whatsNew: 'Novedades de la versión {v}', whatsNewOk: '¡Genial!', versionLabel: 'versión {v}',
+        lookDesc: {
+          noturna: 'Negra de patas largas y finas, discreta y elegante. La clásica.',
+          preta: 'Saltarina negra con puntos blancos y quelíceros que brillan en verde azulado.',
+          listrada: 'Marrón con rayas claras en el dorso, camuflada como corteza de árbol.',
+          zebra: 'Rayada de negro y blanco, como las que viven en las paredes soleadas.',
+          parede: 'La gris peluda de las paredes de casa, con franjas blancas a los costados.',
+          laranja: 'Naranja con puntos blancos, inspirada en la saltarina real.',
+          limao: 'Verde claro casi translúcida, patas largas y un mechón naranja entre los ojos.',
+          dourada: 'Grande y muy peluda, dorada con franjas claras.',
+          formiga: 'Imita una hormiga: cuerpo fino con cintura y las patas delanteras alzadas como antenas.',
+          dorso: 'Negra con el dorso rojo vivo y una raya negra en el medio.',
+          metalica: 'Franjas iridiscentes turquesa y naranja que cambian con la luz.',
+          cruzeira: 'Tejedora de jardín, de ojos pequeños: abdomen redondo con una cruz de puntitos blancos y patas rayadas.',
+          caseira: 'La pequeña de las telarañas de los rincones de casa: abdomen redondito y manchado, con chevrones blancos, y patas anaranjadas con anillos.',
+        },
+        grp: { aparencia: 'Apariencia', comportamento: 'Comportamiento', telas: 'Pantallas y privacidad', sistema: 'Sistema', ondeTece: 'Dónde teje' },
+        webCornerLabel: 'Esquina de la pantalla',
+        teiaCanto: 'Esquina:', teiaVer: 'Ver tejiendo', teiaVel: 'Velocidad',
+        teiaCantosCurtos: { random: '🎲 Al azar', auto: 'Cerca de ella', off: 'No tejer' },
+        teiaModelo: 'Modelo de telaraña',
+        teiaDicaModelo: 'La telaraña que teje en la esquina. Vale desde la próxima telaraña (usa "Limpiar telaraña" para verla ya).',
+        teiaModelos: { orbicular: 'Orbicular (la de siempre)', canto: 'De esquina', irregular: 'Irregular' },
+        webHint: 'Teje en la esquina elegida y arregla los hilos cuando los rompes. "Ver tejiendo" solo anima las miniaturas. "Limpiar telaraña", al lado, deshace la actual y después teje otra.',
+        speciesHint: 'La especie se elige en la pestaña Arañas.',
+        playAfterLabel: 'Empezar a jugar',
+        temperTitle: 'Temperamento',
+        temper: {
+          noturna: ['Tranquila', 'Anda despacio, espera el momento justo y le encanta tejer.'],
+          preta: ['Curiosa', 'Se gira para mirarlo todo y se acerca mucho al puntero.'],
+          listrada: ['Tímida', 'Se asusta fácil y prefiere quedarse cerca de la telaraña.'],
+          zebra: ['Inquieta', 'Arranques rápidos, para poco y cambia de dirección a cada rato.'],
+          parede: ['Hogareña', 'Vive por los bordes y las esquinas de la pantalla.'],
+          laranja: ['Valiente', 'Casi nada la asusta; enfrenta al puntero cara a cara.'],
+          limao: ['Saltarina', 'Da los saltos más largos de todas.'],
+          dourada: ['Perezosa y glotona', 'Descansa un montón, pero cuando salta casi nunca falla.'],
+          formiga: ['Desconfiada', 'Anda en zigzag, salta poco y no confía en nadie.'],
+          dorso: ['Brava', 'Cazadora de saltos largos que persigue al puntero sin piedad.'],
+          metalica: ['Presumida', 'De vez en cuando se detiene y da una vueltita, brillando.'],
+          cruzeira: ['Paciente', 'Se queda mucho tiempo quieta y le encanta tejer.'],
+          caseira: ['Desconfiada', 'Se asusta fácil y no se aleja de la telaraña.'],
+        },
+        achTitle: 'Logros', achSeen: '{n} de {t} medallas', achDone: '¡Completa!', achSecret: 'Logro secreto: sigue con ella para descubrirlo',
+        achHidden: 'Aspecto todavía sin descubrir', tiers: ['bronce', 'plata', 'oro'], tiersCap: ['Bronce', 'Plata', 'Oro'],
+        looksTitle: 'Aspectos', looksSeen: '{n} de {t} desbloqueados', lookInUse: 'en uso', lookPick: 'haz clic para usar',
+        lookLuck: 'Solo por suerte en una muda de piel', lookOrLuck: 'o por suerte en una muda de piel',
+        lookHints: { laranja: 'Come 10 mariquitas', limao: 'Come 3 saltamontes', dourada: '3 días de compañía', formiga: 'Come 15 hormigas', dorso: 'Recibe 3 picaduras de abeja', metalica: 'Atrapa 5 cigarras' },
+        personality: 'Personalidad', personalityHint: 'por cómo se comporta de verdad',
+        numbers: 'En números', settings: 'Ajustes', visual: 'Aspecto', size: 'Tamaño', web: 'Telaraña',
+        today: 'Llegó hoy', oneDay: '1 día contigo', days: '{n} días contigo', oneMolt: '1 muda de piel', molts: '{n} mudas de piel',
+        stats: { prey: 'presas', leaps: 'saltos', dodges: 'escapes del mouse', startles: 'sustos', tows: 'punteros robados', webs: 'telarañas', molts: 'mudas de piel', together: 'juntos' },
+        traits: {
+          glutton: ['Glotona', 'Ya comió {n} insectos'], sharp: ['Cazadora certera', 'Acierta el {n}% de los saltos'],
+          mischief: ['Traviesa', 'Te robó el puntero {n} veces'], dodgy: ['Escurridiza', 'Se escapó del mouse {n} veces'],
+          jumpy: ['Miedosa', 'Se lleva {n} sustos por hora'], calm: ['Tranquila', 'Casi nada la asusta'],
+          weaver: ['Tejedora', 'Ya tejió {n} telarañas'], newbie: ['Recién llegada', 'Todavía está conociendo tu pantalla'],
+          bold: ['Valiente', 'Casi nunca se asusta: menos de 1 susto por hora'], hunter: ['Cazadora de cursor', 'Atacó tu cursor {n} veces y lo atrapó {m}'],
+          handled: ['Acostumbrada a los brazos', 'Ya la agarraste {n} veces'], persistent: ['Persistente', 'Le rompieron la telaraña y la rehízo {n} veces'],
+          gourmet: ['Gourmet', 'Ya probó todos los tipos de insecto'], nightOwl: ['Noctámbula', 'Te acompaña sobre todo de madrugada'],
+          earlyBird: ['Madrugadora', 'Suele estar contigo bien temprano'], dayBuddy: ['Compañera del día', 'Está contigo sobre todo durante el día'],
+          veteran: ['Veterana', 'Ya mudó de piel {n} veces'],
+        },
+        footer: 'Aracne · creado por Edimar Ferla',
+        tooEarly: 'Llevan juntos menos de una hora: todavía es pronto para conocer la personalidad de {name}.',
+        calTitle: 'Tiempo juntos', calSum: 'Últimas {w} semanas: {dur} juntos, en {d} días', calOn: '{date} · juntos {dur}', calOff: '{date} · sin compañía', less: 'Menos', more: 'Más',
+        colTitle: 'Colección de mudas', colEmpty: 'En cada nivel {name} muda de piel. Las pieles quedan guardadas aquí como medallas.',
+        colDone: 'Completa', colWip: 'En curso', materials: ['Seda', 'Ámbar', 'Plata', 'Oro', 'Estelar'], colN: 'Colección {n}',
+        medal: 'Muda n.º {n} · llegó al nivel {level} · {date}', medalTint: 'Piel con el color de {bug}',
+        guideTitle: 'Guía de insectos', guideSeen: 'Vistos {n} de {t}', guideUnknown: '???', guideNotSeen: 'Todavía no visto', guideCaught: 'Atrapó {n}', guideFirst: 'Primera vez: {date}',
+        albumTitle: 'Álbum', albumCount: '{n} fotos', albumEmpty: '{name} toma una foto cuando muda de piel o atrapa un insecto nuevo. También puedes tomar una desde el menú de la bandeja.',
+        capMolt: 'Muda · nivel {level}', capFirst: 'Primera vez: {bug}', capManual: 'Retrato',
+        photoDelete: '🗑 Borrar foto', photoDeleteSure: '¿Borrar de verdad? Haz clic otra vez', photoClose: 'Cerrar',
+      },
+    },
   };
-  const pick = (locale) => (String(locale || '').toLowerCase().startsWith('pt') ? 'pt' : 'en');
+  const LANGS = ['pt', 'en', 'es'];
+  const pick = (locale) => {
+    const l = String(locale || '').toLowerCase();
+    return l.startsWith('pt') ? 'pt' : l.startsWith('es') ? 'es' : 'en';
+  };
+  // idioma para datas e horas (toLocale…)
+  const localeDe = (lang) => ({ pt: 'pt-BR', es: 'es-ES' })[lang] || 'en-US';
+  // texto de um objeto { pt, en, es }: o idioma pedido, senão inglês, senão português
+  const de = (obj, lang) => (obj == null || typeof obj !== 'object' ? obj : obj[lang] != null ? obj[lang] : obj.en != null ? obj.en : obj.pt);
   // t('n.traits.glutton', {n: 3}) — caminho com pontos e substituição de {variáveis}
   function make(lang) {
     const d = DICT[lang] || DICT.en;
     return (key, vars) => {
       let v = key.split('.').reduce((o, k) => (o == null ? o : o[k]), d);
+      if (v == null && lang !== 'en') v = key.split('.').reduce((o, k) => (o == null ? o : o[k]), DICT.en);
       if (v == null) v = key.split('.').reduce((o, k) => (o == null ? o : o[k]), DICT.pt);
       if (typeof v === 'string' && vars) v = v.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? vars[k] : ''));
       return v;
     };
   }
   // módulos extras acrescentam os seus textos: I18N.acrescentar('pt', { bugs: { ... } })
-  function acrescentar(lang, extra, alvo = DICT[lang]) {
+  function acrescentar(lang, extra, alvo = DICT[lang] || (DICT[lang] = {})) {
     for (const k of Object.keys(extra)) {
       const v = extra[k];
       if (v && typeof v === 'object' && !Array.isArray(v) && alvo[k] && typeof alvo[k] === 'object') acrescentar(lang, v, alvo[k]);
       else alvo[k] = v;
     }
   }
-  const api = { DICT, pick, make, acrescentar };
+  const api = { DICT, LANGS, pick, make, acrescentar, localeDe, de };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.I18N = api;
 })(typeof window !== 'undefined' ? window : this);

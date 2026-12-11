@@ -587,7 +587,7 @@ function buildMenu() {
     { label: T('openNest'), click: openNest },
     { label: T('takePhoto', { name: S.name || 'Ferlinha' }), enabled: !S.hidden && !fsHidden, click: async () => { if (await takePhoto({ reason: 'manual' })) notify(T('photoOk'), T('photoOkBody'), abrirEm('album')); } },
     { type: 'separator' },
-    { label: S.hidden ? (hiddenUntil ? T('showSpiderUntil', { time: new Date(hiddenUntil).toLocaleTimeString(LANG === 'pt' ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }) : T('showSpider')) : T('hideSpider'), click: () => setHidden(!S.hidden) },
+    { label: S.hidden ? (hiddenUntil ? T('showSpiderUntil', { time: new Date(hiddenUntil).toLocaleTimeString(I18N.localeDe(LANG), { hour: '2-digit', minute: '2-digit' }) }) : T('showSpider')) : T('hideSpider'), click: () => setHidden(!S.hidden) },
     { label: T('hideFor'), submenu: [10, 30, 60, 120].map((n) => ({ label: n < 60 ? T('minutes', { n }) : T('hours', { n: n / 60 }), click: () => setHidden(true, n) })) },
     { type: 'separator' },
     // as marcas da barra do Ninho; com um tamanho entre duas delas, nenhuma fica marcada
@@ -618,7 +618,7 @@ function buildMenu() {
     { label: T('showStatus'), type: 'checkbox', checked: S.showStatus, click: (i) => setSetting('showStatus', i.checked) },
     { label: T('hideFullscreen'), type: 'checkbox', checked: S.hideFullscreen !== false, enabled: !!SHQueryUserNotificationState, click: (i) => { setSetting('hideFullscreen', i.checked); pollFullscreen(); } },
     { label: T('hideFromCapture'), type: 'checkbox', checked: !!S.hideFromCapture, click: (i) => { setSetting('hideFromCapture', i.checked); applyCaptureProtection(); } },
-    { label: T('language'), submenu: [['auto', T('langAuto')], ['pt', 'Português'], ['en', 'English']].map(([v, l]) => ({
+    { label: T('language'), submenu: [['auto', T('langAuto')], ['pt', 'Português'], ['en', 'English'], ['es', 'Español']].map(([v, l]) => ({
       label: l, type: 'radio', checked: (S.lang || 'auto') === v,
       click: () => { store.settings.lang = v; applyLang(); saveStore(); send('lang', LANG); buildMenu(); },
     })) },
@@ -659,7 +659,7 @@ function showHelp() {
 // ---------- idioma ----------
 function applyLang() {
   const sys = I18N.pick(app.getPreferredSystemLanguages()[0] || app.getLocale());
-  LANG = store.settings.lang === 'pt' || store.settings.lang === 'en' ? store.settings.lang : sys;
+  LANG = I18N.LANGS.includes(store.settings.lang) ? store.settings.lang : sys;
   T = I18N.make(LANG);
 }
 
@@ -691,7 +691,7 @@ ipcMain.on('notify', (_e, kind, data) => {
       const c = Conquistas.porId(data.id);
       if (c) {
         const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : data.tier;
-        notify(T('noteMedal', { name, tier: (T('n.tiers') || [])[metal] || '', medal: c.nome[LANG] || c.nome.pt }), T('noteMedalBody'), abrirEm('conquistas', 'conq-' + c.id));
+        notify(T('noteMedal', { name, tier: (T('n.tiers') || [])[metal] || '', medal: I18N.de(c.nome, LANG) }), T('noteMedalBody'), abrirEm('conquistas', 'conq-' + c.id));
       }
     }
   } else if (kind === 'medals' && data) notify(T('noteMedals', { name, n: data.n }), T('noteMedalBody'), abrirEm('conquistas'));
@@ -974,7 +974,7 @@ const NEST_KEYS = {
   hideFromCapture: (v) => typeof v === 'boolean',
   autoUpdate: (v) => typeof v === 'boolean',
   startWithWindows: (v) => typeof v === 'boolean',
-  lang: (v) => ['auto', 'pt', 'en'].includes(v),
+  lang: (v) => v === 'auto' || I18N.LANGS.includes(v),
   ...(gancho('ajustesValidos') || {}),
 };
 ipcMain.handle('nest-data', () => ({
