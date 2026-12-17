@@ -192,6 +192,8 @@
     .modal h3 { margin: 0 0 10px; font-size: 19px; }
     .modal ul { margin: 0 0 16px; padding-left: 20px; color: #4a453e; }
     .modal li { margin: 5px 0; }
+    .modal-botoes { display: flex; gap: 10px; flex-wrap: wrap; }
+    .modal-botoes #modalAcao:not([hidden]) + #modalOk { background: var(--acento-claro); color: var(--acento); }
 
     /* destaque de quem veio de um aviso */
     .destaque { animation: destaque 1.1s ease-in-out 2; position: relative; z-index: 1; }
@@ -348,7 +350,7 @@
   <div class="caixa-foto" id="caixaFoto" hidden><img id="fotoGrande" alt=""><div id="fotoLegenda"></div>
     <div class="foto-acoes"><button id="fotoApagar" data-i18n="n.photoDelete">🗑 Apagar foto</button><button id="fotoFechar" data-i18n="n.photoClose">Fechar</button></div></div>
 
-  <div class="modal" id="modalNovidades" hidden><div class="caixa"><h3 id="modalTitulo"></h3><ul id="modalLista"></ul><button class="botao" id="modalOk"></button></div></div>
+  <div class="modal" id="modalNovidades" hidden><div class="caixa"><h3 id="modalTitulo"></h3><ul id="modalLista"></ul><div class="modal-botoes"><button class="botao" id="modalAcao" hidden></button><button class="botao" id="modalOk"></button></div></div></div>
 
   <script src="../i18n.js"></script>
   <script src="../progresso.js"></script>

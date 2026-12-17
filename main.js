@@ -554,6 +554,8 @@ function apiExt() {
   return {
     app, screen, store, T: (...a) => T(...a), lang: () => LANG, send, saveStore, setSetting, buildMenu, aplicarAjuste,
     telasUsadas, onDisplaysChanged, notify: (...a) => notify(...a), openNest: (...a) => openNest(...a),
+    // versão de onde veio quando esta abertura é a primeira depois de atualizar (senão null)
+    versaoAnterior: () => versaoAnterior,
   };
 }
 ext.api = apiExt;
@@ -667,6 +669,14 @@ function applyLang() {
 // avisos do Windows. O objeto precisa ficar guardado até o aviso sumir: se o coletor de lixo
 // levar, o clique no balão não chega até aqui (era por isso que clicar não fazia nada).
 const avisosVivos = new Set();
+// versão anterior nesta abertura, se o app acabou de ser atualizado (os módulos extras consultam)
+let versaoAnterior = null;
+// página da Aracne na Microsoft Store: o app da Store, ou o site da Store se ele não abrir
+const LOJA_ID = '9P8JLPX15J3L';
+function abrirPaginaNaLoja() {
+  shell.openExternal(`ms-windows-store://pdp/?productid=${LOJA_ID}`)
+    .catch(() => shell.openExternal(`https://apps.microsoft.com/detail/${LOJA_ID}`));
+}
 function notify(title, body, onClick) {
   if (!Notification.isSupported()) return;
   const n = new Notification({ title, body, icon: appIcon(64) });
@@ -997,6 +1007,7 @@ ipcMain.on('nest-action', async (_e, a) => {
   else if (a === 'update' && !gancho('semAtualizacao')) checkUpdatesNow();
   else if (a === 'help') showHelp();
   else if (a === 'logs') shell.openPath(app.getPath('userData'));
+  else if (a === 'lojaPagina') abrirPaginaNaLoja();
 });
 ipcMain.on('nest-set', (_e, key, value) => {
   if (gancho('ajusteNinho', key, value)) return;
@@ -1092,7 +1103,7 @@ if (!app.requestSingleInstanceLock()) {
     const versao = app.getVersion();
     // (quem vem de versões sem esse registro, mas já tem aranha, também está atualizando)
     const anterior = store.lastVersion || (store.pet ? 'antiga' : null);
-    if (anterior && anterior !== versao) setTimeout(() => openNest({ tab: 'novidades', novidades: true }), 5000);
+    if (anterior && anterior !== versao) { versaoAnterior = anterior; setTimeout(() => openNest({ tab: 'novidades', novidades: true }), 5000); }
     if (store.lastVersion !== versao) { store.lastVersion = versao; saveStore(); }
     tray = new Tray(trayIcon());
     // tema do Windows mudou: troca a cor do ícone da bandeja

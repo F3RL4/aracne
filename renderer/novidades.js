@@ -2,6 +2,25 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '1.0.3',
+      pt: [
+        'Chegou a Aracne Plus! Na versão da Microsoft Store, ela se compra dentro do app, na aba Plus do Ninho, com preço de lançamento por tempo limitado. É compra única, sem assinatura, e a versão grátis continua completa.',
+        'Na versão da Microsoft Store, as aranhas, os insetos e as medalhas da Plus aparecem nas galerias como casulos em segredo, para você saber o que ainda dá para descobrir.',
+        'Na versão baixada do GitHub, a aba Plus agora tem um botão que leva direto à página da Aracne na Microsoft Store.',
+      ],
+      en: [
+        'Aracne Plus is here! In the Microsoft Store version, you can buy it right inside the app, in the Plus tab of the Nest, at a launch price for a limited time. It’s a one-time purchase, no subscription, and the free version stays complete.',
+        'In the Microsoft Store version, the Plus spiders, bugs and medals show up in the galleries as secret cocoons, so you know what is still out there to discover.',
+        'In the version downloaded from GitHub, the Plus tab now has a button that takes you straight to the Aracne page on the Microsoft Store.',
+      ],
+      es: [
+        '¡Llegó Aracne Plus! En la versión de Microsoft Store se compra dentro de la app, en la pestaña Plus del Nido, con precio de lanzamiento por tiempo limitado. Es compra única, sin suscripción, y la versión gratis sigue completa.',
+        'En la versión de Microsoft Store, las arañas, los insectos y las medallas de la Plus aparecen en las galerías como capullos secretos, para que sepas lo que todavía queda por descubrir.',
+        'En la versión descargada de GitHub, la pestaña Plus ahora tiene un botón que lleva directo a la página de Aracne en Microsoft Store.',
+      ],
+      acao: { tab: 'plus', rotulo: { pt: 'Ver a Aracne Plus', en: 'See Aracne Plus', es: 'Ver Aracne Plus' } },
+    },
+    {
       v: '1.0.2',
       pt: [
         "Agora em espanhol! Escolha o idioma no menu da bandeja, em Idioma (ou deixe no automático, que segue o idioma do Windows).",

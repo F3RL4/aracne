@@ -35,6 +35,10 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nomeBicho = (k) => (T('bugNames.' + k) || k);
   const dpr = window.devicePixelRatio || 1;
+  // módulos extras podem acrescentar cartões ao fim das galerias ('aranhas', 'insetos', 'conquistas')
+  function extGaleria(tipo, el, st) {
+    if (window.AracneExt && AracneExt.galeria) try { AracneExt.galeria(tipo, el, st || {}, { T, esc, api, mostrarAba, data }); } catch (e) { console.error(e); }
+  }
 
   // ---------- abas ----------
   let abaAtual = null;
@@ -192,7 +196,7 @@
     const extras = Conquistas.MESTRAS_EXTRA.filter((M) => Conquistas.contar(p, M.conta) >= Conquistas.totalDe(M.conta));
     const n = ganhas + (mestra ? 1 : 0) + extras.length;
     $('achSeen').textContent = n === 1 ? T('n.achCount1') : T('n.achCount', { n });
-    if (!ganhas) { $('conquistas').innerHTML = `<div class="nota">${esc(T('n.achNone'))}</div>`; return; }
+    if (!ganhas) { $('conquistas').innerHTML = `<div class="nota">${esc(T('n.achNone'))}</div>`; extGaleria('conquistas', $('conquistas'), p.stats); return; }
     const fmt = (v) => (Number.isInteger(v) ? v : v.toLocaleString(locale, { maximumFractionDigits: 1 }));
     let html = '';
     if (mestra) {
@@ -235,6 +239,7 @@
     if (mestra) Conquistas.desenharMestra($('medMestra'), true, 1, 0.6);
     for (const cv of $('conquistas').querySelectorAll('[data-mestra]')) { const M = Conquistas.porId(cv.dataset.mestra); if (M && M.desenhar) M.desenhar(cv, true, 1, 0.6); }
     for (const cv of $('conquistas').querySelectorAll('.conq canvas')) Conquistas.desenhar(cv, Conquistas.LISTA[+cv.dataset.c], +cv.dataset.i, true, 1);
+    extGaleria('conquistas', $('conquistas'), p.stats);
   }
 
   // ---------- aranhas: vitrine animada + visuais descobertos ----------
@@ -303,6 +308,7 @@
       c.addEventListener('click', () => escolherVitrine(c.dataset.k));
     }
     escolherVitrine(vitrineKey && livres.includes(vitrineKey) ? vitrineKey : atual);
+    extGaleria('aranhas', $('visuais'), st);
   }
 
   // ---------- insetos: só os já vistos ----------
@@ -311,7 +317,7 @@
     const bugs = st.bugs || {};
     const vistos = Insect.ORDEM.filter((k) => bugs[k] && bugs[k].n > 0);
     $('guideSeen').textContent = T('n.guideCount', { n: vistos.length });
-    if (!vistos.length) { $('guia').innerHTML = `<div class="nota" style="grid-column:1/-1">${esc(T('n.guideMore'))}</div>`; return; }
+    if (!vistos.length) { $('guia').innerHTML = `<div class="nota" style="grid-column:1/-1">${esc(T('n.guideMore'))}</div>`; extGaleria('insetos', $('guia'), st); return; }
     $('guia').innerHTML = vistos.map((k) => {
       const b = bugs[k], rar = Insect.TYPES[k].rarity;
       return `<div class="card" id="bug-${k}"><canvas width="300" height="225" data-k="${k}"></canvas>
@@ -324,6 +330,7 @@
       ins.x = 0; ins.y = 0; ins.state = 'land'; ins.z = 0; ins.heading = -0.6; ins.t = 1.3; ins.seed = 0;
       g.save(); g.translate(150, 118); g.scale(7, 7); ins.draw(g); g.restore();
     }
+    extGaleria('insetos', $('guia'), st);
   }
 
   // ---------- álbum ----------
@@ -387,8 +394,13 @@
     $('modalTitulo').textContent = '✨ ' + T('n.whatsNew', { v: n.v });
     $('modalLista').innerHTML = D(n).map((i) => `<li>${esc(i)}</li>`).join('');
     $('modalOk').textContent = T('n.whatsNewOk');
+    // a versão pode trazer um botão que leva a uma aba (ex.: { tab: 'plus', rotulo: { pt, en, es } })
+    const ac = n.acao && document.querySelector(`[data-painel="${n.acao.tab}"]`) ? n.acao : null;
+    $('modalAcao').hidden = !ac;
+    if (ac) { $('modalAcao').textContent = D(ac.rotulo); $('modalAcao').dataset.tab = ac.tab; }
     $('modalNovidades').hidden = false;
   }
+  $('modalAcao').addEventListener('click', () => { fecharModal(); mostrarAba($('modalAcao').dataset.tab); });
   function fecharModal() { $('modalNovidades').hidden = true; }
   $('modalOk').addEventListener('click', fecharModal);
   $('modalNovidades').addEventListener('click', (e) => { if (e.target === $('modalNovidades')) fecharModal(); });
@@ -445,9 +457,11 @@
     if (mudou('cal', JSON.stringify(st.days || {}).length + ':' + Math.floor(Date.now() / 600000))) calendario(st);
     if (mudou('col', JSON.stringify(st.molts || []))) colecao(p, nome);
     const estados = window.Conquistas ? Conquistas.LISTA.map((c) => Conquistas.estado(c, p)) : [];
-    if (mudou('conq', JSON.stringify(estados.map((e) => [e.tem, e.valor])))) conquistas(p, estados);
-    if (mudou('vis', (s.palette || '') + JSON.stringify(st.looks || []))) visuais(st, s.palette || 'noturna');
-    if (mudou('guia', JSON.stringify(st.bugs || {}))) guia(st);
+    // com cartões de módulos extras, as galerias também mudam quando muda o estado do módulo
+    const ek = window.AracneExt && AracneExt.galeria ? JSON.stringify(data.extra || null) : '';
+    if (mudou('conq', JSON.stringify(estados.map((e) => [e.tem, e.valor])) + ek)) conquistas(p, estados);
+    if (mudou('vis', (s.palette || '') + JSON.stringify(st.looks || []) + ek)) visuais(st, s.palette || 'noturna');
+    if (mudou('guia', JSON.stringify(st.bugs || {}) + ek)) guia(st);
     if (mudou('nov', data.version)) novidades();
     album(nome);
     ajustes(s, data.sistema || {});
@@ -518,7 +532,11 @@
     if (window.AracneExt && AracneExt.abaTeia) try { AracneExt.abaTeia($('teiaExtra'), s, data, { T, esc, api, mudou, atualizar, mostrarAba, cartaTeia, desenharMiniaturas, cantoTeia: () => cantoTeia, barra: $('teiaBarraExtra') }); } catch (e) { console.error(e); }
     if (window.AracneExt && AracneExt.abaPlus) {
       try { AracneExt.abaPlus($('plus'), data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
-    } else if (mudou('plus', langAplicado)) $('plus').innerHTML = abaPlusGratis();
+    } else if (mudou('plus', langAplicado)) {
+      $('plus').innerHTML = abaPlusGratis();
+      const b = $('plusLoja');
+      if (b) b.addEventListener('click', () => api.nestAction('lojaPagina'));
+    }
   }
   // ---------- aba Teia: canto, modelos com miniatura (desenhadas pelo próprio motor) ----------
   // Cantos num "mundo" 520×400, com zoom no canto escolhido até onde a teia vai (4:3); as grandes
@@ -618,7 +636,8 @@
     const itens = T('n.plus.itens');
     return `<div class="plus-convite"><h2>Aracne Plus</h2><p>${esc(T('n.plus.intro'))}</p>`
       + `<ul>${(Array.isArray(itens) ? itens : []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
-      + `<p class="dica-aj">${esc(T('n.plus.onde'))}</p></div>`;
+      + `<p>${esc(T('n.plus.onde'))}</p>`
+      + `<p><button class="botao" id="plusLoja">🛒 ${esc(T('n.plus.verLoja'))}</button></p></div>`;
   }
   for (const el of document.querySelectorAll('.grupos-ajustes [data-k]')) {
     el.addEventListener('change', () => {

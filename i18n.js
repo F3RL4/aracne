@@ -65,7 +65,8 @@
         plus: {
           intro: 'A versão Plus traz mais para a sua aranha. A versão grátis continua completa: ela caça, tece, troca de pele e cresce do mesmo jeito.',
           itens: ['Aranhas raríssimas, com comportamentos só delas', 'Insetos raríssimos', 'Modelos de teia: escolher ou deixar aleatório', 'Andar por todos os monitores', 'Manter o PC acordado', 'Soltar um inseto agora', 'Medalhas novas e a medalha mestra Lenda Plus'],
-          onde: 'Em breve na Microsoft Store. Compra única, sem assinatura.',
+          onde: 'A Aracne Plus já está na Microsoft Store: instale a Aracne pela Store (é grátis) e compre a Plus na aba Plus do Ninho. Compra única, sem assinatura.',
+          verLoja: 'Ver na Microsoft Store',
         },
         achCount: '{n} medalhas', achCount1: '1 medalha', achNone: 'Nenhuma medalha ainda. Continue com ela: as conquistas aparecem aqui conforme forem descobertas.',
         achNext: 'Próxima, {tier}: {desc}', achDoneTier: 'Completa! {tier}: {desc}', achDoneOne: 'Completa! {desc}', achMedal: '{tier}: {desc}', achMore: 'Há mais conquistas escondidas por aí…',
@@ -206,7 +207,8 @@
         plus: {
           intro: 'The Plus version brings more for your spider. The free version stays complete: she hunts, weaves, molts and grows just the same.',
           itens: ['Ultra-rare spiders, with behaviors of their own', 'Ultra-rare bugs', 'Web designs: pick one or leave it random', 'Roam across all monitors', 'Keep the PC awake', 'Release a bug now', 'New medals and the Plus Legend master medal'],
-          onde: 'Coming soon to the Microsoft Store. One-time purchase, no subscription.',
+          onde: 'Aracne Plus is now on the Microsoft Store: install Aracne from the Store (it’s free) and buy Plus in the Plus tab of the Nest. One-time purchase, no subscription.',
+          verLoja: 'See it on the Microsoft Store',
         },
         achCount: '{n} medals', achCount1: '1 medal', achNone: 'No medals yet. Keep her company: achievements show up here as they are discovered.',
         achNext: 'Next, {tier}: {desc}', achDoneTier: 'Complete! {tier}: {desc}', achDoneOne: 'Complete! {desc}', achMedal: '{tier}: {desc}', achMore: 'There are more achievements hidden out there…',
@@ -347,7 +349,8 @@
         plus: {
           intro: 'La versión Plus trae más para tu araña. La versión gratis sigue completa: caza, teje, muda de piel y crece igual.',
           itens: ['Arañas rarísimas, con comportamientos solo suyos', 'Insectos rarísimos', 'Modelos de telaraña: elegir o dejar al azar', 'Andar por todos los monitores', 'Mantener la PC despierta', 'Soltar un insecto ahora', 'Medallas nuevas y la medalla maestra Leyenda Plus'],
-          onde: 'En Microsoft Store. Compra única, sin suscripción.',
+          onde: 'Aracne Plus ya está en Microsoft Store: instala Aracne desde la Store (es gratis) y compra la Plus en la pestaña Plus del Nido. Compra única, sin suscripción.',
+          verLoja: 'Ver en Microsoft Store',
         },
         achCount: '{n} medallas', achCount1: '1 medalla', achNone: 'Todavía no hay medallas. Sigue con ella: los logros aparecen aquí a medida que se descubren.',
         achNext: 'Siguiente, {tier}: {desc}', achDoneTier: '¡Completa! {tier}: {desc}', achDoneOne: '¡Completa! {desc}', achMedal: '{tier}: {desc}', achMore: 'Hay más logros escondidos por ahí…',
