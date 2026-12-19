@@ -53,6 +53,10 @@ unless you change it), she walks to your pointer, bites the tip of the arrow and
 she holds it, the Windows pointer is hidden and she carries an arrow drawn by the app. Move the mouse
 and she lets go at once, and your own pointer comes back.
 
+In Aracne Plus she has two more games, with the same rules: she may wrap the arrow in silk where it
+is, or drag it all the way to her web and leave it stuck there for a few minutes. Moving the mouse sets
+it free at once (if it was stuck in her web, a few threads tear and she mends them later).
+
 If you use eye tracking, head tracking, dwell clicking or anything else that depends on where the
 pointer rests, turn this off: tray menu → **Play with the pointer when the PC is idle** → uncheck
 **On**, or Nest → Settings → Behavior.
@@ -77,6 +81,8 @@ pointer rests, turn this off: tray menu → **Play with the pointer when the PC 
 - **The text in the Nest is small** (mostly 11 to 14 px) and there's no zoom. It follows the display scale
   in Windows (Settings → System → Display → Scale).
 - **The arrow she carries is always the standard size**, even if you use a larger pointer.
+- **In Aracne Plus, she may leave your pointer far from where you left it**, in the corner of the screen
+  where her web is. Turning off the pointer games avoids this.
 - **Not tested with contrast themes.** The spider, the web, the bugs and the pictures in the Nest are
   drawn in code with their own colors, so a contrast theme doesn't change them.
 - **No formal audit yet.** Aracne hasn't been checked against a standard such as WCAG, so there may be
@@ -126,7 +132,7 @@ Pull requests that change her behavior or the Nest should say how they affect th
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) maintains Aracne and this document, and reviews it
 whenever a release changes how she behaves or the Nest.
 
-Last reviewed: December 2026 (version 1.0.3).
+Last reviewed: December 2026 (version 1.1.0).
 
 ---
 
@@ -186,6 +192,10 @@ se você não mudar), ela vai até o ponteiro, morde a ponta da seta e sai arras
 o ponteiro do Windows fica escondido e ela carrega uma seta desenhada pelo app. Mexa o mouse e ela
 solta na hora, e o seu ponteiro volta.
 
+Na Aracne Plus ela tem mais duas brincadeiras, com as mesmas regras: pode amarrar a seta na seda onde
+ela está, ou levá-la até a teia e deixá-la presa lá por alguns minutos. Mexer o mouse solta na hora
+(se a seta estava presa na teia, uns fios arrebentam e ela conserta depois).
+
 Se você usa rastreamento ocular, controle pela cabeça, clique por permanência ou qualquer coisa que
 dependa de onde o ponteiro para, desligue: menu da bandeja → **Brincar com o ponteiro quando o PC está
 parado** → desmarque **Ligado**, ou Ninho → Ajustes → Comportamento.
@@ -210,6 +220,8 @@ parado** → desmarque **Ligado**, ou Ninho → Ajustes → Comportamento.
 - **O texto do Ninho é pequeno** (quase todo entre 11 e 14 px) e não tem zoom. Ele segue a escala da tela do Windows
   (Configurações → Sistema → Tela → Escala).
 - **A seta que ela carrega tem sempre o tamanho padrão**, mesmo se você usa um ponteiro maior.
+- **Na Aracne Plus, ela pode deixar o seu ponteiro longe de onde você deixou**, no canto da tela onde
+  fica a teia. Desligar as brincadeiras com o ponteiro evita isso.
 - **Não testado com temas de contraste.** A aranha, a teia, os insetos e as imagens do Ninho são
   desenhados por código com cores próprias, então um tema de contraste não muda essas cores.
 - **Ainda sem auditoria formal.** O Aracne ainda não foi avaliado por um padrão como as WCAG, então
@@ -260,4 +272,4 @@ Pull requests que mudam o comportamento dela ou o Ninho devem contar como afetam
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém o Aracne e este documento, e revisa o texto
 sempre que uma versão muda o jeito dela ou o Ninho.
 
-Última revisão: dezembro de 2026 (versão 1.0.3).
+Última revisão: dezembro de 2026 (versão 1.1.0).

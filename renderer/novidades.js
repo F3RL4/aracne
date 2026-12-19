@@ -2,6 +2,21 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '1.1.0',
+      pt: [
+        'Na Plus: duas brincadeiras novas com o ponteiro quando o PC fica parado. Ela pode amarrar a seta na seda até virar um casulinho, ou levá-la de ré até a teia e deixá-la presa lá, como uma presa. Às vezes faz as duas coisas. É só mexer o mouse para soltar.',
+        'Na Plus: duas medalhas novas para essas brincadeiras, Embrulho pra viagem e Despensa.',
+      ],
+      en: [
+        'In Plus: two new games with the pointer while the PC is idle. She may wrap the arrow in silk until it becomes a little cocoon, or drag it backwards to her web and leave it stuck there, like prey. Sometimes she does both. Just move the mouse to set it free.',
+        'In Plus: two new medals for these games, Wrapped to go and Pantry.',
+      ],
+      es: [
+        'En la Plus: dos juegos nuevos con el puntero cuando la PC está quieta. Puede atar la flecha con seda hasta que quede como un capullito, o llevarla de espaldas hasta su telaraña y dejarla atrapada allí, como una presa. A veces hace las dos cosas. Basta con mover el mouse para soltarla.',
+        'En la Plus: dos medallas nuevas para estos juegos, Envuelto para llevar y Despensa.',
+      ],
+    },
+    {
       v: '1.0.3',
       pt: [
         'Chegou a Aracne Plus! Na versão da Microsoft Store, ela se compra dentro do app, na aba Plus do Ninho, com preço de lançamento por tempo limitado. É compra única, sem assinatura, e a versão grátis continua completa.',

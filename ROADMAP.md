@@ -19,18 +19,18 @@ Raise more than one spider (up to 6), each with her own name, look, level, molts
   so progress is predictable. Show "nutrition 2.3 / 5" in the Nest.
 - Keep the visible growth on each molt (a small size increase), which is part of Aracne's charm.
 
-### 🕸️ Full-screen web (optional)
-A web woven in the middle of the screen, hanging from two support threads, as an alternative to the corner web.
-
 ## Later
 
-- 🏪 **Microsoft Store** release (signed by Microsoft, no "Windows protected your PC" warning, publisher name shown).
 - 🔏 Code signing for the GitHub downloads (paid certificate or a signing service).
-- 🎨 A free color picker for her body (12 looks are already in).
-- 🌍 More languages (the text lives in `i18n.js`).
+- 🎨 A free color picker for her body (many looks are already in).
+- 🌍 More languages (English, Portuguese and Spanish are in; the text lives in `i18n.js`).
 - 🍎 macOS and Linux builds.
 
 ## Already done
+
+- 🏪 **Microsoft Store** release, signed by Microsoft, with automatic updates and the optional **Aracne Plus**:
+  [get it here](https://apps.microsoft.com/detail/9P8JLPX15J3L).
+- 🌍 Spanish (app, site, guide and privacy policy).
 
 See the [releases](https://github.com/F3RL4/aracne/releases) for everything that has shipped.
 
@@ -46,11 +46,15 @@ Ideias para as próximas versões, mais ou menos em ordem de prioridade.
   uma janelinha por aranha (CPU baixa), dividindo a mesma teia e os mesmos insetos; quantidade no menu.
 - 📈 **Crescimento mais claro**: trocar XP por **nutrição** (cada inseto vale um tanto, cada nível pede um pouco mais, com teto),
   mostrando "nutrição 2,3 / 5" no Ninho, e mantendo o crescimento visível a cada muda.
-- 🕸️ **Teia em tela cheia** (opcional), pendurada em dois fios de sustentação no meio da tela.
 
 **Depois**
-- 🏪 Publicar na **Microsoft Store** (sem o aviso "O Windows protegeu o computador").
 - 🔏 Assinatura digital dos downloads do GitHub.
-- 🎨 Cor livre para o corpo dela (os 12 visuais já entraram).
-- 🌍 Mais idiomas (os textos ficam em `i18n.js`).
+- 🎨 Cor livre para o corpo dela (vários visuais já entraram).
+- 🌍 Mais idiomas (português, inglês e espanhol já estão; os textos ficam em `i18n.js`).
+
+**Já feito**
+- 🏪 Publicado na **Microsoft Store**, assinado pela Microsoft, com atualização automática e a **Aracne Plus** opcional:
+  [baixe aqui](https://apps.microsoft.com/detail/9P8JLPX15J3L).
+- 🌍 Espanhol (app, site, guia e política de privacidade).
+- Tudo o que já saiu está nas [versões](https://github.com/F3RL4/aracne/releases).
 - 🍎 Versões para macOS e Linux.
