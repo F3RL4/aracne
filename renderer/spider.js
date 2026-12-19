@@ -2154,9 +2154,11 @@
     ensureSprites(dpr) {
       const pal = PALETTES[this.paletteKey];
       if (!this.sprites || Math.abs(this.spriteU - this.u) / this.u > 0.04 || this.spriteDpr !== dpr) {
+        // uma paleta pode trazer o próprio desenho do corpo (módulos extras): pal.sprites = { ceph, abd }
+        const fz = pal.sprites || {};
         this.sprites = {
-          ceph: buildCephSprite(pal, this.u, dpr, this.seed),
-          abd: buildAbdSprite(pal, this.u, dpr, this.seed),
+          ceph: (fz.ceph || buildCephSprite)(pal, this.u, dpr, this.seed),
+          abd: (fz.abd || buildAbdSprite)(pal, this.u, dpr, this.seed),
         };
         this.spriteU = this.u;
         this.spriteDpr = dpr;
@@ -2517,9 +2519,21 @@
       }
       ctx.restore();
 
-      // reflexos especulares fixos nos olhos grandes (a luz não gira com a aranha)
+      this.drawEyes(ctx, pal, dpr);
+      // limpando os olhos: os palpos passam por cima (na frente do rosto)
+      if (this.palposAltos()) {
+        ctx.save();
+        this.drawPalps(ctx, pal);
+        ctx.restore();
+      }
+    }
+
+    // reflexos especulares fixos nos olhos grandes (a luz não gira com a aranha); os olhos em si
+    // vêm no sprite do cefalotórax
+    drawEyes(ctx, pal, dpr) {
+      const z = this.z, u = this.u;
       const c = Math.cos(this.heading), s = Math.sin(this.heading);
-      if (PALETTES[this.paletteKey].morph === 'pernalta') {
+      if (pal.morph === 'pernalta') {
         // olhos pequenos: só um brilho miúdo em cada
         ctx.fillStyle = 'rgba(255,255,255,0.55)';
         for (const [lx, ly] of [[1.12, 0.12], [1.12, -0.12], [0.84, 0.38], [0.84, -0.38]]) {
@@ -2536,12 +2550,6 @@
           ctx.fillStyle = 'rgba(255,255,255,0.25)';
           ctx.beginPath(); ctx.arc(ex + 0.1 * u, ey + 0.1 * u, 0.05 * u, 0, TAU); ctx.fill();
         }
-      }
-      // limpando os olhos: os palpos passam por cima (na frente do rosto)
-      if (this.palposAltos()) {
-        ctx.save();
-        this.drawPalps(ctx, pal);
-        ctx.restore();
       }
     }
 

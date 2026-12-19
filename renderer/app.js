@@ -368,8 +368,15 @@
     if (spider) {
       spider.name = world.settings.name || 'Ferlinha';
       spider.setSize(world.settings.sizeMul != null ? world.settings.sizeMul : world.settings.size);
-      spider.setPalette(world.settings.palette);
+      spider.setPalette(paletaDe(world.settings));
     }
+  }
+  // visual em uso: o da espécie escolhida, ou outro que um módulo extra ofereça (AracneExt.paleta)
+  function paletaDe(s) {
+    if (window.AracneExt && AracneExt.paleta) {
+      try { const k = AracneExt.paleta(s); if (k && Spider.PALETTES[k]) return k; } catch (e) { console.error(e); }
+    }
+    return s.palette;
   }
 
   // ---------- cursor ----------
@@ -933,7 +940,7 @@
     const P = world.primary;
     // entra pela borda do monitor principal
     spider = new Spider(U.chance(0.5) ? P.x + 20 : P.x + P.w - 20, P.y + U.rand(P.h * 0.3, P.h * 0.7), {
-      ...(init.pet || {}), size: world.settings.size, sizeMul: world.settings.sizeMul, palette: world.settings.palette, name: world.settings.name,
+      ...(init.pet || {}), size: world.settings.size, sizeMul: world.settings.sizeMul, palette: paletaDe(world.settings), name: world.settings.name,
     });
     world.spiders = [spider];
     // no app, as peles velhas ficam em janelinhas paradas (a janela dela anda junto com ela)

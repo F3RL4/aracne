@@ -581,7 +581,7 @@ function setHidden(h, minutes) {
 function buildMenu() {
   const S = store.settings;
   const radio = (key, options) => options.map(([value, label]) => ({
-    label, type: 'radio', checked: S[key] === value, click: () => setSetting(key, value),
+    label, type: 'radio', checked: S[key] === value, click: () => aplicarAjuste(key, value),
   }));
   const opts = (key, dict) => Object.keys(dict).map((k) => [isNaN(+k) ? k : +k, dict[k]]);
   const modelo = [

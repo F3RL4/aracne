@@ -465,7 +465,10 @@
     if (mudou('nov', data.version)) novidades();
     album(nome);
     ajustes(s, data.sistema || {});
-    if (!retrato || retrato.paletteKey !== (s.palette || 'noturna')) novoRetrato(s.palette || 'noturna', p.seed || 1);
+    // o retrato mostra o visual em uso (um módulo extra pode oferecer outro: AracneExt.paleta)
+    let kR = s.palette || 'noturna';
+    if (window.AracneExt && AracneExt.paleta) try { const k = AracneExt.paleta(s, data); if (k && Spider.PALETTES[k]) kR = k; } catch (e) { console.error(e); }
+    if (!retrato || retrato.paletteKey !== kR) novoRetrato(kR, p.seed || 1);
     if (!abaAtual) { let a = 'resumo'; try { a = localStorage.getItem('ninho-aba') || a; } catch { /* ignora */ } mostrarAba(a); }
     if (focoPendente) { const f = focoPendente; focoPendente = null; aplicarFoco(f); }
   }
