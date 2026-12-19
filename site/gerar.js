@@ -30,41 +30,54 @@ const { I18N, Progresso, Insect, Conquistas } = ctx;
 function preencherNumeros(obj, n) {
   for (const k of Object.keys(obj)) {
     const v = obj[k];
-    if (typeof v === 'string') obj[k] = v.replace(/\{(medalhasTodas|medalhas|total|aranhasTodas|insetosTodos|aranhas|insetos)\}/g, (m, c) => n[c]);
+    if (typeof v === 'string') obj[k] = v.replace(/\{(medalhasTodas|medalhas|total|aranhasTodas|insetosTodos|aranhas|insetosPlus|insetos|segredos)\}/g, (m, c) => n[c]);
     else if (v && typeof v === 'object') preencherNumeros(v, n);
   }
 }
-preencherNumeros(TXT, { medalhas: Conquistas.TOTAL + 1, total: Conquistas.TOTAL, aranhas: Progresso.ORDEM_VISUAIS.length, insetos: Insect.ORDEM.length, aranhasTodas: Progresso.ORDEM_VISUAIS.length + Object.keys(TXT.pt.plusAranhas).length, insetosTodos: Insect.ORDEM.length + Object.keys(TXT.pt.plusInsetos).length, medalhasTodas: Conquistas.TOTAL + 1 + TXT.PLUS.nMedalhas() });
+preencherNumeros(TXT, { medalhas: Conquistas.TOTAL + 1, total: Conquistas.TOTAL, aranhas: Progresso.ORDEM_VISUAIS.length, insetos: Insect.ORDEM.length, aranhasTodas: Progresso.ORDEM_VISUAIS.length + Object.keys(TXT.pt.plusAranhas).length, insetosTodos: Insect.ORDEM.length + Object.keys(TXT.pt.plusInsetos).length, medalhasTodas: Conquistas.TOTAL + 1 + TXT.PLUS.nMedalhas(), segredos: Object.keys(TXT.pt.plusAranhas).length, insetosPlus: Object.keys(TXT.pt.plusInsetos).length });
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- trechos que o site.js também monta (mesmo HTML, para não "piscar" ao animar) ----------
 function blocos(lang) {
   const T = TXT[lang], I = I18N.make(lang), base = lang === 'en' ? '' : '../', P = TXT.PLUS;
-  const recursos = T.rec.map(([ic, t, d]) => `<div class="recurso"><div class="ic">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('') + P.recursos(T);
+  const LOJA = 'https://apps.microsoft.com/detail/9P8JLPX15J3L', SOLTAS = 'https://github.com/F3RL4/aracne/releases/latest';
+  const tag = (r) => `<span class="tag r${r}">${esc(T.raridades[r])}</span>`;
+  const recursos = T.rec.map(([ic, t, d]) => `<div class="recurso rev"><div class="ic" aria-hidden="true">${ic}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
   const aranhas = Progresso.ORDEM_VISUAIS.map((k) => {
     const r = Progresso.VISUAIS[k].r, tp = I('n.temper.' + k);
-    return `<div class="carta"><canvas data-k="${k}" role="img" aria-label="${esc(I('palettes.' + k))}"></canvas><div class="info"><b>${esc(I('palettes.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(I('n.lookDesc.' + k))}</p><p style="color:var(--verde)"><b>${esc(tp[0])}</b> · ${esc(tp[1])}</p></div></div>`;
-  }).join('') + P.cartas(T, 'aranhas', base);
+    return `<article class="carta rar${r}" data-r="${r}"><div class="palco"><canvas data-aranha="${k}" role="img" aria-label="${esc(I('palettes.' + k))}"></canvas></div><div class="info"><b>${esc(I('palettes.' + k))}</b><div class="tags">${tag(r)}</div><p>${esc(I('n.lookDesc.' + k))}</p><p class="jeito"><b>${esc(tp[0])}</b> · ${esc(tp[1])}</p></div></article>`;
+  }).join('') + P.cartas(T, 'aranhas', base)
+    + `<a class="carta-cta" href="${LOJA}" data-baixar="loja"><b>${esc(T.cartaCta[0])}</b><span>${esc(T.cartaCta[1])}</span><span class="btn prim">${esc(T.baixarGratis)}</span></a>`;
   const insetos = Insect.ORDEM.map((k) => {
     const r = Insect.TYPES[k].rarity;
-    return `<div class="carta"><canvas data-k="${k}" role="img" aria-label="${esc(I('bugNames.' + k))}"></canvas><div class="info"><b>${esc(I('bugNames.' + k))}</b><span class="tag r${r}">${esc(T.raridades[r])}</span><p>${esc(T.bugInfo[k])}</p></div></div>`;
+    return `<article class="carta rar${r}"><div class="palco"><canvas data-inseto="${k}" role="img" aria-label="${esc(I('bugNames.' + k))}"></canvas></div><div class="info"><b>${esc(I('bugNames.' + k))}</b><div class="tags">${tag(r)}</div><p>${esc(T.bugInfo[k])}</p></div></article>`;
   }).join('') + P.cartas(T, 'insetos', base);
   const requisitos = '<dl class="req">' + T.req.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
   const faq = T.faq.map(([p, r]) => `<details class="faq"><summary>${esc(p)}</summary><p>${esc(r)}</p></details>`).join('');
-  const passos = T.passos.map(([t, d]) => `<div class="passo"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
-  const gVisuais = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>` + Progresso.ORDEM_VISUAIS.map((k) => {
+  const passos = T.passos.map(([t, d]) => `<div class="passo rev"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+  const opcoes = [['optLoja', LOJA, 'loja'], ['optInst', SOLTAS, 'inst'], ['optPort', SOLTAS, 'port']]
+    .map(([k, u, b], i) => `<a class="opcao${i ? '' : ' melhor'}" href="${u}" data-baixar="${b}"><strong>${esc(T[k])}</strong><small>${esc(T[k + 'Desc'])}</small></a>`).join('');
+  const numeros = T.numeros.map(([n, t]) => `<div class="num"><b data-conta>${esc(n)}</b><span>${esc(t)}</span></div>`).join('');
+  const faixa = '<div>' + T.faixa.concat(T.faixa).map((t) => `<span>${esc(t)}</span>`).join('') + '</div>';
+  const filtros = ['todas', '0', '1', '2', '3', 'plus'].map((f, i) => `<button type="button" data-f="${f}"${i ? '' : ' class="on" aria-pressed="true"'}>${esc(T.filtros[i])}</button>`).join('');
+  const fichaDados = T.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  const gratisLista = T.gratisLista.map((t) => `<li><span>${esc(t)}</span></li>`).join('');
+  // amostra de medalhas da faixa (o site.js desenha nos canvas)
+  const AMOSTRA = [['cacadora', 2], ['bote', 1], ['tecela', 2], ['ponteiro', 0], ['companhia', 1], ['cigarra', 2], ['gourmet', 0], ['visual_metalica', 0], ['ferroada', 0], ['mudas', 2], ['coruja', 1], ['armadilha', 2]];
+  const faixaMedalhas = AMOSTRA.map(([id, nv]) => `<canvas width="156" height="156" data-m="${id}" data-nv="${nv}"></canvas>`).join('') + P.faixa(base);
+  const gVisuais = `<div class="rola"><table class="guia-tabela"><tr><th></th><th>${esc(T.colAranha)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colComo)}</th></tr>` + Progresso.ORDEM_VISUAIS.map((k) => {
     const v = Progresso.VISUAIS[k];
     let como = T.jaLiberada;
     if (v.meta && v.meta.sorte) como = I('n.lookLuck');
     else if (v.r > 0) como = I('n.lookHints.' + k) + ' ' + T.ouSorte;
     return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('palettes.' + k))}</b><br><span style="color:var(--verde);font-size:13px">${esc(I('n.temper.' + k)[0])}</span></td><td><span class="tag r${v.r}">${esc(T.raridades[v.r])}</span></td><td>${esc(como)}</td></tr>`;
-  }).join('') + P.linhasAranhas(T, base) + '</table>';
+  }).join('') + P.linhasAranhas(T, base) + '</table></div>';
   const pesoTotal = Insect.ORDEM.reduce((a, k) => a + Insect.TYPES[k].weight, 0);
-  const gInsetos = `<table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>` + Insect.ORDEM.map((k) => {
+  const gInsetos = `<div class="rola"><table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>` + Insect.ORDEM.map((k) => {
     const t = Insect.TYPES[k], pct = (t.weight / pesoTotal) * 100;
     return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(IDIOMAS[lang].num, { maximumFractionDigits: 1 })}%</td></tr>`;
-  }).join('') + P.linhasInsetos(T, base) + `</table><p class="sub" style="font-size:14px;margin-top:10px">${esc(T.chanceNota)}</p>`;
+  }).join('') + P.linhasInsetos(T, base) + `</table></div><p class="sub" style="font-size:14px">${esc(T.chanceNota)}</p>`;
   let gConq = '';
   for (const [gk, G] of Object.entries(Conquistas.GRUPOS)) {
     gConq += `<div class="grupo-titulo"><i style="background:${G.cor}"></i>${esc(G.nome[lang])}</div><div class="conq-grade">`;
@@ -76,7 +89,7 @@ function blocos(lang) {
     gConq += P.conqGrupo(T, gk, lang, base) + '</div>';
   }
   gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', Conquistas.TOTAL))}</span><span class="segredo-txt">${esc(T.mestraSegredo)}</span></div></div>` + P.mestra(T, lang, base);
-  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq, mestraPlus: P.mestra(T, lang, base) };
+  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, opcoes, numeros, faixa, filtros, fichaDados, gratisLista, plusLista: P.lista(T), faixaMedalhas, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq, mestraPlus: P.mestra(T, lang, base) };
 }
 
 // ---------- cabeçalho: título, descrição, idiomas alternativos e dados estruturados ----------
@@ -123,7 +136,7 @@ function cabecalho(lang, pagina) {
     `  <title>${esc(titulo)}</title>`,
     `  <meta name="description" content="${esc(desc)}">`,
     `  <meta name="robots" content="index, follow, max-image-preview:large">`,
-    `  <meta name="theme-color" content="#1f6f63">`,
+    `  <meta name="theme-color" content="#ff5b24">`,
     `  <meta name="author" content="Edimar Ferla">`,
     `  <link rel="canonical" href="${url}">`,
     ...LANGS.map((l) => `  <link rel="alternate" hreflang="${IDIOMAS[l].hl}" href="${urlDe(l)}">`),
@@ -158,7 +171,7 @@ function gerar(modelo, lang, pagina) {
   html = html.split('{{HTMLLANG}}').join(IDIOMAS[lang].hl).split('{{L}}').join(lang);
   html = html.split('{{HEAD}}').join(cabecalho(lang, pagina));
   html = html.split('{{imgAlt}}').join(esc(T.imgAlt));
-  html = html.split('{{baixarOpcoes}}').join(esc(T.baixarOpcoes));
+  html = html.split('{{esconder}}').join(esc(T.esconder)).split('{{mostrar}}').join(esc(T.mostrar));
   // link para a mesma página em outro idioma, relativo à pasta desta
   const linkDe = (l) => (l === lang ? arq || './' : (lang === 'en' ? '' : '../') + IDIOMAS[l].pasta + arq || './');
   html = html.split('{{LANG}}').join('<div class="lang">' + ['pt', 'en', 'es'].map((l) => `<a data-l="${l}" href="${linkDe(l)}" hreflang="${IDIOMAS[l].hl}" lang="${IDIOMAS[l].hl}"${l === lang ? ' class="on" aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('') + '</div>');
@@ -174,7 +187,7 @@ function gerar(modelo, lang, pagina) {
   // blocos montados (cartões, tabelas)
   const B = blocos(lang);
   for (const [id, conteudo] of Object.entries(B)) {
-    html = html.replace(new RegExp(`(<div[^>]*\\bid="${id}"[^>]*>)(</div>)`), (m, a, b) => a + conteudo + b);
+    html = html.replace(new RegExp(`(<(\\w+)[^>]*\\bid="${id}"[^>]*>)(</\\2>)`), (m, a, t, b) => a + conteudo + b);
   }
   // páginas em pt e es ficam em /pt/ e /es/: ajusta os caminhos relativos (menos os links da própria pasta)
   if (lang !== 'en') html = html.replace(/\b(src|href)="(?!https?:|#|mailto:|\.\.\/|data:|\.\/|guia\.html)/g, (m, attr) => `${attr}="../`);
@@ -219,14 +232,14 @@ for (const [modelo, lang, pagina, destino] of saidas) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aracne · Privacy Policy · Política de privacidade · Política de privacidad</title>
-  <meta name="description" content="Aracne has no account, no ads and no analytics: it does not collect or send personal data. A Aracne não coleta nem envia dados pessoais. Aracne no recoge ni envía datos personales.">
+  <meta name="description" content="Aracne has no account, no ads and no analytics and sends no personal data. A Aracne não coleta dados pessoais. Aracne no recoge datos personales.">
   <link rel="canonical" href="${URL_BASE}privacidade.html">
   <link rel="icon" href="build/icon.png">
   <link rel="stylesheet" href="site/site.css">
   <style>.politica{max-width:780px;padding-top:40px;padding-bottom:70px}.politica h1{font-size:clamp(28px,4vw,42px)}.politica h2{margin-top:34px;font-size:22px}.politica li{margin:8px 0}.politica p,.politica li{line-height:1.6}.politica code{font-size:.9em}</style>
 </head>
 <body>
-  <header class="topo"><div class="wrap"><a class="marca" href="./"><img src="build/icon.png" alt="Aracne" width="30" height="30">Aracne</a></div></header>
+  <header class="topo"><div class="wrap"><a class="marca" href="./"><img src="build/icon.png" alt="" width="30" height="30"><span>Aracne</span></a></div></header>
   <main class="wrap politica">
 ${corpo.join('\n')}
   </main>

@@ -10,37 +10,51 @@
 <body>
   <header class="topo">
     <div class="wrap">
-      <a class="marca" href="./"><img src="build/icon.png" alt="Aracne" width="30" height="30">Aracne</a>
+      <a class="marca" href="./"><img src="build/icon.png" alt="" width="30" height="30"><span>Aracne</span></a>
       <nav class="menu">
-        <a class="opc" href="#visuais" data-t="gVisuais">Aranhas</a>
-        <a class="opc" href="#insetos" data-t="gInsetos">Insetos</a>
-        <a class="opc" href="#conquistas" data-t="gConquistas">Conquistas</a>
-        <a class="opc" href="https://github.com/F3RL4/aracne">GitHub</a>
+        <a class="opc" href="#visuais" data-t="navAranhas"></a>
+        <a class="opc" href="#insetos" data-t="navInsetos"></a>
+        <a class="opc" href="#conquistas" data-t="navConquistas"></a>
         {{LANG}}
+        <a class="btn prim pq" href="https://apps.microsoft.com/detail/9P8JLPX15J3L" data-baixar="loja" data-t="baixarGratis"></a>
       </nav>
     </div>
   </header>
 
-  <section style="padding-top:56px">
+  <main>
+  <section class="guia">
     <div class="wrap">
-      <a href="./" data-t="voltar"></a>
-      <h1 style="font-size:clamp(32px,4.4vw,52px)" data-t="guiaTitulo"></h1>
+      <a class="voltar" href="./" data-t="voltar"></a>
+      <h1 data-t="guiaTitulo"></h1>
       <p class="sub" data-t="guiaSub"></p>
+      <div class="acoes">
+        <a class="btn prim" href="https://apps.microsoft.com/detail/9P8JLPX15J3L" data-baixar="loja">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <span data-t="baixar"></span></a>
+      </div>
       <div class="indice"><a href="#visuais" data-t="gVisuais"></a><a href="#insetos" data-t="gInsetos"></a><a href="#conquistas" data-t="gConquistas"></a></div>
 
       <h2 id="visuais" data-t="gVisuais"></h2>
-      <div id="guiaVisuais" style="margin:16px 0 50px"></div>
+      <div id="guiaVisuais"></div>
+      <p class="nota-plus" data-t="plusNovosGuia"></p>
 
       <h2 id="insetos" data-t="gInsetos"></h2>
-      <div id="guiaInsetos" style="margin:16px 0 50px"></div>
+      <div id="guiaInsetos" style="margin-bottom:60px"></div>
 
       <h2 id="conquistas" data-t="gConquistas"></h2>
       <div id="guiaConquistas"></div>
+
+      <div class="acoes centro">
+        <a class="btn prim" href="https://apps.microsoft.com/detail/9P8JLPX15J3L" data-baixar="loja">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <span data-t="baixar"></span></a>
+      </div>
     </div>
   </section>
+  </main>
 
   <footer>
-    <div class="wrap"><span data-t="rodape"></span><span><a href="./" data-t="inicio"></a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
+    <div class="wrap"><span data-t="rodape"></span><span><a href="./" data-t="inicio"></a> · <a href="privacidade.html" data-t="navPrivacidade"></a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
   </footer>
 
   <script src="i18n.js"></script>
