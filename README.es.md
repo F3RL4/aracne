@@ -100,10 +100,10 @@ Atajos: `Ctrl+Alt+Shift+S` oculta/muestra · `Ctrl+Alt+Shift+Q` sale.
 - **Actualizaciones**: el único acceso a internet es consultar GitHub en busca de versiones nuevas (como máximo una vez por semana, o cuando lo pidas); la búsqueda automática se puede desactivar en el menú. Sin cuenta, sin telemetría.
 - [Política de privacidad](PRIVACY.md#español) completa.
 
-## 🗺️ Próximos pasos
+## 💡 Ideas
 
-Se vienen: varias arañas a la vez, un crecimiento más claro, comportamientos propios para las arañas tejedoras y más.
-Mira el [ROADMAP](ROADMAP.md) completo. ¿Ideas? Abre un [issue](https://github.com/F3RL4/aracne/issues).
+¿Tienes una idea o encontraste un problema? Abre un [issue](https://github.com/F3RL4/aracne/issues).
+Todo lo que ya salió está en las [versiones](https://github.com/F3RL4/aracne/releases).
 
 ## 💛 Apoya
 

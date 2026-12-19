@@ -5,9 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Ideas are welcome! Take a look at the [roadmap](https://github.com/F3RL4/aracne/blob/main/ROADMAP.md) first: it may already be planned.
+        Ideas are welcome! Tell us what you would like Ferlinha or the app to do.
 
-        Ideias são bem-vindas! Dê uma olhada no [roadmap](https://github.com/F3RL4/aracne/blob/main/ROADMAP.md#português) antes: pode já estar nos planos.
+        Ideias são bem-vindas! Conte o que você gostaria que a Ferlinha ou o app fizesse.
   - type: textarea
     id: idea
     attributes:
