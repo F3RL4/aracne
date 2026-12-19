@@ -19,10 +19,14 @@ Raise more than one spider (up to 6), each with her own name, look, level, molts
   so progress is predictable. Show "nutrition 2.3 / 5" in the Nest.
 - Keep the visible growth on each molt (a small size increase), which is part of Aracne's charm.
 
+### 🎨 Atelier (Aracne Plus)
+A new Nest tab in **Aracne Plus** to design your own spider, with her live in the middle as you edit:
+colors part by part, abdomen pattern, eyes, proportions, finish and more, plus a short code to share a design.
+This is a Plus feature; the free version keeps its ready-made looks.
+
 ## Later
 
 - 🔏 Code signing for the GitHub downloads (paid certificate or a signing service).
-- 🎨 A free color picker for her body (many looks are already in).
 - 🌍 More languages (English, Portuguese and Spanish are in; the text lives in `i18n.js`).
 - 🍎 macOS and Linux builds.
 
@@ -47,9 +51,12 @@ Ideias para as próximas versões, mais ou menos em ordem de prioridade.
 - 📈 **Crescimento mais claro**: trocar XP por **nutrição** (cada inseto vale um tanto, cada nível pede um pouco mais, com teto),
   mostrando "nutrição 2,3 / 5" no Ninho, e mantendo o crescimento visível a cada muda.
 
+- 🎨 **Ateliê (Aracne Plus)**: aba nova no Ninho da **Aracne Plus** para criar a sua aranha, com ela ao vivo enquanto
+  você edita: cores por parte, desenho do abdômen, olhos, proporções, acabamento e um código para compartilhar.
+  É um recurso da Plus; a versão grátis continua com os visuais prontos.
+
 **Depois**
 - 🔏 Assinatura digital dos downloads do GitHub.
-- 🎨 Cor livre para o corpo dela (vários visuais já entraram).
 - 🌍 Mais idiomas (português, inglês e espanhol já estão; os textos ficam em `i18n.js`).
 
 **Já feito**

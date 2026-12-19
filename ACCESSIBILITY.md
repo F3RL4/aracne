@@ -45,6 +45,8 @@ The settings below are in the tray menu (the spider icon next to the clock) and 
   **Striped jumper**, available from the start, are lighter: tray menu → **Species**, or the Nest's
   Spiders tab.
 - **Show info box** writes what she is doing just below her. The Nest shows the same text under her name.
+- In Aracne Plus, the Nest's **Atelier** tab lets you pick the color of each part of her, so you can
+  make her stand out on your wallpaper (for example, a light body on a dark background).
 
 ### Your pointer
 
@@ -184,6 +186,8 @@ Os ajustes abaixo ficam no menu da bandeja (o ícone da aranha perto do relógio
   → **Espécie**, ou a aba Aranhas do Ninho.
 - **Mostrar caixa de informações** escreve logo abaixo dela o que ela está fazendo. O Ninho mostra o
   mesmo texto embaixo do nome dela.
+- Na Aracne Plus, a aba **Ateliê** do Ninho deixa escolher a cor de cada parte dela, para ela se
+  destacar no seu papel de parede (por exemplo, corpo claro num fundo escuro).
 
 ### O seu ponteiro
 

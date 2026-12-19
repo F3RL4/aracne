@@ -4,14 +4,17 @@
     {
       v: '1.1.0',
       pt: [
+        'Na Plus: chegou o Ateliê, uma aba nova no Ninho para criar o visual da sua aranha. Dá para escolher a cor de cada parte, desenhos no abdômen e na cabeça, o tipo, o tamanho, o formato e a cor dos olhos, presas, bigode, o jeito do corpo e o acabamento, vendo tudo ao vivo. Abre no nível 5, guarda até 3 modelos e cada modelo vira um código para compartilhar.',
         'Na Plus: duas brincadeiras novas com o ponteiro quando o PC fica parado. Ela pode amarrar a seta na seda até virar um casulinho, ou levá-la de ré até a teia e deixá-la presa lá, como uma presa. Às vezes faz as duas coisas. É só mexer o mouse para soltar.',
         'Na Plus: duas medalhas novas para essas brincadeiras, Embrulho pra viagem e Despensa.',
       ],
       en: [
+        'In Plus: meet the Atelier, a new tab in the Nest to design your spider’s look. Pick the color of each part, patterns on the abdomen and head, the type, size, shape and color of the eyes, fangs, a mustache, the body type and the finish, all live as you go. It opens at level 5, keeps up to 3 designs, and each design becomes a code you can share.',
         'In Plus: two new games with the pointer while the PC is idle. She may wrap the arrow in silk until it becomes a little cocoon, or drag it backwards to her web and leave it stuck there, like prey. Sometimes she does both. Just move the mouse to set it free.',
         'In Plus: two new medals for these games, Wrapped to go and Pantry.',
       ],
       es: [
+        'En la Plus: llegó el Taller, una pestaña nueva en el Nido para crear el aspecto de tu araña. Puedes elegir el color de cada parte, dibujos en el abdomen y la cabeza, el tipo, el tamaño, la forma y el color de los ojos, colmillos, bigote, el tipo de cuerpo y el acabado, viéndolo todo en vivo. Se abre en el nivel 5, guarda hasta 3 modelos y cada modelo se convierte en un código para compartir.',
         'En la Plus: dos juegos nuevos con el puntero cuando la PC está quieta. Puede atar la flecha con seda hasta que quede como un capullito, o llevarla de espaldas hasta su telaraña y dejarla atrapada allí, como una presa. A veces hace las dos cosas. Basta con mover el mouse para soltarla.',
         'En la Plus: dos medallas nuevas para estos juegos, Envuelto para llevar y Despensa.',
       ],
