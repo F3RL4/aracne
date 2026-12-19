@@ -32,10 +32,12 @@
       ],
       soPlus: 'só na Plus',
       plusRec: [
+        ['🎨', 'Ateliê', 'Crie o visual da sua aranha: a cor de cada parte, desenhos, o tipo e a cor dos olhos, presas e bigode. Guarde até 3 modelos e compartilhe por código.'],
         ['🕸️', 'Mais teias', 'Nove desenhos, a teia surpresa (cada uma diferente), teias gigantes enquanto o PC descansa, orvalho de manhã e seda dourada para conquistar.'],
         ['🖥️', 'Todos os monitores', 'Ela passeia por todas as telas, ou só pelas que você escolher.'],
         ['☕', 'Manter o PC acordado', 'Ela não deixa a tela apagar nem bloquear enquanto você está longe.'],
         ['🪰', 'Soltar um inseto', 'Na hora que quiser, pelo menu da bandeja ou pelo Ninho.'],
+        ['🎁', 'Brincadeiras com o ponteiro', 'Com o PC parado, ela pode amarrar a seta na seda ou levá-la até a teia, como uma presa. É só mexer o mouse para soltar.'],
       ],
       plusAranhas: {
         pavao: ['Aranha-pavão', 'Quando o ponteiro para por perto, ela se exibe numa dança.', 'Dançarina', 'Só por sorte, numa troca de pele'],
@@ -78,7 +80,7 @@
         ['Ela aparece em prints e gravações de tela?', 'Só se você quiser: nos Ajustes dá para escondê-la de prints e gravações.'],
         ['É seguro? Por que o Windows mostra um aviso?', 'Sim. O código é aberto e está no GitHub, onde é verificado automaticamente a cada mudança (análise de código CodeQL e alertas de segurança do Dependabot). Pela Microsoft Store ela já vem assinada e instala sem aviso. Se baixar o instalador direto do GitHub, o Windows pode avisar porque esse arquivo não tem assinatura digital paga: é só clicar em “Mais informações” e depois em “Executar assim mesmo”.'],
         ['É grátis mesmo? Até quando?', 'Grátis de verdade e para sempre: não é versão de teste, não expira, não pede cadastro e não tem anúncios. A aranha caça, tece, troca de pele, cresce e ganha medalhas sem você pagar nada.'],
-        ['E a Aracne Plus?', 'É um extra opcional, de compra única, para quem quiser ainda mais: aranhas e insetos raríssimos com comportamentos próprios, mais modelos de teia, andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser. Quem não comprar não perde nada do que a versão grátis tem, e quem já usava a Aracne antes da versão 1.0 continua com as raríssimas e os ajustes que já tinha.'],
+        ['E a Aracne Plus?', 'É um extra opcional, de compra única, para quem quiser ainda mais: aranhas e insetos raríssimos com comportamentos próprios, o Ateliê para criar o visual da sua aranha, mais modelos de teia, andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser. Quem não comprar não perde nada do que a versão grátis tem, e quem já usava a Aracne antes da versão 1.0 continua com as raríssimas e os ajustes que já tinha.'],
         ['Como desinstalar?', 'Em Configurações do Windows → Aplicativos → Aracne. Na versão portátil, é só apagar o arquivo.'],
       ],
       passos: [
@@ -136,10 +138,12 @@
       ],
       soPlus: 'Plus only',
       plusRec: [
+        ['🎨', 'Atelier', 'Design your spider’s look: the color of each part, patterns, the type and color of her eyes, fangs and a mustache. Keep up to 3 designs and share them with a code.'],
         ['🕸️', 'More webs', 'Nine designs, the surprise web (different every time), giant webs while the PC rests, morning dew and golden silk to earn.'],
         ['🖥️', 'All your monitors', 'She roams across every screen, or only the ones you choose.'],
         ['☕', 'Keep the PC awake', 'She stops the screen from turning off or locking while you are away.'],
         ['🪰', 'Release a bug', 'Whenever you like, from the tray menu or the Nest.'],
+        ['🎁', 'Pointer games', 'While the PC is idle, she may wrap the arrow in silk or carry it to her web, like prey. Just move the mouse to set it free.'],
       ],
       plusAranhas: {
         pavao: ['Peacock spider', 'When the pointer rests nearby, she shows off with a dance.', 'Dancer', 'Only by luck, at a molt'],
@@ -182,7 +186,7 @@
         ['Does she show up in screenshots and screen recordings?', 'Only if you want her to: in Settings you can hide her from screenshots and recordings.'],
         ['Is it safe? Why does Windows show a warning?', 'Yes. The code is open on GitHub, where it is checked automatically on every change (CodeQL code scanning and Dependabot security alerts). From the Microsoft Store she comes signed and installs with no warning. If you download the direct installer from GitHub, Windows may warn you because that file has no paid code-signing certificate: click “More info” and then “Run anyway”.'],
         ['Is it really free? For how long?', 'Truly free, forever: it is not a trial, it never expires, there is no sign-up and no ads. Your spider hunts, weaves, molts, grows and earns medals without you paying anything.'],
-        ['What about Aracne Plus?', 'An optional one-time extra for those who want even more: ultra-rare spiders and bugs with behaviors of their own, more web designs, roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. If you never buy it, you lose nothing the free version has, and anyone who used Aracne before version 1.0 keeps the ultra-rares and settings they already had.'],
+        ['What about Aracne Plus?', 'An optional one-time extra for those who want even more: ultra-rare spiders and bugs with behaviors of their own, the Atelier to design your spider’s look, more web designs, roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. If you never buy it, you lose nothing the free version has, and anyone who used Aracne before version 1.0 keeps the ultra-rares and settings they already had.'],
         ['How do I uninstall it?', 'In Windows Settings → Apps → Aracne. For the portable version, just delete the file.'],
       ],
       passos: [
@@ -240,10 +244,12 @@
       ],
       soPlus: 'solo en Plus',
       plusRec: [
+        ['🎨', 'Taller', 'Crea el aspecto de tu araña: el color de cada parte, dibujos, el tipo y el color de los ojos, colmillos y bigote. Guarda hasta 3 modelos y compártelos con un código.'],
         ['🕸️', 'Más telarañas', 'Nueve diseños, la telaraña sorpresa (cada una distinta), telarañas gigantes mientras la PC descansa, rocío por la mañana y seda dorada para conseguir.'],
         ['🖥️', 'Todos los monitores', 'Pasea por todas las pantallas, o solo por las que elijas.'],
         ['☕', 'Mantener la PC despierta', 'No deja que la pantalla se apague ni se bloquee mientras no estás.'],
         ['🪰', 'Soltar un insecto', 'Cuando quieras, desde el menú de la bandeja o desde el Nido.'],
+        ['🎁', 'Juegos con el puntero', 'Con la PC quieta, puede atar la flecha con seda o llevarla a su telaraña, como una presa. Basta con mover el mouse para soltarla.'],
       ],
       plusAranhas: {
         pavao: ['Araña pavo real', 'Cuando el puntero se detiene cerca, se luce con un baile.', 'Bailarina', 'Solo por suerte, en una muda de piel'],
@@ -286,7 +292,7 @@
         ['¿Aparece en capturas y grabaciones de pantalla?', 'Solo si quieres: en Ajustes puedes ocultarla de capturas y grabaciones.'],
         ['¿Es segura? ¿Por qué Windows muestra un aviso?', 'Sí. El código es abierto y está en GitHub, donde se revisa automáticamente en cada cambio (análisis de código CodeQL y alertas de seguridad de Dependabot). En Microsoft Store ya viene firmada y se instala sin aviso. Si descargas el instalador directo desde GitHub, Windows puede avisar porque ese archivo no tiene firma digital paga: solo haz clic en “Más información” y después en “Ejecutar de todas formas”.'],
         ['¿Es gratis de verdad? ¿Hasta cuándo?', 'Gratis de verdad y para siempre: no es una versión de prueba, no caduca, no pide registro y no tiene anuncios. La araña caza, teje, muda de piel, crece y gana medallas sin que pagues nada.'],
-        ['¿Y Aracne Plus?', 'Es un extra opcional, de compra única, para quien quiera todavía más: arañas e insectos rarísimos con comportamientos propios, más modelos de telaraña, andar por todos los monitores, mantener la PC despierta y soltar un insecto cuando quieras. Quien no la compre no pierde nada de lo que tiene la versión gratis, y quien ya usaba Aracne antes de la versión 1.0 conserva las rarísimas y los ajustes que ya tenía.'],
+        ['¿Y Aracne Plus?', 'Es un extra opcional, de compra única, para quien quiera todavía más: arañas e insectos rarísimos con comportamientos propios, el Taller para crear el aspecto de tu araña, más modelos de telaraña, andar por todos los monitores, mantener la PC despierta y soltar un insecto cuando quieras. Quien no la compre no pierde nada de lo que tiene la versión gratis, y quien ya usaba Aracne antes de la versión 1.0 conserva las rarísimas y los ajustes que ya tenía.'],
         ['¿Cómo se desinstala?', 'En Configuración de Windows → Aplicaciones → Aracne. En la versión portátil, solo borra el archivo.'],
       ],
       passos: [
