@@ -118,6 +118,9 @@
 
   // padrões de módulos extras: PADROES[nome] = { ceph(g, pal), abd(g, pal, rnd, inAbd, furStrokes) }
   const PADROES = {};
+  // estados de módulos extras: ESTADOS[nome](dt, world, zT) roda no lugar dos estados daqui, com a
+  // mesma integração de movimento, marcha das pernas e mola de altura; pode devolver outra altura-alvo
+  const ESTADOS = {};
   const VIVID_BASE = new Set(['faixas', 'dorso', 'limao', 'formiga']);
   const VIVID = { has: (p) => VIVID_BASE.has(p) || !!PADROES[p] };
   // marcas vivas (escamas coloridas): desenhadas por cima da pelagem
@@ -1426,6 +1429,9 @@
           if (chance(0.5)) this.flee(null, null, world, 0.6);
           else this.setState('idle', { dur: rand(1, 2) });
         }
+      } else if (ESTADOS[s]) {
+        const z2 = ESTADOS[s].call(this, dt, world, zT);
+        if (z2 != null) zT = z2;
       }
 
       // parada (e sem nada mudando neste quadro): de vez em quando se limpa ou dá uma tremidinha
@@ -1651,6 +1657,11 @@
       world.cursorCarry = false;
       this.playCD = rand(240, 480);
       if (this.state === 'tow') this.setState('idle', { dur: rand(1, 3) * mood + 0.3 });
+    }
+    // onde o ponteiro preso por ela deve ficar neste quadro ([x, y]) ou null se ela não o segura;
+    // no arrasto, preso nas quelíceras (módulos extras podem prender de outro jeito)
+    cursorHold(world) {
+      return this.state === 'tow' && world.cursorCarry ? this.mouthScreen() : null;
     }
     // o usuário mexeu o mouse durante a brincadeira: solta na hora
     cursorTakenBack(world) {
@@ -2607,6 +2618,7 @@
 
   Spider.PALETTES = PALETTES;
   Spider.PADROES = PADROES;
+  Spider.ESTADOS = ESTADOS;
   Spider.TEMPER = TEMPER;
   Spider.SIZE_MUL = SIZE_MUL;
   Spider.TAM_MIN = TAM_MIN;

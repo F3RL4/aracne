@@ -745,10 +745,10 @@
       world.pressing = !!press;
       checkWebTear();
       spider.update(dt, world);
-      // arrastando o ponteiro: ele fica preso nas quelíceras
-      if (spider.state === 'tow' && world.cursorCarry) {
-        const [mx, my] = spider.mouthScreen();
-        world.setCursor(mx, my);
+      // ponteiro preso por ela (no arrasto, nas quelíceras): o do sistema some e o desenhado fica no lugar
+      const preso = world.cursorCarry ? spider.cursorHold(world) : null;
+      if (preso) {
+        world.setCursor(preso[0], preso[1]);
         if (api && world.t - cursorHideT > 0.2) { cursorHideT = world.t; api.hideCursor(true); }
       } else {
         if (api && cursorHideT > -1) { cursorHideT = -1; api.hideCursor(false); }
