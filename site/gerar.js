@@ -101,7 +101,7 @@ function cabecalho(lang, pagina) {
   const url = urlDe(lang);
   const titulo = pagina === 'guia' ? T.metaTituloGuia : T.metaTitulo;
   const desc = pagina === 'guia' ? T.metaDescGuia : T.metaDesc;
-  const img = URL_BASE + 'docs/social-preview.png';
+  const img = URL_BASE + 'docs/social-preview' + (lang === 'en' ? '' : '-' + lang) + '.png?v=2'; // molde em notas/modelos/social.html
   const app = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -149,8 +149,8 @@ function cabecalho(lang, pagina) {
     `  <meta property="og:locale" content="${IDIOMAS[lang].og}">`,
     ...LANGS.filter((l) => l !== lang).map((l) => `  <meta property="og:locale:alternate" content="${IDIOMAS[l].og}">`),
     `  <meta property="og:image" content="${img}">`,
-    `  <meta property="og:image:width" content="1280">`,
-    `  <meta property="og:image:height" content="640">`,
+    `  <meta property="og:image:width" content="1200">`,
+    `  <meta property="og:image:height" content="630">`,
     `  <meta property="og:image:alt" content="${esc(T.metaTitulo)}">`,
     `  <meta name="twitter:card" content="summary_large_image">`,
     `  <meta name="twitter:title" content="${esc(titulo)}">`,
