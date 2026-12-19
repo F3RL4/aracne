@@ -100,10 +100,10 @@ Atalhos: `Ctrl+Alt+Shift+S` esconde/mostra · `Ctrl+Alt+Shift+Q` sai.
 - **Atualizações**: o único acesso à internet é consultar o GitHub em busca de versões novas (no máximo uma vez por semana, ou quando você pedir) (dá para desligar a verificação automática no menu). Sem conta, sem telemetria.
 - [Política de privacidade](PRIVACY.md) completa.
 
-## 🗺️ Próximos passos
+## 💡 Ideias
 
-Vêm aí: várias aranhas ao mesmo tempo, crescimento mais claro, comportamentos próprios para as aranhas tecelãs e mais.
-Veja o [ROADMAP](ROADMAP.md#português) completo. Ideias? Abra uma [issue](https://github.com/F3RL4/aracne/issues).
+Teve uma ideia ou achou um problema? Abra uma [issue](https://github.com/F3RL4/aracne/issues).
+Tudo o que já saiu está nas [versões](https://github.com/F3RL4/aracne/releases).
 
 ## 💛 Apoie
 

@@ -104,10 +104,10 @@ Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 - **Updates**: the only internet access is checking GitHub for new versions (at most once a week, or when you ask) (you can turn automatic checks off in the menu). No account, no telemetry.
 - Full [privacy policy](PRIVACY.md).
 
-## 🗺️ Roadmap
+## 💡 Ideas
 
-Coming next: several spiders at once, clearer growth, better behaviors for the weaver spiders and more.
-See the full [ROADMAP](ROADMAP.md). Ideas? Open an [issue](https://github.com/F3RL4/aracne/issues).
+Have an idea or found a bug? Open an [issue](https://github.com/F3RL4/aracne/issues).
+Everything that has shipped is in the [releases](https://github.com/F3RL4/aracne/releases).
 
 ## 💛 Support
 
