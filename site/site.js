@@ -112,7 +112,7 @@
       w.W = W; w.H = H; w.rects = [{ x: 0, y: 0, w: W, h: H }]; w.primary = w.rects[0];
     };
     ajustar();
-    const sp = new Spider(W * 0.5, H * 0.8, { palette: sorteada, size: 'media', seed: 3, xp: 300, xpv: Progresso.XP_VERSAO });
+    const sp = new Spider(W * 0.5, H * 0.8, { palette: sorteada, size: 'media', seed: 3, xp: 20, xpv: Progresso.XP_VERSAO });
     sp.heading = Math.PI * 0.9; sp.snapFeet(); w.spiders = [sp]; sp.hunger = 0.8;
     addEventListener('resize', ajustar);
     const ponteiro = (cx, cy) => {
@@ -161,7 +161,7 @@
     cv.width = Math.round(lw * dpr); cv.height = Math.round(lh * dpr);
     const W = lw / Z, H = lh / Z;
     const w = mundo(W, H); w.huntCursor = false;
-    const sp = new Spider(W / 2, H / 2, { palette, size: 'media', seed: 9, xp: 200, xpv: Progresso.XP_VERSAO });
+    const sp = new Spider(W / 2, H / 2, { palette, size: 'media', seed: 9, xp: 14, xpv: Progresso.XP_VERSAO });
     sp.heading = -0.5; sp.snapFeet(); w.spiders = [sp];
     const g = cv.getContext('2d');
     const passo = (dt) => {

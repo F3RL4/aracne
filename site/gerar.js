@@ -74,10 +74,11 @@ function blocos(lang) {
     return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('palettes.' + k))}</b><br><span style="color:var(--verde);font-size:13px">${esc(I('n.temper.' + k)[0])}</span></td><td><span class="tag r${v.r}">${esc(T.raridades[v.r])}</span></td><td>${esc(como)}</td></tr>`;
   }).join('') + P.linhasAranhas(T, base) + '</table></div>';
   const pesoTotal = Insect.ORDEM.reduce((a, k) => a + Insect.TYPES[k].weight, 0);
-  const gInsetos = `<div class="rola"><table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th></tr>` + Insect.ORDEM.map((k) => {
+  const numNutri = (v) => v.toLocaleString(IDIOMAS[lang].num, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const gInsetos = `<div class="rola"><table class="guia-tabela"><tr><th></th><th>${esc(T.colInseto)}</th><th>${esc(T.colRaridade)}</th><th>${esc(T.colJeito)}</th><th>${esc(T.colChance)}</th><th>${esc(T.colNutri)}</th></tr>` + Insect.ORDEM.map((k) => {
     const t = Insect.TYPES[k], pct = (t.weight / pesoTotal) * 100;
-    return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(IDIOMAS[lang].num, { maximumFractionDigits: 1 })}%</td></tr>`;
-  }).join('') + P.linhasInsetos(T, base) + `</table></div><p class="sub" style="font-size:14px">${esc(T.chanceNota)}</p>`;
+    return `<tr><td><canvas data-k="${k}" width="192" height="144"></canvas></td><td><b>${esc(I('bugNames.' + k))}</b></td><td><span class="tag r${t.rarity}">${esc(T.raridades[t.rarity])}</span></td><td>${esc(T.bugInfo[k])}</td><td>${pct.toLocaleString(IDIOMAS[lang].num, { maximumFractionDigits: 1 })}%</td><td>${numNutri(Insect.nutricao(k))}</td></tr>`;
+  }).join('') + P.linhasInsetos(T, base, numNutri) + `</table></div><p class="sub" style="font-size:14px">${esc(T.chanceNota)}</p>`;
   let gConq = '';
   for (const [gk, G] of Object.entries(Conquistas.GRUPOS)) {
     gConq += `<div class="grupo-titulo"><i style="background:${G.cor}"></i>${esc(G.nome[lang])}</div><div class="conq-grade">`;

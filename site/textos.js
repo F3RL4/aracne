@@ -21,8 +21,8 @@
       recSub: 'Nada de vídeo em loop: cada passo, salto e pelo é calculado na hora. Ela reage a você e ao que acontece na tela.',
       rec: [
         ['🦗', 'Caça de verdade', 'Espreita, agacha e dá o bote em moscas, mariposas, formigas e até cigarras.'],
-        ['🕸️', 'Tece a teia', 'Escolhe um canto da tela e tece fio por fio, em três desenhos: orbicular, de canto ou irregular. Inseto que encosta, gruda.'],
-        ['🐚', 'Cresce trocando de pele', 'A cada nível ela troca de pele, e a pele velha vira medalha na coleção.'],
+        ['🕸️', 'Tece a teia', 'Escolhe um canto da tela e tece fio por fio, em três desenhos: orbicular, de canto ou irregular. Inseto que encosta, gruda. De tempos em tempos, come a teia velha e tece outra.'],
+        ['🐚', 'Cresce trocando de pele', 'Cresce com a nutrição: o que ela come, as medalhas que ganha e as brincadeiras com você. A cada nível troca de pele, e a pele velha vira medalha na coleção.'],
         ['🖱️', 'Brinca com o ponteiro', 'Persegue o cursor, foge se você chegar rápido e até rouba o ponteiro quando o PC fica parado.'],
         ['👀', 'Percebe a tela', 'Janela abrindo perto dela? Susto. Movimento longe? Ela vira e fica olhando.'],
         ['🏃', 'Difícil de pegar', 'Chegue perto e ela desvia; clique e, quase sempre, escapa com um pulo. Erguida, encolhe as pernas e cai esperneando.'],
@@ -32,7 +32,7 @@
       ],
       soPlus: 'só na Plus',
       plusRec: [
-        ['🎨', 'Ateliê', 'Crie o visual da sua aranha: a cor de cada parte, desenhos, o tipo e a cor dos olhos, presas e bigode. Guarde até 3 modelos e compartilhe por código.'],
+        ['🎨', 'Ateliê', 'Crie o visual da sua aranha: a cor de cada parte, desenhos, o tipo e a cor dos olhos, presas e bigode. Guarde até 6 modelos e compartilhe por código.'],
         ['🕸️', 'Mais teias', 'Nove desenhos, a teia surpresa (cada uma diferente), teias gigantes enquanto o PC descansa, orvalho de manhã e seda dourada para conquistar.'],
         ['🖥️', 'Todos os monitores', 'Ela passeia por todas as telas, ou só pelas que você escolher.'],
         ['☕', 'Manter o PC acordado', 'Ela não deixa a tela apagar nem bloquear enquanto você está longe.'],
@@ -133,10 +133,10 @@
       raridades: ['comum', 'incomum', 'rara', 'raríssima'],
       guiaTitulo: 'Guia completo do Aracne', guiaSub: 'Tudo o que dá para descobrir: como liberar cada aranha, como cada inseto se comporta e o que fazer para ganhar todas as medalhas. Atenção: spoilers!',
       gVisuais: 'Aranhas e como liberar', gInsetos: 'Insetos', gConquistas: 'Conquistas e medalhas',
-      colAranha: 'Aranha', colRaridade: 'Raridade', colComo: 'Como liberar', colInseto: 'Inseto', colJeito: 'Jeito', colChance: 'Chance',
+      colAranha: 'Aranha', colRaridade: 'Raridade', colComo: 'Como liberar', colInseto: 'Inseto', colJeito: 'Jeito', colChance: 'Chance', colNutri: 'Nutrição',
       jaLiberada: 'Já vem liberada', ouSorte: 'ou por sorte numa troca de pele', colTemper: 'Jeito',
       metais: ['Bronze', 'Prata', 'Ouro'],
-      chanceNota: 'Chance de cada inseto que aparece (de dia; à noite a cigarra aparece bem menos).',
+      chanceNota: 'Chance de cada inseto que aparece (de dia; à noite a cigarra aparece bem menos). Nutrição: quanto cada inseto ajuda a crescer. Ir do nível 0 ao 1 pede 2; cada nível pede 1 a mais, até 15. Medalhas (bronze 1, prata 2, ouro 3) e brincadeiras (até 1 por dia) também alimentam.',
       voltar: '← Voltar ao início',
       bugInfo: {
         mosquito: 'Voa em zigue-zague, leve e lento.', mosca: 'Rápida e desconfiada.', varejeira: 'Mosca verde metálica, ainda mais rápida.',
@@ -167,8 +167,8 @@
       recSub: 'No looping videos: every step, leap and hair is computed live. She reacts to you and to what happens on screen.',
       rec: [
         ['🦗', 'Real hunting', 'She stalks, crouches and pounces on flies, moths, ants and even cicadas.'],
-        ['🕸️', 'Weaves her web', 'She picks a screen corner and weaves it thread by thread, in three designs: orb, corner or tangle. Bugs that touch it get stuck.'],
-        ['🐚', 'Grows by molting', 'Each level she sheds her skin, and the old skin becomes a medal in her collection.'],
+        ['🕸️', 'Weaves her web', 'She picks a screen corner and weaves it thread by thread, in three designs: orb, corner or tangle. Bugs that touch it get stuck. Now and then she eats the old web and weaves a new one.'],
+        ['🐚', 'Grows by molting', 'She grows with nutrition: the bugs she eats, the medals she earns and playing with you. Each level she sheds her skin, and the old skin becomes a medal in her collection.'],
         ['🖱️', 'Plays with your pointer', 'She chases the cursor, runs if you rush at her, and even steals the pointer when the PC sits idle.'],
         ['👀', 'Notices the screen', 'A window pops up next to her? Startled. Movement far away? She turns and watches.'],
         ['🏃', 'Hard to catch', 'Get close and she dodges; click her and she almost always escapes with a jump. Picked up, she tucks her legs and drops kicking.'],
@@ -178,7 +178,7 @@
       ],
       soPlus: 'Plus only',
       plusRec: [
-        ['🎨', 'Atelier', 'Design your spider’s look: the color of each part, patterns, the type and color of her eyes, fangs and a mustache. Keep up to 3 designs and share them with a code.'],
+        ['🎨', 'Atelier', 'Design your spider’s look: the color of each part, patterns, the type and color of her eyes, fangs and a mustache. Keep up to 6 designs and share them with a code.'],
         ['🕸️', 'More webs', 'Nine designs, the surprise web (different every time), giant webs while the PC rests, morning dew and golden silk to earn.'],
         ['🖥️', 'All your monitors', 'She roams across every screen, or only the ones you choose.'],
         ['☕', 'Keep the PC awake', 'She stops the screen from turning off or locking while you are away.'],
@@ -279,10 +279,10 @@
       raridades: ['common', 'uncommon', 'rare', 'very rare'],
       guiaTitulo: 'The complete Aracne guide', guiaSub: 'Everything there is to discover: how to unlock each spider, how each bug behaves and what it takes to earn every medal. Warning: spoilers!',
       gVisuais: 'Spiders and how to unlock them', gInsetos: 'Bugs', gConquistas: 'Achievements and medals',
-      colAranha: 'Spider', colRaridade: 'Rarity', colComo: 'How to unlock', colInseto: 'Bug', colJeito: 'Behavior', colChance: 'Chance',
+      colAranha: 'Spider', colRaridade: 'Rarity', colComo: 'How to unlock', colInseto: 'Bug', colJeito: 'Behavior', colChance: 'Chance', colNutri: 'Nutrition',
       jaLiberada: 'Unlocked from the start', ouSorte: 'or by luck at a molt', colTemper: 'Temper',
       metais: ['Bronze', 'Silver', 'Gold'],
-      chanceNota: 'Chance for each bug that shows up (daytime; at night the cicada is much less likely).',
+      chanceNota: 'Chance for each bug that shows up (daytime; at night the cicada is much less likely). Nutrition: how much each bug helps her grow. Going from level 0 to 1 takes 2; each level takes 1 more, up to 15. Medals (bronze 1, silver 2, gold 3) and playing (up to 1 a day) also feed her.',
       voltar: '← Back to the start',
       bugInfo: {
         mosquito: 'Zigzags around, light and slow.', mosca: 'Fast and wary.', varejeira: 'Metallic green fly, even faster.',
@@ -313,8 +313,8 @@
       recSub: 'Nada de videos en bucle: cada paso, salto y pelo se calcula en el momento. Reacciona a ti y a lo que pasa en la pantalla.',
       rec: [
         ['🦗', 'Caza de verdad', 'Acecha, se agacha y salta sobre moscas, polillas, hormigas y hasta cigarras.'],
-        ['🕸️', 'Teje su telaraña', 'Elige un rincón de la pantalla y teje hilo por hilo, en tres diseños: orbicular, de esquina o irregular. El insecto que la toca, se queda pegado.'],
-        ['🐚', 'Crece mudando de piel', 'En cada nivel muda de piel, y la piel vieja se convierte en una medalla de la colección.'],
+        ['🕸️', 'Teje su telaraña', 'Elige un rincón de la pantalla y teje hilo por hilo, en tres diseños: orbicular, de esquina o irregular. El insecto que la toca, se queda pegado. De vez en cuando se come la vieja y teje otra.'],
+        ['🐚', 'Crece mudando de piel', 'Crece con la nutrición: lo que come, las medallas que gana y los juegos contigo. En cada nivel muda de piel, y la piel vieja se convierte en una medalla de la colección.'],
         ['🖱️', 'Juega con el puntero', 'Persigue el cursor, huye si te acercas rápido y hasta te roba el puntero cuando la PC está inactiva.'],
         ['👀', 'Nota la pantalla', '¿Se abre una ventana cerca de ella? Susto. ¿Movimiento lejos? Se gira y se queda mirando.'],
         ['🏃', 'Difícil de atrapar', 'Acércate y se esquiva; haz clic y casi siempre se escapa de un salto. Si la levantas, encoge las patas y cae pataleando.'],
@@ -324,7 +324,7 @@
       ],
       soPlus: 'solo en Plus',
       plusRec: [
-        ['🎨', 'Taller', 'Crea el aspecto de tu araña: el color de cada parte, dibujos, el tipo y el color de los ojos, colmillos y bigote. Guarda hasta 3 modelos y compártelos con un código.'],
+        ['🎨', 'Taller', 'Crea el aspecto de tu araña: el color de cada parte, dibujos, el tipo y el color de los ojos, colmillos y bigote. Guarda hasta 6 diseños y compártelos con un código.'],
         ['🕸️', 'Más telarañas', 'Nueve diseños, la telaraña sorpresa (cada una distinta), telarañas gigantes mientras la PC descansa, rocío por la mañana y seda dorada para conseguir.'],
         ['🖥️', 'Todos los monitores', 'Pasea por todas las pantallas, o solo por las que elijas.'],
         ['☕', 'Mantener la PC despierta', 'No deja que la pantalla se apague ni se bloquee mientras no estás.'],
@@ -425,10 +425,10 @@
       raridades: ['común', 'poco común', 'rara', 'rarísima'],
       guiaTitulo: 'Guía completa de Aracne', guiaSub: 'Todo lo que se puede descubrir: cómo desbloquear cada araña, cómo se comporta cada insecto y qué hacer para ganar todas las medallas. ¡Atención: spoilers!',
       gVisuais: 'Arañas y cómo desbloquearlas', gInsetos: 'Insectos', gConquistas: 'Logros y medallas',
-      colAranha: 'Araña', colRaridade: 'Rareza', colComo: 'Cómo desbloquear', colInseto: 'Insecto', colJeito: 'Forma de ser', colChance: 'Probabilidad',
+      colAranha: 'Araña', colRaridade: 'Rareza', colComo: 'Cómo desbloquear', colInseto: 'Insecto', colJeito: 'Forma de ser', colChance: 'Probabilidad', colNutri: 'Nutrición',
       jaLiberada: 'Ya viene desbloqueada', ouSorte: 'o por suerte en una muda de piel', colTemper: 'Forma de ser',
       metais: ['Bronce', 'Plata', 'Oro'],
-      chanceNota: 'Probabilidad de que aparezca cada insecto (de día; de noche la cigarra aparece mucho menos).',
+      chanceNota: 'Probabilidad de que aparezca cada insecto (de día; de noche la cigarra aparece mucho menos). Nutrición: cuánto ayuda cada insecto a crecer. Pasar del nivel 0 al 1 pide 2; cada nivel pide 1 más, hasta 15. Las medallas (bronce 1, plata 2, oro 3) y los juegos (hasta 1 al día) también alimentan.',
       voltar: '← Volver al inicio',
       bugInfo: {
         mosquito: 'Vuela en zigzag, liviano y lento.', mosca: 'Rápida y desconfiada.', varejeira: 'Mosca verde metálica, todavía más rápida.',
@@ -470,7 +470,7 @@
   // espanhol das medalhas Plus: nome e um texto por nível
   const MEDALHAS_PLUS_ES = {"vagalume": ["Luz en la oscuridad", ["Atrapar una luciérnaga (rarísima)", "Atrapar 5 luciérnagas (rarísimas)", "Atrapar 20 luciérnagas (rarísimas)"]], "dragao": ["Cazadora de dragones", ["Atrapar una libélula (rarísima)", "Atrapar 5 libélulas (rarísimas)", "Atrapar 20 libélulas (rarísimas)"]], "dupla": ["Pareja rara", ["Atrapar una luciérnaga y una libélula"]], "luar": ["Luz de luna", ["Atrapar una polilla luna (rarísima)", "Atrapar 3 polillas luna (rarísimas)", "Atrapar 10 polillas luna (rarísimas)"]], "tesouro": ["Búsqueda del tesoro", ["Atrapar un escarabajo dorado (rarísimo)", "Atrapar 3 escarabajos dorados (rarísimos)", "Atrapar 10 escarabajos dorados (rarísimos)"]], "colecaoRara": ["Colección rarísima", ["Atrapar los 4 insectos rarísimos: luciérnaga, libélula, polilla luna y escarabajo dorado"]], "danca": ["Bailarina", ["Bailar para el puntero 1 vez (araña pavo real)", "Bailar para el puntero 25 veces (araña pavo real)", "Bailar para el puntero 150 veces (araña pavo real)"]], "pendulo": ["Péndulo", ["Columpiarse en el hilo por la pantalla 1 vez (radiactiva)", "Columpiarse en el hilo por la pantalla 20 veces (radiactiva)", "Columpiarse en el hilo por la pantalla 100 veces (radiactiva)"]], "penduradaM": ["Patas arriba", ["Descansar colgada debajo de la telaraña 1 vez (radiactiva)", "Descansar colgada debajo de la telaraña 20 veces (radiactiva)", "Descansar colgada debajo de la telaraña 100 veces (radiactiva)"]], "espelhos": ["Bola de espejos", ["Cerrar las placas en un susto 5 veces (araña espejo)", "Cerrar las placas en un susto 50 veces (araña espejo)", "Cerrar las placas en un susto 250 veces (araña espejo)"]], "fantasma": ["Fantasmita", ["Desaparecer hasta que solo queden los ojos 1 vez (albina)", "Desaparecer hasta que solo queden los ojos 25 veces (albina)", "Desaparecer hasta que solo queden los ojos 150 veces (albina)"]], "embrulho": ["Envuelto para llevar", ["Atar el puntero con seda 1 vez", "Atar el puntero con seda 25 veces", "Atar el puntero con seda 150 veces"]], "despensa": ["Despensa", ["Llevar el puntero a la telaraña 1 vez", "Llevar el puntero a la telaraña 15 veces", "Llevar el puntero a la telaraña 75 veces"]], "visual_pavao": ["Araña pavo real", ["Conseguir este aspecto rarísimo"]], "visual_radioativa": ["Radiactiva", ["Conseguir este aspecto rarísimo"]], "visual_espelho": ["Araña espejo", ["Conseguir este aspecto rarísimo"]], "visual_albina": ["Albina", ["Conseguir este aspecto rarísimo"]], "visual_argiope": ["Argiope", ["Conseguir este aspecto raro"]], "visual_zygiella": ["Plateada de hoja", ["Conseguir este aspecto raro"]], "visual_funil": ["De embudo", ["Conseguir este aspecto raro"]], "visual_nephila": ["Seda dorada", ["Conseguir este aspecto rarísimo"]], "tecelas": ["Familia tejedora", ["Tener 3 de las 6 arañas tejedoras", "Tener las 6 arañas tejedoras"]], "fioDeOuro": ["Hilo de oro", ["Tejer 1 telaraña de seda dorada", "Tejer 10 telarañas de seda dorada", "Tejer 50 telarañas de seda dorada"]], "fundadora": ["Fundadora", ["Estar con ella desde antes de la versión 1.0"]]};
   for (const m of MEDALHAS_PLUS) { const e = MEDALHAS_PLUS_ES[m.id]; if (e) { m.nome.es = e[0]; m.niveis.forEach((n, i) => { n[3] = e[1][i]; }); } }
-  const MESTRA_PLUS = {"nome":{"pt":"Lenda Plus","en":"Plus legend","es":"Leyenda Plus"},"desc":{"pt":"Ganhar todas as outras {n} medalhas, inclusive as da Plus","en":"Earn all the other {n} medals, Plus ones included","es":"Conseguir las otras {n} medallas, incluidas las de la Plus"},"n":138};
+  const MESTRA_PLUS = {"nome":{"pt":"Lenda Plus","en":"Plus legend","es":"Leyenda Plus"},"desc":{"pt":"Ganhar todas as outras {n} medalhas, inclusive as da Plus","en":"Earn all the other {n} medals, Plus ones included","es":"Conseguir las otras {n} medallas, incluidas las de la Plus"},"n":149};
   // Itens da Aracne Plus nas galerias e no guia: só texto e mídia pronta (docs/plus/), nenhum código da Plus.
   // base: '' na raiz, '../' nas páginas em /pt/ e /es/.
   const escP = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -509,9 +509,11 @@
       return Object.entries(T.plusAranhas).map(([k, [nome, , jeito, como]]) =>
         `<tr class="linha-plus"><td><img src="${base}docs/plus/misterio-guia.png" alt="${escP(nome + ' · ' + T.segredo)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b><br><span style="color:var(--verde);font-size:13px">${escP(jeito)}</span></td><td>${tagsPlus(T, RAR_PLUS[k] || 3)}</td><td>${escP(como)}</td></tr>`).join('');
     },
-    linhasInsetos(T, base) {
+    // nutrição dos insetos da Plus (o código deles não fica no repositório público)
+    nutriInsetos: { vagalume: 1.2, libelula: 1.4, lua: 1.6, escaravelho: 1.8 },
+    linhasInsetos(T, base, num) {
       return Object.entries(T.plusInsetos).map(([k, [nome, desc]]) =>
-        `<tr class="linha-plus"><td><img src="${base}docs/plus/misterio-guia.png" alt="${escP(nome + ' · ' + T.segredo)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b></td><td>${tagsPlus(T)}</td><td>${escP(desc)}</td><td>${escP(T.soPlus)}</td></tr>`).join('');
+        `<tr class="linha-plus"><td><img src="${base}docs/plus/misterio-guia.png" alt="${escP(nome + ' · ' + T.segredo)}" width="96" height="72" loading="lazy"></td><td><b>${escP(nome)}</b></td><td>${tagsPlus(T)}</td><td>${escP(desc)}</td><td>${escP(T.soPlus)}</td><td>${escP(num ? num(TXT.PLUS.nutriInsetos[k] || 0) : '')}</td></tr>`).join('');
     },
   } });
   if (typeof module !== 'undefined' && module.exports) module.exports = TXT;
