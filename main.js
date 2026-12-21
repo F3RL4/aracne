@@ -162,7 +162,7 @@ process.on('uncaughtException', (e) => { restoreSystemCursor(); console.error(e)
 const TAMANHOS = { minuscula: 0.5, pequena: 0.75, media: 1, grande: 1.4, gigante: 2 };
 const DEFAULTS = {
   name: 'Ferlinha',
-  size: 'media', sizeMul: null, palette: 'noturna', webCorner: 'random', teiaModelo: 'orbicular',
+  size: 'media', sizeMul: null, palette: 'noturna', webCorner: 'random', teiaModelo: 'orbicular', teiaTroca: 'dias',
   senseScreen: true, senseInput: true, huntCursor: true,
   playCursor: true, playIdleMin: 2, autoUpdate: true,
   lang: 'auto', hideFullscreen: true, hideFromCapture: false,
@@ -639,6 +639,7 @@ function buildMenu() {
       { label: T('testBug'), click: () => send('command', 'spawn-insect-test'), id: 'testes-inicio' },
       { label: T('testLooks'), click: () => send('command', 'unlock-looks-test') },
       { label: T('testMolt'), click: () => send('command', 'debug-molt') },
+      { label: T('testWebSwap'), click: () => send('command', 'teste-trocar-teia') },
     ] }]),
     { label: T('version', { v: app.getVersion() }), enabled: false, id: 'versao' },
     { type: 'separator' },
@@ -974,6 +975,8 @@ const NEST_KEYS = {
   sizeMul: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0.5 && v <= 2,
   webCorner: (v) => ['random', 'auto', 'tl', 'tr', 'bl', 'br', 'off'].includes(v),
   teiaModelo: (v) => ['orbicular', 'canto', 'irregular'].includes(v),
+  // "nunca", "dias" (sorteado, de 2 a 4 dias) ou o tempo escolhido em minutos (de 30 min a 30 dias)
+  teiaTroca: (v) => v === 'nunca' || v === 'dias' || (Number.isInteger(v) && v >= 30 && v <= 43200),
   playCursor: (v) => typeof v === 'boolean',
   huntCursor: (v) => typeof v === 'boolean',
   showStatus: (v) => typeof v === 'boolean',

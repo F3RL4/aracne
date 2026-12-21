@@ -105,6 +105,7 @@
     constructor(data) {
       this.corner = data.corner;
       this.estilo = data.estilo || null;
+      this.forma = data.forma || null;
       this.W = data.W; this.H = data.H;
       this.u = data.u; this.seed = data.seed;
       this.ox = data.ox || 0; this.oy = data.oy || 0;
@@ -138,12 +139,17 @@
     // (ox, oy): onde fica o monitor da teia dentro do mundo (vários monitores)
     // estilo: nome de um jeito de tecer registrado em Web.ESTILOS (módulos extras); cada um pode
     // trocar tamanho, proporções, número de raios, folgas, voltas da espiral e o traço de cada trecho
-    static create(corner, W, H, u, seed, ox = 0, oy = 0, estilo = null) {
+    // forma: { escala, espiral, raios } para cada teia nova sair diferente (tamanho, espiral mais
+    // aberta ou mais fechada, raios a mais ou a menos). Fica fora da semente para as teias salvas
+    // antes dela continuarem iguais.
+    static create(corner, W, H, u, seed, ox = 0, oy = 0, estilo = null, forma = null) {
       const E = (estilo && ESTILOS[estilo]) || {};
       seed = seed != null ? seed >>> 0 : (Math.random() * 4294967295) >>> 0;
+      const F = forma || {};
+      const escala = F.escala || 1, espiral = F.espiral || 1, maisRaios = F.raios | 0;
       if (E.gerar) {
-        const g = E.gerar({ corner, W, H, u, seed, ox, oy, R: clamp(95 * (u / 6.2), 80, 230) * (E.raio || 1) });
-        return new Web({ corner, W, H, u, seed, ox, oy, hub: g.hub, frame: g.frame, segs: g.segs, idx: 0, frac: 0, spiralStart: g.spiralStart, estilo });
+        const g = E.gerar({ corner, W, H, u, seed, ox, oy, R: clamp(95 * (u / 6.2), 80, 230) * (E.raio || 1) * escala });
+        return new Web({ corner, W, H, u, seed, ox, oy, hub: g.hub, frame: g.frame, segs: g.segs, idx: 0, frac: 0, spiralStart: g.spiralStart, estilo, forma });
       }
       const rnd = U.rng(seed || 1);
       const rand = (a, b) => a + rnd() * (b - a);
@@ -151,7 +157,7 @@
       const top = corner === 'tl' || corner === 'tr';
       const Cx = ox + (left ? 0 : W), Cy = oy + (top ? 0 : H);
       const sxn = left ? 1 : -1, syn = top ? 1 : -1;
-      const R = clamp(95 * (u / 6.2), 80, 230) * (E.raio || 1);
+      const R = clamp(95 * (u / 6.2), 80, 230) * (E.raio || 1) * escala;
       // umas teias saem caprichadas, outras nem tanto (× nível de bagunça geral)
       const capricho = rand(0.6, 1.3) * BAGUNCA * (E.capricho || 1);
       const Lx = R * (E.Lx ? E.Lx(rand) : rand(1.9, 2.35)), Ly = R * (E.Ly ? E.Ly(rand) : rand(1.7, 2.15));
@@ -169,7 +175,7 @@
       };
 
       // raios principais: volta completa, espaçamento irregular
-      const n = E.raios ? E.raios(rnd) : 14 + ((rnd() * 6) | 0);
+      const n = Math.max(8, (E.raios ? E.raios(rnd) : 14 + ((rnd() * 6) | 0)) + maisRaios);
       const rays = [];
       const b0 = rand(0, TAU);
       for (let j = 0; j < n; j++) {
@@ -249,7 +255,7 @@
       // 4) espiral de captura, de fora para dentro: espaçamento maior por fora (curva),
       // voltas de largura variável, trechos sobre a parede pulados e falhas ocasionais
       const rOut = maxLen * 0.93, rIn = R * 0.3;
-      const turns = E.voltas ? E.voltas(rOut, rIn, R, clamp) : Math.round(clamp((rOut - rIn) / (R * 0.075), 8, 40));
+      const turns = Math.max(4, Math.round((E.voltas ? E.voltas(rOut, rIn, R, clamp) : clamp((rOut - rIn) / (R * 0.075), 8, 40)) * espiral));
       const ph1 = rand(0, TAU), ph2 = rand(0, TAU);
       const spiralStart = segs.length;
       let prev = null;
@@ -270,7 +276,7 @@
       }
       seg(pos[0], pos[1], hub.x, hub.y, 'move', false);
 
-      return new Web({ corner, W, H, u, seed, ox, oy, hub, frame, segs, idx: 0, frac: 0, spiralStart, estilo });
+      return new Web({ corner, W, H, u, seed, ox, oy, hub, frame, segs, idx: 0, frac: 0, spiralStart, estilo, forma });
     }
 
     static from(data, W, H, ox, oy) {
@@ -279,7 +285,7 @@
       if (oy == null) oy = data.oy || 0;
       // formato atual: recria pela semente (mesma teia, presa ao canto, mesmo se a tela mudou)
       if (data.seed != null && data.u) {
-        const w = Web.create(data.corner, W, H, data.u, data.seed, ox, oy, data.estilo || null);
+        const w = Web.create(data.corner, W, H, data.u, data.seed, ox, oy, data.estilo || null, data.forma || null);
         const n = w.segs.length;
         w.idx = clamp(data.idx | 0, 0, n);
         w.frac = w.idx < n ? clamp(+data.frac || 0, 0, 1) : 0;
@@ -296,7 +302,7 @@
 
     serialize() {
       const base = { corner: this.corner, W: this.W, H: this.H, idx: this.idx, frac: this.frac, broken: [...this.broken] };
-      if (this.seed != null && this.u) return { ...base, u: this.u, seed: this.seed, ox: this.ox, oy: this.oy, criada: this.criada, ...(this.estilo ? { estilo: this.estilo } : {}), ...(this.marcas ? { marcas: this.marcas } : {}) };
+      if (this.seed != null && this.u) return { ...base, u: this.u, seed: this.seed, ox: this.ox, oy: this.oy, criada: this.criada, ...(this.estilo ? { estilo: this.estilo } : {}), ...(this.forma ? { forma: this.forma } : {}), ...(this.marcas ? { marcas: this.marcas } : {}) };
       // teia antiga (sem semente): guarda a geometria inteira, como antes
       return { ...base, hub: this.hub, frame: this.frame, segs: this.segs, spiralStart: this.spiralStart };
     }

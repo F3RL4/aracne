@@ -24,6 +24,12 @@
   const ORDEM = ['mosquito', 'mosca', 'varejeira', 'formiga', 'joaninha', 'abelha', 'besouro', 'gafanhoto', 'mariposa', 'borboleta', 'cigarra'];
 
   function pickType() { return drawKind({}); }
+  // quanto o inseto alimenta (nutrição): o que o tipo disser, senão o XP antigo ÷ 10
+  function nutricao(k) {
+    const T = TYPES[k];
+    if (!T) return 0.2;
+    return T.nutri != null ? T.nutri : Math.round(T.xp || 2) / 10;
+  }
 
   // ---------- módulos extras ----------
   // Um módulo pode acrescentar tipos (Insect.registrar), jeitos de voar (ESTILOS: voo/oscila/base),
@@ -250,7 +256,7 @@
       this.type = TYPES[type] ? type : pickType();
       const T = TYPES[this.type];
       this.T = T;
-      this.label = T.label; this.xp = T.xp; this.food = T.food;
+      this.label = T.label; this.xp = T.xp; this.nutri = nutricao(type); this.food = T.food;
       this.x = x; this.y = y; this.z = rand(30, 60);
       this.heading = Math.atan2(H / 2 - y, W / 2 - x) + rand(-0.6, 0.6);
       this.state = 'fly';
@@ -1395,6 +1401,7 @@
 
   Insect.TYPES = TYPES;
   Insect.ORDEM = ORDEM;
+  Insect.nutricao = nutricao;
   // módulos extras
   Insect.ext = ext;
   Insect.ESTILOS = ESTILOS;

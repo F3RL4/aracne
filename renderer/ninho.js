@@ -192,8 +192,8 @@
     const lang = L();
     const ganhas = estados.reduce((a, e) => a + e.tem, 0), total = Conquistas.TOTAL;
     const daBase = Conquistas.LISTA.reduce((a, c, i) => a + (Conquistas.base(c) ? estados[i].tem : 0), 0);
-    const mestra = daBase >= total;
-    const extras = Conquistas.MESTRAS_EXTRA.filter((M) => Conquistas.contar(p, M.conta) >= Conquistas.totalDe(M.conta));
+    const mestra = daBase >= total || Conquistas.temMestra(p, 'mestra');
+    const extras = Conquistas.MESTRAS_EXTRA.filter((M) => Conquistas.temMestra(p, M.id));
     const n = ganhas + (mestra ? 1 : 0) + extras.length;
     $('achSeen').textContent = n === 1 ? T('n.achCount1') : T('n.achCount', { n });
     if (!ganhas) { $('conquistas').innerHTML = `<div class="nota">${esc(T('n.achNone'))}</div>`; extGaleria('conquistas', $('conquistas'), p.stats); return; }
@@ -263,7 +263,7 @@
     if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); vitrineAranha = null; }
     if (!vitrineAranha && vitrineKey) {
       vitrineMundo = mundoPara(w / VZ, h / VZ);
-      vitrineAranha = new Spider(w / VZ / 2, h / VZ / 2, { palette: vitrineKey, size: 'grande', xp: 400, xpv: Progresso.XP_VERSAO, seed: 7 });
+      vitrineAranha = new Spider(w / VZ / 2, h / VZ / 2, { palette: vitrineKey, size: 'grande', xp: 20, xpv: Progresso.XP_VERSAO, seed: 7 });
       vitrineAranha.heading = -0.5; vitrineAranha.snapFeet();
       vitrineMundo.spiders = [vitrineAranha];
     }
@@ -311,6 +311,9 @@
     extGaleria('aranhas', $('visuais'), st);
   }
 
+  // número com no máximo uma casa decimal, no formato do idioma ("2,3")
+  const decimal = (v) => Number(v || 0).toLocaleString(locale, { maximumFractionDigits: 1 });
+
   // ---------- insetos: só os já vistos ----------
   function guia(st) {
     if (!window.Insect) return;
@@ -322,7 +325,7 @@
       const b = bugs[k], rar = Insect.TYPES[k].rarity;
       return `<div class="card" id="bug-${k}"><canvas width="300" height="225" data-k="${k}"></canvas>
         <b>${esc(nomeBicho(k))}</b><span class="rar${rar}">${esc(T('rarities.' + rar))}</span><br>
-        ${esc(T('n.guideCaught', { n: b.n }))}<br>${esc(T('n.guideFirst', { date: dataCurta(b.first) }))}</div>`;
+        ${esc(T('n.guideCaught', { n: b.n }))} · ${esc(T('n.guideNutri', { n: decimal(Insect.nutricao ? Insect.nutricao(k) : 0) }))}<br>${esc(T('n.guideFirst', { date: dataCurta(b.first) }))}</div>`;
     }).join('');
     for (const cv of $('guia').querySelectorAll('canvas')) {
       const g = cv.getContext('2d');
@@ -442,7 +445,8 @@
     const mudas = p.molted || 0;
     $('sub').textContent = `${dias === 0 ? T('n.today') : dias === 1 ? T('n.oneDay') : T('n.days', { n: dias })} · ${mudas === 1 ? T('n.oneMolt') : T('n.molts', { n: mudas })}`;
     $('barra').style.width = Math.round(Math.max(0, Math.min(1, prog.frac)) * 100) + '%';
-    $('barraLegenda').textContent = T('n.xpProgress', { de: prog.de, para: prog.para, falta: prog.falta, prox: prog.proximo });
+    $('barraLegenda').textContent = T('n.xpProgress', { de: decimal(prog.de), para: decimal(prog.para), falta: decimal(prog.falta), prox: prog.proximo });
+    $('barraLegenda').title = T('n.xpHint'); $('barra').parentElement.title = T('n.xpHint');
     const pers = personalidade(p, nome);
     // o temperamento da espécie vem primeiro; os traços vêm do jeito que ela se comporta de verdade
     const tp = T('n.temper.' + (s.palette || 'noturna'));
@@ -624,8 +628,39 @@
       + ` title="${esc(nomes[c] || c)}" aria-label="${esc(nomes[c] || c)}">${esc(setas[c] || curtos[c] || c)}</button>`).join('');
     for (const b of $('teiaCantos').querySelectorAll('[data-canto]')) b.addEventListener('click', () => { api.nestSet('webCorner', b.dataset.canto); setTimeout(atualizar, 250); });
   }
+  // de quanto em quanto tempo ela troca a teia: nunca, sorteado (a cada poucos dias) ou o tempo
+  // que a pessoa escolher (guardado em minutos; de 30 min a 30 dias)
+  const UNID_MIN = { min: 1, h: 60, d: 1440 };
+  function trocaTeia(s) {
+    const atual = s.teiaTroca != null ? s.teiaTroca : 'dias', sel = $('teiaTroca');
+    if (!sel || !mudou('teiaTroca', String(atual) + langAplicado)) return;
+    const nomes = T('n.teiaTrocas') || {}, unid = T('n.teiaUnid') || {};
+    const modo = typeof atual === 'number' ? 'cada' : atual === 'nunca' ? 'nunca' : 'dias';
+    sel.innerHTML = ['nunca', 'dias', 'cada'].map((v) => `<option value="${v}"${v === modo ? ' selected' : ''}>${esc(nomes[v] || v)}</option>`).join('');
+    const un = $('teiaTrocaUn'), n = $('teiaTrocaN');
+    un.innerHTML = ['min', 'h', 'd'].map((k) => `<option value="${k}">${esc(unid[k] || k)}</option>`).join('');
+    un.setAttribute('aria-label', T('n.teiaUnidRot'));
+    n.setAttribute('aria-label', T('n.teiaQuanto'));
+    // mostra na maior unidade que der número inteiro (90 min, 3 h, 2 dias)
+    const minutos = typeof atual === 'number' ? atual : 180;
+    const k = minutos % 1440 === 0 ? 'd' : minutos % 60 === 0 ? 'h' : 'min';
+    un.value = k; n.value = minutos / UNID_MIN[k];
+    $('teiaTrocaTempo').hidden = modo !== 'cada';
+    const guardar = () => {
+      const v = Math.round((Number(n.value) || 0) * UNID_MIN[un.value]);
+      const m = Math.max(30, Math.min(43200, v));
+      if (m !== v) n.value = Math.round(m / UNID_MIN[un.value] * 10) / 10;
+      api.nestSet('teiaTroca', m); setTimeout(atualizar, 250);
+    };
+    sel.onchange = () => {
+      if (sel.value === 'cada') { $('teiaTrocaTempo').hidden = false; guardar(); n.focus(); }
+      else { api.nestSet('teiaTroca', sel.value); setTimeout(atualizar, 250); }
+    };
+    n.onchange = guardar; un.onchange = guardar;
+  }
   function galeriaTeia(s) {
     cantosTeia(s);
+    trocaTeia(s);
     const atual = s.teiaModelo || 'orbicular';
     if (!mudou('teiaGratis', atual + cantoTeia + langAplicado)) return;
     const el = $('teiaGaleria');

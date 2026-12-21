@@ -633,7 +633,7 @@
       this.seed = (opts.seed || Math.random() * 1e9) | 0;
       this.paletteKey = PALETTES[opts.palette] ? opts.palette : 'noturna';
       this.sizeMul = tamanho(opts.sizeMul) || tamanho(opts.size) || 1;
-      this.xp = Progresso.xpDe(opts); // (escala nova: sobe 3× mais devagar; XP antigo é convertido)
+      this.xp = Progresso.xpDe(opts); // nutrição (save antigo, com XP, é convertido mantendo o nível)
       this.eaten = opts.eaten || 0;
       // nível já "vestido": ela só cresce depois de trocar de pele (ecdise)
       this.molted = opts.molted != null ? opts.molted : Progresso.nivel(this.xp);
@@ -704,6 +704,23 @@
 
     // ----- tamanho / crescimento -----
     get level() { return Progresso.nivel(this.xp); }
+    // nutrição: soma e guarda de onde veio (insetos, medalhas, brincadeiras)
+    nutrir(v, fonte) {
+      if (!(v > 0)) return;
+      this.xp = Progresso.r1(this.xp + v);
+      const f = this.stats.nutri || (this.stats.nutri = {});
+      f[fonte] = Progresso.r1((f[fonte] || 0) + v);
+    }
+    // brincadeira com ela (bote e pegar o ponteiro, reboque, colo): um pouquinho, com limite por dia
+    brincou() {
+      const agora = new Date(Date.now() - 4 * 3600 * 1000); // o "dia" vira às 4h da manhã
+      const dia = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0') + '-' + String(agora.getDate()).padStart(2, '0');
+      const b = this.stats.brincarDia && this.stats.brincarDia.d === dia ? this.stats.brincarDia : (this.stats.brincarDia = { d: dia, n: 0 });
+      const v = Math.min(Progresso.VALOR.brincar, Progresso.r1(Progresso.VALOR.brincarDia - b.n));
+      if (v <= 0) return;
+      b.n = Progresso.r1(b.n + v);
+      this.nutrir(v, 'brincar');
+    }
     growth() { return 1 + Math.min(this.molted, 20) * 0.03; }
     // alcance do salto cresce com as trocas de pele
     leapRange() { return (15 + Math.min(this.molted, 20) * 0.35) * this.u * this.tv('salto'); }
@@ -902,6 +919,7 @@
       }
       this.setState('carried', { ox: this.x - cx, oy: this.y - cy, cx, cy });
       this.stats.pickups++;
+      this.brincou();
       this.airborne = true;
     }
     drag(cx, cy) {
@@ -1299,7 +1317,7 @@
         if (this.st > sd.dur) {
           if (prey) {
             prey.alive = false;
-            this.xp += prey.xp || 2;
+            this.nutrir(prey.nutri != null ? prey.nutri : Progresso.r1((prey.xp || 2) / 10), 'insetos');
             this.eaten += 1;
             const tipo = prey.type || 'mosca';
             const b = this.stats.bugs[tipo] || (this.stats.bugs[tipo] = { n: 0, first: Date.now() });
@@ -1324,7 +1342,9 @@
         if (!web) this.setState('idle', { dur: 1 });
         else {
           this.updateBurst(dt, [0.4, 1.4], [0.05, 0.3]);
-          const d = this.steer(dt, web.hub.x, web.hub.y, this.walkSpeed());
+          // o centro de algumas teias fica colado na borda: vai até o ponto alcançável mais perto dele
+          const [hx, hy] = this.keepIn(world, web.hub.x, web.hub.y, 1.5 * u);
+          const d = this.steer(dt, hx, hy, this.walkSpeed());
           if (d < 0.8 * u) this.setState('rest', { dur: rand(15, 50) });
           else if (!this.vePassar(dt, world, 0.6)) this.trySpotPrey(world, dt * 2);
         }
@@ -1334,7 +1354,8 @@
         this.watch(dt, world);
         // estragaram a teia: depois do susto, vai consertar
         if (web && web.repairing && this.st > 1.5 && this.fear < 0.5) this.setState('build', {});
-        else if (this.st > (sd.dur || 20)) this.decide(world);
+        // trocando a teia: fica no centro comendo a seda até acabar
+        else if (this.st > (sd.dur || 20) && !(web && web.recolhendo && web.recolhendo.renovar)) this.decide(world);
         else this.trySpotPrey(world, dt * 1.5);
       } else if (s === 'flee') {
         this.burstOn = true;
@@ -1637,6 +1658,7 @@
       }
       world.cursorCarry = true;
       this.stats.tows++;
+      this.brincou();
       this.setState('tow', { tx, ty, dur: rand(8, 16) });
     }
     updateTow(dt, world) {
@@ -1842,7 +1864,7 @@
       const dur = clamp(dk / (120 * u), 0.07, 0.17);
       this.trail = [];
       this.stats.leaps++;
-      if (prey === 'cursor') this.stats.pounces++;
+      if (prey === 'cursor') { this.stats.pounces++; this.brincou(); }
       const [lx1, ly1] = this.keepIn(world, x1, y1, 2 * u);
       this.setState('leap', {
         prey, x0: this.x, y0: this.y, z0: this.z,
@@ -1877,6 +1899,7 @@
         if (c.present && U.dist(mx, my, c.x, c.y) < 3.2 * u) {
           this.setState('hold', { dur: rand(3, 7) });
           this.stats.cursorCaught++;
+          this.brincou();
           if (world.onCatchCursor) world.onCatchCursor(this);
           return;
         }

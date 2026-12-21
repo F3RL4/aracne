@@ -36,6 +36,9 @@ The settings below are in the tray menu (the spider icon next to the clock) and 
 - Turn off **Hunt the mouse cursor** so she doesn't pounce at your pointer, and **Notice changes on
   screen** and **Notice keyboard and clicks** so she doesn't react to what changes on the screen or to
   your typing and clicking.
+- Now and then she eats her old web, thread by thread, and weaves a new one, sometimes in another
+  corner, which means a few minutes of movement. To keep the same web, set Nest → Web → **New web** to
+  **Never**.
 - She makes no sound, and nothing flashes fast.
 
 ### Seeing her better
@@ -72,8 +75,9 @@ pointer rests, turn this off: tray menu → **Play with the pointer when the PC 
   off, and bugs show up on their own every few minutes and fly across the screen, with no switch to
   stop them yet. Hiding her is the way to pause everything.
 - **Some parts of the Nest need a mouse:** picking a look in the Spiders tab (tray menu → **Species**
-  works from the keyboard), opening a photo in the album, and the details of each molt medal and of
-  each day in the calendar, which only show on hover. The calendar shows time together with shades of
+  works from the keyboard), opening a photo in the album, and the details of each molt medal, of
+  each day in the calendar and of where her nutrition comes from (on the bar under her name), which only
+  show on hover. The online guide explains nutrition in text. The calendar shows time together with shades of
   color only.
 - **The size slider reads out numbers from 0 to 1000** to screen readers instead of the size. The
   marks under it (Tiny to Giant) are buttons and read fine.
@@ -175,6 +179,9 @@ Os ajustes abaixo ficam no menu da bandeja (o ícone da aranha perto do relógio
 - Desligue **Caçar o cursor do mouse** para ela não pular no ponteiro, e **Perceber mudanças na tela**
   e **Perceber teclado e cliques** para ela não reagir ao que muda na tela nem ao que você digita e
   clica.
+- De tempos em tempos ela come a teia velha, fio por fio, e tece outra, às vezes em outro canto, o que
+  são alguns minutos de movimento. Para ficar sempre com a mesma teia, use Ninho → Teia → **Trocar a
+  teia** → **Nunca**.
 - Ela não faz nenhum som, e nada pisca rápido.
 
 ### Para enxergar melhor
@@ -213,8 +220,9 @@ parado** → desmarque **Ligado**, ou Ninho → Ajustes → Comportamento.
   está desligado, e os insetos aparecem sozinhos a cada poucos minutos e voam pela tela, ainda sem um
   botão para parar. Escondê-la é o jeito de pausar tudo.
 - **Algumas partes do Ninho precisam de mouse:** escolher um visual na aba Aranhas (o menu da bandeja
-  → **Espécie** funciona pelo teclado), abrir uma foto do álbum, e os detalhes de cada medalha de muda
-  e de cada dia do calendário, que só aparecem passando o mouse. O calendário mostra o tempo juntos só
+  → **Espécie** funciona pelo teclado), abrir uma foto do álbum, e os detalhes de cada medalha de muda,
+  de cada dia do calendário e de onde vem a nutrição dela (na barra embaixo do nome), que só aparecem
+  passando o mouse. O guia do site explica a nutrição em texto. O calendário mostra o tempo juntos só
   com tons de cor.
 - **A barra de tamanho lê números de 0 a 1000** no leitor de tela, em vez do tamanho. As marcas
   embaixo dela (Minúscula a Gigante) são botões e são lidas direito.

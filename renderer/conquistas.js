@@ -97,6 +97,27 @@
     { id: 'fotos', g: 'arte', icone: 'camera', niveis: [1, 25, 100], v: (st) => st.photos || 0,
       nome: { pt: 'Modelo', en: 'Model' }, desc: { pt: ['Aparecer em 1 foto', 'Aparecer em {n} fotos'], en: ['Appear in 1 photo', 'Appear in {n} photos'] } },
   ];
+  // uma medalha (de ouro) para cada coleção de mudas completa (7 mudas cada), com a pele da muda
+  // na cor do material da coleção (as mesmas cores da aba Mudas do Ninho)
+  const COLECOES = [
+    ['seda', 'Fio de seda', 'Silk thread', 'Hilo de seda', 'Seda', 'Silk', 'Seda', ['#f4efe3', '#d9cfbd', '#b8ad97']],
+    ['ambar', 'Gota de âmbar', 'Amber drop', 'Gota de ámbar', 'Âmbar', 'Amber', 'Ámbar', ['#f6c46b', '#d68b2c', '#9a5a14']],
+    ['prata', 'Teia de prata', 'Silver web', 'Telaraña de plata', 'Prata', 'Silver', 'Plata', ['#eef1f4', '#b9c2cc', '#7f8a96']],
+    ['ouro', 'Pele de ouro', 'Golden skin', 'Piel de oro', 'Ouro', 'Gold', 'Oro', ['#fbe38a', '#e0b331', '#a77b10']],
+    ['estelar', 'Poeira de estrelas', 'Stardust', 'Polvo de estrellas', 'Estelar', 'Starlight', 'Estelar', ['#d9e4ff', '#8ea3e8', '#4b5bb0']],
+  ];
+  COLECOES.forEach(([k, pt, en, es, mpt, men, mes, material], i) => {
+    const n = (i + 1) * 7, de = i * 7 + 1;
+    LISTA.push({
+      id: 'colecao_' + k, g: 'cresce', icone: 'muda', material, niveis: [n], v: (st) => (st.molts || []).length,
+      nome: { pt, en, es },
+      desc: {
+        pt: ['', `Completar a coleção de mudas ${mpt} (mudas ${de} a ${n})`],
+        en: ['', `Complete the ${men} molt collection (molts ${de} to ${n})`],
+        es: ['', `Completar la colección de mudas ${mes} (mudas ${de} a ${n})`],
+      },
+    });
+  });
   // uma medalha para cada aranha rara: bronze (incomum), prata (rara), ouro (raríssima).
   // Até ganhar, o nome fica escondido — o visual se descobre no Ninho.
   const NOMES_VISUAIS = {
@@ -195,9 +216,17 @@
   function medalhas(pet) {
     const out = [];
     for (const c of LISTA) { const e = estado(c, pet); for (let i = 0; i < e.tem; i++) out.push(c.id + ':' + i); }
-    if (contar(pet, base) >= totalDe()) out.push('mestra:0');
-    for (const M of MESTRAS_EXTRA) if (contar(pet, M.conta) >= totalDe(M.conta)) out.push(M.id + ':0');
+    if (temMestra(pet, 'mestra')) out.push('mestra:0');
+    for (const M of MESTRAS_EXTRA) if (temMestra(pet, M.id)) out.push(M.id + ':0');
     return out;
+  }
+  // mestra: quem já ganhou continua com ela, mesmo quando chegam medalhas novas que ainda não tem
+  function temMestra(pet, id) {
+    const ja = pet && pet.stats && Array.isArray(pet.stats.medals) && pet.stats.medals.includes(id + ':0');
+    if (ja) return true;
+    if (id === 'mestra') return contar(pet, base) >= totalDe();
+    const M = MESTRAS_EXTRA.find((x) => x.id === id);
+    return !!M && contar(pet, M.conta) >= totalDe(M.conta);
   }
   const porId = (id) => (id === 'mestra' ? MESTRA : MESTRAS_EXTRA.find((M) => M.id === id) || LISTA.find((c) => c.id === id));
 
@@ -496,6 +525,22 @@
     g.closePath(); g.fill();
   }
 
+  // pele de muda no material da coleção (o mesmo desenho das medalhas da aba Mudas)
+  function peleColorida(g, mat) {
+    g.save(); g.beginPath(); g.arc(0, 0, 15.5, 0, TAU); g.clip();
+    const gr = g.createRadialGradient(-4, -5, 1.5, 0, 0, 16);
+    gr.addColorStop(0, mat[0]); gr.addColorStop(0.6, mat[1]); gr.addColorStop(1, mat[2]);
+    g.fillStyle = gr; g.fillRect(-16, -16, 32, 32);
+    g.fillStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.arc(0, 0, 12, 0, TAU); g.fill();
+    g.scale(0.72, 0.72); g.translate(0, 1);
+    g.strokeStyle = mat[2]; g.fillStyle = mat[2]; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 1.7;
+    const pernas = [[[2, -4], [8, -12], [7, -17]], [[3, -2], [11, -6], [14, -11]], [[3, 1], [12, 1], [15, 7]], [[2, 3], [8, 8], [9, 15]]];
+    for (const s of [1, -1]) for (const [a, b, e] of pernas) { g.beginPath(); g.moveTo(a[0] * s, a[1]); g.lineTo(b[0] * s, b[1]); g.lineTo(e[0] * s, e[1]); g.stroke(); }
+    g.beginPath(); g.ellipse(0, -4, 3.6, 3.4, 0, 0, TAU); g.fill();
+    g.beginPath(); g.ellipse(0, 4.5, 4.6, 6, 0, 0, TAU); g.fill();
+    g.restore();
+  }
+
   // medalha comum. nivel: 0 bronze, 1 prata, 2 ouro. Bloqueada: cinza com anel de progresso.
   function desenhar(cv, c, nivel, ganha, frac) {
     const g = cv.getContext('2d'), S = cv.width, k = S / 64;
@@ -516,6 +561,8 @@
       g.fillStyle = ganha ? 'rgba(255,252,240,0.55)' : 'rgba(255,255,255,0.25)'; g.fillRect(-16, -16, 32, 32);
       aranhaNoCentro(g, c.look, !ganha);
       g.restore();
+    } else if (c.material && ganha) {
+      peleColorida(g, c.material);
     } else gravar(g, c.icone === 'visual' ? 'oficial' : c.icone, 0, 0, 0.66, ganha ? { sombra: m[3], luz: 'rgba(255,255,255,0.7)' } : { sombra: '#a59b8a', luz: 'rgba(255,255,255,0.6)', alfa: 0.75 });
     if (ganha) brilho(g, 20);
     passador(g, m);
@@ -601,7 +648,7 @@
 
   const api = {
     LISTA, GRUPOS, MESTRA, MESTRAS_EXTRA, ICONES, estado, contar, medalhas, porId, texto, desenhar, desenharMestra, desenharSegredo, icone,
-    registrar, traduzir, medalhaVisual, base, totalDe,
+    registrar, traduzir, medalhaVisual, base, totalDe, temMestra,
     get TOTAL() { return totalDe(); },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

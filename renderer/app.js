@@ -45,6 +45,7 @@
   }
   // textos (pt/en): o app informa o idioma do sistema; no demo, o do navegador
   let T = window.I18N ? I18N.make(I18N.pick(navigator.language)) : (k) => k;
+  let localeAtual = window.I18N ? I18N.localeDe(I18N.pick(navigator.language)) : undefined;
   let lastSetCursor = null;
   let cursorHideT = -1; // > -1: o ponteiro do sistema está escondido enquanto ela o morde
   let fakeCursor = null; // demo: o navegador não move o ponteiro de verdade, então desenhamos um
@@ -282,12 +283,15 @@
     const left = x < p.x + p.w / 2, top = y < p.y + p.h / 2;
     return left ? (top ? 'tl' : 'bl') : (top ? 'tr' : 'br');
   }
-  world.requestWeb = (sp) => {
+  // forma sorteada de cada teia nova: tamanho, espiral mais aberta ou mais fechada, raios a mais ou a menos
+  const formaNova = () => ({ escala: +U.rand(0.82, 1.22).toFixed(3), espiral: +U.rand(0.85, 1.2).toFixed(3), raios: Math.round(U.rand(-2, 2)) });
+  // opts.corner: canto já decidido (troca da teia)
+  world.requestWeb = (sp, opts = {}) => {
     const pref = world.settings.webCorner || 'random';
     if (pref === 'off') return null;
-    const corner = pref === 'auto' ? nearestCorner(sp.x, sp.y)
+    const corner = opts.corner || (pref === 'auto' ? nearestCorner(sp.x, sp.y)
       // quem descansa pendurada sob a teia prefere os cantos de cima
-      : pref === 'random' ? U.pick((Spider.PALETTES[sp.paletteKey] || {}).pendura ? ['tl', 'tr', 'tl', 'tr', 'bl', 'br'] : ['tl', 'tr', 'bl', 'br']) : pref;
+      : pref === 'random' ? U.pick((Spider.PALETTES[sp.paletteKey] || {}).pendura ? ['tl', 'tr', 'tl', 'tr', 'bl', 'br'] : ['tl', 'tr', 'bl', 'br']) : pref);
     const p = world.primary;
     // cada espécie pode tecer do seu jeito (estilo de teia do visual); um módulo extra pode escolher outro
     let estilo = (Spider.PALETTES[sp.paletteKey] || {}).teia || null;
@@ -297,7 +301,7 @@
     if (window.AracneExt && AracneExt.estiloTeia) {
       try { const e = AracneExt.estiloTeia(sp, estilo, world); if (e !== undefined) estilo = e; } catch (e) { console.error(e); }
     }
-    world.web = Web.create(corner, p.w, p.h, sp.u, undefined, p.x, p.y, estilo);
+    world.web = Web.create(corner, p.w, p.h, sp.u, undefined, p.x, p.y, estilo, formaNova());
     return world.web;
   };
   // Teia temporária (módulos extras): troca a teia por outra e guarda a de antes, que volta quando
@@ -323,7 +327,80 @@
   }
   function passoRecolher(dt) {
     const w = world.web;
-    if (w && w.recolhendo && w.desfiar(w.recolhendo.porS * dt)) devolverTeia();
+    if (!w || !w.recolhendo) return;
+    if (w.recolhendo.renovar) return passoRenovar(w, dt);
+    if (w.desfiar(w.recolhendo.porS * dt)) devolverTeia();
+  }
+
+  // ---------- teia nova de tempos em tempos ----------
+  // De tempos em tempos (Ninho → Teia → "Trocar a teia") ela vai para o centro, come a seda fio por
+  // fio, do último fio tecido para o primeiro, e tece outra teia diferente (tamanho, raios e
+  // espiral; com o canto aleatório, às vezes em outro canto). O desenho escolhido continua o mesmo.
+  const DIA_MS = 86400000;
+  // quanto tempo a teia fica antes da troca: um número é o tempo escolhido no Ninho, em minutos;
+  // "dias" (o padrão) sorteia de 2 a 4 dias pela semente da teia (o mesmo sorteio depois de
+  // fechar e abrir o app)
+  function idadeDaTroca(w) {
+    const modo = world.settings.teiaTroca != null ? world.settings.teiaTroca : 'dias';
+    if (modo === 'nunca') return Infinity;
+    if (typeof modo === 'number') return Math.max(30, modo) * 60000;
+    return DIA_MS * (2 + (((w.seed != null ? w.seed : 0) % 1000) / 999) * 2);
+  }
+  const insetoPreso = () => world.insects.some((i) => i.alive && i.state === 'web');
+  function podeTrocarTeia(w, sp) {
+    if (!w || !sp || !world.webEnabled || w.recolhendo || w.grande || world.teiaGuardada !== undefined) return false;
+    if (!w.done || w.repairing || insetoPreso()) return false;
+    if (!['idle', 'rest', 'home'].includes(sp.state) || sp.fear > 0.3) return false;
+    return true;
+  }
+  // pedido do menu de testes: troca assim que ela puder, sem esperar a idade da teia
+  let trocaPedida = false;
+  function conferirTrocaTeia() {
+    const w = world.web, sp = spider;
+    if (!podeTrocarTeia(w, sp)) return;
+    if (!trocaPedida) {
+      // só depois de uns minutos com o app aberto (não logo ao ligar o PC)
+      if (world.t < 600) return;
+      if (Date.now() - (w.criada || Date.now()) < idadeDaTroca(w)) return;
+    }
+    trocaPedida = false;
+    comecarTrocaTeia(w, sp);
+  }
+  function comecarTrocaTeia(w, sp) {
+    // uns 25 s para comer a seda toda (mais depressa numa teia muito grande)
+    w.recolhendo = { porS: Math.max(1, (w.idx + w.frac) / 25), renovar: true };
+    sp.setState('home', {});
+  }
+  // ela só come a seda parada no centro; se sair (caça, susto, colo), a teia espera e ela volta depois
+  // (o centro alcançável: em alguns desenhos ele fica colado na borda; se em 15 s ela não chegar
+  // lá, come a seda de onde estiver, desde que esteja na teia)
+  function passoRenovar(w, dt) {
+    const sp = spider;
+    if (!sp) return;
+    const R = w.recolhendo;
+    const [hx, hy] = sp.keepIn(world, w.hub.x, w.hub.y, 1.5 * sp.u);
+    const noCentro = U.dist(sp.x, sp.y, hx, hy) < 3 * sp.u;
+    const naTeia = w.contains(sp.x, sp.y) || U.dist(sp.x, sp.y, w.hub.x, w.hub.y) < 12 * sp.u;
+    // saiu para caçar, levou susto, foi pega: quando voltar, começa de novo indo para o centro
+    if (sp.state !== 'rest') R.comendo = false;
+    R.indo = sp.state === 'home' ? (R.indo || 0) + dt : 0;
+    if (sp.state === 'home' && (noCentro || (R.indo > 15 && naTeia))) { sp.setState('rest', { dur: 60 }); R.comendo = true; }
+    if (sp.state === 'rest' && (R.comendo || noCentro)) {
+      R.comendo = true;
+      sp.chew = 1;
+      if (w.desfiar(R.porS * dt)) teceDeNovo(w, sp);
+    } else if ((sp.state === 'idle' || sp.state === 'rest') && sp.fear < 0.3 && !insetoPreso()) sp.setState('home', {});
+  }
+  function teceDeNovo(velha, sp) {
+    world.web = null;
+    // canto: com "aleatório", 1 vez em 3 vai para outro canto; senão, o mesmo canto de antes
+    const pref = world.settings.webCorner || 'random';
+    let corner;
+    if (pref === 'random') corner = Math.random() < 1 / 3 ? U.pick(['tl', 'tr', 'bl', 'br'].filter((c) => c !== velha.corner)) : velha.corner;
+    else if (pref === 'auto') corner = velha.corner;
+    const nova = world.requestWeb(sp, { corner });
+    sp.setState(nova ? 'build' : 'idle', nova ? {} : { dur: 1 });
+    save();
   }
   // conta cada teia uma vez só (o aviso também vem depois de um conserto)
   world.onWebDone = (web) => {
@@ -647,7 +724,15 @@
     if (!spider) return;
     for (const k of Progresso.novosVisuais(spider.stats)) world.onLook(spider, k);
     conferirMedalhas();
+    conferirTrocaTeia();
   }, 5000);
+  function valorMedalha(m) {
+    const [id, nivel] = m.split(':');
+    const c = Conquistas.porId(id), V = Progresso.VALOR.medalha;
+    if (!c || !c.niveis) return V[2];
+    const metal = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : +nivel;
+    return V[Math.max(0, Math.min(2, metal))];
+  }
   // medalhas novas: guarda a lista e avisa (na primeira vez, só um resumo do que ela já tinha)
   function conferirMedalhas() {
     if (!spider || !window.Conquistas) return;
@@ -662,6 +747,8 @@
     const novas = tem.filter((m) => !st.medals.includes(m));
     if (!novas.length) return;
     st.medals.push(...novas);
+    // cada medalha nova também alimenta: bronze 1, prata 2, ouro 3 (mestras como ouro)
+    for (const m of novas) spider.nutrir(valorMedalha(m), 'medalhas');
     save();
     if (api) for (const m of novas.slice(0, 3)) { const [id, nivel] = m.split(':'); api.notify('medal', { id, tier: +nivel }); }
   }
@@ -683,6 +770,8 @@
       }
       save();
     }
+    // teste (só no código-fonte): troca a teia agora, sem esperar a idade dela
+    else if (cmd === 'teste-trocar-teia' && spider) { trocaPedida = true; conferirTrocaTeia(); }
     else if (cmd === 'debug-molt' && spider) { spider.xp = Math.max(spider.xp, Progresso.xpDoNivel(spider.molted + 1)); spider.setState('molt', { dur: 6 }); }
     else if (cmd === 'hide') { hidden = true; telaZerar = true; save(); }
     else if (cmd === 'show') { hidden = false; telaZerar = true; }
@@ -867,7 +956,8 @@
 
   function xpTexto() {
     const p = Progresso.progresso(spider.xp);
-    return `${p.de}/${p.para} XP`;
+    const f = (v) => v.toLocaleString(localeAtual, { maximumFractionDigits: 1 });
+    return T('nutriCurta', { de: f(p.de), para: f(p.para) });
   }
   function drawStatus() {
     const lines = [
@@ -897,8 +987,8 @@
     let init = { settings: {}, pet: null, web: null };
     if (api) {
       init = await api.init();
-      if (init.lang && window.I18N) T = I18N.make(init.lang);
-      api.on('lang', (l) => { if (window.I18N) T = I18N.make(l); });
+      if (init.lang && window.I18N) { T = I18N.make(init.lang); localeAtual = I18N.localeDe(init.lang); }
+      api.on('lang', (l) => { if (window.I18N) { T = I18N.make(l); localeAtual = I18N.localeDe(l); } });
       // o mundo é a área de trabalho inteira, mesmo com a janela pequena
       if (init.area) setArea(init.area);
       api.on('area', (a) => {
@@ -978,6 +1068,8 @@
       weave: () => { if (!spider) return; world.web = null; if (world.requestWeb(spider)) spider.setState('build', {}); },
       clearWeb: () => { world.web = null; if (spider && spider.state === 'build') spider.setState('idle', { dur: 1 }); },
       molt: () => onCommand('debug-molt'),
+      trocarTeia: () => onCommand('teste-trocar-teia'),
+      world: () => world,
       bug: () => spawnInsect(),
       screenChange: (x, y, perto) => { if (spider) spider.stimulus(perto ? 'scare' : 'look', x, y, perto ? 0.8 : 1, world); },
     };

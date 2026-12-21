@@ -1,23 +1,50 @@
-// Progresso dela: nível (XP) e visuais liberados.
+// Progresso dela: nível (nutrição) e visuais liberados.
 // Compartilhado pelo processo principal (menu da bandeja), pela aranha e pelo Ninho.
 (function (root) {
-  // ---------- nível ----------
-  // XP total para chegar ao nível L = K·L². Até a v0.3.0 era 4·L²; agora sobe 3× mais devagar.
-  const K = 12;
-  const XP_VERSAO = 2;
-  // pets salvos na escala antiga: multiplica por 3 (mantém o nível; só os próximos demoram mais)
-  const xpDe = (pet) => {
-    const xp = (pet && pet.xp) || 0;
-    return pet && pet.xpv === XP_VERSAO ? xp : xp * 3;
-  };
-  const nivel = (xp) => Math.floor(Math.sqrt(Math.max(0, xp || 0) / K));
-  const xpDoNivel = (l) => K * l * l;
-  // quanto já andou dentro do nível atual
-  function progresso(xp) {
-    xp = Math.max(0, Math.round(xp || 0));
-    const l = nivel(xp), a = xpDoNivel(l), b = xpDoNivel(l + 1);
-    return { nivel: l, xp, de: xp - a, para: b - a, falta: b - xp, frac: (xp - a) / (b - a), proximo: l + 1 };
+  // ---------- nível (nutrição) ----------
+  // Ela cresce pela nutrição: cada inseto vale um tanto conhecido (Insect.TYPES[tipo].nutri; o
+  // padrão é o XP antigo ÷ 10) e medalhas e brincadeiras também alimentam. Passar do nível L
+  // para o L+1 pede 2 + L de nutrição, até o teto de 15 (do nível 13 em diante).
+  // O campo pet.xp guarda a nutrição desde a versão 3 (xpv); saves antigos são convertidos
+  // mantendo o nível e a porcentagem da barra.
+  const XP_VERSAO = 3;
+  const TETO = 15;
+  const pede = (l) => Math.min(2 + Math.max(0, l), TETO);
+  const r1 = (v) => Math.round(v * 10) / 10;
+  // nutrição total para chegar ao nível l
+  const xpDoNivel = (l) => (l <= 14 ? (l * (l + 3)) / 2 : 119 + TETO * (l - 14));
+  function nivel(n) {
+    n = Math.max(0, n || 0) + 1e-9;
+    if (n >= 119) return 14 + Math.floor((n - 119) / TETO);
+    let l = 0;
+    while (xpDoNivel(l + 1) <= n) l++;
+    return l;
   }
+  // escala antiga (até a 1.0): XP total do nível L = 12·L² (antes da v0.3.1, 4·L², guardado sem xpv)
+  function deXPAntigo(pet) {
+    const xp = (pet && pet.xp) || 0;
+    const velho = pet && pet.xpv === 2 ? xp : xp * 3;
+    const l = Math.floor(Math.sqrt(Math.max(0, velho) / 12));
+    const frac = Math.min(1, Math.max(0, (velho - 12 * l * l) / (12 * (2 * l + 1))));
+    // corta (não arredonda) a casa decimal: quem estava quase subindo não sobe na conversão
+    return xpDoNivel(l) + Math.floor(frac * pede(l) * 10) / 10;
+  }
+  // nutrição do save (convertida, se for antigo)
+  const xpDe = (pet) => (pet && pet.xpv === XP_VERSAO ? pet.xp || 0 : deXPAntigo(pet));
+  const nutricaoDe = xpDe;
+  // quanto já andou dentro do nível atual (números com uma casa: "2,3 / 5")
+  function progresso(n) {
+    n = r1(Math.max(0, n || 0));
+    const l = nivel(n), a = xpDoNivel(l), b = pede(l);
+    const de = r1(n - a);
+    return { nivel: l, xp: n, nutricao: n, de, para: b, falta: r1(b - de), frac: de / b, proximo: l + 1 };
+  }
+  // quanto vale cada coisa
+  const VALOR = {
+    medalha: [1, 2, 3], // bronze, prata, ouro (e as mestras: 3)
+    brincar: 0.1, // bote e pegar o ponteiro, reboque, colo
+    brincarDia: 1, // no máximo isso por dia somando as brincadeiras
+  };
 
   // ---------- visuais ----------
   // r: raridade (0 comum, 1 incomum, 2 rara, 3 raríssima). Comuns já vêm liberados;
@@ -113,7 +140,7 @@
     return ganhou;
   }
 
-  const api = { K, XP_VERSAO, xpDe, nivel, xpDoNivel, progresso, VISUAIS, ORDEM_VISUAIS, meta, liberado, liberados, novosVisuais, sorteioMuda, registrarVisual, ext };
+  const api = { XP_VERSAO, TETO, pede, xpDe, nutricaoDe, deXPAntigo, nivel, xpDoNivel, progresso, VALOR, r1, VISUAIS, ORDEM_VISUAIS, meta, liberado, liberados, novosVisuais, sorteioMuda, registrarVisual, ext };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Progresso = api;
 })(typeof window !== 'undefined' ? window : this);
