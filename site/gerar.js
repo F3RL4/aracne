@@ -102,7 +102,7 @@ function cabecalho(lang, pagina) {
   const url = urlDe(lang);
   const titulo = pagina === 'guia' ? T.metaTituloGuia : T.metaTitulo;
   const desc = pagina === 'guia' ? T.metaDescGuia : T.metaDesc;
-  const img = URL_BASE + 'docs/social-preview' + (lang === 'en' ? '' : '-' + lang) + '.png?v=2'; // molde em notas/modelos/social.html
+  const img = URL_BASE + 'docs/social-preview' + (lang === 'en' ? '' : '-' + lang) + '.png?v=3'; // molde em notas/modelos/social.html
   const app = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -157,7 +157,7 @@ function cabecalho(lang, pagina) {
     `  <meta name="twitter:title" content="${esc(titulo)}">`,
     `  <meta name="twitter:description" content="${esc(desc)}">`,
     `  <meta name="twitter:image" content="${img}">`,
-    `  <link rel="apple-touch-icon" href="build/icon.png">`,
+    `  <link rel="apple-touch-icon" href="build/apple-touch-icon.png">`,
     `  <script type="application/ld+json">${JSON.stringify(dados)}</script>`,
     pagina === 'inicio' ? `  <script type="application/ld+json">${JSON.stringify(site)}</script>` : '',
     pagina === 'inicio' ? `  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: app.inLanguage, mainEntity: T.faq.map(([p, r]) => ({ '@type': 'Question', name: p, acceptedAnswer: { '@type': 'Answer', text: r } })) })}</script>` : '',
@@ -235,7 +235,7 @@ for (const [modelo, lang, pagina, destino] of saidas) {
   <title>Aracne · Privacy Policy · Política de privacidade · Política de privacidad</title>
   <meta name="description" content="Aracne has no account, no ads and no analytics and sends no personal data. A Aracne não coleta dados pessoais. Aracne no recoge datos personales.">
   <link rel="canonical" href="${URL_BASE}privacidade.html">
-  <link rel="icon" href="build/icon.png">
+  <link rel="icon" type="image/png" href="build/icon.png?v=3">
   <link rel="stylesheet" href="site/site.css">
   <style>.politica{max-width:780px;padding-top:40px;padding-bottom:70px}.politica h1{font-size:clamp(28px,4vw,42px)}.politica h2{margin-top:34px;font-size:22px}.politica li{margin:8px 0}.politica p,.politica li{line-height:1.6}.politica code{font-size:.9em}</style>
 </head>
