@@ -24,6 +24,7 @@ The settings below are in the tray menu (the spider icon next to the clock) and 
 - The tray menu is a standard Windows menu, so it works with the arrow keys and with screen readers.
   To reach it from the keyboard, press `Win+B`, move to the Aracne icon with the arrow keys (it may be
   under "Show hidden icons") and press `Shift+F10` or the Menu key. **Open the Nest** is at the top.
+- The tray icon is a yellow spider on a black tile, so it stays easy to spot on light and dark taskbars.
 - The Nest is made of standard buttons, checkboxes and lists: its tabs and every setting work with
   `Tab`, the arrow keys and `Space`. `Esc` closes photos and pop-ups.
 - The windows she lives in never take keyboard focus and don't appear in the taskbar. Clicks pass
@@ -138,7 +139,7 @@ Pull requests that change her behavior or the Nest should say how they affect th
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) maintains Aracne and this document, and reviews it
 whenever a release changes how she behaves or the Nest.
 
-Last reviewed: December 2026 (version 1.1.0).
+Last reviewed: December 2026 (version 1.1.1).
 
 ---
 
@@ -167,6 +168,7 @@ Os ajustes abaixo ficam no menu da bandeja (o ícone da aranha perto do relógio
 - O menu da bandeja é um menu comum do Windows: funciona com as setas e com leitores de tela. Para
   chegar nele pelo teclado, aperte `Win+B`, vá até o ícone do Aracne com as setas (ele pode estar em
   "Mostrar ícones ocultos") e aperte `Shift+F10` ou a tecla de Menu. **Abrir o Ninho** fica no topo.
+- O ícone da bandeja é uma aranha amarela num quadrado preto, fácil de achar na barra clara e na escura.
 - O Ninho é feito de botões, caixas de seleção e listas comuns: as abas e todos os ajustes funcionam
   com `Tab`, as setas e `Espaço`. `Esc` fecha fotos e janelinhas.
 - As janelas onde ela vive nunca pegam o foco do teclado e não aparecem na barra de tarefas. O clique
@@ -284,4 +286,4 @@ Pull requests que mudam o comportamento dela ou o Ninho devem contar como afetam
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém o Aracne e este documento, e revisa o texto
 sempre que uma versão muda o jeito dela ou o Ninho.
 
-Última revisão: dezembro de 2026 (versão 1.1.0).
+Última revisão: dezembro de 2026 (versão 1.1.1).

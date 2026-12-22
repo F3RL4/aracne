@@ -2,6 +2,21 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '1.1.1',
+      pt: [
+        'Ícone novo: a aranha amarela no meio do salto, com o fio de seda, agora na bandeja, na barra de tarefas, nas janelas e no instalador.',
+        'Na versão da Microsoft Store: quem comprou a Plus e não viu ela ligar agora recebe tudo ao abrir a Aracne. Ela confere a compra direto na sua conta Microsoft, e a aba Plus ganhou o botão "Já comprei: conferir de novo".',
+      ],
+      en: [
+        'New icon: the yellow spider mid-jump, with her silk thread, now in the tray, the taskbar, the windows and the installer.',
+        'In the Microsoft Store version: if you bought Plus and it didn’t turn on, you now get everything when you open Aracne. She checks the purchase right on your Microsoft account, and the Plus tab has a new "Already bought it? Check again" button.',
+      ],
+      es: [
+        'Ícono nuevo: la araña amarilla en pleno salto, con su hilo de seda, ahora en la bandeja, la barra de tareas, las ventanas y el instalador.',
+        'En la versión de Microsoft Store: si compraste la Plus y no se activó, ahora recibes todo al abrir Aracne. Comprueba la compra directamente en tu cuenta Microsoft, y la pestaña Plus tiene un botón nuevo, "¿Ya la compraste? Comprobar de nuevo".',
+      ],
+    },
+    {
       v: '1.1.0',
       pt: [
         'Ela cresce de um jeito mais claro: o XP virou nutrição. Cada inseto vale um tanto (está no Guia de insetos do Ninho), cada nível pede um pouco mais, até um teto, e as medalhas e as brincadeiras com você também alimentam. O Ninho mostra, por exemplo, "Nutrição 2,3 / 5". Ninguém perde nível: ela continua onde estava.',

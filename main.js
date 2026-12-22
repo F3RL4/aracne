@@ -2,7 +2,7 @@
 // cursor global, teclado/cliques globais (uiohook) e percepção de mudanças na tela.
 const {
   app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage,
-  globalShortcut, desktopCapturer, Notification, powerMonitor, nativeTheme, dialog, shell, net,
+  globalShortcut, desktopCapturer, Notification, powerMonitor, dialog, shell, net,
 } = require('electron');
 const path = require('path');
 const I18N = require('./i18n');
@@ -474,60 +474,28 @@ ipcMain.handle('screen-source', async () => {
   }
 });
 
-// ---------- ícone da bandeja (desenhado por código, com supersampling) ----------
-// Ícone "clássica angular": cabeça pequena, abdômen grande com losango vazado e pernas
-// abertas com joelhos em ângulo. Desenhado numa grade de 32 unidades, com supersampling.
-// cor = [r,g,b] da silhueta; contorno = [r,g,b] opcional (aparece em qualquer fundo)
-const ICON_LEGS = [
-  [[18, 11], [24, 4.5], [23, 0.8]], [[19, 13], [27, 9], [30, 4]],
-  [[20, 17], [28, 16], [31, 22]], [[19, 20], [25, 24], [26, 31]],
-];
-function makeIcon(size, cor = [24, 22, 21], contorno = null) {
-  const segs = [];
-  for (const s of [1, -1]) for (const [p, q, r] of ICON_LEGS) {
-    const X = (v) => 16 + (v - 16) * s;
-    segs.push([X(p[0]), p[1], X(q[0]), q[1]], [X(q[0]), q[1], X(r[0]), r[1]]);
-  }
-  const segDist = (x, y, [ax, ay, bx, by]) => {
-    const dx = bx - ax, dy = by - ay;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-    return Math.hypot(x - (ax + dx * t), y - (ay + dy * t));
-  };
-  // grow > 0 engorda a forma (para o contorno)
-  const inside = (x, y, grow) => {
-    if (Math.hypot(x - 16, y - 10.2) < 3.3 + grow) return true;
-    if (((x - 16) / (7 + grow)) ** 2 + ((y - 19) / (7.6 + grow)) ** 2 < 1) return true;
-    return segs.some((sg) => segDist(x, y, sg) < 1.15 + grow);
-  };
-  const losango = (x, y) => Math.abs(x - 16) / 1.6 + Math.abs(y - 18.8) / 2.6 <= 1;
-  const halo = contorno ? 1.4 : 0;
-  const sc = (32 + halo * 2) / size; // com contorno, sobra margem para ele
-  const buf = Buffer.alloc(size * size * 4);
-  const N = 4;
-  for (let py = 0; py < size; py++) {
-    for (let px = 0; px < size; px++) {
-      let fg = 0, hl = 0;
-      for (let sy = 0; sy < N; sy++) for (let sx = 0; sx < N; sx++) {
-        const x = (px + (sx + 0.5) / N) * sc - halo, y = (py + (sy + 0.5) / N) * sc - halo;
-        if (inside(x, y, 0) && !losango(x, y)) fg++;
-        else if (contorno && inside(x, y, halo)) hl++;
-      }
-      const i = (py * size + px) * 4, n = N * N;
-      const a = (fg + hl) / n;
-      const c = fg + hl ? (k) => Math.round((cor[k] * fg + (contorno ? contorno[k] : 0) * hl) / (fg + hl)) : () => 0;
-      // bitmap nativo do Windows: BGRA
-      buf[i] = c(2); buf[i + 1] = c(1); buf[i + 2] = c(0); buf[i + 3] = Math.round(a * 255);
-    }
-  }
-  return nativeImage.createFromBitmap(buf, { width: size, height: size });
+// ---------- ícones (logo: aranha amarela no salto, em azulejo preto) ----------
+// Os PNGs e o .ico ficam em icones/. Os de 16, 24 e 32 px têm traço mais grosso.
+const ICONES = path.join(__dirname, 'icones');
+const ICONE_ICO = path.join(ICONES, 'aracne.ico');
+const ICONE_TAMANHOS = [16, 24, 32, 48, 64, 128, 256];
+const iconeCache = new Map();
+function iconePng(px) {
+  if (!iconeCache.has(px)) iconeCache.set(px, nativeImage.createFromPath(path.join(ICONES, `aracne-${px}.png`)));
+  return iconeCache.get(px);
 }
-// bandeja: branca em barra escura, preta em barra clara
+// bandeja: 16 px com versões para 125%, 150% e 200% de escala; o azulejo preto serve no tema claro e no escuro
 function trayIcon() {
-  const dark = nativeTheme.shouldUseDarkColorsForSystemIntegratedUI ?? nativeTheme.shouldUseDarkColors;
-  return makeIcon(32, dark ? [242, 242, 242] : [24, 22, 21]);
+  const img = nativeImage.createEmpty();
+  for (const [scaleFactor, px] of [[1, 16], [1.25, 24], [1.5, 24], [2, 32]]) {
+    img.addRepresentation({ scaleFactor, width: 16, height: 16, buffer: iconePng(px).toPNG() });
+  }
+  return img;
 }
-// ícone grande (janelas): preto com contorno branco
-function appIcon(size = 64) { return makeIcon(size, [24, 22, 21], [250, 250, 248]); }
+// ícone das janelas, diálogos e notificações: o menor PNG que cobre o tamanho pedido
+function appIcon(size = 64) {
+  return iconePng(ICONE_TAMANHOS.find((t) => t >= size) || 256);
+}
 
 function levelOf(pet) { return Progresso.nivel(Progresso.xpDe(pet)); }
 function trayLabel() {
@@ -556,6 +524,8 @@ function apiExt() {
     telasUsadas, onDisplaysChanged, notify: (...a) => notify(...a), openNest: (...a) => openNest(...a),
     // versão de onde veio quando esta abertura é a primeira depois de atualizar (senão null)
     versaoAnterior: () => versaoAnterior,
+    // linha no aracne.log (diagnóstico)
+    log: (s) => logLine(String(s)),
   };
 }
 ext.api = apiExt;
@@ -680,7 +650,7 @@ function abrirPaginaNaLoja() {
 }
 function notify(title, body, onClick) {
   if (!Notification.isSupported()) return;
-  const n = new Notification({ title, body, icon: appIcon(64) });
+  const n = new Notification({ title, body, icon: appIcon(128) });
   avisosVivos.add(n);
   const solta = () => setTimeout(() => avisosVivos.delete(n), 60000);
   n.on('click', () => { avisosVivos.delete(n); if (onClick) onClick(); });
@@ -958,7 +928,7 @@ function openNest(alvo) {
   const area = screen.getPrimaryDisplay().workAreaSize;
   nestWin = new BrowserWindow({
     width: Math.min(1120, area.width - 40), height: Math.min(780, area.height - 40), minWidth: 860, minHeight: 560, title: T('nest'),
-    icon: appIcon(64), autoHideMenuBar: true, backgroundColor: '#f4f1ea', show: false,
+    icon: ICONE_ICO, autoHideMenuBar: true, backgroundColor: '#f4f1ea', show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   nestWin.setMenu(null);
@@ -1075,7 +1045,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => {
     if (store.settings.hidden) setHidden(false);
-    else if (Notification.isSupported()) new Notification({ title: T('alreadyRunningTitle'), body: T('alreadyRunning') }).show();
+    else if (Notification.isSupported()) new Notification({ title: T('alreadyRunningTitle'), body: T('alreadyRunning'), icon: appIcon(128) }).show();
   });
 
   app.whenReady().then(() => {
@@ -1110,7 +1080,6 @@ if (!app.requestSingleInstanceLock()) {
     if (store.lastVersion !== versao) { store.lastVersion = versao; saveStore(); }
     tray = new Tray(trayIcon());
     // tema do Windows mudou: troca a cor do ícone da bandeja
-    nativeTheme.on('updated', () => { if (tray) tray.setImage(trayIcon()); });
     // clique (esquerdo) abre o mesmo menu do botão direito; clique duplo abre o Ninho. O menu espera
     // um instante para não atrapalhar o clique duplo. Esconder: item do menu ou Ctrl+Alt+Shift+S.
     let menuDoClique = null;
