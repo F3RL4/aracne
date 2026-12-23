@@ -344,3 +344,6 @@ footer a { color: #fff; }
 @media (max-width: 960px) { .sup-grade { grid-template-columns: 1fr; } }
 .sup-campo { display: grid; gap: 6px; }
 .sup-campo[hidden] { display: none; }
+.sup-erro { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: var(--laranja-txt); }
+.sup-erro button { font: inherit; color: var(--verde); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.sup-form input[aria-invalid="true"] { border-color: var(--laranja-txt); box-shadow: 0 0 0 2px var(--laranja-txt); }

@@ -44,6 +44,42 @@
   form.assunto.addEventListener('change', ajustarPedido);
   ajustarPedido();
 
+  // e-mail: formato válido (nome@dominio.tld) e sugestão para erros comuns de digitação no domínio
+  const campoEmail = form.email;
+  const erroEmail = $('#sEmailErro');
+  const FORMATO = /^[^\s@"(),:;<>[\]\\]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i;
+  const TROCAS = {
+    'gmail.con': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmail.om': 'gmail.com', 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com',
+    'hotmail.con': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.com.b': 'hotmail.com.br',
+    'outlook.con': 'outlook.com', 'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'live.con': 'live.com', 'yahoo.con': 'yahoo.com', 'yaho.com': 'yahoo.com', 'icloud.con': 'icloud.com', 'iclod.com': 'icloud.com',
+  };
+  const sugestao = (e) => { const i = e.lastIndexOf('@'); const dom = e.slice(i + 1).toLowerCase(); return i > 0 && TROCAS[dom] ? e.slice(0, i + 1) + TROCAS[dom] : ''; };
+
+  // devolve true se o e-mail está bom; senão mostra o aviso embaixo do campo
+  function conferirEmail(focar) {
+    const e = campoEmail.value.trim();
+    erroEmail.textContent = '';
+    let ruim = '';
+    if (!e) ruim = txt('tEmailVazio');
+    else if (!FORMATO.test(e)) ruim = txt('tEmailInvalido');
+    const sug = !ruim && sugestao(e);
+    if (sug) {
+      const [antes, depois] = txt('tEmailSugestao').split('{email}');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = sug;
+      b.addEventListener('click', () => { campoEmail.value = sug; conferirEmail(); campoEmail.focus(); });
+      erroEmail.append(antes || '', b, depois || '');
+    } else if (ruim) erroEmail.textContent = ruim;
+    erroEmail.hidden = !ruim && !sug;
+    campoEmail.setAttribute('aria-invalid', ruim ? 'true' : 'false');
+    if (ruim && focar) campoEmail.focus();
+    return !ruim;
+  }
+  let tocouEmail = false;
+  campoEmail.addEventListener('blur', () => { if (campoEmail.value.trim()) { tocouEmail = true; conferirEmail(); } });
+  campoEmail.addEventListener('input', () => { if (tocouEmail) conferirEmail(); });
+
   function mostrar(msg, tipo) {
     status.textContent = msg;
     status.className = 'sup-status' + (tipo ? ' ' + tipo : '');
@@ -62,11 +98,9 @@
       pedido: ehCompra() ? form.pedido.value.trim() : '', mensagem: form.mensagem.value.trim(), site: form.site.value,
       t: String(Date.now() - inicio), idioma: PAGINA,
     };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) || d.mensagem.length < 2) {
-      mostrar(txt('tFaltou'), 'erro');
-      (d.email ? form.mensagem : form.email).focus();
-      return;
-    }
+    tocouEmail = true;
+    if (!conferirEmail(true)) { mostrar('', ''); return; }
+    if (d.mensagem.length < 2) { mostrar(txt('tFaltou'), 'erro'); form.mensagem.focus(); return; }
     if (!ENVIO) { mostrar(txt('tErro'), 'erro'); porEmail(d); return; }
     botao.disabled = true;
     botao.textContent = txt('tEnviando');
@@ -77,7 +111,10 @@
       if (!j || !j.ok) throw new Error(j && j.erro || 'falhou');
       form.reset();
       ajustarPedido();
-      mostrar(txt('tOk'), 'ok');
+      tocouEmail = false;
+      erroEmail.hidden = true;
+      campoEmail.setAttribute('aria-invalid', 'false');
+      mostrar(txt('tOk').replace('{email}', d.email), 'ok');
     } catch {
       mostrar(txt('tErro'), 'erro');
       porEmail(d);

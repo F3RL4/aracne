@@ -33,7 +33,7 @@
   <link rel="apple-touch-icon" href="build/apple-touch-icon.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ContactPage","name":"Support · Aracne","description":"Need help with Aracne or with buying Plus? See the quick answers or write to the developer.","url":"https://f3rl4.github.io/aracne/suporte.html","inLanguage":"en","about":{"@type":"SoftwareApplication","name":"Aracne"}}</script>
   <link rel="icon" type="image/png" href="build/icon.png?v=3">
-  <link rel="stylesheet" href="site/site.css?v=1.1.1-my03lcir">
+  <link rel="stylesheet" href="site/site.css?v=1.1.1-my03n3bm">
 </head>
 <body>
   <header class="topo">
@@ -72,8 +72,9 @@
             <input id="sNome" name="nome" type="text" maxlength="100" autocomplete="name">
 
             <label for="sEmail" data-t="fEmail">Your email</label>
-            <input id="sEmail" name="email" type="email" maxlength="200" autocomplete="email" required aria-describedby="sEmailDica">
+            <input id="sEmail" name="email" type="email" maxlength="200" autocomplete="email" spellcheck="false" required aria-describedby="sEmailDica sEmailErro">
             <small id="sEmailDica" data-t="fEmailDica">Only used to reply to you.</small>
+            <p class="sup-erro" id="sEmailErro" hidden></p>
 
             <div class="sup-campo" id="sPedidoCampo">
               <label for="sPedido" data-t="fPedido">Order number</label>
@@ -91,9 +92,12 @@
             <p class="sup-nota" data-t="fPrivacidade">What you write is only used to reply to you. <a href="privacidade.html">Privacy policy</a>.</p>
           </form>
           <span hidden id="tEnviando" data-t="fEnviando">Sending…</span>
-          <span hidden id="tOk" data-t="fOk">Message sent! Thanks for writing. The reply will come to your email.</span>
+          <span hidden id="tOk" data-t="fOk">Message sent! The reply will go to {email}. If that address is wrong, send it again with the right email.</span>
           <span hidden id="tErro" data-t="fErro">We couldn't send it from here, so we opened your email app with the message ready. If it didn't open, write to efa.ferla@live.com.</span>
-          <span hidden id="tFaltou" data-t="fFaltou">Please fill in your email and the message.</span>
+          <span hidden id="tFaltou" data-t="fFaltou">Please write your message.</span>
+          <span hidden id="tEmailInvalido" data-t="fEmailInvalido">This email doesn't look right. Check that it looks like name@example.com.</span>
+          <span hidden id="tEmailVazio" data-t="fEmailVazio">Please write your email: that is where the reply will go.</span>
+          <span hidden id="tEmailSugestao" data-t="fEmailSugestao">Did you mean {email}?</span>
           <span hidden id="tEnviar" data-t="fEnviar">Send message</span>
         </div>
       </div>
@@ -106,6 +110,6 @@
     <div class="wrap"><span data-t="rodape">Aracne · made with care by Edimar Ferla · PolyForm Noncommercial license</span><span><a href="./" data-t="inicio">Home</a> · <a href="guia.html" data-t="navGuia">Full guide</a> · <a href="privacidade.html" data-t="navPrivacidade">Privacy</a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
   </footer>
 
-  <script src="site/suporte.js?v=1.1.1-my03lcir"></script>
+  <script src="site/suporte.js?v=1.1.1-my03n3bm"></script>
 </body>
 </html>

@@ -33,7 +33,7 @@
   <link rel="apple-touch-icon" href="../build/apple-touch-icon.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ContactPage","name":"Suporte · Aracne","description":"Precisa de ajuda com a Aracne ou com a compra da Plus? Veja as respostas rápidas ou escreva para o desenvolvedor.","url":"https://f3rl4.github.io/aracne/pt/suporte.html","inLanguage":"pt-BR","about":{"@type":"SoftwareApplication","name":"Aracne"}}</script>
   <link rel="icon" type="image/png" href="../build/icon.png?v=3">
-  <link rel="stylesheet" href="../site/site.css?v=1.1.1-my03lciv">
+  <link rel="stylesheet" href="../site/site.css?v=1.1.1-my03n3bq">
 </head>
 <body>
   <header class="topo">
@@ -72,8 +72,9 @@
             <input id="sNome" name="nome" type="text" maxlength="100" autocomplete="name">
 
             <label for="sEmail" data-t="fEmail">Seu e-mail</label>
-            <input id="sEmail" name="email" type="email" maxlength="200" autocomplete="email" required aria-describedby="sEmailDica">
+            <input id="sEmail" name="email" type="email" maxlength="200" autocomplete="email" spellcheck="false" required aria-describedby="sEmailDica sEmailErro">
             <small id="sEmailDica" data-t="fEmailDica">Só para responder você.</small>
+            <p class="sup-erro" id="sEmailErro" hidden></p>
 
             <div class="sup-campo" id="sPedidoCampo">
               <label for="sPedido" data-t="fPedido">Número do pedido</label>
@@ -91,9 +92,12 @@
             <p class="sup-nota" data-t="fPrivacidade">O que você escrever só é usado para responder você. <a href="../privacidade.html">Política de privacidade</a>.</p>
           </form>
           <span hidden id="tEnviando" data-t="fEnviando">Enviando…</span>
-          <span hidden id="tOk" data-t="fOk">Mensagem enviada! Obrigado por escrever. A resposta chega no seu e-mail.</span>
+          <span hidden id="tOk" data-t="fOk">Mensagem enviada! A resposta vai para {email}. Se esse endereço estiver errado, envie de novo com o e-mail certo.</span>
           <span hidden id="tErro" data-t="fErro">Não deu para enviar daqui, então abrimos o seu programa de e-mail com a mensagem pronta. Se ele não abriu, escreva para efa.ferla@live.com.</span>
-          <span hidden id="tFaltou" data-t="fFaltou">Preencha o seu e-mail e a mensagem.</span>
+          <span hidden id="tFaltou" data-t="fFaltou">Escreva a sua mensagem.</span>
+          <span hidden id="tEmailInvalido" data-t="fEmailInvalido">Esse e-mail não parece certo. Confira se está no formato nome@exemplo.com.</span>
+          <span hidden id="tEmailVazio" data-t="fEmailVazio">Escreva o seu e-mail: é para lá que vai a resposta.</span>
+          <span hidden id="tEmailSugestao" data-t="fEmailSugestao">Você quis dizer {email}?</span>
           <span hidden id="tEnviar" data-t="fEnviar">Enviar mensagem</span>
         </div>
       </div>
@@ -106,6 +110,6 @@
     <div class="wrap"><span data-t="rodape">Aracne · feito com carinho por Edimar Ferla · licença PolyForm Noncommercial</span><span><a href="./" data-t="inicio">Início</a> · <a href="guia.html" data-t="navGuia">Guia completo</a> · <a href="../privacidade.html" data-t="navPrivacidade">Privacidade</a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
   </footer>
 
-  <script src="../site/suporte.js?v=1.1.1-my03lciv"></script>
+  <script src="../site/suporte.js?v=1.1.1-my03n3bq"></script>
 </body>
 </html>
