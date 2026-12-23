@@ -37,6 +37,13 @@
   const assuntoUrl = new URLSearchParams(location.search).get('assunto');
   if (assuntoUrl === 'compra') form.assunto.selectedIndex = 0;
 
+  // número do pedido só aparece quando o assunto é a compra da Plus (a primeira opção)
+  const campoPedido = $('#sPedidoCampo');
+  const ehCompra = () => form.assunto.selectedIndex === 0;
+  const ajustarPedido = () => { if (campoPedido) campoPedido.hidden = !ehCompra(); };
+  form.assunto.addEventListener('change', ajustarPedido);
+  ajustarPedido();
+
   function mostrar(msg, tipo) {
     status.textContent = msg;
     status.className = 'sup-status' + (tipo ? ' ' + tipo : '');
@@ -52,7 +59,7 @@
     ev.preventDefault();
     const d = {
       assunto: form.assunto.value, nome: form.nome.value.trim(), email: form.email.value.trim(),
-      pedido: form.pedido.value.trim(), mensagem: form.mensagem.value.trim(), site: form.site.value,
+      pedido: ehCompra() ? form.pedido.value.trim() : '', mensagem: form.mensagem.value.trim(), site: form.site.value,
       t: String(Date.now() - inicio), idioma: PAGINA,
     };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) || d.mensagem.length < 2) {
@@ -69,6 +76,7 @@
       const j = await r.json();
       if (!j || !j.ok) throw new Error(j && j.erro || 'falhou');
       form.reset();
+      ajustarPedido();
       mostrar(txt('tOk'), 'ok');
     } catch {
       mostrar(txt('tErro'), 'erro');

@@ -47,9 +47,11 @@
             <input id="sEmail" name="email" type="email" maxlength="200" autocomplete="email" required aria-describedby="sEmailDica">
             <small id="sEmailDica" data-t="fEmailDica"></small>
 
-            <label for="sPedido" data-t="fPedido"></label>
-            <input id="sPedido" name="pedido" type="text" maxlength="80" inputmode="numeric" autocomplete="off" aria-describedby="sPedidoDica">
-            <small id="sPedidoDica" data-t="fPedidoDica"></small>
+            <div class="sup-campo" id="sPedidoCampo">
+              <label for="sPedido" data-t="fPedido"></label>
+              <input id="sPedido" name="pedido" type="text" maxlength="80" inputmode="numeric" autocomplete="off" aria-describedby="sPedidoDica">
+              <small id="sPedidoDica" data-t="fPedidoDica"></small>
+            </div>
 
             <label for="sMensagem" data-t="fMensagem"></label>
             <textarea id="sMensagem" name="mensagem" rows="6" maxlength="5000" required></textarea>

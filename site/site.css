@@ -342,3 +342,5 @@ footer a { color: #fff; }
 .sup-nota { margin: 4px 0 0; font-size: 13.5px; color: var(--suave); }
 .sup-direto { margin: 26px 0 60px; color: var(--suave); }
 @media (max-width: 960px) { .sup-grade { grid-template-columns: 1fr; } }
+.sup-campo { display: grid; gap: 6px; }
+.sup-campo[hidden] { display: none; }

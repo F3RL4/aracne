@@ -33,7 +33,7 @@
   <link rel="apple-touch-icon" href="build/apple-touch-icon.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ContactPage","name":"Support · Aracne","description":"Need help with Aracne or with buying Plus? See the quick answers or write to the developer.","url":"https://f3rl4.github.io/aracne/suporte.html","inLanguage":"en","about":{"@type":"SoftwareApplication","name":"Aracne"}}</script>
   <link rel="icon" type="image/png" href="build/icon.png?v=3">
-  <link rel="stylesheet" href="site/site.css?v=1.1.1-my03i676">
+  <link rel="stylesheet" href="site/site.css?v=1.1.1-my03lcir">
 </head>
 <body>
   <header class="topo">
@@ -75,9 +75,11 @@
             <input id="sEmail" name="email" type="email" maxlength="200" autocomplete="email" required aria-describedby="sEmailDica">
             <small id="sEmailDica" data-t="fEmailDica">Only used to reply to you.</small>
 
-            <label for="sPedido" data-t="fPedido">Order number (if it's about a purchase)</label>
-            <input id="sPedido" name="pedido" type="text" maxlength="80" inputmode="numeric" autocomplete="off" aria-describedby="sPedidoDica">
-            <small id="sPedidoDica" data-t="fPedidoDica">It's on the receipt Microsoft emailed you.</small>
+            <div class="sup-campo" id="sPedidoCampo">
+              <label for="sPedido" data-t="fPedido">Order number</label>
+              <input id="sPedido" name="pedido" type="text" maxlength="80" inputmode="numeric" autocomplete="off" aria-describedby="sPedidoDica">
+              <small id="sPedidoDica" data-t="fPedidoDica">It's on the receipt Microsoft emailed you.</small>
+            </div>
 
             <label for="sMensagem" data-t="fMensagem">Message</label>
             <textarea id="sMensagem" name="mensagem" rows="6" maxlength="5000" required></textarea>
@@ -104,6 +106,6 @@
     <div class="wrap"><span data-t="rodape">Aracne · made with care by Edimar Ferla · PolyForm Noncommercial license</span><span><a href="./" data-t="inicio">Home</a> · <a href="guia.html" data-t="navGuia">Full guide</a> · <a href="privacidade.html" data-t="navPrivacidade">Privacy</a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
   </footer>
 
-  <script src="site/suporte.js?v=1.1.1-my03i676"></script>
+  <script src="site/suporte.js?v=1.1.1-my03lcir"></script>
 </body>
 </html>
