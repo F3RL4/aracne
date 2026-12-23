@@ -92,7 +92,7 @@ function blocos(lang) {
   }
   gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', Conquistas.TOTAL))}</span><span class="segredo-txt">${esc(T.mestraSegredo)}</span></div></div>` + P.mestra(T, lang, base);
   const supCasos = T.supCasos.map(([p, r]) => `<details class="faq"><summary>${esc(p)}</summary><p>${esc(r)}</p></details>`).join('');
-  const sAssunto = T.fAssuntos.map((a) => `<option>${esc(a)}</option>`).join('');
+  const sAssunto = `<option value="" disabled selected>${esc(T.fEscolha)}</option>` + T.fAssuntos.map((a, i) => `<option value="${esc(a)}"${i ? '' : ' data-compra'}>${esc(a)}</option>`).join('');
   return { supCasos, sAssunto, recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, opcoes, numeros, faixa, filtros, fichaDados, gratisLista, plusLista: P.lista(T), faixaMedalhas, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq, mestraPlus: P.mestra(T, lang, base) };
 }
 

@@ -33,7 +33,7 @@
   <link rel="apple-touch-icon" href="build/apple-touch-icon.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ContactPage","name":"Support · Aracne","description":"Need help with Aracne or with buying Plus? See the quick answers or write to the developer.","url":"https://f3rl4.github.io/aracne/suporte.html","inLanguage":"en","about":{"@type":"SoftwareApplication","name":"Aracne"}}</script>
   <link rel="icon" type="image/png" href="build/icon.png?v=3">
-  <link rel="stylesheet" href="site/site.css?v=1.1.1-my04757e">
+  <link rel="stylesheet" href="site/site.css?v=1.1.1-my049484">
 </head>
 <body>
   <header class="topo">
@@ -66,7 +66,8 @@
           <h2 data-t="supFormTitulo">Talk to the developer</h2>
           <form id="supForm" class="sup-form" novalidate>
             <label for="sAssunto" data-t="fAssunto">Subject</label>
-            <select id="sAssunto" name="assunto"><option>Plus purchase</option><option>I found a bug</option><option>Suggestion or idea</option><option>Something else</option></select>
+            <select id="sAssunto" name="assunto" required aria-describedby="sAssuntoErro"><option value="" disabled selected>Choose a subject</option><option value="Plus purchase" data-compra>Plus purchase</option><option value="I found a bug">I found a bug</option><option value="Suggestion or idea">Suggestion or idea</option><option value="Something else">Something else</option></select>
+            <p class="sup-erro" id="sAssuntoErro" hidden></p>
 
             <label for="sNome" data-t="fNome">Your name (optional)</label>
             <input id="sNome" name="nome" type="text" maxlength="100" autocomplete="name">
@@ -99,6 +100,7 @@
           <span hidden id="tEmailVazio" data-t="fEmailVazio">Please write your email: that is where the reply will go.</span>
           <span hidden id="tEmailSugestao" data-t="fEmailSugestao">Did you mean {email}?</span>
           <span hidden id="tLimite" data-t="fLimite">You sent messages a moment ago. Please wait a few minutes before sending another one. If it is urgent, write to efa.ferla@live.com.</span>
+          <span hidden id="tAssuntoFalta" data-t="fAssuntoFalta">Please choose a subject for your message.</span>
           <span hidden id="tEnviar" data-t="fEnviar">Send message</span>
         </div>
       </div>
@@ -119,6 +121,6 @@
     <div class="wrap"><span data-t="rodape">Aracne · made with care by Edimar Ferla · PolyForm Noncommercial license</span><span><a href="./" data-t="inicio">Home</a> · <a href="guia.html" data-t="navGuia">Full guide</a> · <a href="privacidade.html" data-t="navPrivacidade">Privacy</a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
   </footer>
 
-  <script src="site/suporte.js?v=1.1.1-my04757e"></script>
+  <script src="site/suporte.js?v=1.1.1-my049484"></script>
 </body>
 </html>

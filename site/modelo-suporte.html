@@ -38,7 +38,8 @@
           <h2 data-t="supFormTitulo"></h2>
           <form id="supForm" class="sup-form" novalidate>
             <label for="sAssunto" data-t="fAssunto"></label>
-            <select id="sAssunto" name="assunto"></select>
+            <select id="sAssunto" name="assunto" required aria-describedby="sAssuntoErro"></select>
+            <p class="sup-erro" id="sAssuntoErro" hidden></p>
 
             <label for="sNome" data-t="fNome"></label>
             <input id="sNome" name="nome" type="text" maxlength="100" autocomplete="name">
@@ -71,6 +72,7 @@
           <span hidden id="tEmailVazio" data-t="fEmailVazio"></span>
           <span hidden id="tEmailSugestao" data-t="fEmailSugestao"></span>
           <span hidden id="tLimite" data-t="fLimite"></span>
+          <span hidden id="tAssuntoFalta" data-t="fAssuntoFalta"></span>
           <span hidden id="tEnviar" data-t="fEnviar"></span>
         </div>
       </div>

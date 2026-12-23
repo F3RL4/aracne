@@ -354,3 +354,6 @@ footer a { color: #fff; }
 .sup-janela-email { font-weight: 800; font-size: 18px; background: var(--sol); border: var(--traco); border-radius: 12px; padding: 8px 12px; overflow-wrap: anywhere; }
 .sup-janela-aviso { color: var(--suave); font-size: 14.5px; }
 .sup-janela form { margin: 18px 0 0; }
+.sup-form select:invalid { color: var(--suave); }
+.sup-form select option { color: var(--tinta); }
+.sup-form select[aria-invalid="true"] { border-color: var(--laranja-txt); box-shadow: 0 0 0 2px var(--laranja-txt); }

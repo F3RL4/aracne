@@ -35,13 +35,15 @@
 
   // ?assunto=compra já deixa o assunto certo (link do app ou da Store)
   const assuntoUrl = new URLSearchParams(location.search).get('assunto');
-  if (assuntoUrl === 'compra') form.assunto.selectedIndex = 0;
+  const opcaoCompra = form.assunto.querySelector('option[data-compra]');
+  if (assuntoUrl === 'compra' && opcaoCompra) opcaoCompra.selected = true;
 
-  // número do pedido só aparece quando o assunto é a compra da Plus (a primeira opção)
+  // número do pedido só aparece quando o assunto é a compra da Plus
   const campoPedido = $('#sPedidoCampo');
-  const ehCompra = () => form.assunto.selectedIndex === 0;
+  const ehCompra = () => !!(opcaoCompra && opcaoCompra.selected);
+  const erroAssunto = $('#sAssuntoErro');
   const ajustarPedido = () => { if (campoPedido) campoPedido.hidden = !ehCompra(); };
-  form.assunto.addEventListener('change', ajustarPedido);
+  form.assunto.addEventListener('change', () => { ajustarPedido(); erroAssunto.hidden = true; form.assunto.setAttribute('aria-invalid', 'false'); });
   ajustarPedido();
 
   // e-mail: formato válido (nome@dominio.tld) e sugestão para erros comuns de digitação no domínio
@@ -104,6 +106,14 @@
       pedido: ehCompra() ? form.pedido.value.trim() : '', mensagem: form.mensagem.value.trim(), site: form.site.value,
       t: String(Date.now() - inicio), idioma: PAGINA,
     };
+    if (!form.assunto.value) {
+      erroAssunto.textContent = txt('tAssuntoFalta');
+      erroAssunto.hidden = false;
+      form.assunto.setAttribute('aria-invalid', 'true');
+      form.assunto.focus();
+      mostrar('', '');
+      return;
+    }
     tocouEmail = true;
     if (!conferirEmail(true)) { mostrar('', ''); return; }
     if (d.mensagem.length < 2) { mostrar(txt('tFaltou'), 'erro'); form.mensagem.focus(); return; }
