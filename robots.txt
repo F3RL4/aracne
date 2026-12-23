@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /site/modelo-inicio.html
 Disallow: /site/modelo-guia.html
+Disallow: /site/modelo-suporte.html
 
 Sitemap: https://f3rl4.github.io/aracne/sitemap.xml

@@ -1,6 +1,6 @@
 # Privacy Policy · Política de privacidade · Política de privacidad
 
-*Last updated / Última atualização / Última actualización: 2026-12-11*
+*Last updated / Última atualização / Última actualización: 2026-12-23*
 
 **English** · [Português](#português) · [Español](#español)
 
@@ -41,14 +41,21 @@ folder after uninstalling.
   [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement). The app never sees your payment details.
 - **Aracne Plus license keys** are checked offline, on your PC.
 
+## Support messages
+
+If you write through the [support page](https://f3rl4.github.io/aracne/suporte.html), your message, the email you give and the optional name and
+order number are sent by email to the developer (through a Google Apps Script in the developer's own account), only so
+he can answer you. They are not used for anything else, not shared and not sold. You can ask for them to be deleted at
+any time.
+
 ## Children
 
 Aracne does not collect personal data from anyone, including children.
 
 ## Changes and contact
 
-If this policy changes, the new version will be published here with a new date. Questions:
-[open an issue on GitHub](https://github.com/F3RL4/aracne/issues).
+If this policy changes, the new version will be published here with a new date. Questions: use the
+[support page](https://f3rl4.github.io/aracne/suporte.html) or write to efa.ferla@live.com.
 
 ---
 
@@ -94,14 +101,21 @@ desinstalar.
   nunca vê os seus dados de pagamento.
 - **Chaves de licença da Aracne Plus** são conferidas sem internet, no seu PC.
 
+## Mensagens de suporte
+
+Se você escrever pela [página de suporte](https://f3rl4.github.io/aracne/pt/suporte.html), a mensagem, o e-mail informado e o nome e o número do
+pedido (opcionais) vão por e-mail para o desenvolvedor (por um Google Apps Script na conta do próprio desenvolvedor),
+só para ele responder você. Eles não são usados para mais nada, não são compartilhados nem vendidos. Você pode pedir
+que sejam apagados a qualquer momento.
+
 ## Crianças
 
 A Aracne não coleta dados pessoais de ninguém, inclusive de crianças.
 
 ## Mudanças e contato
 
-Se esta política mudar, a versão nova será publicada aqui com a data nova. Dúvidas:
-[abra uma issue no GitHub](https://github.com/F3RL4/aracne/issues).
+Se esta política mudar, a versão nova será publicada aqui com a data nova. Dúvidas: use a
+[página de suporte](https://f3rl4.github.io/aracne/pt/suporte.html) ou escreva para efa.ferla@live.com.
 
 ---
 
@@ -146,11 +160,18 @@ GitHub, puedes borrarla después de desinstalar.
   datos de pago.
 - **Las claves de licencia de Aracne Plus** se comprueban sin internet, en tu PC.
 
+## Mensajes de soporte
+
+Si escribes desde la [página de soporte](https://f3rl4.github.io/aracne/es/suporte.html), el mensaje, el correo que indiques y el nombre y el número
+de pedido (opcionales) se envían por correo al desarrollador (mediante un Google Apps Script en la cuenta del propio
+desarrollador), solo para que pueda responderte. No se usan para nada más, no se comparten ni se venden. Puedes pedir
+que se borren en cualquier momento.
+
 ## Niños
 
 Aracne no recoge datos personales de nadie, tampoco de niños.
 
 ## Cambios y contacto
 
-Si esta política cambia, la versión nueva se publicará aquí con la fecha nueva. Preguntas:
-[abre un issue en GitHub](https://github.com/F3RL4/aracne/issues).
+Si esta política cambia, la versión nueva se publicará aquí con la fecha nueva. Preguntas: usa la
+[página de soporte](https://f3rl4.github.io/aracne/es/suporte.html) o escribe a efa.ferla@live.com.

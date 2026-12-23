@@ -36,6 +36,7 @@ function preencherNumeros(obj, n) {
 }
 preencherNumeros(TXT, { medalhas: Conquistas.TOTAL + 1, total: Conquistas.TOTAL, aranhas: Progresso.ORDEM_VISUAIS.length, insetos: Insect.ORDEM.length, aranhasTodas: Progresso.ORDEM_VISUAIS.length + Object.keys(TXT.pt.plusAranhas).length, insetosTodos: Insect.ORDEM.length + Object.keys(TXT.pt.plusInsetos).length, medalhasTodas: Conquistas.TOTAL + 1 + TXT.PLUS.nMedalhas(), segredos: Object.keys(TXT.pt.plusAranhas).length, insetosPlus: Object.keys(TXT.pt.plusInsetos).length });
 
+const ARQ = { inicio: '', guia: 'guia.html', suporte: 'suporte.html' };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- trechos que o site.js também monta (mesmo HTML, para não "piscar" ao animar) ----------
@@ -90,18 +91,20 @@ function blocos(lang) {
     gConq += P.conqGrupo(T, gk, lang, base) + '</div>';
   }
   gConq += `<div class="mestra-bloco" style="margin-top:20px"><canvas id="mestraGuia" width="440" height="440"></canvas><div><b>${esc(T.mestraNome)}</b><span>${esc(T.mestraDesc.replace('{total}', Conquistas.TOTAL))}</span><span class="segredo-txt">${esc(T.mestraSegredo)}</span></div></div>` + P.mestra(T, lang, base);
-  return { recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, opcoes, numeros, faixa, filtros, fichaDados, gratisLista, plusLista: P.lista(T), faixaMedalhas, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq, mestraPlus: P.mestra(T, lang, base) };
+  const supCasos = T.supCasos.map(([p, r]) => `<details class="faq"><summary>${esc(p)}</summary><p>${esc(r)}</p></details>`).join('');
+  const sAssunto = T.fAssuntos.map((a) => `<option>${esc(a)}</option>`).join('');
+  return { supCasos, sAssunto, recursos, galeriaAranhas: aranhas, galeriaInsetos: insetos, passos, requisitos, faq, opcoes, numeros, faixa, filtros, fichaDados, gratisLista, plusLista: P.lista(T), faixaMedalhas, guiaVisuais: gVisuais, guiaInsetos: gInsetos, guiaConquistas: gConq, mestraPlus: P.mestra(T, lang, base) };
 }
 
 // ---------- cabeçalho: título, descrição, idiomas alternativos e dados estruturados ----------
 function cabecalho(lang, pagina) {
   const T = TXT[lang];
-  const arq = pagina === 'guia' ? 'guia.html' : '';
+  const arq = ARQ[pagina];
   const urlDe = (l) => URL_BASE + IDIOMAS[l].pasta + arq;
   const urlEn = urlDe('en');
   const url = urlDe(lang);
-  const titulo = pagina === 'guia' ? T.metaTituloGuia : T.metaTitulo;
-  const desc = pagina === 'guia' ? T.metaDescGuia : T.metaDesc;
+  const titulo = { inicio: T.metaTitulo, guia: T.metaTituloGuia, suporte: T.metaTituloSuporte }[pagina];
+  const desc = { inicio: T.metaDesc, guia: T.metaDescGuia, suporte: T.metaDescSuporte }[pagina];
   const img = URL_BASE + 'docs/social-preview' + (lang === 'en' ? '' : '-' + lang) + '.png?v=3'; // molde em notas/modelos/social.html
   const app = {
     '@context': 'https://schema.org',
@@ -130,7 +133,9 @@ function cabecalho(lang, pagina) {
   const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Aracne', url: URL_BASE, inLanguage: LANGS.map((l) => IDIOMAS[l].hl) };
   const dados = pagina === 'guia'
     ? { '@context': 'https://schema.org', '@type': 'Article', headline: T.guiaTitulo, description: desc, url, inLanguage: app.inLanguage, image: img, author: app.author, about: { '@type': 'SoftwareApplication', name: 'Aracne' } }
-    : app;
+    : pagina === 'suporte'
+      ? { '@context': 'https://schema.org', '@type': 'ContactPage', name: titulo, description: desc, url, inLanguage: app.inLanguage, about: { '@type': 'SoftwareApplication', name: 'Aracne' } }
+      : app;
   return [
     // verificação de propriedade no Google Search Console
     `  <meta name="google-site-verification" content="6002jQhSIijjeU4D3xuiDuPQV1GglEDvKNbUEqJ_32Q">`,
@@ -168,7 +173,7 @@ function cabecalho(lang, pagina) {
 function gerar(modelo, lang, pagina) {
   const T = TXT[lang];
   let html = fs.readFileSync(path.join(__dirname, modelo), 'utf8');
-  const arq = pagina === 'guia' ? 'guia.html' : '';
+  const arq = ARQ[pagina];
   html = html.split('{{HTMLLANG}}').join(IDIOMAS[lang].hl).split('{{L}}').join(lang);
   html = html.split('{{HEAD}}').join(cabecalho(lang, pagina));
   html = html.split('{{imgAlt}}').join(esc(T.imgAlt));
@@ -191,7 +196,7 @@ function gerar(modelo, lang, pagina) {
     html = html.replace(new RegExp(`(<(\\w+)[^>]*\\bid="${id}"[^>]*>)(</\\2>)`), (m, a, t, b) => a + conteudo + b);
   }
   // páginas em pt e es ficam em /pt/ e /es/: ajusta os caminhos relativos (menos os links da própria pasta)
-  if (lang !== 'en') html = html.replace(/\b(src|href)="(?!https?:|#|mailto:|\.\.\/|data:|\.\/|guia\.html)/g, (m, attr) => `${attr}="../`);
+  if (lang !== 'en') html = html.replace(/\b(src|href)="(?!https?:|#|mailto:|\.\.\/|data:|\.\/|guia\.html|suporte\.html)/g, (m, attr) => `${attr}="../`);
   return html;
 }
 
@@ -202,6 +207,9 @@ const saidas = [
   ['modelo-guia.html', 'pt', 'guia', 'pt/guia.html'],
   ['modelo-inicio.html', 'es', 'inicio', 'es/index.html'],
   ['modelo-guia.html', 'es', 'guia', 'es/guia.html'],
+  ['modelo-suporte.html', 'en', 'suporte', 'suporte.html'],
+  ['modelo-suporte.html', 'pt', 'suporte', 'pt/suporte.html'],
+  ['modelo-suporte.html', 'es', 'suporte', 'es/suporte.html'],
 ];
 fs.mkdirSync(path.join(RAIZ, 'pt'), { recursive: true });
 fs.mkdirSync(path.join(RAIZ, 'es'), { recursive: true });
@@ -261,6 +269,7 @@ fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entrada('', '1.0')}
 ${entrada('guia.html', '0.8')}
+${entrada('suporte.html', '0.5')}
   <url>
     <loc>${URL_BASE}privacidade.html</loc>
     <lastmod>${hoje}</lastmod>
@@ -272,6 +281,7 @@ fs.writeFileSync(path.join(RAIZ, 'robots.txt'), `User-agent: *
 Allow: /
 Disallow: /site/modelo-inicio.html
 Disallow: /site/modelo-guia.html
+Disallow: /site/modelo-suporte.html
 
 Sitemap: ${URL_BASE}sitemap.xml
 `);

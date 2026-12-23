@@ -55,6 +55,33 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://f3rl4.github.io/aracne/guia.html"/>
   </url>
   <url>
+    <loc>https://f3rl4.github.io/aracne/suporte.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://f3rl4.github.io/aracne/suporte.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://f3rl4.github.io/aracne/pt/suporte.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://f3rl4.github.io/aracne/es/suporte.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://f3rl4.github.io/aracne/suporte.html"/>
+  </url>
+  <url>
+    <loc>https://f3rl4.github.io/aracne/pt/suporte.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://f3rl4.github.io/aracne/suporte.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://f3rl4.github.io/aracne/pt/suporte.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://f3rl4.github.io/aracne/es/suporte.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://f3rl4.github.io/aracne/suporte.html"/>
+  </url>
+  <url>
+    <loc>https://f3rl4.github.io/aracne/es/suporte.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://f3rl4.github.io/aracne/suporte.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://f3rl4.github.io/aracne/pt/suporte.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://f3rl4.github.io/aracne/es/suporte.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://f3rl4.github.io/aracne/suporte.html"/>
+  </url>
+  <url>
     <loc>https://f3rl4.github.io/aracne/privacidade.html</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.3</priority>

@@ -323,3 +323,22 @@ footer a { color: #fff; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .anima .rev { opacity: 1; transform: none; }
 }
+
+/* página de suporte */
+.suporte h2 { font-size: 22px; margin: 0 0 14px; }
+.sup-grade { grid-template-columns: 1fr 1.1fr; margin-top: 0; }
+.sup-form { display: grid; gap: 6px; }
+.sup-form label { font-weight: 700; font-size: 15px; margin-top: 10px; }
+.sup-form input, .sup-form select, .sup-form textarea { font: inherit; font-size: 16px; color: var(--tinta); background: #fff; border: var(--traco); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; min-width: 0; }
+.sup-form textarea { resize: vertical; min-height: 140px; }
+.sup-form input:focus-visible, .sup-form select:focus-visible, .sup-form textarea:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.sup-form small { color: var(--suave); font-size: 13.5px; }
+.sup-form .btn { margin-top: 18px; justify-self: start; }
+.sup-form .btn:disabled { opacity: .6; cursor: wait; transform: none; }
+.sup-isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.sup-status { margin: 10px 0 0; font-weight: 700; min-height: 1.6em; }
+.sup-status.ok { color: var(--verde); }
+.sup-status.erro { color: var(--laranja-txt); }
+.sup-nota { margin: 4px 0 0; font-size: 13.5px; color: var(--suave); }
+.sup-direto { margin: 26px 0 60px; color: var(--suave); }
+@media (max-width: 960px) { .sup-grade { grid-template-columns: 1fr; } }

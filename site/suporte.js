@@ -1,0 +1,81 @@
+// Página de suporte: manda o formulário para um script do Google (Apps Script) que encaminha por e-mail ao
+// desenvolvedor. Sem servidor próprio e sem senha no site. Se o envio falhar (ou o endereço ainda não estiver
+// configurado), abre o programa de e-mail da pessoa com a mensagem pronta.
+(function () {
+  const ENVIO = 'https://script.google.com/macros/s/AKfycbzXeYu_fNBcPSKhP_AJUqaoN0jUVpfyM4JxgjnL8BZXQ3QqQxtBTSeFRR6kij7VY4s1/exec'; // URL do Apps Script implantado (projeto "Aracne Suporte")
+  const DESTINO = 'efa.ferla@live.com';
+  const $ = (s) => document.querySelector(s);
+  const IDIOMAS = ['pt', 'en', 'es'];
+  const PAGINA = IDIOMAS.includes(document.documentElement.dataset.lang) ? document.documentElement.dataset.lang : 'en';
+
+  // idioma: o mesmo critério do resto do site (escolha salva, depois o idioma do navegador)
+  {
+    let quer = null;
+    try { const v = localStorage.getItem('aracne-lang'); if (IDIOMAS.includes(v)) quer = v; } catch { /* ignora */ }
+    const langs = navigator.languages || [navigator.language || ''];
+    if (!quer && PAGINA === 'en') {
+      if (langs.some((l) => /^pt/i.test(l))) quer = 'pt';
+      else if (langs.some((l) => /^es/i.test(l))) quer = 'es';
+    }
+    const robo = /bot|crawl|spider|slurp|bing|google|yandex|duckduck|baidu|facebookexternalhit|preview/i.test(navigator.userAgent);
+    if (quer && quer !== PAGINA && !robo) {
+      const base = PAGINA === 'en' ? '' : '../';
+      location.replace(base + (quer === 'en' ? '' : quer + '/') + 'suporte.html' + location.hash);
+      return;
+    }
+    for (const a of document.querySelectorAll('.lang a')) a.addEventListener('click', () => { try { localStorage.setItem('aracne-lang', a.dataset.l); } catch { /* ignora */ } });
+  }
+
+  const form = $('#supForm');
+  if (!form) return;
+  const status = $('#supStatus');
+  const botao = form.querySelector('button[type="submit"]');
+  const txt = (id) => ($('#' + id) || {}).textContent || '';
+  const inicio = Date.now();
+
+  // ?assunto=compra já deixa o assunto certo (link do app ou da Store)
+  const assuntoUrl = new URLSearchParams(location.search).get('assunto');
+  if (assuntoUrl === 'compra') form.assunto.selectedIndex = 0;
+
+  function mostrar(msg, tipo) {
+    status.textContent = msg;
+    status.className = 'sup-status' + (tipo ? ' ' + tipo : '');
+  }
+
+  function porEmail(d) {
+    const extra = [d.nome && 'Nome: ' + d.nome, d.pedido && 'Pedido: ' + d.pedido].filter(Boolean);
+    const corpo = d.mensagem + (extra.length ? '\n\n—\n' + extra.join('\n') : '');
+    location.href = 'mailto:' + DESTINO + '?subject=' + encodeURIComponent('[Aracne] ' + d.assunto) + '&body=' + encodeURIComponent(corpo);
+  }
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const d = {
+      assunto: form.assunto.value, nome: form.nome.value.trim(), email: form.email.value.trim(),
+      pedido: form.pedido.value.trim(), mensagem: form.mensagem.value.trim(), site: form.site.value,
+      t: String(Date.now() - inicio), idioma: PAGINA,
+    };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) || d.mensagem.length < 2) {
+      mostrar(txt('tFaltou'), 'erro');
+      (d.email ? form.mensagem : form.email).focus();
+      return;
+    }
+    if (!ENVIO) { mostrar(txt('tErro'), 'erro'); porEmail(d); return; }
+    botao.disabled = true;
+    botao.textContent = txt('tEnviando');
+    mostrar('', '');
+    try {
+      const r = await fetch(ENVIO, { method: 'POST', body: new URLSearchParams(d) });
+      const j = await r.json();
+      if (!j || !j.ok) throw new Error(j && j.erro || 'falhou');
+      form.reset();
+      mostrar(txt('tOk'), 'ok');
+    } catch {
+      mostrar(txt('tErro'), 'erro');
+      porEmail(d);
+    } finally {
+      botao.disabled = false;
+      botao.textContent = txt('tEnviar');
+    }
+  });
+})();

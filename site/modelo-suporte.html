@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="{{HTMLLANG}}" data-lang="{{L}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+{{HEAD}}
+  <link rel="icon" type="image/png" href="build/icon.png?v=3">
+  <link rel="stylesheet" href="site/site.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <a class="marca" href="./"><img src="build/icon.png" alt="" width="30" height="30"><span>Aracne</span></a>
+      <nav class="menu">
+        <a class="opc" href="./" data-t="inicio"></a>
+        <a class="opc" href="guia.html" data-t="navGuiaCurto"></a>
+        <a class="opc" href="suporte.html" data-t="navSuporte" aria-current="page"></a>
+        {{LANG}}
+        <a class="btn prim pq" href="https://apps.microsoft.com/detail/9P8JLPX15J3L" data-baixar="loja" data-t="baixarGratis"></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+  <section class="guia suporte">
+    <div class="wrap">
+      <a class="voltar" href="./" data-t="voltar"></a>
+      <h1 data-t="supTitulo"></h1>
+      <p class="sub" data-t="supSub"></p>
+
+      <div class="extra sup-grade">
+        <div class="caixa">
+          <h2 data-t="supCasosTitulo"></h2>
+          <div id="supCasos"></div>
+        </div>
+
+        <div class="caixa sup-form-caixa">
+          <h2 data-t="supFormTitulo"></h2>
+          <form id="supForm" class="sup-form" novalidate>
+            <label for="sAssunto" data-t="fAssunto"></label>
+            <select id="sAssunto" name="assunto"></select>
+
+            <label for="sNome" data-t="fNome"></label>
+            <input id="sNome" name="nome" type="text" maxlength="100" autocomplete="name">
+
+            <label for="sEmail" data-t="fEmail"></label>
+            <input id="sEmail" name="email" type="email" maxlength="200" autocomplete="email" required aria-describedby="sEmailDica">
+            <small id="sEmailDica" data-t="fEmailDica"></small>
+
+            <label for="sPedido" data-t="fPedido"></label>
+            <input id="sPedido" name="pedido" type="text" maxlength="80" inputmode="numeric" autocomplete="off" aria-describedby="sPedidoDica">
+            <small id="sPedidoDica" data-t="fPedidoDica"></small>
+
+            <label for="sMensagem" data-t="fMensagem"></label>
+            <textarea id="sMensagem" name="mensagem" rows="6" maxlength="5000" required></textarea>
+
+            <div class="sup-isca" aria-hidden="true"><label for="sSite">Website</label><input id="sSite" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+
+            <button class="btn prim" type="submit" data-t="fEnviar"></button>
+            <p class="sup-status" id="supStatus" role="status" aria-live="polite"></p>
+            <p class="sup-nota" data-t="fPrivacidade"></p>
+          </form>
+          <span hidden id="tEnviando" data-t="fEnviando"></span>
+          <span hidden id="tOk" data-t="fOk"></span>
+          <span hidden id="tErro" data-t="fErro"></span>
+          <span hidden id="tFaltou" data-t="fFaltou"></span>
+          <span hidden id="tEnviar" data-t="fEnviar"></span>
+        </div>
+      </div>
+      <p class="sup-direto" data-t="fDireto"></p>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><span data-t="rodape"></span><span><a href="./" data-t="inicio"></a> · <a href="guia.html" data-t="navGuia"></a> · <a href="privacidade.html" data-t="navPrivacidade"></a> · <a href="https://github.com/F3RL4/aracne">GitHub</a></span></div>
+  </footer>
+
+  <script src="site/suporte.js"></script>
+</body>
+</html>
