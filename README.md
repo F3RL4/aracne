@@ -32,9 +32,9 @@ step and the abdomen sways with momentum. She moves like a real spider:
 - 🦵 **Jerky, nervous walking**: short bursts, little pauses to "think" and snappy turns on the spot.
 - 🎯 **Real hunting**: every now and then a bug shows up.
   She stalks it, crouches, **pounces in ~0.1 s** and lands softly.
-- 🕸️ **Weaves her own web** tucked into a corner of the screen (random, or the one you pick), thread by thread:
-  radial spokes, a capture spiral from the outside in, and the little imperfections of a real web.
-  Click the web (or click and drag) and the threads **snap**: she gets startled, then comes back to **repair** it.
+- 🕸️ **Weaves her own web** tucked into a corner of the screen (random, or the one you pick), thread by thread, in three designs:
+  orb, corner or tangle. Click the web (or click and drag) and the threads **snap**:
+  she gets startled, then comes back to **repair** it.
 - 🐛 **Grows with you**: at every level she **molts**, leaves the old skin on the floor and comes back bigger.
 - 🖱️ **Mischievous**: if the PC sits idle for a few minutes, she walks to your pointer, bites the tip of the
   arrow and drags it away. Move the mouse and she lets go right away.
@@ -44,13 +44,13 @@ step and the abdomen sways with momentum. She moves like a real spider:
 - 🪺 **The Nest**: her profile, with level, age, the personality she has shown (glutton, cursor hunter, night owl…),
   a **time-together calendar**, a **molt collection** (medals tinted with the bug she ate most), a **bug guide**,
   a **photo album** and all the settings. You can even rename her.
-- 🐞 **11 bugs with rarity**: mosquito, fly, blowfly, ants that walk in from the screen edge, ladybug, bee (miss the pounce and it stings!), hard-shelled beetle, hopping grasshopper, moth, butterfly and the rare **cicada** that sings while perched, with a pity system and a bonus for keeping her company.
+- 🐞 **11 bugs with rarity**: mosquito, fly, blowfly, ants that walk in from the screen edge, ladybug, bee (miss the pounce and it stings!), hard-shelled beetle, hopping grasshopper, moth, butterfly and the rare **cicada**, which sings while perched.
 - 🕸️ **Elastic web**: threads give under her weight and under struggling bugs.
 - 🙈 **Polite**: hides during fullscreen apps and presentations; optionally hides from screenshots.
 - ✨ **Aracne Plus** (on the Microsoft Store, one-time purchase): ultra-rare spiders and bugs, web designs, roaming across all monitors, keeping the PC awake and releasing a bug whenever you like. The free version stays complete.
-- 🏅 **Achievements**: 36 achievements with bronze, silver and gold medals (hunting, web, pointer, time together, growth, mischief and one medal for each rare spider), some of them secret, plus the master medal for whoever earns them all. Level progress (XP) is shown in the Nest, the status box and the tray menu.
-- 🎨 **11 looks**: black long-legs (default), black spotted, striped, zebra, orange regal, ant-mimic (walks with her front legs raised like antennae), gray wall, lime-green, golden furry, metallic and red-backed jumpers, in any size from tiny to giant (a slider in the Nest). Common looks come unlocked; the others are earned through goals (eat 10 ladybugs, get stung 3 times, catch 5 cicadas…) or by luck at a molt.
-- 🌍 **English and Portuguese**, following your Windows language.
+- 🏅 **Achievements**: over 100 bronze, silver and gold medals (hunting, web, pointer, time together, growth, mischief and one medal for each rare spider), some of them secret, plus the master medal for whoever earns them all.
+- 🎨 **13 spiders**: black long-legs (default), black spotted, striped, zebra, orange regal, ant-mimic (walks with her front legs raised like antennae), gray wall, lime-green, golden furry, metallic and red-backed jumpers, plus two weavers, the cross orb-weaver and the house cobweb spider, in any size from tiny to giant (a slider in the Nest). The common ones come unlocked; the others are earned through goals (eat 10 ladybugs, get stung 3 times, catch 5 cicadas…) or by luck at a molt.
+- 🌍 **English, Portuguese and Spanish**, following your Windows language (or pick one in the tray menu).
 
 Everything is **drawn in code**, no images.
 
@@ -84,13 +84,13 @@ If Electron doesn't start after `npm install`, run `node node_modules/electron/i
 | Use your PC normally | hunts the bugs that show up every now and then |
 | Move the mouse slowly near her | thinks it's a bug and pounces |
 | Rush at her with the mouse | dodges or runs away |
-| Click on her | usually escapes with a jump |
+| Click on her | gets startled and faces you |
 | Drag her | gets lifted, tucks her legs in and drops when you let go |
 | Leave the cursor resting on her | gets annoyed and walks off |
 | Click the web (or click and drag) | the threads snap; she gets startled, then repairs them |
 | Leave the PC idle for a few minutes | comes to steal your pointer 😏 |
 
-**Tray icon** (next to the clock): left or right click opens the menu; double-click opens the **Nest**. The menu has hide/show, size, look, web, pointer play, sensors and start with Windows.
+**Tray icon** (next to the clock): left or right click opens the menu; double-click opens the **Nest**. The menu has hide/show, size, look, web, pointer play, sensors, language and start with Windows.
 
 Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 
@@ -101,7 +101,7 @@ Shortcuts: `Ctrl+Alt+Shift+S` hide/show · `Ctrl+Alt+Shift+Q` quit.
 - **Keyboard and clicks**: she only knows *that* something was pressed, **never which key**.
 - **Pointer**: only moved during the idle-time game, and handed back the instant you move the mouse.
   You can turn it off in the menu.
-- **Updates**: the only internet access is checking GitHub for new versions (at most once a week, or when you ask) (you can turn automatic checks off in the menu). No account, no telemetry.
+- **Updates**: the only internet access is checking GitHub for new versions (at most once a week, or when you ask); you can turn automatic checks off in the menu. No account, no telemetry.
 - Full [privacy policy](PRIVACY.md).
 
 ## 💡 Ideas

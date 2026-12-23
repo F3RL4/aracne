@@ -46,7 +46,7 @@ el cuerpo baja en cada paso y el abdomen se balancea con el impulso. Se mueve co
 - 🕸️ **Telaraña elástica**: los hilos ceden con su peso y el de los insectos atrapados.
 - 🙈 **Educada**: se oculta durante apps a pantalla completa y presentaciones; si quieres, también de las capturas.
 - ✨ **Aracne Plus** (en Microsoft Store, compra única): arañas e insectos rarísimos, modelos de telaraña, andar por todos los monitores, mantener la PC despierta y soltar un insecto cuando quieras. La versión gratis sigue completa.
-- 🏅 **Logros**: más de 90 medallas de bronce, plata y oro (caza, telaraña, puntero, convivencia, crecimiento, travesuras y una medalla para cada araña rara), algunas secretas, y la medalla maestra para quien las consiga todas.
+- 🏅 **Logros**: más de 100 medallas de bronce, plata y oro (caza, telaraña, puntero, convivencia, crecimiento, travesuras y una medalla para cada araña rara), algunas secretas, y la medalla maestra para quien las consiga todas.
 - 🎨 **13 arañas**: zancuda negra (la predeterminada), saltarina negra de puntos, rayada, cebra, real naranja, hormiga (camina con las patas delanteras alzadas como antenas), gris de pared, verde lima, dorada peluda, metálica, de espalda roja y dos tejedoras, la araña de jardín y la araña casera, del tamaño que quieras, de diminuta a gigante. Las comunes ya vienen desbloqueadas; las demás se ganan con metas (comer 10 mariquitas, recibir 3 picaduras, atrapar 5 cigarras…) o por suerte en una muda de piel.
 
 Todo está **dibujado con código**, sin ninguna imagen.
