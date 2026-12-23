@@ -1,4 +1,4 @@
-# Contribuindo com a Aracne
+# Contribuindo com o Aracne
 
 Que bom que você quer ajudar a Ferlinha a ficar ainda mais arteira! 🕷️
 
@@ -16,7 +16,7 @@ Ao participar, siga o [Código de Conduta](CODE_OF_CONDUCT.md#português).
   (tudo pode ser desligado, ajustes pelo teclado, nada piscando rápido).
 
 ## Licença das contribuições
-A Aracne é distribuída sob a **PolyForm Noncommercial 1.0.0**.
+O Aracne é distribuído sob a **PolyForm Noncommercial 1.0.0**.
 Ao enviar uma contribuição, você concorda que ela seja distribuída sob essa licença
 **e** concede a Edimar Ferla (https://github.com/F3RL4) o direito permanente, mundial e
 irrevogável de usar, modificar, sublicenciar e relicenciar a sua contribuição, inclusive

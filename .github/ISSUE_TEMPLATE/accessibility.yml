@@ -34,8 +34,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: "Aracne and Windows versions · Versões da Aracne e do Windows"
-      description: "Aracne's version is at the bottom of the tray menu. · A versão da Aracne fica no fim do menu da bandeja."
+      label: "Aracne and Windows versions · Versões do Aracne e do Windows"
+      description: "Aracne's version is at the bottom of the tray menu. · A versão do Aracne fica no fim do menu da bandeja."
       placeholder: "Aracne v0.4.3 · Windows 11 24H2"
   - type: textarea
     id: files

@@ -31,7 +31,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: "Aracne version · Versão da Aracne"
+      label: "Aracne version · Versão do Aracne"
       description: "At the bottom of the tray menu (right-click the spider icon next to the clock). · No fim do menu da bandeja (botão direito no ícone da aranha perto do relógio)."
       placeholder: "v0.4.3"
     validations:

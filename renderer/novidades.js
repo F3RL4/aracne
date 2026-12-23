@@ -130,7 +130,7 @@
     },
     {
       v: '0.4.4',
-      pt: ['Atualização por baixo dos panos: a Aracne agora roda sobre uma versão mais nova do Electron (45.6.1), com correções de segurança e estabilidade. Nada muda no jeito dela.'],
+      pt: ['Atualização por baixo dos panos: o Aracne agora roda sobre uma versão mais nova do Electron (45.6.1), com correções de segurança e estabilidade. Nada muda no jeito dela.'],
       en: ['Under-the-hood update: Aracne now runs on a newer Electron (45.6.1), with security and stability fixes. Nothing changes in how she behaves.'],
       es: [
         "Actualización interna: Aracne ahora funciona sobre una versión más nueva de Electron (45.6.1), con arreglos de seguridad y estabilidad. Nada cambia en su forma de ser.",
