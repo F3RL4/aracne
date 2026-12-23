@@ -53,7 +53,7 @@ Tudo é **desenhado por código**, sem nenhuma imagem.
 
 ## 📦 Instalar
 
-Baixe na [**Microsoft Store**](https://apps.microsoft.com/detail/9P8JLPX15J3L) (assinada, se atualiza sozinha e é onde fica a Aracne Plus), ou baixe a versão grátis na página de [**Releases**](https://github.com/F3RL4/aracne/releases/latest):
+Baixe na [**Microsoft Store**](https://apps.microsoft.com/detail/9P8JLPX15J3L) (assinado, se atualiza sozinho e é onde fica o Aracne Plus), ou baixe a versão grátis na página de [**Releases**](https://github.com/F3RL4/aracne/releases/latest):
 
 - **Aracne-Instalador-x.y.z.exe**: instala, cria atalho, pode ser desinstalado pelo Windows e **se atualiza sozinho**.
 - **Aracne-Portatil-x.y.z.exe**: roda direto, sem instalar.

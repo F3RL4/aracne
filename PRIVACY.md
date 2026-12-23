@@ -61,12 +61,12 @@ If this policy changes, the new version will be published here with a new date. 
 
 ## Português
 
-A Aracne é um bichinho de estimação para a área de trabalho: uma aranhinha papa-moscas que vive no Windows. É feita
-por Edimar Ferla (editor "EdiFerla" na Microsoft Store). Esta política vale para a versão grátis e para a Aracne Plus,
-instaladas pelo GitHub ou pela Microsoft Store.
+O Aracne é um bichinho de estimação para a área de trabalho: uma aranhinha papa-moscas que vive no Windows. É feito
+por Edimar Ferla (editor "EdiFerla" na Microsoft Store). Esta política vale para a versão grátis e para o Aracne Plus,
+instalados pelo GitHub ou pela Microsoft Store.
 
-**Resumindo: a Aracne não tem conta, anúncios nem estatísticas de uso. Ela não coleta, não vende e não envia seus dados
-pessoais. Tudo o que ela precisa fica no seu PC.**
+**Resumindo: o Aracne não tem conta, anúncios nem estatísticas de uso. Ele não coleta, não vende e não envia seus dados
+pessoais. Tudo o que ele precisa fica no seu PC.**
 
 ## O que o app lê, e por quê
 
@@ -95,11 +95,11 @@ desinstalar.
 
 - **Versão do GitHub:** a única conexão é com o GitHub, para procurar e baixar versões novas (no máximo uma vez por
   semana, ou quando você pede). Dá para desligar a procura automática.
-- **Versão da Microsoft Store:** as atualizações e a compra da Aracne Plus ficam por conta da Microsoft Store. Para
-  saber se você tem a Aracne Plus, o app pergunta à Store sobre a sua licença; o pagamento é feito inteiramente pela
+- **Versão da Microsoft Store:** as atualizações e a compra do Aracne Plus ficam por conta da Microsoft Store. Para
+  saber se você tem o Aracne Plus, o app pergunta à Store sobre a sua licença; o pagamento é feito inteiramente pela
   Microsoft, sob a [Política de Privacidade da Microsoft](https://privacy.microsoft.com/pt-br/privacystatement). O app
   nunca vê os seus dados de pagamento.
-- **Chaves de licença da Aracne Plus** são conferidas sem internet, no seu PC.
+- **Chaves de licença do Aracne Plus** são conferidas sem internet, no seu PC.
 
 ## Mensagens de suporte
 
@@ -110,7 +110,7 @@ que sejam apagados a qualquer momento.
 
 ## Crianças
 
-A Aracne não coleta dados pessoais de ninguém, inclusive de crianças.
+O Aracne não coleta dados pessoais de ninguém, inclusive de crianças.
 
 ## Mudanças e contato
 

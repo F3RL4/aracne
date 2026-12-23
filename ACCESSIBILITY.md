@@ -195,7 +195,7 @@ Os ajustes abaixo ficam no menu da bandeja (o ícone da aranha perto do relógio
   → **Espécie**, ou a aba Aranhas do Ninho.
 - **Mostrar caixa de informações** escreve logo abaixo dela o que ela está fazendo. O Ninho mostra o
   mesmo texto embaixo do nome dela.
-- Na Aracne Plus, a aba **Ateliê** do Ninho deixa escolher a cor de cada parte dela, para ela se
+- No Aracne Plus, a aba **Ateliê** do Ninho deixa escolher a cor de cada parte dela, para ela se
   destacar no seu papel de parede (por exemplo, corpo claro num fundo escuro).
 
 ### O seu ponteiro
@@ -205,7 +205,7 @@ se você não mudar), ela vai até o ponteiro, morde a ponta da seta e sai arras
 o ponteiro do Windows fica escondido e ela carrega uma seta desenhada pelo app. Mexa o mouse e ela
 solta na hora, e o seu ponteiro volta.
 
-Na Aracne Plus ela tem mais duas brincadeiras, com as mesmas regras: pode amarrar a seta na seda onde
+No Aracne Plus ela tem mais duas brincadeiras, com as mesmas regras: pode amarrar a seta na seda onde
 ela está, ou levá-la até a teia e deixá-la presa lá por alguns minutos. Mexer o mouse solta na hora
 (se a seta estava presa na teia, uns fios arrebentam e ela conserta depois).
 
@@ -228,13 +228,13 @@ parado** → desmarque **Ligado**, ou Ninho → Ajustes → Comportamento.
   com tons de cor.
 - **A barra de tamanho lê números de 0 a 1000** no leitor de tela, em vez do tamanho. As marcas
   embaixo dela (Minúscula a Gigante) são botões e são lidas direito.
-- **Na Aracne Plus, duas aranhas raríssimas são mais difíceis de acompanhar:** uma vai sumindo até
+- **No Aracne Plus, duas aranhas raríssimas são mais difíceis de acompanhar:** uma vai sumindo até
   sobrarem só os olhos quando fica parada, e outra se balança num fio pela tela. Escolher outro visual
   no Ninho evita as duas.
 - **O texto do Ninho é pequeno** (quase todo entre 11 e 14 px) e não tem zoom. Ele segue a escala da tela do Windows
   (Configurações → Sistema → Tela → Escala).
 - **A seta que ela carrega tem sempre o tamanho padrão**, mesmo se você usa um ponteiro maior.
-- **Na Aracne Plus, ela pode deixar o seu ponteiro longe de onde você deixou**, no canto da tela onde
+- **No Aracne Plus, ela pode deixar o seu ponteiro longe de onde você deixou**, no canto da tela onde
   fica a teia. Desligar as brincadeiras com o ponteiro evita isso.
 - **Não testado com temas de contraste.** A aranha, a teia, os insetos e as imagens do Ninho são
   desenhados por código com cores próprias, então um tema de contraste não muda essas cores.

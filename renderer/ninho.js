@@ -669,7 +669,7 @@
     desenharMiniaturas(el, null);
   }
 
-  // aba Plus na versão grátis: o que vem na Aracne Plus
+  // aba Plus na versão grátis: o que vem no Aracne Plus
   function abaPlusGratis() {
     const itens = T('n.plus.itens');
     return `<div class="plus-convite"><h2>Aracne Plus</h2><p>${esc(T('n.plus.intro'))}</p>`

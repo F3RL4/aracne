@@ -5,7 +5,7 @@
       v: '1.1.1',
       pt: [
         'Ícone novo: a aranha amarela no meio do salto, com o fio de seda, agora na bandeja, na barra de tarefas, nas janelas e no instalador.',
-        'Na versão da Microsoft Store: quem comprou a Plus e não viu ela ligar agora recebe tudo ao abrir a Aracne. Ela confere a compra direto na sua conta Microsoft, e a aba Plus ganhou o botão "Já comprei: conferir de novo".',
+        'Na versão da Microsoft Store: quem comprou a Plus e não viu ela ligar agora recebe tudo ao abrir o Aracne. Ele confere a compra direto na sua conta Microsoft, e a aba Plus ganhou o botão "Já comprei: conferir de novo".',
       ],
       en: [
         'New icon: the yellow spider mid-jump, with her silk thread, now in the tray, the taskbar, the windows and the installer.',
@@ -49,9 +49,9 @@
     {
       v: '1.0.3',
       pt: [
-        'Chegou a Aracne Plus! Na versão da Microsoft Store, ela se compra dentro do app, na aba Plus do Ninho, com preço de lançamento por tempo limitado. É compra única, sem assinatura, e a versão grátis continua completa.',
+        'Chegou o Aracne Plus! Na versão da Microsoft Store, ele se compra dentro do app, na aba Plus do Ninho, com preço de lançamento por tempo limitado. É compra única, sem assinatura, e a versão grátis continua completa.',
         'Na versão da Microsoft Store, as aranhas, os insetos e as medalhas da Plus aparecem nas galerias como casulos em segredo, para você saber o que ainda dá para descobrir.',
-        'Na versão baixada do GitHub, a aba Plus agora tem um botão que leva direto à página da Aracne na Microsoft Store.',
+        'Na versão baixada do GitHub, a aba Plus agora tem um botão que leva direto à página do Aracne na Microsoft Store.',
       ],
       en: [
         'Aracne Plus is here! In the Microsoft Store version, you can buy it right inside the app, in the Plus tab of the Nest, at a launch price for a limited time. It’s a one-time purchase, no subscription, and the free version stays complete.',
@@ -63,7 +63,7 @@
         'En la versión de Microsoft Store, las arañas, los insectos y las medallas de la Plus aparecen en las galerías como capullos secretos, para que sepas lo que todavía queda por descubrir.',
         'En la versión descargada de GitHub, la pestaña Plus ahora tiene un botón que lleva directo a la página de Aracne en Microsoft Store.',
       ],
-      acao: { tab: 'plus', rotulo: { pt: 'Ver a Aracne Plus', en: 'See Aracne Plus', es: 'Ver Aracne Plus' } },
+      acao: { tab: 'plus', rotulo: { pt: 'Ver o Aracne Plus', en: 'See Aracne Plus', es: 'Ver Aracne Plus' } },
     },
     {
       v: '1.0.2',
@@ -107,11 +107,11 @@
     {
       v: '1.0.0',
       pt: [
-        'Versão 1.0! A Aracne continua grátis, sem anúncios e sem prazo. E agora existe também a Aracne Plus, um extra opcional na Microsoft Store, de compra única.',
+        'Versão 1.0! O Aracne continua grátis, sem anúncios e sem prazo. E agora existe também o Aracne Plus, um extra opcional na Microsoft Store, de compra única.',
         'Inseto raro novo: a cigarra, que canta pousada e se distrai enquanto canta. Hora do bote! E medalhas novas para caçar.',
         'Na Plus: aranhas e insetos raríssimos (o visual é segredo até você encontrar), andar por todos os monitores, manter o PC acordado e soltar um inseto quando quiser.',
-        'Quem já usava a Aracne antes da 1.0 e tinha a aranha-pavão, o vaga-lume, a libélula ou esses ajustes continua com eles na versão da Microsoft Store, sem pagar nada, e ganha a medalha Fundadora.',
-        'A política de privacidade está no site: a Aracne não coleta nem envia dados pessoais.',
+        'Quem já usava o Aracne antes da 1.0 e tinha a aranha-pavão, o vaga-lume, a libélula ou esses ajustes continua com eles na versão da Microsoft Store, sem pagar nada, e ganha a medalha Fundadora.',
+        'A política de privacidade está no site: o Aracne não coleta nem envia dados pessoais.',
       ],
       en: [
         'Version 1.0! Aracne stays free, with no ads and no time limit. And now there is also Aracne Plus, an optional one-time extra on the Microsoft Store.',

@@ -642,7 +642,7 @@ function applyLang() {
 const avisosVivos = new Set();
 // versão anterior nesta abertura, se o app acabou de ser atualizado (os módulos extras consultam)
 let versaoAnterior = null;
-// página da Aracne na Microsoft Store: o app da Store, ou o site da Store se ele não abrir
+// página do Aracne na Microsoft Store: o app da Store, ou o site da Store se ele não abrir
 const LOJA_ID = '9P8JLPX15J3L';
 function abrirPaginaNaLoja() {
   shell.openExternal(`ms-windows-store://pdp/?productid=${LOJA_ID}`)

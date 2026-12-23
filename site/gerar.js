@@ -241,7 +241,7 @@ for (const [modelo, lang, pagina, destino] of saidas) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aracne · Privacy Policy · Política de privacidade · Política de privacidad</title>
-  <meta name="description" content="Aracne has no account, no ads and no analytics and sends no personal data. A Aracne não coleta dados pessoais. Aracne no recoge datos personales.">
+  <meta name="description" content="Aracne has no account, no ads and no analytics and sends no personal data. O Aracne não coleta dados pessoais. Aracne no recoge datos personales.">
   <link rel="canonical" href="${URL_BASE}privacidade.html">
   <link rel="icon" type="image/png" href="build/icon.png?v=3">
   <link rel="stylesheet" href="site/site.css">
