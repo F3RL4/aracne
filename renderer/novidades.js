@@ -9,11 +9,11 @@
       ],
       en: [
         'New icon: the yellow spider mid-jump, with her silk thread, now in the tray, the taskbar, the windows and the installer.',
-        'In the Microsoft Store version: if you bought Plus and it didn’t turn on, you now get everything when you open Aracne. She checks the purchase right on your Microsoft account, and the Plus tab has a new "Already bought it? Check again" button.',
+        'In the Microsoft Store version: if you bought Plus and it didn’t turn on, you now get everything when you open Aracne. She checks the purchase right on your Microsoft account, and the Plus tab has a new "I already bought it: check again" button.',
       ],
       es: [
         'Ícono nuevo: la araña amarilla en pleno salto, con su hilo de seda, ahora en la bandeja, la barra de tareas, las ventanas y el instalador.',
-        'En la versión de Microsoft Store: si compraste la Plus y no se activó, ahora recibes todo al abrir Aracne. Comprueba la compra directamente en tu cuenta Microsoft, y la pestaña Plus tiene un botón nuevo, "¿Ya la compraste? Comprobar de nuevo".',
+        'En la versión de Microsoft Store: si compraste la Plus y no se activó, ahora recibes todo al abrir Aracne. Comprueba la compra directamente en tu cuenta Microsoft, y la pestaña Plus tiene un botón nuevo, "Ya la compré: comprobar otra vez".',
       ],
     },
     {
@@ -92,7 +92,7 @@
       en: [
         'New Nest tab: Web. Choose where she weaves and the design (orb, corner or tangle), with thumbnails that show the web being woven.',
         'Two new weaver spiders to earn: the cross orb-weaver, with a cross of white dots on her abdomen, and the house cobweb spider, the tangle-web spider that lives in the corners of the house.',
-        'In Plus: four more weavers (the argiope, the silver leaf spider, the funnel-web weaver and a very rare one that brings golden silk) and more webs: nine designs, the surprise web, giant webs while the PC rests (she takes the silk back when you return), morning dew and golden silk to earn.',
+        'In Plus: four more weavers (the argiope, the silver leaf spider, the funnel-web weaver and an ultra-rare one that brings golden silk) and more webs: nine designs, the surprise web, giant webs while the PC rests (she takes the silk back when you return), morning dew and golden silk to earn.',
         'Clicking the tray icon (left or right button) now opens the menu, so she no longer disappears by accident. To hide her: the menu item or Ctrl+Alt+Shift+S.',
         'Her size is now set in the Spiders tab of the Nest.',
       ],
@@ -100,7 +100,7 @@
         "Pestaña nueva en el Nido: Telaraña. Elige dónde teje y el diseño (orbicular, de esquina o irregular), con miniaturas que muestran la telaraña mientras se teje.",
         "Dos arañas tejedoras nuevas para conseguir: la araña de jardín, con la cruz de puntitos blancos en el abdomen, y la araña casera, la de telaraña irregular que vive en los rincones de la casa.",
         "En la Plus: cuatro tejedoras más (la argiope, la plateada de hoja, la de embudo y una rarísima que trae la seda dorada) y más telarañas: nueve diseños, la telaraña sorpresa, telarañas gigantes mientras la PC descansa (recoge la seda cuando vuelves), rocío por la mañana y seda dorada para conseguir.",
-        "Hacer clic en el ícono de la bandeja (con el botón izquierdo o el derecho) ahora abre el menú; ya no desaparece sin querer. Para ocultarla: el ítem del menú o Ctrl+Alt+Shift+S.",
+        "Hacer clic en el ícono de la bandeja (con el botón izquierdo o el derecho) ahora abre el menú; ya no desaparece sin querer. Para ocultarla: la opción del menú o Ctrl+Alt+Shift+S.",
         "El tamaño de la araña ahora se ajusta en la pestaña Arañas del Nido.",
       ],
     },
@@ -130,7 +130,7 @@
     },
     {
       v: '0.4.4',
-      pt: ['Atualização por baixo dos panos: o Aracne agora roda sobre uma versão mais nova do Electron (45.6.1), com correções de segurança e estabilidade. Nada muda no jeito dela.'],
+      pt: ['Atualização por baixo dos panos: a Aracne agora roda sobre uma versão mais nova do Electron (45.6.1), com correções de segurança e estabilidade. Nada muda no jeito dela.'],
       en: ['Under-the-hood update: Aracne now runs on a newer Electron (45.6.1), with security and stability fixes. Nothing changes in how she behaves.'],
       es: [
         "Actualización interna: Aracne ahora funciona sobre una versión más nueva de Electron (45.6.1), con arreglos de seguridad y estabilidad. Nada cambia en su forma de ser.",
@@ -198,7 +198,7 @@
         "Quieta, se queda tranquila como las de verdad, pero de vez en cuando se limpia los ojos con los palpos, se pasa una pata por los quelíceros o da un temblorcito con el abdomen.",
         "Agárrala y suéltala: sale con el impulso y baja colgada de un hilo de seda. Con el puntero quieto encima de ella, levanta las patas delanteras y retrocede mirándote. Al cambiar de ventana, solo se encoge (ya no huye porque sí).",
         "Insectos más vivos: cada uno vuela a su manera (la mosca en rectas y giros bruscos, el mosquito flotando, la polilla a tirones), se posa frenando, camina, se limpia y huye de ella.",
-        "Telaraña de verdad: solo se pega quien toca un hilo, el insecto atrapado forcejea y se cansa (los grandes a veces la rompen y escapan) y la telaraña se hunde con el peso. Después de mudar de piel, queda clarita y se oscurece de a poco.",
+        "Telaraña de verdad: solo se pega quien toca un hilo, el insecto atrapado forcejea y se cansa (los grandes a veces la rompen y escapan) y la telaraña se hunde con el peso. Después de mudar de piel, queda clarita y se oscurece poco a poco.",
       ],
     },
     {

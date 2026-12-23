@@ -32,9 +32,9 @@ The settings below are in the tray menu (the spider icon next to the clock) and 
 
 ### Less motion, fewer surprises
 
-- **Hide for** hides everything (her, the web and the bugs) for 10 minutes up to 2 hours.
+- **Hide for** hides everything (her, the web and the bugs) for anywhere from 10 minutes to 2 hours.
 - **Hide during fullscreen apps and presentations** is on by default.
-- Turn off **Hunt the mouse cursor** so she doesn't pounce at your pointer, and **Notice changes on
+- Turn off **Hunt the mouse cursor** so she doesn't pounce on your pointer, and **Notice changes on
   screen** and **Notice keyboard and clicks** so she doesn't react to what changes on the screen or to
   your typing and clicking.
 - Now and then she eats her old web, thread by thread, and weaves a new one, sometimes in another
@@ -145,7 +145,7 @@ Last reviewed: December 2026 (version 1.1.1).
 
 ## Português
 
-O Aracne coloca uma pequena aranha papa-moscas, a Ferlinha, na área de trabalho do Windows. Ela foi
+A Aracne coloca uma pequena aranha papa-moscas, a Ferlinha, na área de trabalho do Windows. Ela foi
 feita para ser vista e para se mexer, então algumas barreiras vêm da própria ideia. Mesmo assim,
 queremos que todo mundo que quiser a companhia dela consiga vê-la, controlá-la e pausá-la quando
 precisar, inclusive quem:
@@ -166,7 +166,7 @@ Os ajustes abaixo ficam no menu da bandeja (o ícone da aranha perto do relógio
 
 - `Ctrl+Alt+Shift+S` esconde e mostra a aranha; `Ctrl+Alt+Shift+Q` fecha o app.
 - O menu da bandeja é um menu comum do Windows: funciona com as setas e com leitores de tela. Para
-  chegar nele pelo teclado, aperte `Win+B`, vá até o ícone do Aracne com as setas (ele pode estar em
+  chegar nele pelo teclado, aperte `Win+B`, vá até o ícone da Aracne com as setas (ele pode estar em
   "Mostrar ícones ocultos") e aperte `Shift+F10` ou a tecla de Menu. **Abrir o Ninho** fica no topo.
 - O ícone da bandeja é uma aranha amarela num quadrado preto, fácil de achar na barra clara e na escura.
 - O Ninho é feito de botões, caixas de seleção e listas comuns: as abas e todos os ajustes funcionam
@@ -218,7 +218,7 @@ parado** → desmarque **Ligado**, ou Ninho → Ajustes → Comportamento.
 - **O que ela faz é só visual.** Leitores de tela não anunciam. O mais próximo disso é o texto embaixo
   do nome dela no Ninho, que se atualiza a cada 2 segundos mas não é lido sozinho. A dica do ícone da
   bandeja traz o nome, o nível e quantos insetos ela já comeu.
-- **O Aracne não segue o ajuste "Efeitos de animação" do Windows.** Ela continua se mexendo quando ele
+- **A Aracne não segue o ajuste "Efeitos de animação" do Windows.** Ela continua se mexendo quando ele
   está desligado, e os insetos aparecem sozinhos a cada poucos minutos e voam pela tela, ainda sem um
   botão para parar. Escondê-la é o jeito de pausar tudo.
 - **Algumas partes do Ninho precisam de mouse:** escolher um visual na aba Aranhas (o menu da bandeja
@@ -236,21 +236,21 @@ parado** → desmarque **Ligado**, ou Ninho → Ajustes → Comportamento.
 - **A seta que ela carrega tem sempre o tamanho padrão**, mesmo se você usa um ponteiro maior.
 - **Na Aracne Plus, ela pode deixar o seu ponteiro longe de onde você deixou**, no canto da tela onde
   fica a teia. Desligar as brincadeiras com o ponteiro evita isso.
-- **Não testado com temas de contraste.** A aranha, a teia, os insetos e as imagens do Ninho são
+- **Não testada com temas de contraste.** A aranha, a teia, os insetos e as imagens do Ninho são
   desenhados por código com cores próprias, então um tema de contraste não muda essas cores.
-- **Ainda sem auditoria formal.** O Aracne ainda não foi avaliado por um padrão como as WCAG, então
+- **Ainda sem auditoria formal.** A Aracne ainda não foi avaliada por um padrão como as WCAG, então
   pode haver barreiras que não conhecemos.
 
 ## Como reportar uma barreira
 
-Se alguma coisa no Aracne está difícil ou impossível de usar, conte para nós. Você não precisa falar
+Se alguma coisa na Aracne está difícil ou impossível de usar, conte para nós. Você não precisa falar
 sobre nenhuma deficiência.
 
 [Abra uma issue de acessibilidade](https://github.com/F3RL4/aracne/issues/new?template=accessibility.yml),
 em português ou inglês, e coloque o que puder:
 
 - O que você tentava fazer e o que aconteceu no lugar
-- A versão do Aracne (no fim do menu da bandeja)
+- A versão da Aracne (no fim do menu da bandeja)
 - A versão do Windows e a tecnologia assistiva que você usa, com a versão
 - Ajustes do Windows que possam ter a ver, como escala da tela, tema de contraste, tamanho do ponteiro
   ou efeitos de animação
@@ -258,13 +258,13 @@ em português ou inglês, e coloque o que puder:
 
 Os relatos recebem o rótulo `accessibility`, para
 [serem fáceis de achar](https://github.com/F3RL4/aracne/issues?q=is%3Aissue%20state%3Aopen%20label%3Aaccessibility).
-Se houver um jeito de contornar, a gente conta na issue. O Aracne tem um mantenedor só, então não dá
+Se houver um jeito de contornar, a gente conta na issue. A Aracne tem um mantenedor só, então não dá
 para prometer quando a correção sai.
 
 ## Ambientes com suporte
 
 - Windows 10 e 11.
-- Português, inglês e espanhol: o Aracne segue o idioma do Windows, ou você escolhe no menu da bandeja
+- Português, inglês e espanhol: a Aracne segue o idioma do Windows, ou você escolhe no menu da bandeja
   (**Idioma**).
 - A demo online mostra a mesma aranha no navegador e tem as mesmas barreiras.
 
@@ -283,7 +283,7 @@ Pull requests que mudam o comportamento dela ou o Ninho devem contar como afetam
 
 ### Responsável
 
-Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém o Aracne e este documento, e revisa o texto
+Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém a Aracne e este documento, e revisa o texto
 sempre que uma versão muda o jeito dela ou o Ninho.
 
 Última revisão: dezembro de 2026 (versão 1.1.1).

@@ -114,7 +114,7 @@ Everything that has shipped is in the [releases](https://github.com/F3RL4/aracne
 If Ferlinha made you smile:
 
 - ⭐ **Star** the repository: it really helps spread the word.
-- 📣 Show it to your friends.
+- 📣 Show it to your friends (and tag the project 😉).
 
 ## 📄 License
 

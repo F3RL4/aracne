@@ -16,7 +16,7 @@ y, cuando dejas la PC, viene a buscar tu puntero.*
 ![Licencia](https://img.shields.io/badge/licencia-PolyForm%20Noncommercial-blue)
 [![CodeQL](https://github.com/F3RL4/aracne/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/F3RL4/aracne/security/code-scanning)
 [![Dependabot](https://img.shields.io/badge/Dependabot-activo-025E8C?logo=dependabot&logoColor=white)](https://github.com/F3RL4/aracne/security/dependabot)
-[![Security policy](https://img.shields.io/badge/seguridad-pol%C3%ADtica-2ea44f?logo=github)](SECURITY.md)
+[![Política de seguridad](https://img.shields.io/badge/seguridad-pol%C3%ADtica-2ea44f?logo=github)](SECURITY.md)
 
 **[🌐 Sitio](https://f3rl4.github.io/aracne/es/)** · **[⬇ Microsoft Store](https://apps.microsoft.com/detail/9P8JLPX15J3L)** · **[Descarga directa](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Guía completa](https://f3rl4.github.io/aracne/es/guia.html)**
 
@@ -38,7 +38,7 @@ el cuerpo baja en cada paso y el abdomen se balancea con el impulso. Se mueve co
 - 🐛 **Crece contigo**: en cada nivel **muda de piel**, deja la piel vieja en el suelo y vuelve más grande.
 - 🖱️ **Traviesa**: con la PC inactiva unos minutos, va hasta el puntero, lo muerde y se lo lleva arrastrando.
   Muerde la puntita de la flecha, de verdad. ¿Moviste el mouse? Lo suelta al instante.
-- 🏃 **Difícil de atrapar**: acércate con el mouse y se esquiva; haz clic en ella y casi siempre se escapa de un salto. Distraída comiendo, se la puede agarrar.
+- 🏃 **Difícil de atrapar**: acércate con el mouse y lo esquiva; haz clic en ella y casi siempre se escapa de un salto. Distraída comiendo, se la puede agarrar.
   Levantada, encoge las patas y cae pataleando cuando la sueltas.
 - 👀 **Nota lo que pasa en la pantalla**: se asusta con los cambios bruscos, mira lo que se mueve y se acostumbra a lo que se repite.
 - 🪺 **Nido**: su perfil, con nivel, edad, mudas de piel, la personalidad que fue mostrando (glotona, traviesa, escurridiza, miedosa…), los números de la convivencia y los ajustes. Hasta se le puede cambiar el nombre.
@@ -58,7 +58,7 @@ Descárgala en [**Microsoft Store**](https://apps.microsoft.com/detail/9P8JLPX15
 - **Aracne-Instalador-x.y.z.exe**: se instala, crea un acceso directo, se puede desinstalar desde Windows y **se actualiza solo**.
 - **Aracne-Portatil-x.y.z.exe**: funciona directo, sin instalar.
 
-> En la descarga directa, Windows puede mostrar el aviso "Windows protegió su PC" porque esos archivos no tienen firma digital paga. Haz clic en **Más información → Ejecutar de todas formas**.
+> En la descarga directa, Windows puede mostrar el aviso "Windows protegió su PC" porque esos archivos no tienen firma digital de pago. Haz clic en **Más información → Ejecutar de todas formas**.
 
 O ejecútala desde el código (necesitas [Node.js](https://nodejs.org) 20+):
 
@@ -79,7 +79,7 @@ Si Electron no abre después de `npm install`, ejecuta `node node_modules/electr
 |---|---|
 | Usas la PC normalmente | caza los insectos que aparecen de vez en cuando |
 | Mueves el mouse despacio cerca de ella | cree que es un insecto y salta |
-| Vas rápido con el mouse hacia ella | se esquiva o huye |
+| Vas rápido con el mouse hacia ella | lo esquiva o huye |
 | Haces clic en ella | se asusta y te mira de frente |
 | La arrastras | la levantas, encoge las patas y cae cuando la sueltas |
 | Dejas el cursor quieto encima de ella | se molesta y se va caminando |
@@ -118,7 +118,7 @@ Si Ferlinha te sacó una sonrisa:
 
 - ✅ Puedes descargarla, usarla en tu PC, estudiarla, modificarla y compartirla, **sin fines comerciales**.
 - ✅ Al compartirla, mantén los créditos: `Copyright (c) 2026 Edimar Ferla (https://github.com/F3RL4)`.
-- ❌ No puedes venderla, incluirla en un producto pago ni usarla comercialmente sin autorización.
+- ❌ No puedes venderla, incluirla en un producto de pago ni usarla comercialmente sin autorización.
 - 💼 ¿Quieres usarla comercialmente? Escríbeme por [GitHub](https://github.com/F3RL4) para una licencia comercial.
 
 Los nombres **Aracne** y **Ferlinha** no forman parte de la licencia del código.

@@ -105,7 +105,7 @@ desinstalar.
 
 Se você escrever pela [página de suporte](https://f3rl4.github.io/aracne/pt/suporte.html), a mensagem, o e-mail informado e o nome e o número do
 pedido (opcionais) vão por e-mail para o desenvolvedor (por um Google Apps Script na conta do próprio desenvolvedor),
-só para ele responder você. Eles não são usados para mais nada, não são compartilhados nem vendidos. Você pode pedir
+só para ele responder a você. Eles não são usados para mais nada, não são compartilhados nem vendidos. Você pode pedir
 que sejam apagados a qualquer momento.
 
 ## Crianças

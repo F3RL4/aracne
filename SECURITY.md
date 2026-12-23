@@ -37,7 +37,7 @@ released as a new version and the report is credited (unless you prefer to stay 
 
 ## Versões com suporte
 
-Só a versão mais recente do Aracne recebe correções. O app se atualiza sozinho (a não ser
+Só a versão mais recente da Aracne recebe correções. O app se atualiza sozinho (a não ser
 que você tenha desligado isso ou use a versão portátil), então confira se está na
 [última versão](https://github.com/F3RL4/aracne/releases/latest) antes de reportar.
 

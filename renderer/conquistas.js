@@ -38,7 +38,7 @@
       nome: { pt: 'Banquete', en: 'Feast' }, desc: { pt: ['', 'Comer {n} presas seguidas (até 2 min entre uma e outra)'], en: ['', 'Eat {n} prey in a row (2 min apart at most)'] } },
     { id: 'raros', g: 'caca', icone: 'estrela', niveis: [1, 15, 60],
       v: (st) => Object.entries(st.bugs || {}).filter(([k]) => root.Insect && Insect.TYPES[k] && Insect.TYPES[k].rarity >= 2).reduce((a, [, b]) => a + (b.n || 0), 0),
-      nome: { pt: 'Caçadora de raros', en: 'Rare hunter' }, desc: { pt: ['Pegar 1 inseto raro ou raríssimo', 'Pegar {n} insetos raros ou raríssimos'], en: ['Catch 1 rare or very rare bug', 'Catch {n} rare or very rare bugs'] } },
+      nome: { pt: 'Caçadora de raros', en: 'Rare hunter' }, desc: { pt: ['Pegar 1 inseto raro ou raríssimo', 'Pegar {n} insetos raros ou raríssimos'], en: ['Catch 1 rare or ultra-rare bug', 'Catch {n} rare or ultra-rare bugs'] } },
     { id: 'formigueiro', g: 'caca', icone: 'formiga', niveis: [10, 100, 500], v: (st) => bug(st, 'formiga'),
       nome: { pt: 'Formigueiro', en: 'Anthill' }, desc: { pt: ['Comer 1 formiga', 'Comer {n} formigas'], en: ['Eat 1 ant', 'Eat {n} ants'] } },
     { id: 'quebranozes', g: 'caca', icone: 'besouro', niveis: [3, 25, 100], v: (st) => bug(st, 'besouro'),
@@ -129,7 +129,7 @@
     laranja: 'Real naranja', limao: 'Verde lima', dourada: 'Dorada peluda', formiga: 'Hormiga', dorso: 'Espalda roja', metalica: 'Metálica',
     cruzeira: 'Araña de jardín', caseira: 'Araña casera',
   };
-  const RAR = { 1: ['incomum', 'uncommon', 'poco común'], 2: ['raro', 'rare', 'raro'], 3: ['raríssimo', 'very rare', 'rarísimo'] };
+  const RAR = { 1: ['incomum', 'uncommon', 'poco común'], 2: ['raro', 'rare', 'raro'], 3: ['raríssimo', 'ultra-rare', 'rarísimo'] };
   const RAR_VISUAL = { laranja: 1, limao: 1, dourada: 1, formiga: 2, dorso: 2, metalica: 2, cruzeira: 1, caseira: 1 };
   function medalhaVisual(k, pt, en, r, extra, es) {
     return {
