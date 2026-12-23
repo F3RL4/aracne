@@ -80,6 +80,12 @@
   campoEmail.addEventListener('blur', () => { if (campoEmail.value.trim()) { tocouEmail = true; conferirEmail(); } });
   campoEmail.addEventListener('input', () => { if (tocouEmail) conferirEmail(); });
 
+  // limite neste navegador: 1 mensagem por minuto e até 3 por hora (o script do Google tem o seu próprio teto)
+  const CHAVE_ENVIOS = 'aracne-suporte-envios';
+  const envios = () => { try { return (JSON.parse(localStorage.getItem(CHAVE_ENVIOS)) || []).filter((t) => Date.now() - t < 3600e3); } catch { return []; } };
+  const podeEnviar = () => { const e = envios(); return !(e.length >= 3 || (e.length && Date.now() - e[e.length - 1] < 60e3)); };
+  const anotarEnvio = () => { try { localStorage.setItem(CHAVE_ENVIOS, JSON.stringify(envios().concat(Date.now()))); } catch { /* ignora */ } };
+
   function mostrar(msg, tipo) {
     status.textContent = msg;
     status.className = 'sup-status' + (tipo ? ' ' + tipo : '');
@@ -101,6 +107,7 @@
     tocouEmail = true;
     if (!conferirEmail(true)) { mostrar('', ''); return; }
     if (d.mensagem.length < 2) { mostrar(txt('tFaltou'), 'erro'); form.mensagem.focus(); return; }
+    if (!podeEnviar()) { mostrar(txt('tLimite'), 'erro'); return; }
     if (!ENVIO) { mostrar(txt('tErro'), 'erro'); porEmail(d); return; }
     botao.disabled = true;
     botao.textContent = txt('tEnviando');
@@ -108,7 +115,9 @@
     try {
       const r = await fetch(ENVIO, { method: 'POST', body: new URLSearchParams(d) });
       const j = await r.json();
+      if (j && j.erro === 'limite') { mostrar(txt('tLimite'), 'erro'); return; }
       if (!j || !j.ok) throw new Error(j && j.erro || 'falhou');
+      anotarEnvio();
       form.reset();
       ajustarPedido();
       tocouEmail = false;

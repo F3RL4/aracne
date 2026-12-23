@@ -115,6 +115,7 @@
       fEmailInvalido: "Esse e-mail não parece certo. Confira se está no formato nome@exemplo.com.",
       fEmailVazio: "Escreva o seu e-mail: é para lá que vai a resposta.",
       fEmailSugestao: "Você quis dizer {email}?",
+      fLimite: "Você mandou mensagens há pouco. Espere alguns minutos antes de mandar outra. Se for urgente, escreva para efa.ferla@live.com.",
       fPrivacidade: "O que você escrever só é usado para responder você. <a href=\"privacidade.html\">Política de privacidade</a>.",
       fDireto: "Prefere escrever direto? <a href=\"mailto:efa.ferla@live.com\">efa.ferla@live.com</a>",
       // página inicial nova (visual "solar")
@@ -288,6 +289,7 @@
       fEmailInvalido: "This email doesn't look right. Check that it looks like name@example.com.",
       fEmailVazio: "Please write your email: that is where the reply will go.",
       fEmailSugestao: "Did you mean {email}?",
+      fLimite: "You sent messages a moment ago. Please wait a few minutes before sending another one. If it is urgent, write to efa.ferla@live.com.",
       fPrivacidade: "What you write is only used to reply to you. <a href=\"privacidade.html\">Privacy policy</a>.",
       fDireto: "Prefer to write directly? <a href=\"mailto:efa.ferla@live.com\">efa.ferla@live.com</a>",
       // página inicial nova (visual "solar")
@@ -461,6 +463,7 @@
       fEmailInvalido: "Este correo no parece correcto. Revisa que tenga el formato nombre@ejemplo.com.",
       fEmailVazio: "Escribe tu correo: ahí llegará la respuesta.",
       fEmailSugestao: "¿Quisiste decir {email}?",
+      fLimite: "Enviaste mensajes hace poco. Espera unos minutos antes de mandar otro. Si es urgente, escribe a efa.ferla@live.com.",
       fPrivacidade: "Lo que escribas solo se usa para responderte. <a href=\"privacidade.html\">Política de privacidad</a>.",
       fDireto: "¿Prefieres escribir directo? <a href=\"mailto:efa.ferla@live.com\">efa.ferla@live.com</a>",
       // página inicial nova (visual "solar")
