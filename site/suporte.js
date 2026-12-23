@@ -123,7 +123,13 @@
       tocouEmail = false;
       erroEmail.hidden = true;
       campoEmail.setAttribute('aria-invalid', 'false');
-      mostrar(txt('tOk').replace('{email}', d.email), 'ok');
+      // confirmação numa janelinha, com o e-mail em destaque para a pessoa conferir
+      const janela = $('#supOk');
+      if (janela && typeof janela.showModal === 'function') {
+        $('#supOkEmail').textContent = d.email;
+        mostrar('', '');
+        janela.showModal();
+      } else mostrar(txt('tOk').replace('{email}', d.email), 'ok');
     } catch {
       mostrar(txt('tErro'), 'erro');
       porEmail(d);

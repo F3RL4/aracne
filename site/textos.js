@@ -116,6 +116,10 @@
       fEmailVazio: "Escreva o seu e-mail: é para lá que vai a resposta.",
       fEmailSugestao: "Você quis dizer {email}?",
       fLimite: "Você mandou mensagens há pouco. Espere alguns minutos antes de mandar outra. Se for urgente, escreva para efa.ferla@live.com.",
+      fOkTitulo: "Mensagem enviada! 🕷️",
+      fOkPara: "Obrigado por escrever. A resposta vai para:",
+      fOkAviso: "Se esse e-mail estiver errado, a resposta não vai chegar. Nesse caso, envie de novo com o e-mail certo.",
+      fOkBotao: "Entendi",
       fPrivacidade: "O que você escrever só é usado para responder você. <a href=\"privacidade.html\">Política de privacidade</a>.",
       fDireto: "Prefere escrever direto? <a href=\"mailto:efa.ferla@live.com\">efa.ferla@live.com</a>",
       // página inicial nova (visual "solar")
@@ -290,6 +294,10 @@
       fEmailVazio: "Please write your email: that is where the reply will go.",
       fEmailSugestao: "Did you mean {email}?",
       fLimite: "You sent messages a moment ago. Please wait a few minutes before sending another one. If it is urgent, write to efa.ferla@live.com.",
+      fOkTitulo: "Message sent! 🕷️",
+      fOkPara: "Thanks for writing. The reply will go to:",
+      fOkAviso: "If this email is wrong, the reply won't reach you. In that case, send it again with the right email.",
+      fOkBotao: "Got it",
       fPrivacidade: "What you write is only used to reply to you. <a href=\"privacidade.html\">Privacy policy</a>.",
       fDireto: "Prefer to write directly? <a href=\"mailto:efa.ferla@live.com\">efa.ferla@live.com</a>",
       // página inicial nova (visual "solar")
@@ -464,6 +472,10 @@
       fEmailVazio: "Escribe tu correo: ahí llegará la respuesta.",
       fEmailSugestao: "¿Quisiste decir {email}?",
       fLimite: "Enviaste mensajes hace poco. Espera unos minutos antes de mandar otro. Si es urgente, escribe a efa.ferla@live.com.",
+      fOkTitulo: "¡Mensaje enviado! 🕷️",
+      fOkPara: "Gracias por escribir. La respuesta irá a:",
+      fOkAviso: "Si este correo está mal, la respuesta no te llegará. En ese caso, envíalo de nuevo con el correo correcto.",
+      fOkBotao: "Entendido",
       fPrivacidade: "Lo que escribas solo se usa para responderte. <a href=\"privacidade.html\">Política de privacidad</a>.",
       fDireto: "¿Prefieres escribir directo? <a href=\"mailto:efa.ferla@live.com\">efa.ferla@live.com</a>",
       // página inicial nova (visual "solar")
