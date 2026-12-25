@@ -9,6 +9,35 @@
   const L = () => (I18N.LANGS.includes(langAplicado) ? langAplicado : 'pt');
   const D = (o) => I18N.de(o, L());
 
+  // ---------- ícones (traço, 24×24) ----------
+  const svg = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+  const ICONES = {
+    resumo: svg('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'),
+    conquistas: svg('<circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.6L7 21l5-2.6 5 2.6-1.6-7.4"/>'),
+    aranhas: svg('<ellipse cx="12" cy="14.5" rx="3.4" ry="4"/><circle cx="12" cy="8.6" r="2.3"/><path d="M9.8 8L6 5 4.5 2.5M14.2 8L18 5l1.5-2.5M9.6 9.6L5 9 2.5 11M14.4 9.6L19 9l2.5 2M9 13l-4.5 1.5L3 18M15 13l4.5 1.5L21 18M9.6 16.5L7 19.5v2M14.4 16.5l2.6 3v2"/>'),
+    teia: svg('<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"/><path d="M12 5.5l5.6 3.2v6.6L12 18.5l-5.6-3.2V8.7z"/><path d="M12 9l2.6 1.5v3L12 15l-2.6-1.5v-3z"/>'),
+    insetos: svg('<ellipse cx="12" cy="14" rx="3" ry="5"/><circle cx="12" cy="7.2" r="1.8"/><path d="M9.3 11.5C5 9 2.8 10.5 3.2 13c.4 2.2 3.5 2.6 5.9 1.2M14.7 11.5c4.3-2.5 6.5-1 6.1 1.5-.4 2.2-3.5 2.6-5.9 1.2M10.8 5.6L9.5 3M13.2 5.6L14.5 3"/>'),
+    mudas: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/><path d="M12 3v3.8M12 17.2V21M3 12h3.8M17.2 12H21"/>'),
+    album: svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>'),
+    ajustes: svg('<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>'),
+    atelie: svg('<path d="M12 3a9 9 0 100 18c1.3 0 2-.9 2-1.9 0-1.6-1.2-1.7-1.2-3 0-1 .8-1.8 1.9-1.8H17a4 4 0 004-4c0-4-4-7.300-9-7.300z"/><circle cx="7.500" cy="11" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="14.500" cy="7.500" r="1"/>'),
+    spawn: svg('<ellipse cx="12" cy="14.5" rx="3" ry="4.6"/><circle cx="12" cy="8.4" r="2.1"/><path d="M9.4 11.5C6 8.5 3.6 9 3.4 11c-.2 2 3 3 5.800 2.200M14.600 11.500C18 8.500 20.400 9 20.600 11c.200 2-3 3-5.800 2.200"/>'),
+    plus: svg('<path d="M12 3l2.2 5.6L20 9.4l-4.4 3.9L17 19l-5-3-5 3 1.4-5.7L4 9.4l5.8-.8z"/>'),
+    novidades: svg('<path d="M4 10v4l3 .6L15 19V5L7 9.4z"/><path d="M18 9.5a4 4 0 0 1 0 5M8 15l1 4.5h2.2"/>'),
+    photo: svg('<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>'),
+    mostrar: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+    esconder: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 4l16 16"/>'),
+    clearWeb: svg('<path d="M14.5 3.5l6 6M17.5 6.5L10 14M10.5 11L4 13.5 9.5 21l4.5-1.5 2-5z"/><path d="M7.5 17.5l2-1.5"/>'),
+    help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.5c-.9.5-1.3 1-1.3 2.1M12 17.2v.2"/>'),
+    update: svg('<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.4h-4.4M5.4 21v-4.4h4.4"/>'),
+    loja: svg('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
+    certo: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    sol: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/>'),
+    lua: svg('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
+  };
+  window.NinhoIcones = ICONES;
+  for (const el of document.querySelectorAll('[data-ic]')) el.innerHTML = ICONES[el.dataset.ic] || '';
+
   // ---------- idioma ----------
   function traduzir(lang) {
     if (!window.I18N || lang === langAplicado) return;
@@ -16,12 +45,15 @@
     locale = I18N.localeDe(lang);
     document.documentElement.lang = locale;
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
-    for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.dataset.i18nTitle);
+    for (const el of document.querySelectorAll('[data-i18n-title]')) { el.title = T(el.dataset.i18nTitle); el.setAttribute('aria-label', el.title); }
     const opcoes = (id, dict) => { for (const o of $(id).options) if (dict[o.value]) o.textContent = dict[o.value]; };
     opcoes('aj-playIdleMin', T('playAfter'));
     montarTamanho();
     opcoes('aj-lang', { auto: T('langAuto') });
     albumVersao = -1; acoesChave = ''; chaves = {};
+    // com o menu só em ícones (telas médias), o nome da aba aparece ao passar o mouse
+    for (const b of document.querySelectorAll('#abas button')) b.title = b.textContent.trim();
+    rotuloMenu(); travaAtelie();
   }
 
   const tempo = (s) => {
@@ -45,9 +77,16 @@
   function mostrarAba(tab) {
     if (!document.querySelector(`[data-painel="${tab}"]`)) tab = 'resumo';
     abaAtual = tab;
-    for (const b of document.querySelectorAll('#abas button')) b.classList.toggle('ativa', b.dataset.tab === tab);
+    for (const b of document.querySelectorAll('#abas button')) {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('ativa', on);
+      if (on) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ block: 'nearest', inline: 'center' }); } else b.removeAttribute('aria-current');
+    }
     for (const p of document.querySelectorAll('.painel')) p.classList.toggle('ativo', p.dataset.painel === tab);
     $('paineis').scrollTop = 0;
+    // em tela estreita quem rola é a página: volta para o começo do painel se ele já tinha passado
+    const topo = $('paineis').getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topo-fixo')) || 0);
+    if (scrollY > topo) scrollTo(0, topo);
     try { localStorage.setItem('ninho-aba', tab); } catch { /* ignora */ }
     if (tab === 'aranhas') ajustarVitrine();
   }
@@ -65,15 +104,23 @@
     ].filter((a) => a[0] !== 'update' || !(data.sistema && data.sistema.canCheckUpdates === false));
     // módulos extras podem acrescentar botões
     if (window.AracneExt && AracneExt.acoes) try { AracneExt.acoes(lista, data, T); } catch (e) { console.error(e); }
+    { const i = lista.findIndex((a) => a[0] === 'photo'); if (i > 0) lista.unshift(lista.splice(i, 1)[0]); }
+    for (const k of data.updateReady ? ['help'] : ['help', 'update']) { const i = lista.findIndex((a) => a[0] === k); if (i >= 0) lista.splice(i, 1); }
     // nome no rodapé: um módulo extra pode trocar (ex.: "Aracne Plus")
     let nomeApp = 'Aracne';
     if (window.AracneExt && AracneExt.nomeApp) try { nomeApp = AracneExt.nomeApp(data) || nomeApp; } catch (e) { console.error(e); }
     const chave = JSON.stringify(lista) + data.version + nomeApp;
     if (chave === acoesChave) return;
     acoesChave = chave;
-    $('acoes').innerHTML = lista.map(([k, l, c]) => `<button data-a="${k}" class="${c || ''}" title="${esc(l)}">${esc(l)}</button>`).join('');
+    $('acoes').innerHTML = lista.map(([k, l, c]) => {
+      // o rótulo vem com um emoji na frente (é o mesmo do menu da bandeja): aqui ele vira ícone
+      const corte = l.indexOf(' '), rot = l.slice(corte + 1);
+      const ic = ICONES[k === 'toggle' ? (s.hidden ? 'mostrar' : 'esconder') : k === 'atualizarLoja' ? 'update' : k] || `<span class="emoji">${esc(l.slice(0, corte))}</span>`;
+      return `<button data-a="${k}" class="${c || ''}" title="${esc(rot)}"><span class="ic">${ic}</span><span class="rot">${esc(rot)}</span></button>`;
+    }).join('');
     for (const b of $('acoes').querySelectorAll('button')) b.addEventListener('click', () => { api.nestAction(b.dataset.a); setTimeout(atualizar, 400); });
     $('versao').textContent = nomeApp + ' ' + T('n.versionLabel', { v: data.version || '' });
+    nomeAppAtual = nomeApp;
   }
 
   // ---------- personalidade ----------
@@ -132,6 +179,8 @@
       }
     }
     $('cal').innerHTML = html;
+    const rola = $('cal').closest('.cal-rola');
+    if (rola) requestAnimationFrame(() => { rola.scrollLeft = rola.scrollWidth; });
     $('meses').innerHTML = meses.slice(-12).map((m) => `<span>${esc(m)}</span>`).join('');
     $('calSum').textContent = T('n.calSum', { w: SEM, dur: tempo(totalS), d: comDias });
   }
@@ -187,6 +236,57 @@
     }
   }
 
+  // ---------- janelinha da medalha: clicar numa medalha mostra ela grande, por que e quando foi ganha ----------
+  // (a data fica em stats.medalDates; medalhas de antes de o Aracne anotar as datas ficam sem)
+  const quandoGanhou = (c, i, pet) => { const d = pet && pet.stats && pet.stats.medalDates; const t = d && d[c.id + ':' + i]; return typeof t === 'number' && t > 0 ? t : null; };
+  function abrirMedalha(idx, nivel) {
+    const c = Conquistas.LISTA[idx], pet = data.pet, lang = L(), x = T('n.med');
+    if (!c) return;
+    const G = Conquistas.GRUPOS[c.g], e = Conquistas.estado(c, pet);
+    const metalDe = (i) => (c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : i);
+    const fmt = (v) => (Number.isInteger(v) ? v : v.toLocaleString(locale, { maximumFractionDigits: 1 }));
+    const fundo = document.createElement('div');
+    fundo.className = 'med-janela'; fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true');
+    const antes = document.activeElement;
+    const fechar = () => { fundo.remove(); document.removeEventListener('keydown', tecla, true); if (antes && antes.focus) antes.focus(); };
+    const tecla = (ev) => {
+      if (ev.key === 'Escape') { ev.stopPropagation(); fechar(); }
+      else if (ev.key === 'ArrowLeft' && nivel > 0) mostrar(nivel - 1);
+      else if (ev.key === 'ArrowRight' && nivel < c.niveis.length - 1) mostrar(nivel + 1);
+    };
+    function mostrar(i) {
+      nivel = i;
+      const ganha = i < e.tem, t = quandoGanhou(c, i, pet), dias = t ? Math.floor((Date.now() - t) / 864e5) : 0;
+      const dataTxt = t ? new Date(t).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      const quando = !ganha ? x.falta : !t ? x.semData : dias < 1 ? x.hoje.replace('{data}', dataTxt) : dias < 2 ? x.ontem.replace('{data}', dataTxt) : x.em.replace('{data}', dataTxt).replace('{n}', dias);
+      const meta = c.niveis[i], frac = ganha ? 1 : Math.min(1, e.valor / meta);
+      fundo.innerHTML = `<div class="med-caixa" style="--g:${G.cor}">
+        <button class="med-fechar" type="button" aria-label="${esc(x.fechar)}" title="${esc(x.fechar)}">✕</button>
+        <div class="med-palco${ganha ? '' : ' falta'}"><canvas width="520" height="520" role="img" aria-label="${esc(D(c.nome))}"></canvas></div>
+        <div class="med-info">
+          <span class="med-grupo"><i></i>${esc(D(G.nome))}</span>
+          <h2>${esc(D(c.nome))}</h2>
+          <span class="med-metal m${metalDe(i)}">${esc(T('n.tiersCap')[metalDe(i)])}</span>
+          <dl>
+            <dt>${esc(ganha ? x.porque : x.meta)}</dt><dd>${esc(Conquistas.texto(c, i, lang))}</dd>
+            <dt>${esc(x.quando)}</dt><dd>${esc(quando)}</dd>
+          </dl>
+          ${ganha ? '' : `<div class="med-barra"><div style="width:${Math.round(frac * 100)}%"></div></div><p class="med-prog">${esc(x.prog.replace('{v}', fmt(Math.min(e.valor, meta))).replace('{t}', fmt(meta)))}</p>`}
+          ${c.niveis.length > 1 ? `<div class="med-niveis" role="group" aria-label="${esc(x.niveis)}">${c.niveis.map((_, k) => `<button type="button" data-n="${k}" aria-pressed="${k === i}" class="${k < e.tem ? '' : 'falta'}" title="${esc(T('n.tiersCap')[metalDe(k)])}"><canvas width="120" height="120"></canvas></button>`).join('')}</div>` : ''}
+        </div></div>`;
+      Conquistas.desenhar(fundo.querySelector('.med-palco canvas'), c, i, ganha, frac);
+      for (const b of fundo.querySelectorAll('.med-niveis button')) { const k = +b.dataset.n; Conquistas.desenhar(b.querySelector('canvas'), c, k, k < e.tem, k < e.tem ? 1 : Math.min(1, e.valor / c.niveis[k])); b.addEventListener('click', () => mostrar(k)); }
+      fundo.querySelector('.med-fechar').addEventListener('click', fechar);
+      (fundo.querySelector('.med-niveis [aria-pressed="true"]') || fundo.querySelector('.med-fechar')).focus();
+    }
+    fundo.addEventListener('click', (ev) => { if (ev.target === fundo) fechar(); });
+    document.addEventListener('keydown', tecla, true);
+    document.body.append(fundo);
+    mostrar(nivel);
+  }
+  $('conquistas').addEventListener('click', (ev) => { const cv = ev.target.closest('.conq canvas'); if (cv) abrirMedalha(+cv.dataset.c, +cv.dataset.i); });
+  $('conquistas').addEventListener('keydown', (ev) => { const cv = ev.target.closest && ev.target.closest('.conq canvas'); if (cv && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); cv.click(); } });
+
   // ---------- conquistas: só as descobertas ----------
   function conquistas(p, estados) {
     const lang = L();
@@ -228,7 +328,7 @@
         for (let i = 0; i < e.tem; i++) {
           // passar o mouse na medalha mostra o que ela pediu
           const dica = esc(T('n.achMedal', { tier: T('n.tiersCap')[metalDe(i)], desc: Conquistas.texto(c, i, lang) }));
-          html += `<canvas width="108" height="108" data-c="${idx}" data-i="${i}" title="${dica}" role="img" aria-label="${dica}"></canvas>`;
+          html += `<canvas width="108" height="108" data-c="${idx}" data-i="${i}" title="${dica}" role="button" tabindex="0" aria-label="${dica}"></canvas>`;
         }
         html += `</div><div style="flex:1"><b>${esc(D(c.nome))}</b>${esc(linha)}${e.tem < e.total ? `<div class="mini"><div style="width:${Math.round(frac * 100)}%;background:${G.cor}"></div></div>` : ''}</div></div>`;
       }
@@ -445,12 +545,14 @@
     const mudas = p.molted || 0;
     $('sub').textContent = `${dias === 0 ? T('n.today') : dias === 1 ? T('n.oneDay') : T('n.days', { n: dias })} · ${mudas === 1 ? T('n.oneMolt') : T('n.molts', { n: mudas })}`;
     $('barra').style.width = Math.round(Math.max(0, Math.min(1, prog.frac)) * 100) + '%';
+    document.documentElement.style.setProperty('--xp', Math.max(0, Math.min(1, prog.frac)).toFixed(3));
+    for (const el of document.querySelectorAll('[data-nivel]')) el.textContent = prog.nivel;
     $('barraLegenda').textContent = T('n.xpProgress', { de: decimal(prog.de), para: decimal(prog.para), falta: decimal(prog.falta), prox: prog.proximo });
     $('barraLegenda').title = T('n.xpHint'); $('barra').parentElement.title = T('n.xpHint');
     const pers = personalidade(p, nome);
     // o temperamento da espécie vem primeiro; os traços vêm do jeito que ela se comporta de verdade
     const tp = T('n.temper.' + (s.palette || 'noturna'));
-    const temper = Array.isArray(tp) ? `<div class="traco" style="border-color:#cfe3dc;background:#f4faf8"><b>${esc(T('n.temperTitle'))}: ${esc(tp[0])}</b><span>${esc(tp[1])}</span></div>` : '';
+    const temper = Array.isArray(tp) ? `<div class="traco temper"><b>${esc(T('n.temperTitle'))}: ${esc(tp[0])}</b><span>${esc(tp[1])}</span></div>` : '';
     $('tracos').innerHTML = temper + (pers.cedo ? `<div class="nota" style="grid-column:1/-1">${esc(pers.cedo)}</div>`
       : pers.tracos.slice(0, 5).map(([a, b]) => `<div class="traco"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''));
     const nums = [
@@ -534,11 +636,12 @@
     $('aj-hideFullscreen').disabled = sis.canFullscreen === false;
     $('linhaAutoUpdate').hidden = sis.canAutoUpdate === false;
     // ajustes de módulos extras e a aba Plus
-    if (window.AracneExt && AracneExt.ajustes) try { AracneExt.ajustes($('ajustesExtra'), s, sis, data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
+    if (window.AracneExt && AracneExt.ajustes) try { AracneExt.ajustes($('ajustesExtra'), s, sis, data, { T, esc, api, mudou, atualizar, mostrarAba }); } catch (e) { console.error(e); }
     galeriaTeia(s);
     if (window.AracneExt && AracneExt.abaTeia) try { AracneExt.abaTeia($('teiaExtra'), s, data, { T, esc, api, mudou, atualizar, mostrarAba, cartaTeia, desenharMiniaturas, cantoTeia: () => cantoTeia, barra: $('teiaBarraExtra') }); } catch (e) { console.error(e); }
+    ajuda();
     if (window.AracneExt && AracneExt.abaPlus) {
-      try { AracneExt.abaPlus($('plus'), data, { T, esc, api, mudou, atualizar }); } catch (e) { console.error(e); }
+      try { AracneExt.abaPlus($('plus'), data, { T, esc, api, mudou, atualizar, mostrarAba, itensPlus, icones: ICONES }); } catch (e) { console.error(e); }
     } else if (mudou('plus', langAplicado)) {
       $('plus').innerHTML = abaPlusGratis();
       const b = $('plusLoja');
@@ -669,13 +772,31 @@
     desenharMiniaturas(el, null);
   }
 
-  // aba Plus na versão grátis: o que vem no Aracne Plus
-  function abaPlusGratis() {
+  // aba Plus na versão grátis: o que vem no Aracne Plus. Os selos são os mesmos desenhos do site (site/textos.js),
+  // na ordem de n.plus.itens, que é igual nos três idiomas. Um módulo extra monta a aba dele com os mesmos selos (itensPlus).
+  const SELOS = {
+    casulo: '<path d="M12 1.3v3.4"/><path class="p" d="M12 4.6c3.7 0 5.1 4.3 5.1 8.4S15 21.6 12 21.6 6.9 17.1 6.9 13 8.3 4.6 12 4.6z"/><text class="t" x="12" y="16.6" text-anchor="middle" font-size="9.5" font-weight="900" font-family="Segoe UI, system-ui, sans-serif">?</text>',
+    mosca: '<ellipse cx="8.2" cy="9" rx="4.3" ry="2.5" transform="rotate(32 8.2 9)" style="fill:#fff;opacity:.9"/><ellipse cx="15.8" cy="9" rx="4.3" ry="2.5" transform="rotate(-32 15.8 9)" style="fill:#fff;opacity:.9"/><path d="M9.2 13.2l-3.2 1.4M9.2 15.6l-3 2.6M14.8 13.2l3.2 1.4M14.8 15.6l3 2.6"/><ellipse class="p" cx="12" cy="14.6" rx="3.1" ry="5"/><circle class="t" cx="12" cy="8.2" r="2.4"/>',
+    paleta: '<path class="p" d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.5-1.3.3-2.4 1.7-2.4H17a4 4 0 0 0 4-4C21 7.5 17 3 12 3z"/><circle cx="7.4" cy="11.6" r="1.5" style="fill:var(--laranja)"/><circle cx="9.4" cy="7.4" r="1.5" style="fill:var(--sol)"/><circle cx="14" cy="6.6" r="1.5" style="fill:var(--roxo)"/><circle cx="17.2" cy="10" r="1.5" style="fill:var(--verde)"/>',
+    setaFio: '<path d="M21.5 1.8C18 3 10.5 2.6 6.6 7.6" style="stroke-dasharray:2.2 2.4"/><path class="p" d="M6 7.6v12.6l3.2-3 2.3 5 2.4-1.1-2.3-4.9h4.8z"/><path d="M3.6 14.6l9.6-1.8" style="stroke-width:2.2"/>',
+    teiaOuro: '<polygon style="fill:var(--sol)" points="12,4.5 18.5,8.25 18.5,15.75 12,19.5 5.5,15.75 5.5,8.25"/><polygon points="12,8.4 15.1,10.2 15.1,13.8 12,15.6 8.9,13.8 8.9,10.2"/><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5"/><path d="M20.6 1.2v4.2M18.5 3.3h4.2" style="stroke-width:1.6"/>',
+    monitores: '<rect class="p" x="2" y="3.5" width="12" height="9" rx="1.5"/><rect class="p" x="10" y="8" width="12" height="9" rx="1.5"/><path d="M16 17v3.2M12.8 20.6h6.4"/>',
+    xicara: '<path d="M8 2.8c-1.2 1.3 1.2 2.2 0 3.6M12 2.8c-1.2 1.3 1.2 2.2 0 3.6"/><path class="p" d="M3.6 9.6h12.6v5a5.2 5.2 0 0 1-5.2 5.2H8.8a5.2 5.2 0 0 1-5.2-5.2z"/><path d="M16.2 11h1.6a2.7 2.7 0 0 1 0 5.4h-1.8"/>',
+    presente: '<rect class="p" x="4.2" y="10.6" width="15.6" height="10" rx="1.2"/><rect class="p" x="3" y="7.2" width="18" height="3.6" rx="1"/><path d="M12 7.2v13.4M12 7.2C10.6 4 7 3.5 7 5.6S10 7.2 12 7.2zM12 7.2c1.4-3.2 5-3.7 5-1.6S14 7.2 12 7.2z"/>',
+    medalha: '<path class="p" d="M7 2h4l2.6 6.6H9.6zM17 2h-4l-1.4 3.4 1.5 3.2h1.3z"/><circle class="p" cx="12" cy="15" r="6.2"/><path class="t" d="M12 11.6L12.86 13.8 15.2 13.95 13.4 15.45 13.98 17.75 12 16.48 10.02 17.75 10.6 15.45 8.8 13.95 11.14 13.8Z"/>',
+  };
+  const SELOS_PLUS = [['casulo', 'sol'], ['mosca', 'menta'], ['paleta', 'papel-claro'], ['setaFio', 'pessego'], ['teiaOuro', 'limao'], ['monitores', 'ceu'], ['xicara', 'rosa'], ['presente', 'menta'], ['medalha', 'pessego']];
+  const selo = (i) => { const s = SELOS_PLUS[i] || ['medalha', 'sol']; return `<i class="selo" aria-hidden="true" style="--bg:var(--${s[1]})"><svg viewBox="0 0 24 24">${SELOS[s[0]]}</svg></i>`; };
+  // lista do que vem na Plus, com os selos; feito: marca cada item como já ligado (quem tem a Plus)
+  function itensPlus(feito) {
     const itens = T('n.plus.itens');
-    return `<div class="plus-convite"><h2>Aracne Plus</h2><p>${esc(T('n.plus.intro'))}</p>`
-      + `<ul>${(Array.isArray(itens) ? itens : []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
-      + `<p>${esc(T('n.plus.onde'))}</p>`
-      + `<p><button class="botao" id="plusLoja">🛒 ${esc(T('n.plus.verLoja'))}</button></p></div>`;
+    return `<ul class="plus-itens">${(Array.isArray(itens) ? itens : []).map((i, n) => `<li>${selo(n)}${feito ? '<i class="feito" aria-hidden="true">✓</i>' : ''}<span>${esc(i)}</span></li>`).join('')}</ul>`;
+  }
+  function abaPlusGratis() {
+    return `<div class="plus-convite"><div class="plus-topo"><span class="plus-selo">Plus</span><h2>Aracne Plus</h2><p>${esc(T('n.plus.intro'))}</p></div>`
+      + itensPlus(false)
+      + `<div class="plus-pe"><p>${esc(T('n.plus.onde'))}</p>`
+      + `<button class="botao" id="plusLoja"><span class="ic">${ICONES.loja}</span>${esc(T('n.plus.verLoja'))}</button></div></div>`;
   }
   for (const el of document.querySelectorAll('.grupos-ajustes [data-k]')) {
     el.addEventListener('change', () => {
@@ -725,6 +846,84 @@
   }
   requestAnimationFrame(quadro);
   addEventListener('resize', () => { if (abaAtual === 'aranhas') ajustarVitrine(); });
+
+  // ---------- aba Ajuda: atalhos (como usar, guia, contato, avaliar, atualizações); as novidades ficam embaixo ----------
+  let nomeAppAtual = 'Aracne';
+  const SELOS_AJUDA = {
+    help: ['ceu', '<circle class="p" cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.5c-.9.5-1.3 1-1.3 2.1M12 17.2v.2"/>'],
+    guia: ['menta', '<path class="p" d="M4 5.5C6.5 4.4 9.5 4.6 12 6.4c2.5-1.8 5.5-2 8-.9V18c-2.5-1.1-5.5-.9-8 .9-2.5-1.8-5.5-2-8-.9z"/><path d="M12 6.4V18.9"/>'],
+    suporte: ['sol', '<rect class="p" x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 7l8.4 6.2L20.4 7"/>'],
+    avaliar: ['rosa', '<path class="p" d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6-4.5-4.2 6.1-.8z"/>'],
+    update: ['lilas', '<path d="M19.5 12a7.5 7.5 0 0 1-13 5.1M4.5 12a7.5 7.5 0 0 1 13-5.1"/><path d="M17.8 3.6v3.6h-3.6M6.2 20.4v-3.6h3.6"/>'],
+  };
+  function ajuda() {
+    if (!data) return;
+    const sis = data.sistema || {}, pronta = data.updateReady || null;
+    if (!mudou('ajuda', JSON.stringify([langAplicado, pronta, sis.canCheckUpdates, data.version, nomeAppAtual]))) return;
+    const x = T('n.ajuda');
+    const itens = [['help', x.como], ['guia', x.guia], ['suporte', x.fale], ['avaliar', x.avaliar]];
+    if (sis.canCheckUpdates !== false) itens.push(['update', pronta ? [x.reiniciar[0], x.reiniciar[1].replace('{v}', pronta)] : x.atualizar]);
+    $('ajuda').innerHTML = itens.map(([k, [t, d]]) => `<button type="button" data-ajuda="${k}"><i class="selo" aria-hidden="true" style="--bg:var(--${SELOS_AJUDA[k][0]})"><svg viewBox="0 0 24 24">${SELOS_AJUDA[k][1]}</svg></i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`).join('')
+      + `<p class="ajuda-versao">${esc(x.versao.replace('{app}', nomeAppAtual).replace('{v}', T('n.versionLabel', { v: data.version || '' })))}</p>`;
+    for (const b of $('ajuda').querySelectorAll('[data-ajuda]')) b.addEventListener('click', () => {
+      if (b.dataset.ajuda === 'update' && !pronta) b.querySelector('small').textContent = x.verificando;
+      api.nestAction(b.dataset.ajuda);
+      setTimeout(() => { delete chaves.ajuda; atualizar(); }, 2500);
+    });
+  }
+
+  // ---------- aba Ateliê: sem um módulo que traga o Ateliê, fica o convite (um módulo extra troca pelo editor, no quadro) ----------
+  function travaAtelie() {
+    const tr = $('atelieTrava');
+    if (!tr || tr.dataset.dono) return;
+    const x = T('n.atelieTrava');
+    tr.innerHTML = `<div class="atelie-trava-caixa"><span class="plus-selo">Plus</span><h2>${esc(x.t)}</h2><p>${esc(x.d)}</p><button class="botao" type="button" id="atelieVerPlus">${esc(x.b)}</button></div>`;
+    $('atelieVerPlus').addEventListener('click', () => mostrarAba('plus'));
+  }
+  // o quadro do Ateliê acompanha o tema do Ninho
+  {
+    const q = $('quadroAtelie');
+    const tema = () => { if (!q.hidden && q.getAttribute('src')) try { q.contentWindow.postMessage({ tema: document.documentElement.dataset.tema }, '*'); } catch { /* quadro ainda carregando */ } };
+    q.addEventListener('load', tema);
+    new MutationObserver(tema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+    // o Ateliê pede para ir a outra aba (ex.: "Conhecer a Plus")
+    addEventListener('message', (e) => { if (e.source === q.contentWindow && e.data && typeof e.data.aba === 'string') mostrarAba(e.data.aba); });
+  }
+
+  // aba Aranhas em janela estreita: ao escolher um visual, a página sobe sozinha até a ficha dele
+  $('visuais').addEventListener('click', (e) => {
+    if (!e.target.closest('.card') || matchMedia('(min-width: 1000px)').matches) return;
+    setTimeout(() => document.querySelector('.vitrine').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 60);
+  });
+
+  // ---------- menu lateral: encolher / exibir; na barra de baixo (janela estreita), rolar com a roda e arrastando ----------
+  const larguraFolgada = matchMedia('(min-width: 1061px)');
+  let trilho = null;
+  try { trilho = localStorage.getItem('ninho-trilho'); } catch { /* ignora */ }
+  const menuFechado = () => (trilho ? trilho === 'fechado' : !larguraFolgada.matches);
+  function rotuloMenu() {
+    const raiz = document.documentElement, bt = $('encolhe');
+    raiz.classList.toggle('trilho-fechado', trilho === 'fechado');
+    raiz.classList.toggle('trilho-aberto', trilho === 'aberto');
+    const rot = T(menuFechado() ? 'n.menuExibir' : 'n.menuEncolher');
+    bt.title = rot; bt.setAttribute('aria-label', rot); bt.setAttribute('aria-expanded', String(!menuFechado()));
+  }
+  $('encolhe').addEventListener('click', () => {
+    trilho = menuFechado() ? 'aberto' : 'fechado';
+    try { localStorage.setItem('ninho-trilho', trilho); } catch { /* ignora */ }
+    rotuloMenu(); dispatchEvent(new Event('resize'));
+  });
+  larguraFolgada.addEventListener('change', rotuloMenu);
+  {
+    const abas = $('abas'), deitada = () => getComputedStyle(abas).flexDirection === 'row';
+    abas.addEventListener('wheel', (e) => { if (!deitada() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; abas.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
+    let ini = null, andou = false;
+    abas.addEventListener('pointerdown', (e) => { if (deitada() && e.pointerType === 'mouse') { ini = { x: e.clientX, s: abas.scrollLeft }; andou = false; } });
+    addEventListener('pointermove', (e) => { if (!ini) return; const d = e.clientX - ini.x; if (Math.abs(d) > 5) { andou = true; abas.classList.add('arrasta'); } if (andou) abas.scrollLeft = ini.s - d; });
+    addEventListener('pointerup', () => { ini = null; abas.classList.remove('arrasta'); });
+    abas.addEventListener('click', (e) => { if (andou) { e.stopPropagation(); e.preventDefault(); andou = false; } }, true);
+  }
+  rotuloMenu(); travaAtelie();
 
   atualizar();
   setInterval(atualizar, 2000);

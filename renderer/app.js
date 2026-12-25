@@ -747,6 +747,9 @@
     const novas = tem.filter((m) => !st.medals.includes(m));
     if (!novas.length) return;
     st.medals.push(...novas);
+    // quando cada uma foi ganha (o Ninho mostra na janelinha da medalha); as de antes disso ficam sem data
+    if (!st.medalDates || typeof st.medalDates !== 'object') st.medalDates = {};
+    for (const m of novas) st.medalDates[m] = Date.now();
     // cada medalha nova também alimenta: bronze 1, prata 2, ouro 3 (mestras como ouro)
     for (const m of novas) spider.nutrir(valorMedalha(m), 'medalhas');
     save();

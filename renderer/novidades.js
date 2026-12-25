@@ -2,6 +2,33 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '1.2.0',
+      pt: [
+        'Ninho de cara nova: menu na lateral (dá para encolher), ícones desenhados e tudo mais fácil de achar. Em janela estreita o menu vira uma barra embaixo.',
+        'Tema claro e escuro: troque no botão de sol e lua, ou em Ajustes → Sistema. Em "Automático" ele segue o tema do Windows.',
+        'Medalhas redesenhadas, com brilho de bronze, prata e ouro. Clique numa medalha para vê-la grande, saber por que ganhou e, nas que vierem daqui em diante, o dia em que ganhou.',
+        'Na aba Aranhas, a ficha da aranha escolhida e a barra de tamanho ficam sempre à vista enquanto você rola os visuais.',
+        'A aba Novidades virou Ajuda: como ela funciona, o guia completo, fale com a gente e, embaixo, as novidades de cada versão.',
+        'No Plus: o Ateliê foi refeito. Cada opção é uma miniatura da aranha, dá para clicar numa parte dela para editar, sortear só uma parte, desfazer e refazer, voltar pelo histórico e soltar uma mosca para vê-la caçar com o visual novo.',
+      ],
+      en: [
+        'The Nest has a new look: a side menu you can collapse, hand-drawn icons and everything easier to find. In a narrow window the menu becomes a bar at the bottom.',
+        'Light and dark themes: switch with the sun and moon button, or in Settings → System. "Automatic" follows your Windows theme.',
+        'Redesigned medals, with the shine of bronze, silver and gold. Click a medal to see it large, why you earned it and, for the ones you earn from now on, the day you got it.',
+        'In the Spiders tab, the card of the spider you picked and the size slider stay in view while you scroll through the looks.',
+        'The What’s new tab is now Help: how she works, the full guide, talk to us and, below, what’s new in each version.',
+        'In Plus: the Atelier was rebuilt. Every option is a thumbnail of the spider, you can click a part of her to edit it, shuffle just one part, undo and redo, go back through the history and release a fly to watch her hunt in her new look.',
+      ],
+      es: [
+        'El Nido estrena aspecto: menú lateral (se puede plegar), iconos dibujados y todo más fácil de encontrar. En una ventana estrecha el menú pasa a ser una barra abajo.',
+        'Tema claro y oscuro: cámbialo con el botón del sol y la luna, o en Ajustes → Sistema. En "Automático" sigue el tema de Windows.',
+        'Medallas rediseñadas, con brillo de bronce, plata y oro. Haz clic en una medalla para verla en grande, saber por qué la ganaste y, en las que ganes a partir de ahora, el día en que la conseguiste.',
+        'En la pestaña Arañas, la ficha de la araña elegida y la barra de tamaño quedan siempre a la vista mientras recorres los aspectos.',
+        'La pestaña Novedades ahora es Ayuda: cómo funciona, la guía completa, habla con nosotros y, abajo, las novedades de cada versión.',
+        'En Plus: el Taller se rehízo. Cada opción es una miniatura de la araña, puedes hacer clic en una parte de ella para editarla, sortear solo una parte, deshacer y rehacer, volver por el historial y soltar una mosca para verla cazar con su aspecto nuevo.',
+      ],
+    },
+    {
       v: '1.1.2',
       pt: [
         'Na versão da Microsoft Store: a Plus comprada agora liga sempre que você abre o Aracne, inclusive pelo menu Iniciar e quando o PC liga. Na 1.1.1, em alguns computadores ela continuava desligada mesmo depois da compra.',

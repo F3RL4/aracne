@@ -26,7 +26,10 @@ The settings below are in the tray menu (the spider icon next to the clock) and 
   under "Show hidden icons") and press `Shift+F10` or the Menu key. **Open the Nest** is at the top.
 - The tray icon is a yellow spider on a black tile, so it stays easy to spot on light and dark taskbars.
 - The Nest is made of standard buttons, checkboxes and lists: its tabs and every setting work with
-  `Tab`, the arrow keys and `Space`. `Esc` closes photos and pop-ups.
+  `Tab`, the arrow keys and `Space`. `Esc` closes photos and pop-ups. Medals open with `Enter`, and
+  the arrow keys move from one medal to the next.
+- The Nest has a light and a dark theme (the sun and moon button, or Settings → System); "Automatic"
+  follows the Windows theme. With animation effects turned off in Windows, the Nest doesn't animate.
 - The windows she lives in never take keyboard focus and don't appear in the taskbar. Clicks pass
   through her web and the bugs; only her body catches the mouse.
 
@@ -75,6 +78,8 @@ pointer rests, turn this off: tray menu → **Play with the pointer when the PC 
 - **Aracne doesn't follow the "Animation effects" setting in Windows.** She keeps moving when it's
   off, and bugs show up on their own every few minutes and fly across the screen, with no switch to
   stop them yet. Hiding her is the way to pause everything.
+- **In Aracne Plus, the Atelier is easier with a mouse:** its options are buttons, but clicking a part
+  of her on the stage to edit it only works with the pointer (the same groups are in the row of buttons).
 - **Some parts of the Nest need a mouse:** picking a look in the Spiders tab (tray menu → **Species**
   works from the keyboard), opening a photo in the album, and the details of each molt medal, of
   each day in the calendar and of where her nutrition comes from (on the bar under her name), which only
@@ -85,7 +90,7 @@ pointer rests, turn this off: tray menu → **Play with the pointer when the PC 
 - **In Aracne Plus, two ultra-rare spiders are harder to follow:** one fades until only her eyes show when
   she stays still, and another swings across the screen on a thread. Choosing a different look in the
   Nest avoids both.
-- **The text in the Nest is small** (mostly 11 to 14 px) and there's no zoom. It follows the display scale
+- **The text in the Nest is small** (mostly 12 to 15 px) and there's no zoom. It follows the display scale
   in Windows (Settings → System → Display → Scale).
 - **The arrow she carries is always the standard size**, even if you use a larger pointer.
 - **In Aracne Plus, she may leave your pointer far from where you left it**, in the corner of the screen
@@ -139,7 +144,7 @@ Pull requests that change her behavior or the Nest should say how they affect th
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) maintains Aracne and this document, and reviews it
 whenever a release changes how she behaves or the Nest.
 
-Last reviewed: December 2026 (version 1.1.1).
+Last reviewed: December 2026 (version 1.2.0).
 
 ---
 
@@ -170,7 +175,10 @@ Os ajustes abaixo ficam no menu da bandeja (o ícone da aranha perto do relógio
   "Mostrar ícones ocultos") e aperte `Shift+F10` ou a tecla de Menu. **Abrir o Ninho** fica no topo.
 - O ícone da bandeja é uma aranha amarela num quadrado preto, fácil de achar na barra clara e na escura.
 - O Ninho é feito de botões, caixas de seleção e listas comuns: as abas e todos os ajustes funcionam
-  com `Tab`, as setas e `Espaço`. `Esc` fecha fotos e janelinhas.
+  com `Tab`, as setas e `Espaço`. `Esc` fecha fotos e janelinhas. As medalhas abrem com `Enter`, e
+  as setas passam de uma medalha para a outra.
+- O Ninho tem tema claro e escuro (botão de sol e lua, ou Ajustes → Sistema); "Automático" segue o
+  tema do Windows. Com os efeitos de animação desligados no Windows, o Ninho não anima.
 - As janelas onde ela vive nunca pegam o foco do teclado e não aparecem na barra de tarefas. O clique
   atravessa a teia e os insetos; só o corpo dela pega o mouse.
 
@@ -221,6 +229,8 @@ parado** → desmarque **Ligado**, ou Ninho → Ajustes → Comportamento.
 - **O Aracne não segue o ajuste "Efeitos de animação" do Windows.** Ela continua se mexendo quando ele
   está desligado, e os insetos aparecem sozinhos a cada poucos minutos e voam pela tela, ainda sem um
   botão para parar. Escondê-la é o jeito de pausar tudo.
+- **No Aracne Plus, o Ateliê é mais fácil com mouse:** as opções são botões, mas clicar numa parte
+  dela no palco para editar só funciona com o ponteiro (os mesmos grupos estão na fileira de botões).
 - **Algumas partes do Ninho precisam de mouse:** escolher um visual na aba Aranhas (o menu da bandeja
   → **Espécie** funciona pelo teclado), abrir uma foto do álbum, e os detalhes de cada medalha de muda,
   de cada dia do calendário e de onde vem a nutrição dela (na barra embaixo do nome), que só aparecem
@@ -231,7 +241,7 @@ parado** → desmarque **Ligado**, ou Ninho → Ajustes → Comportamento.
 - **No Aracne Plus, duas aranhas raríssimas são mais difíceis de acompanhar:** uma vai sumindo até
   sobrarem só os olhos quando fica parada, e outra se balança num fio pela tela. Escolher outro visual
   no Ninho evita as duas.
-- **O texto do Ninho é pequeno** (quase todo entre 11 e 14 px) e não tem zoom. Ele segue a escala da tela do Windows
+- **O texto do Ninho é pequeno** (quase todo entre 12 e 15 px) e não tem zoom. Ele segue a escala da tela do Windows
   (Configurações → Sistema → Tela → Escala).
 - **A seta que ela carrega tem sempre o tamanho padrão**, mesmo se você usa um ponteiro maior.
 - **No Aracne Plus, ela pode deixar o seu ponteiro longe de onde você deixou**, no canto da tela onde
@@ -286,4 +296,4 @@ Pull requests que mudam o comportamento dela ou o Ninho devem contar como afetam
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém o Aracne e este documento, e revisa o texto
 sempre que uma versão muda o jeito dela ou o Ninho.
 
-Última revisão: dezembro de 2026 (versão 1.1.1).
+Última revisão: dezembro de 2026 (versão 1.2.0).

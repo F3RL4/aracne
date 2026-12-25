@@ -2,7 +2,7 @@
 // cursor global, teclado/cliques globais (uiohook) e percepção de mudanças na tela.
 const {
   app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage,
-  globalShortcut, desktopCapturer, Notification, powerMonitor, dialog, shell, net,
+  globalShortcut, desktopCapturer, Notification, powerMonitor, dialog, shell, net, nativeTheme,
 } = require('electron');
 const path = require('path');
 const I18N = require('./i18n');
@@ -644,6 +644,7 @@ const avisosVivos = new Set();
 let versaoAnterior = null;
 // página do Aracne na Microsoft Store: o app da Store, ou o site da Store se ele não abrir
 const LOJA_ID = '9P8JLPX15J3L';
+const SITE_URL = 'https://f3rl4.github.io/aracne/';
 function abrirPaginaNaLoja() {
   shell.openExternal(`ms-windows-store://pdp/?productid=${LOJA_ID}`)
     .catch(() => shell.openExternal(`https://apps.microsoft.com/detail/${LOJA_ID}`));
@@ -927,11 +928,15 @@ function openNest(alvo) {
   send('command', 'save'); // dados frescos
   const area = screen.getPrimaryDisplay().workAreaSize;
   nestWin = new BrowserWindow({
-    width: Math.min(1120, area.width - 40), height: Math.min(780, area.height - 40), minWidth: 860, minHeight: 560, title: T('nest'),
-    icon: ICONE_ICO, autoHideMenuBar: true, backgroundColor: '#f4f1ea', show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
+    width: Math.min(1120, area.width - 40), height: Math.min(780, area.height - 40), minWidth: 400, minHeight: 480, title: T('nest'),
+    icon: ICONE_ICO, autoHideMenuBar: true, backgroundColor: nativeTheme.shouldUseDarkColors ? '#1b1815' : '#fff6e6', show: false,
+    // nodeIntegrationInSubFrames: a ponte (preload) também vale para quadros dentro do Ninho (página de um módulo extra)
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: true },
   });
   nestWin.setMenu(null);
+  // nada de janela nova nem de sair da página: o que é de fora abre no navegador, pelos botões da aba Ajuda
+  nestWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  nestWin.webContents.on('will-navigate', (e) => e.preventDefault());
   nestWin.loadFile(path.join(__dirname, 'renderer', 'nest.html'));
   nestWin.once('ready-to-show', () => nestWin.show());
   if (alvo) nestWin.webContents.once('did-finish-load', () => setTimeout(() => { if (nestWin && !nestWin.isDestroyed()) nestWin.webContents.send('nest-focus', alvo); }, 300));
@@ -981,6 +986,8 @@ ipcMain.on('nest-action', async (_e, a) => {
   else if (a === 'help') showHelp();
   else if (a === 'logs') shell.openPath(app.getPath('userData'));
   else if (a === 'lojaPagina') abrirPaginaNaLoja();
+  else if (a === 'guia' || a === 'suporte') shell.openExternal(SITE_URL + (LANG === 'pt' || LANG === 'es' ? LANG + '/' : '') + a + '.html').catch(() => {});
+  else if (a === 'avaliar') shell.openExternal(`ms-windows-store://review/?ProductId=${LOJA_ID}`).catch(() => shell.openExternal(`https://apps.microsoft.com/detail/${LOJA_ID}`)).catch(() => {});
 });
 ipcMain.on('nest-set', (_e, key, value) => {
   if (gancho('ajusteNinho', key, value)) return;
