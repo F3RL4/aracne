@@ -63,7 +63,7 @@ function blocos(lang) {
   const faixa = '<div>' + T.faixa.concat(T.faixa).map((t) => `<span>${esc(t)}</span>`).join('') + '</div>';
   const filtros = ['todas', '0', '1', '2', '3', 'plus'].map((f, i) => `<button type="button" data-f="${f}"${i ? '' : ' class="on" aria-pressed="true"'}>${esc(T.filtros[i])}</button>`).join('');
   const fichaDados = T.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
-  const gratisLista = T.gratisLista.map((t) => `<li><span>${esc(t)}</span></li>`).join('');
+  const gratisLista = P.listaGratis(T.gratisLista);
   // amostra de medalhas da faixa (o site.js desenha nos canvas)
   const AMOSTRA = [['cacadora', 2], ['bote', 1], ['tecela', 2], ['ponteiro', 0], ['companhia', 1], ['cigarra', 2], ['gourmet', 0], ['visual_metalica', 0], ['ferroada', 0], ['mudas', 2], ['coruja', 1], ['armadilha', 2]];
   const faixaMedalhas = AMOSTRA.map(([id, nv]) => `<canvas width="156" height="156" data-m="${id}" data-nv="${nv}"></canvas>`).join('') + P.faixa(base);

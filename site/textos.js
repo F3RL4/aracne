@@ -579,6 +579,28 @@
   // Itens do Aracne Plus nas galerias e no guia: só texto e mídia pronta (docs/plus/), nenhum código da Plus.
   // base: '' na raiz, '../' nas páginas em /pt/ e /es/.
   const escP = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // selos do quadro "Grátis e Plus": desenho 24×24 com traço; .p é pintado de branco dentro do selo colorido
+  const ICONES = {
+    teia: '<polygon class="p" points="12,3.5 19.36,7.75 19.36,16.25 12,20.5 4.64,16.25 4.64,7.75"/><polygon points="12,7.9 15.55,9.95 15.55,14.05 12,16.1 8.45,14.05 8.45,9.95"/><path d="M12 2v20M3.34 7l17.32 10M20.66 7L3.34 17"/>',
+    aranha: '<path d="M9.3 7.6Q6.5 4 4.3 4.8M9 9.2Q5.6 8 3.4 9.8M9 10.6Q5.6 12 4 14.6M9.6 11.6Q7.2 15 5.6 18.2M14.7 7.6Q17.5 4 19.7 4.8M15 9.2Q18.4 8 20.6 9.8M15 10.6Q18.4 12 20 14.6M14.4 11.6Q16.8 15 18.4 18.2"/><ellipse class="p" cx="12" cy="16" rx="3.3" ry="4.4"/><circle class="p" cx="12" cy="9.2" r="3.4"/><circle class="t" cx="10.7" cy="8" r="1.05"/><circle class="t" cx="13.3" cy="8" r="1.05"/>',
+    medalha: '<path class="p" d="M7 2h4l2.6 6.6H9.6zM17 2h-4l-1.4 3.4 1.5 3.2h1.3z"/><circle class="p" cx="12" cy="15" r="6.2"/><path class="t" d="M12 11.6L12.86 13.8 15.2 13.95 13.4 15.45 13.98 17.75 12 16.48 10.02 17.75 10.6 15.45 8.8 13.95 11.14 13.8Z"/>',
+    seta: '<path class="p" d="M6 2.8v15.6l3.9-3.6 2.7 6.1 2.9-1.3-2.7-6h5.6z"/>',
+    tamanho: '<rect class="p" x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><path d="M12.5 11.5L20.5 3.5M14.6 3.5h5.9v5.9"/>',
+    coracao: '<path class="p" d="M12 20.6S3.4 15.4 3.4 9.3A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 8.6 1.9c0 6.1-8.6 11.3-8.6 11.3z"/>',
+    casulo: '<path d="M12 1.3v3.4"/><path class="p" d="M12 4.6c3.7 0 5.1 4.3 5.1 8.4S15 21.6 12 21.6 6.9 17.1 6.9 13 8.3 4.6 12 4.6z"/><text class="t" x="12" y="16.6" text-anchor="middle" font-size="9.5" font-weight="900" font-family="Segoe UI, system-ui, sans-serif">?</text>',
+    presente: '<rect class="p" x="4.2" y="10.6" width="15.6" height="10" rx="1.2"/><rect class="p" x="3" y="7.2" width="18" height="3.6" rx="1"/><path d="M12 7.2v13.4M12 7.2C10.6 4 7 3.5 7 5.6S10 7.2 12 7.2zM12 7.2c1.4-3.2 5-3.7 5-1.6S14 7.2 12 7.2z"/>',
+    paleta: '<path class="p" d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.5-1.3.3-2.4 1.7-2.4H17a4 4 0 0 0 4-4C21 7.5 17 3 12 3z"/><circle cx="7.4" cy="11.6" r="1.5" style="fill:var(--laranja)"/><circle cx="9.4" cy="7.4" r="1.5" style="fill:var(--sol)"/><circle cx="14" cy="6.6" r="1.5" style="fill:var(--roxo)"/><circle cx="17.2" cy="10" r="1.5" style="fill:var(--verde)"/>',
+    teiaOuro: '<polygon style="fill:var(--sol)" points="12,4.5 18.5,8.25 18.5,15.75 12,19.5 5.5,15.75 5.5,8.25"/><polygon points="12,8.4 15.1,10.2 15.1,13.8 12,15.6 8.9,13.8 8.9,10.2"/><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5"/><path d="M20.6 1.2v4.2M18.5 3.3h4.2" style="stroke-width:1.6"/>',
+    monitores: '<rect class="p" x="2" y="3.5" width="12" height="9" rx="1.5"/><rect class="p" x="10" y="8" width="12" height="9" rx="1.5"/><path d="M16 17v3.2M12.8 20.6h6.4"/>',
+    xicara: '<path d="M8 2.8c-1.2 1.3 1.2 2.2 0 3.6M12 2.8c-1.2 1.3 1.2 2.2 0 3.6"/><path class="p" d="M3.6 9.6h12.6v5a5.2 5.2 0 0 1-5.2 5.2H8.8a5.2 5.2 0 0 1-5.2-5.2z"/><path d="M16.2 11h1.6a2.7 2.7 0 0 1 0 5.4h-1.8"/>',
+    mosca: '<ellipse cx="8.2" cy="9" rx="4.3" ry="2.5" transform="rotate(32 8.2 9)" style="fill:#fff;opacity:.9"/><ellipse cx="15.8" cy="9" rx="4.3" ry="2.5" transform="rotate(-32 15.8 9)" style="fill:#fff;opacity:.9"/><path d="M9.2 13.2l-3.2 1.4M9.2 15.6l-3 2.6M14.8 13.2l3.2 1.4M14.8 15.6l3 2.6"/><ellipse class="p" cx="12" cy="14.6" rx="3.1" ry="5"/><circle class="t" cx="12" cy="8.2" r="2.4"/>',
+    setaFio: '<path d="M21.5 1.8C18 3 10.5 2.6 6.6 7.6" style="stroke-dasharray:2.2 2.4"/><path class="p" d="M6 7.6v12.6l3.2-3 2.3 5 2.4-1.1-2.3-4.9h4.8z"/><path d="M3.6 14.6l9.6-1.8" style="stroke-width:2.2"/>',
+  };
+  const selo = (nome, cor) => `<i class="selo" aria-hidden="true" style="--bg:var(--${cor})"><svg viewBox="0 0 24 24">${ICONES[nome]}</svg></i>`;
+  // na ordem de gratisLista (igual nos três idiomas)
+  const SELOS_GRATIS = [['teia', 'menta'], ['aranha', 'sol'], ['medalha', 'pessego'], ['seta', 'ceu'], ['tamanho', 'limao'], ['coracao', 'rosa']];
+  // recursos da Plus pelo emoji de plusRec
+  const SELOS_REC = { '🎨': ['paleta', 'creme'], '🕸️': ['teiaOuro', 'limao'], '🖥️': ['monitores', 'ceu'], '☕': ['xicara', 'pessego'], '🪰': ['mosca', 'menta'], '🎁': ['setaFio', 'sol'] };
   // toda aranha e todo inseto da Plus fica em segredo no site (casulo "?"); aqui só a raridade das que não são raríssimas
   const RAR_PLUS = { argiope: 2, zygiella: 2, funil: 2 };
   const tagsPlus = (T, r = 3) => `<span class="tag r${r}">${escP(T.raridades[r])}</span> <span class="tag plus">Plus</span>`;
@@ -592,8 +614,12 @@
     },
     // lista da Plus no quadro "Grátis e Plus"
     lista(T) {
-      const li = (ic, t, d) => `<li${ic ? ' class="com-ic"' : ''}>${ic ? `<i class="ic" aria-hidden="true">${ic}</i>` : ''}<span><b>${escP(t)}</b> · ${escP(d)}</span></li>`;
-      return li('', T.plusSecretos[0], T.plusSecretos[1]) + li('', T.plusNovos[0], T.plusNovos[1]) + T.plusRec.map(([ic, t, d]) => li(ic, t, d)).join('');
+      const li = (s, t, d) => `<li>${selo(s[0], s[1])}<span><b>${escP(t)}</b> · ${escP(d)}</span></li>`;
+      return li(['casulo', 'pessego'], T.plusSecretos[0], T.plusSecretos[1]) + li(['presente', 'rosa'], T.plusNovos[0], T.plusNovos[1])
+        + T.plusRec.map(([ic, t, d]) => li(SELOS_REC[ic] || ['presente', 'sol'], t, d)).join('');
+    },
+    listaGratis(itens) {
+      return itens.map((t, i) => { const s = SELOS_GRATIS[i] || ['coracao', 'menta']; return `<li>${selo(s[0], s[1])}<span>${escP(t)}</span></li>`; }).join('');
     },
     MEDALHAS: MEDALHAS_PLUS, MESTRA: MESTRA_PLUS,
     // contagem para os títulos: níveis das medalhas Plus que qualquer um pode ganhar, mais a mestra Lenda Plus

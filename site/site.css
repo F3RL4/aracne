@@ -160,11 +160,13 @@ h2 { font-size: clamp(30px, 4.2vw, 54px); line-height: 1.05; letter-spacing: -.0
 .plano.plus .rot { background: var(--roxo); color: #fff; }
 .plano h3 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -1px; margin: 16px 0 4px; line-height: 1.1; }
 .plano > p { margin: 0 0 18px; color: var(--suave); }
-.plano ul { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 11px; }
-.plano li { display: flex; gap: 11px; font-size: 16px; line-height: 1.4; }
-.plano li::before { content: '✓'; flex: none; width: 24px; height: 24px; display: grid; place-items: center; font-size: 14px; font-weight: 900; border: var(--traco); border-radius: 50%; background: var(--sol); }
-.plano li.com-ic::before { content: none; }
-.plano li .ic { flex: none; width: 24px; text-align: center; font-style: normal; }
+.plano ul { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 14px; }
+.plano li { display: flex; gap: 12px; font-size: 16px; line-height: 1.4; }
+/* selo redondo colorido com o desenho do item (desenhos em textos.js, ICONES) */
+.selo { flex: none; width: 36px; height: 36px; margin-top: -7px; display: grid; place-items: center; border: var(--traco); border-radius: 50%; background: var(--bg, var(--sol)); }
+.selo svg { display: block; width: 21px; height: 21px; fill: none; stroke: var(--tinta); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.selo .p { fill: #fff; }
+.selo .t { fill: var(--tinta); stroke: none; }
 .plano.plus li span { color: var(--suave); font-size: 14.5px; } .plano.plus li b { color: var(--tinta); font-size: 16px; font-weight: 750; }
 .plano .btn { margin-top: auto; align-self: flex-start; }
 .plano small { display: block; margin-top: 14px; color: var(--suave); font-size: 13.5px; }
