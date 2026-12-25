@@ -2,6 +2,18 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '1.1.2',
+      pt: [
+        'Na versão da Microsoft Store: a Plus comprada agora liga sempre que você abre o Aracne, inclusive pelo menu Iniciar e quando o PC liga. Na 1.1.1, em alguns computadores ela continuava desligada mesmo depois da compra.',
+      ],
+      en: [
+        'In the Microsoft Store version: once you buy Plus, it now always turns on when you open Aracne, including from the Start menu and when your PC starts. In 1.1.1 it could stay off on some computers even after buying it.',
+      ],
+      es: [
+        'En la versión de Microsoft Store: la Plus comprada ahora se activa siempre que abres Aracne, también desde el menú Inicio y al encender el PC. En la 1.1.1, en algunos equipos seguía desactivada aunque la hubieras comprado.',
+      ],
+    },
+    {
       v: '1.1.1',
       pt: [
         'Ícone novo: a aranha amarela no meio do salto, com o fio de seda, agora na bandeja, na barra de tarefas, nas janelas e no instalador.',
