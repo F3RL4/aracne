@@ -185,35 +185,8 @@
     $('calSum').textContent = T('n.calSum', { w: SEM, dur: tempo(totalS), d: comDias });
   }
 
-  // ---------- coleção de mudas: medalhas em conjuntos de 7, cada pele com a cor do inseto mais comido ----------
-  const MATERIAIS = [
-    ['#f4efe3', '#d9cfbd', '#b8ad97'], ['#f6c46b', '#d68b2c', '#9a5a14'], ['#eef1f4', '#b9c2cc', '#7f8a96'],
-    ['#fbe38a', '#e0b331', '#a77b10'], ['#d9e4ff', '#8ea3e8', '#4b5bb0'],
-  ];
-  function material(i) {
-    if (i < MATERIAIS.length) return MATERIAIS[i];
-    const h = (i * 67) % 360;
-    return [`hsl(${h},70%,85%)`, `hsl(${h},55%,60%)`, `hsl(${h},50%,38%)`];
-  }
-  function desenharMedalha(cv, mat, muda) {
-    const g = cv.getContext('2d'), S = cv.width, c = S / 2;
-    g.clearRect(0, 0, S, S);
-    if (!muda) { g.setLineDash([4, 4]); g.strokeStyle = '#cfc6b5'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, S * 0.42, 0, Math.PI * 2); g.stroke(); return; }
-    const gr = g.createRadialGradient(c - S * 0.12, c - S * 0.14, S * 0.05, c, c, S * 0.48);
-    gr.addColorStop(0, mat[0]); gr.addColorStop(0.6, mat[1]); gr.addColorStop(1, mat[2]);
-    g.fillStyle = gr; g.beginPath(); g.arc(c, c, S * 0.46, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.arc(c, c, S * 0.36, 0, Math.PI * 2); g.fill();
-    const cor = (muda.type && window.Insect && Insect.TYPES[muda.type] && Insect.TYPES[muda.type].cor) || '#8a8378';
-    g.save(); g.translate(c, c); g.scale(S / 64, S / 64); g.globalAlpha = 0.85;
-    g.strokeStyle = cor; g.fillStyle = cor; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 1.6;
-    const pernas = [[[2, -4], [8, -12], [7, -17]], [[3, -2], [11, -6], [14, -11]], [[3, 1], [12, 1], [15, 7]], [[2, 3], [8, 8], [9, 15]]];
-    for (const s of [1, -1]) for (const [a, b, e] of pernas) { g.beginPath(); g.moveTo(a[0] * s, a[1]); g.lineTo(b[0] * s, b[1]); g.lineTo(e[0] * s, e[1]); g.stroke(); }
-    g.beginPath(); g.ellipse(0, -4, 3.6, 3.4, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(0, 4.5, 4.6, 6, 0, 0, Math.PI * 2); g.fill();
-    g.restore();
-    g.fillStyle = mat[2]; g.font = `bold ${Math.round(S * 0.15)}px Segoe UI`; g.textAlign = 'center';
-    g.fillText(String(muda.level), c, S - S * 0.1);
-  }
+  // ---------- coleção de mudas: medalhas em conjuntos de 7, cada coleção com material e formato próprios
+  // (desenho em Conquistas.desenharMuda); cada pele vem na cor do inseto mais comido naquela fase ----------
   function colecao(p, nome) {
     const mudas = (p.stats && p.stats.molts) || [];
     if (!mudas.length) { $('colecao').innerHTML = `<div class="nota">${esc(T('n.colEmpty', { name: nome }))}</div>`; return; }
@@ -231,7 +204,7 @@
     $('colecao').innerHTML = html;
     for (const cv of $('colecao').querySelectorAll('canvas')) {
       const i = +cv.dataset.i, muda = mudas[i];
-      desenharMedalha(cv, material(+cv.dataset.k), muda);
+      Conquistas.desenharMuda(cv, +cv.dataset.k, muda || null);
       if (muda) cv.title = T('n.medal', { n: i + 1, level: muda.level, date: dataCurta(muda.date) }) + (muda.type ? '\n' + T('n.medalTint', { bug: T('bugs.' + muda.type) }) : '');
     }
   }

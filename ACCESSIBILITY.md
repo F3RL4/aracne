@@ -144,7 +144,7 @@ Pull requests that change her behavior or the Nest should say how they affect th
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) maintains Aracne and this document, and reviews it
 whenever a release changes how she behaves or the Nest.
 
-Last reviewed: December 2026 (version 1.2.0).
+Last reviewed: December 2026 (version 1.2.1).
 
 ---
 
@@ -296,4 +296,4 @@ Pull requests que mudam o comportamento dela ou o Ninho devem contar como afetam
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém o Aracne e este documento, e revisa o texto
 sempre que uma versão muda o jeito dela ou o Ninho.
 
-Última revisão: dezembro de 2026 (versão 1.2.0).
+Última revisão: dezembro de 2026 (versão 1.2.1).

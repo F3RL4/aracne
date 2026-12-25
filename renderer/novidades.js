@@ -2,6 +2,24 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '1.2.1',
+      pt: [
+        'Cada coleção de mudas ganhou uma medalha própria: casulo de seda, gota de âmbar com a pele presa dentro, moeda de prata com a teia gravada, sol de ouro, estrela com a pele virando constelação e, da 6ª coleção em diante, cristais lapidados que mudam de cor a cada coleção.',
+        'As medalhas de coleção nas Conquistas usam o mesmo desenho, e o espaço vazio da coleção em andamento já mostra o formato da próxima medalha.',
+        'O que a aranha está fazendo, no topo do Ninho, agora cabe numa linha só.',
+      ],
+      en: [
+        'Each molt collection has its own medal now: a silk cocoon, an amber drop with the skin trapped inside, a silver coin with an engraved web, a golden sun, a star where the skin becomes a constellation and, from the 6th collection on, cut crystals that change color with every collection.',
+        'The collection medals in Achievements use the same design, and the empty slots of the collection in progress already show the shape of the next medal.',
+        'What the spider is doing, at the top of the Nest, now fits on a single line.',
+      ],
+      es: [
+        'Cada colección de mudas tiene ahora su propia medalla: capullo de seda, gota de ámbar con la piel atrapada dentro, moneda de plata con la telaraña grabada, sol de oro, estrella donde la piel se vuelve constelación y, desde la 6.ª colección, cristales tallados que cambian de color en cada colección.',
+        'Las medallas de colección en Logros usan el mismo diseño, y los huecos de la colección en curso ya muestran la forma de la próxima medalla.',
+        'Lo que está haciendo la araña, arriba del Nido, ahora cabe en una sola línea.',
+      ],
+    },
+    {
       v: '1.2.0',
       pt: [
         'Ninho de cara nova: menu na lateral (dá para encolher), ícones desenhados e tudo mais fácil de achar. Em janela estreita o menu vira uma barra embaixo.',

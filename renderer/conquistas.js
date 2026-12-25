@@ -97,19 +97,18 @@
     { id: 'fotos', g: 'arte', icone: 'camera', niveis: [1, 25, 100], v: (st) => st.photos || 0,
       nome: { pt: 'Modelo', en: 'Model' }, desc: { pt: ['Aparecer em 1 foto', 'Aparecer em {n} fotos'], en: ['Appear in 1 photo', 'Appear in {n} photos'] } },
   ];
-  // uma medalha (de ouro) para cada coleção de mudas completa (7 mudas cada), com a pele da muda
-  // na cor do material da coleção (as mesmas cores da aba Mudas do Ninho)
+  // uma medalha para cada coleção de mudas completa (7 mudas cada), no mesmo desenho da coleção na aba Mudas do Ninho
   const COLECOES = [
-    ['seda', 'Fio de seda', 'Silk thread', 'Hilo de seda', 'Seda', 'Silk', 'Seda', ['#f4efe3', '#d9cfbd', '#b8ad97']],
-    ['ambar', 'Gota de âmbar', 'Amber drop', 'Gota de ámbar', 'Âmbar', 'Amber', 'Ámbar', ['#f6c46b', '#d68b2c', '#9a5a14']],
-    ['prata', 'Teia de prata', 'Silver web', 'Telaraña de plata', 'Prata', 'Silver', 'Plata', ['#eef1f4', '#b9c2cc', '#7f8a96']],
-    ['ouro', 'Pele de ouro', 'Golden skin', 'Piel de oro', 'Ouro', 'Gold', 'Oro', ['#fbe38a', '#e0b331', '#a77b10']],
-    ['estelar', 'Poeira de estrelas', 'Stardust', 'Polvo de estrellas', 'Estelar', 'Starlight', 'Estelar', ['#d9e4ff', '#8ea3e8', '#4b5bb0']],
+    ['seda', 'Fio de seda', 'Silk thread', 'Hilo de seda', 'Seda', 'Silk', 'Seda'],
+    ['ambar', 'Gota de âmbar', 'Amber drop', 'Gota de ámbar', 'Âmbar', 'Amber', 'Ámbar'],
+    ['prata', 'Teia de prata', 'Silver web', 'Telaraña de plata', 'Prata', 'Silver', 'Plata'],
+    ['ouro', 'Pele de ouro', 'Golden skin', 'Piel de oro', 'Ouro', 'Gold', 'Oro'],
+    ['estelar', 'Poeira de estrelas', 'Stardust', 'Polvo de estrellas', 'Estelar', 'Starlight', 'Estelar'],
   ];
-  COLECOES.forEach(([k, pt, en, es, mpt, men, mes, material], i) => {
+  COLECOES.forEach(([k, pt, en, es, mpt, men, mes], i) => {
     const n = (i + 1) * 7, de = i * 7 + 1;
     LISTA.push({
-      id: 'colecao_' + k, g: 'cresce', icone: 'muda', material, niveis: [n], v: (st) => (st.molts || []).length,
+      id: 'colecao_' + k, g: 'cresce', icone: 'muda', colecao: i, niveis: [n], v: (st) => (st.molts || []).length,
       nome: { pt, en, es },
       desc: {
         pt: ['', `Completar a coleção de mudas ${mpt} (mudas ${de} a ${n})`],
@@ -619,15 +618,6 @@
     const m = g.getTransform();
     g.save(); g.scale(0.62, 0.62); sp.draw(g, Math.max(1, m.a * 0.62)); g.restore();
   }
-  function pele(g, mat) {
-    g.save(); g.scale(0.72, 0.72); g.translate(0, 1);
-    g.strokeStyle = mat[2]; g.fillStyle = mat[2]; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 1.7;
-    const pernas = [[[2, -4], [8, -12], [7, -17]], [[3, -2], [11, -6], [14, -11]], [[3, 1], [12, 1], [15, 7]], [[2, 3], [8, 8], [9, 15]]];
-    for (const s of [1, -1]) for (const [a, b, e] of pernas) { g.beginPath(); g.moveTo(a[0] * s, a[1]); g.lineTo(b[0] * s, b[1]); g.lineTo(e[0] * s, e[1]); g.stroke(); }
-    g.beginPath(); g.ellipse(0, -4, 3.6, 3.4, 0, 0, TAU); g.fill();
-    g.beginPath(); g.ellipse(0, 4.5, 4.6, 6, 0, 0, TAU); g.fill();
-    g.restore();
-  }
 
   // ---------- medalha comum ----------
   function desenhar(cv, c, nivel, ganha, frac) {
@@ -635,6 +625,7 @@
     const cor = GRUPOS[c.g].cor;
     const tier = c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : nivel;
     const m = ganha ? METAL[tier] : CINZA;
+    if (c.colecao != null && ganha) { desenharColecao(g, c, cor); return; }
     fita(g, [cor], ganha);
     sombraNoPapel(g, 20);
     if (ganha && tier === 2) louros(g, 21.3, m);
@@ -648,14 +639,6 @@
       e.addColorStop(0, '#fffef8'); e.addColorStop(1, '#eadfc6');
       g.fillStyle = e; circ(g, 15.3); g.fill();
       g.save(); circ(g, 15.3); g.clip(); aranhaNoCentro(g, c.look); g.restore();
-      brilhoDeVidro(g, 15.3);
-      g.strokeStyle = m.fu; g.globalAlpha = 0.55; g.lineWidth = 0.45; circ(g, 15.3); g.stroke(); g.globalAlpha = 1;
-    } else if (c.material && ganha) {
-      const mat = c.material, e = g.createRadialGradient(-4, -5, 1.5, 0, 0, 16);
-      e.addColorStop(0, mat[0]); e.addColorStop(0.6, mat[1]); e.addColorStop(1, mat[2]);
-      g.fillStyle = e; circ(g, 15.3); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.38)'; circ(g, 11.8); g.fill();
-      g.save(); circ(g, 15.3); g.clip(); pele(g, mat); g.restore();
       brilhoDeVidro(g, 15.3);
       g.strokeStyle = m.fu; g.globalAlpha = 0.55; g.lineWidth = 0.45; circ(g, 15.3); g.stroke(); g.globalAlpha = 1;
     } else gravar(g, c.icone === 'visual' ? 'oficial' : c.icone, 0.64, m, !ganha);
@@ -744,12 +727,332 @@
     if (!ganha) anelDeProgresso(g, 27, frac, '#e2b53e');
   }
 
+  // ---------- medalhas das coleções de mudas (aba Mudas do Ninho e medalhas "Coleção ..." das conquistas) ----------
+  // Cada coleção de 7 mudas tem material e formato próprios: 1 Seda (casulo de seda com cordão torcido),
+  // 2 Âmbar (gota de resina com a pele presa dentro), 3 Prata (moeda com a teia gravada), 4 Ouro (sol de ouro com louros),
+  // 5 Estelar (estrela lapidada, a pele virando constelação) e, da 6ª em diante, Cristal (pedra lapidada, cor nova a cada coleção).
+  // A pele vem na cor do inseto que ela mais comeu naquela fase; o número é o nível da muda. Desenho em 64 unidades, centro em (32, 32).
+  const Mudas = (() => {
+    const sorteio = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const [BRONZE, PRATA, OURO] = METAL;
+    const hex = (c) => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const mistura = (a, b, t) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
+    const corDe = (muda) => (muda && muda.cor) || (muda && muda.type && root.Insect && Insect.TYPES[muda.type] && Insect.TYPES[muda.type].cor) || '#8a8378';
+
+
+    // ---------- a pele (exúvia): 8 pernas, cefalotórax e abdômen ----------
+    const PERNAS = [[[2, -4], [8, -12], [7, -17]], [[3, -2], [11, -6], [14, -11]], [[3, 1], [12, 1], [15, 7]], [[2, 3], [8, 8], [9, 15]]];
+    function pelePath(g, fn) {
+      for (const s of [1, -1]) for (const [a, b, e] of PERNAS) { g.beginPath(); g.moveTo(a[0] * s, a[1]); g.lineTo(b[0] * s, b[1]); g.lineTo(e[0] * s, e[1]); fn('perna'); }
+      g.beginPath(); g.ellipse(0, -4, 3.6, 3.4, 0, 0, TAU); fn('corpo');
+      g.beginPath(); g.ellipse(0, 4.5, 4.6, 6, 0, 0, TAU); fn('corpo');
+    }
+    // pele cheia, com contorno (cloisonné) e luz em cima
+    function pele(g, cor, o = {}) {
+      const k = o.esc || 0.72;
+      g.save(); g.translate(o.x || 0, (o.y || 0) + 1); g.scale(k, k);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      if (o.contorno) {
+        g.strokeStyle = o.contorno; g.fillStyle = o.contorno;
+        pelePath(g, (t) => { g.lineWidth = t === 'perna' ? 3.4 : 1.8; g.stroke(); });
+      }
+      g.globalAlpha = o.alfa == null ? 1 : o.alfa;
+      const gr = g.createLinearGradient(-6, -10, 6, 12);
+      gr.addColorStop(0, mistura(cor, '#ffffff', 0.35)); gr.addColorStop(0.5, cor); gr.addColorStop(1, mistura(cor, '#000000', 0.35));
+      g.strokeStyle = gr; g.fillStyle = gr;
+      pelePath(g, (t) => { if (t === 'perna') { g.lineWidth = 1.7; g.stroke(); } else g.fill(); });
+      // a casca é oca: um fio de luz em cima de cada parte
+      g.globalAlpha *= 0.75; g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 0.45;
+      g.beginPath(); g.ellipse(-0.8, -4.6, 2.2, 1.9, 0, Math.PI * 1.05, Math.PI * 1.75); g.stroke();
+      g.beginPath(); g.ellipse(-1, 3.4, 2.9, 4.2, 0, Math.PI * 1.05, Math.PI * 1.7); g.stroke();
+      g.restore();
+    }
+    function numero(g, n, x, y, o = {}) {
+      g.save(); g.font = `800 ${o.tam || 7.2}px 'Segoe UI Variable Display','Segoe UI',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (o.luz) { g.fillStyle = o.luz; g.fillText(n, x + 0.35, y + 0.4); }
+      if (o.brilho) { g.shadowColor = o.brilho; g.shadowBlur = 3; }
+      g.fillStyle = o.cor || '#3a3127'; g.fillText(n, x, y);
+      g.restore();
+    }
+    function sombra(g, path, dx = 1.1, dy = 2.2, a = 0.3) {
+      g.save(); g.translate(dx, dy); g.filter = 'blur(1.6px)'; g.fillStyle = `rgba(40,24,8,${a})`; path(); g.fill(); g.restore();
+    }
+
+    // ================= 1. SEDA: casulo de seda, cordão trançado em volta =================
+    const seda = {
+      nome: 'Seda', contorno: (g) => circ(g, 27),
+      desenhar(g, muda, r) {
+        sombra(g, () => circ(g, 27));
+        // cordão trançado
+        g.fillStyle = '#a8977a'; circ(g, 27.2); g.fill();
+        const N = 40;
+        for (let i = 0; i < N; i++) {
+          const a = i * TAU / N;
+          g.save(); g.rotate(a); g.translate(25.3, 0); g.rotate(1.02);
+          const f = g.createLinearGradient(-1.3, -1.3, 1.3, 1.3);
+          f.addColorStop(0, '#fffdf7'); f.addColorStop(0.45, '#efe6d2'); f.addColorStop(1, '#b3a284');
+          g.fillStyle = f; g.beginPath(); g.ellipse(0, 0, 3.5, 1.32, 0, 0, TAU); g.fill();
+          g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 0.28; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(-2.2, -0.45); g.lineTo(1.6, -0.62); g.stroke();
+          g.restore();
+        }
+        g.strokeStyle = 'rgba(110,90,60,0.45)'; g.lineWidth = 0.3; circ(g, 27.2); g.stroke();
+        // casulo: seda enrolada, com brilho de madrepérola
+        const ri = 23.2;
+        const base = g.createRadialGradient(-6, -7, 2, 0, 0, ri);
+        base.addColorStop(0, '#fffefa'); base.addColorStop(0.6, '#f3ecdd'); base.addColorStop(1, '#d8cbb0');
+        g.fillStyle = base; circ(g, ri); g.fill();
+        g.save(); circ(g, ri); g.clip();
+        for (let i = 0; i < 46; i++) {
+          const rot = r() * TAU, rx = 10 + r() * 22, ry = 3 + r() * 9;
+          g.save(); g.rotate(rot); g.translate((r() - 0.5) * 8, (r() - 0.5) * 8);
+          g.strokeStyle = i % 3 ? 'rgba(255,255,255,0.75)' : 'rgba(150,132,100,0.2)'; g.lineWidth = 0.22 + r() * 0.2;
+          g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, TAU); g.stroke(); g.restore();
+        }
+        const nacar = g.createConicGradient(r() * TAU, 0, 0);
+        ['rgba(255,190,210,0.16)', 'rgba(190,220,255,0.16)', 'rgba(255,240,190,0.16)', 'rgba(200,255,230,0.14)', 'rgba(255,190,210,0.16)'].forEach((c, i, l) => nacar.addColorStop(i / (l.length - 1), c));
+        g.fillStyle = nacar; g.fillRect(-ri, -ri, 2 * ri, 2 * ri);
+        const si = g.createRadialGradient(0.6, 0.8, ri * 0.75, 0, 0, ri);
+        si.addColorStop(0, 'rgba(0,0,0,0)'); si.addColorStop(1, 'rgba(90,70,40,0.28)');
+        g.fillStyle = si; g.fillRect(-ri, -ri, 2 * ri, 2 * ri);
+        g.restore();
+        pele(g, corDe(muda), { alfa: 0.88, y: -2 });
+        // etiqueta de seda com o número
+        g.fillStyle = '#fffaf0'; g.strokeStyle = 'rgba(140,120,90,0.55)'; g.lineWidth = 0.4;
+        g.beginPath(); g.roundRect(-5.6, 13.2, 11.2, 7, 3.5); g.fill(); g.stroke();
+        numero(g, muda.level, 0, 16.9, { tam: 6.2, cor: '#6b5a3c' });
+      },
+    };
+
+    // ================= 2. ÂMBAR: gota de resina com a pele presa dentro, como fóssil =================
+    const gota = (g) => { g.beginPath(); g.moveTo(0, -24.5); g.bezierCurveTo(8, -14, 20, -6, 20, 6.5); g.arc(0, 6.5, 20, 0, Math.PI); g.bezierCurveTo(-20, -6, -8, -14, 0, -24.5); g.closePath(); };
+    const ambar = {
+      nome: 'Âmbar', contorno: (g) => gota(g),
+      desenhar(g, muda, r) {
+        sombra(g, () => gota(g), 1.3, 2.6, 0.34);
+        const f = g.createRadialGradient(-5, 0, 2, 0, 5, 26);
+        f.addColorStop(0, '#ffe39a'); f.addColorStop(0.35, '#f5b041'); f.addColorStop(0.75, '#c8650f'); f.addColorStop(1, '#7c3605');
+        g.fillStyle = f; gota(g); g.fill();
+        g.save(); gota(g); g.clip();
+        // brilho quente por dentro
+        const nu = g.createRadialGradient(4, 10, 0, 4, 10, 16);
+        nu.addColorStop(0, 'rgba(255,230,150,0.55)'); nu.addColorStop(1, 'rgba(255,230,150,0)');
+        g.fillStyle = nu; g.fillRect(-22, -26, 44, 52);
+        // a pele afundada na resina
+        pele(g, corDe(muda), { alfa: 0.7, y: 3.5, esc: 0.78 });
+        g.fillStyle = 'rgba(255,175,70,0.26)'; g.fillRect(-22, -26, 44, 52);
+        // bolhinhas presas
+        for (let i = 0; i < 7; i++) {
+          const x = (r() - 0.5) * 26, y = -4 + r() * 22, rr = 0.4 + r() * 1.1;
+          g.strokeStyle = 'rgba(255,245,215,0.75)'; g.lineWidth = 0.25; circ(g, rr, x, y); g.stroke();
+          g.fillStyle = 'rgba(255,255,255,0.85)'; circ(g, rr * 0.35, x - rr * 0.35, y - rr * 0.35); g.fill();
+        }
+        // sombra da borda e luz de vidro
+        const bo = g.createRadialGradient(0, 6, 14, 0, 6, 22);
+        bo.addColorStop(0, 'rgba(90,30,0,0)'); bo.addColorStop(1, 'rgba(90,30,0,0.42)');
+        g.fillStyle = bo; g.fillRect(-22, -26, 44, 52);
+        const v = g.createLinearGradient(-14, -14, -2, 6);
+        v.addColorStop(0, 'rgba(255,255,255,0.75)'); v.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = v; g.beginPath(); g.ellipse(-8, -3, 4.2, 11, 0.42, 0, TAU); g.fill();
+        g.restore();
+        faisca(g, -9.5, -7, 2.6, 0.95);
+        g.strokeStyle = 'rgba(255,236,190,0.7)'; g.lineWidth = 0.7; g.lineCap = 'round';
+        g.beginPath(); g.arc(0, 6.5, 18.2, 0.15, 1.2); g.stroke();
+        g.strokeStyle = 'rgba(80,30,0,0.55)'; g.lineWidth = 0.5; gota(g); g.stroke();
+        // engaste de bronze no alto, com argola
+        g.strokeStyle = BRONZE.es; g.lineWidth = 1.1; circ(g, 2.3, 0, -27.4); g.stroke();
+        g.strokeStyle = BRONZE.hi; g.lineWidth = 0.35; g.beginPath(); g.arc(0, -27.4, 2.3, Math.PI * 1.1, Math.PI * 1.7); g.stroke();
+        const cap = g.createLinearGradient(-5, 0, 5, 0);
+        cap.addColorStop(0, BRONZE.es); cap.addColorStop(0.35, BRONZE.hi); cap.addColorStop(0.7, BRONZE.me); cap.addColorStop(1, BRONZE.fu);
+        g.fillStyle = cap; g.beginPath(); g.moveTo(-4.4, -21); g.quadraticCurveTo(0, -27.5, 4.4, -21); g.quadraticCurveTo(0, -19.4, -4.4, -21); g.fill();
+        numero(g, muda.level, 0, 19.2, { tam: 6.8, cor: '#5a2400', luz: 'rgba(255,236,185,0.9)' });
+      },
+    };
+
+    // ================= 3. PRATA: moeda de prata com a teia gravada e a pele em esmalte =================
+    const prata = {
+      nome: 'Prata', contorno: (g) => circ(g, 26),
+      desenhar(g, muda) {
+        sombraNoPapel(g, 26);
+        disco(g, PRATA, 26);
+        const ri = 21.4;
+        g.save(); circ(g, ri - 0.4); g.clip();
+        const teia = (dx, dy, cor) => {
+          g.save(); g.translate(dx, dy); g.strokeStyle = cor; g.lineWidth = 0.32;
+          const n = 12;
+          for (let i = 0; i < n; i++) { const a = i * TAU / n; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * ri, Math.sin(a) * ri); g.stroke(); }
+          for (let k = 1; k <= 6; k++) { const rr = k * 3.3; g.beginPath(); for (let i = 0; i <= n; i++) { const a = i * TAU / n, q = rr * (0.92 + 0.08 * Math.cos(i * 1.7)); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.stroke(); }
+          g.restore();
+        };
+        teia(0.3, 0.35, 'rgba(255,255,255,0.7)');
+        teia(0, 0, 'rgba(40,48,58,0.42)');
+        g.restore();
+        pele(g, corDe(muda), { contorno: PRATA.es, y: -1.5 });
+        // plaquinha com o número
+        const pl = g.createLinearGradient(0, 13, 0, 20.5);
+        pl.addColorStop(0, PRATA.hi); pl.addColorStop(0.5, PRATA.lu); pl.addColorStop(1, PRATA.me);
+        g.fillStyle = pl; g.strokeStyle = PRATA.es; g.lineWidth = 0.4;
+        g.beginPath(); g.roundRect(-6, 13.6, 12, 6.8, 1.6); g.fill(); g.stroke();
+        numero(g, muda.level, 0, 17.1, { tam: 5.8, cor: PRATA.fu, luz: '#ffffff' });
+        contas(g, 23.7, 30, 0.62, PRATA);
+        reflexo(g, 26, 0.85);
+      },
+    };
+
+    // ================= 4. OURO: sol de ouro, louros e a pele em esmalte com filete dourado =================
+    const raios = (g, n, R1, R2) => { g.beginPath(); for (let i = 0; i < 2 * n; i++) { const rr = i % 2 ? R2 : R1, a = -Math.PI / 2 + i * Math.PI / n; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); };
+    const ouro = {
+      nome: 'Ouro', contorno: (g) => raios(g, 20, 28.5, 25.2),
+      desenhar(g, muda) {
+        sombra(g, () => raios(g, 20, 28.5, 25.2), 1.2, 2.4, 0.32);
+        g.fillStyle = conico(g, OURO, 0.4); raios(g, 20, 28.5, 25.2); g.fill();
+        g.strokeStyle = OURO.es; g.lineWidth = 0.3; g.stroke();
+        for (let i = 0; i < 20; i++) { const a = -Math.PI / 2 + i * TAU / 20; g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 0.25; g.beginPath(); g.moveTo(Math.cos(a) * 24.5, Math.sin(a) * 24.5); g.lineTo(Math.cos(a) * 28, Math.sin(a) * 28); g.stroke(); }
+        disco(g, OURO, 24.6);
+        const ri = 20.2;
+        g.save(); circ(g, ri - 0.3); g.clip();
+        // guilhoché: raios finos saindo do centro
+        for (let i = 0; i < 72; i++) { const a = i * TAU / 72; g.strokeStyle = i % 2 ? 'rgba(255,255,255,0.18)' : 'rgba(85,57,2,0.13)'; g.lineWidth = 0.3; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * ri, Math.sin(a) * ri); g.stroke(); }
+        g.restore();
+        louros(g, 17.2, OURO, 5, 0.72);
+        pele(g, corDe(muda), { contorno: OURO.es, y: -2.5, esc: 0.66 });
+        // cartela com o número e uma pedrinha em cima
+        const pl = g.createLinearGradient(0, 12.6, 0, 20);
+        pl.addColorStop(0, OURO.hi); pl.addColorStop(0.5, OURO.lu); pl.addColorStop(1, OURO.me);
+        g.fillStyle = pl; g.strokeStyle = OURO.es; g.lineWidth = 0.4;
+        g.beginPath(); g.ellipse(0, 16.4, 6.4, 3.8, 0, 0, TAU); g.fill(); g.stroke();
+        numero(g, muda.level, 0, 16.6, { tam: 5.6, cor: OURO.fu, luz: OURO.hi });
+        const pd = g.createRadialGradient(-0.4, -21.6, 0.1, 0, -21, 2);
+        pd.addColorStop(0, '#ffd4d4'); pd.addColorStop(0.4, '#e0303e'); pd.addColorStop(1, '#6e0712');
+        g.fillStyle = pd; circ(g, 1.7, 0, -21); g.fill(); g.strokeStyle = OURO.es; g.lineWidth = 0.45; g.stroke();
+        reflexo(g, 24.6, 0.9);
+        faisca(g, -15, -14, 2.4, 0.9); faisca(g, 17.5, 9, 1.5, 0.7);
+      },
+    };
+
+    // ================= 5. ESTELAR: estrela lapidada de platina, céu de esmalte e a pele virando constelação =================
+    const estelar = {
+      nome: 'Estelar', contorno: (g) => { g.beginPath(); for (let i = 0; i < 16; i++) { const rr = i % 2 ? 20 : 29, a = -Math.PI / 2 + i * Math.PI / 8; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); },
+      desenhar(g, muda, r) {
+        sombra(g, () => estelar.contorno(g), 1.2, 2.4, 0.34);
+        const fase = (i) => ['#ffe1f4', '#d9e6ff', '#fff3cf', '#d6fff0'][i % 4];
+        const borda = lapidada(g, 8, 29, 20, (i, luz) => mistura(i % 2 ? '#7a83b8' : '#aab4e6', fase(i).replace('#', '#'), 0.15 + luz * 0.6));
+        g.strokeStyle = 'rgba(40,45,90,0.55)'; g.lineWidth = 0.4; borda(); g.stroke();
+        for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4; faisca(g, Math.cos(a) * 26.8, Math.sin(a) * 26.8, 1.3, 0.75); }
+        // aro furta-cor
+        const aro = g.createConicGradient(0, 0, 0);
+        ['#ffd1ec', '#c9dcff', '#c7fff0', '#fff1bf', '#ffd1ec'].forEach((c, i, l) => aro.addColorStop(i / (l.length - 1), c));
+        g.fillStyle = aro; circ(g, 19.6); g.fill();
+        g.strokeStyle = 'rgba(40,45,90,0.5)'; g.lineWidth = 0.35; g.stroke();
+        // céu de esmalte
+        const ri = 17.6;
+        const ceu = g.createRadialGradient(-4, -5, 1, 0, 0, ri);
+        ceu.addColorStop(0, '#433f9e'); ceu.addColorStop(0.6, '#1d1858'); ceu.addColorStop(1, '#0a0822');
+        g.fillStyle = ceu; circ(g, ri); g.fill();
+        g.save(); circ(g, ri); g.clip();
+        for (const [cx, cy, cor] of [[(r() - 0.5) * 18, (r() - 0.5) * 18, '255,110,200'], [(r() - 0.5) * 18, (r() - 0.5) * 18, '90,220,230']]) {
+          const n = g.createRadialGradient(cx, cy, 0, cx, cy, 11); n.addColorStop(0, `rgba(${cor},0.28)`); n.addColorStop(1, `rgba(${cor},0)`);
+          g.fillStyle = n; g.fillRect(-ri, -ri, 2 * ri, 2 * ri);
+        }
+        for (let i = 0; i < 55; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + r() * 0.6})`; circ(g, 0.12 + r() * 0.3, (r() - 0.5) * 2 * ri, (r() - 0.5) * 2 * ri); g.fill(); }
+        // a pele em constelação: fios de luz entre as juntas e uma estrela em cada junta
+        const cor = mistura(corDe(muda), '#ffffff', 0.45), k = 0.66;
+        g.save(); g.translate(0, -1.2); g.scale(k, k);
+        g.shadowColor = cor; g.shadowBlur = 4; g.strokeStyle = cor; g.lineCap = 'round'; g.lineJoin = 'round';
+        g.lineWidth = 0.8; g.globalAlpha = 0.85;
+        pelePath(g, (t) => { if (t === 'perna') g.stroke(); });
+        g.globalAlpha = 0.55; g.fillStyle = cor;
+        g.beginPath(); g.ellipse(0, -4, 3.6, 3.4, 0, 0, TAU); g.fill();
+        g.beginPath(); g.ellipse(0, 4.5, 4.6, 6, 0, 0, TAU); g.fill();
+        g.globalAlpha = 1; g.shadowColor = '#ffffff'; g.shadowBlur = 3; g.fillStyle = '#ffffff';
+        for (const s of [1, -1]) for (const p of PERNAS) for (const [x, y] of p.slice(1)) { circ(g, 0.85, x * s, y); g.fill(); }
+        g.restore();
+        g.restore();
+        brilhoDeVidro(g, ri);
+        numero(g, muda.level, 0, 13.4, { tam: 5.4, cor: '#ffffff', brilho: cor });
+        faisca(g, -10, -9.5, 2, 0.9);
+      },
+    };
+
+    // ================= 6 em diante. CRISTAL: pedra lapidada, cor nova a cada coleção =================
+    function cristal(k) {
+      const h = (k * 67 + 200) % 360;
+      const c = (l, s = 70, a = 1) => `hsla(${h},${s}%,${l}%,${a})`;
+      const contorno = (g) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + Math.PI / 8 + i * TAU / 8; g.lineTo(Math.cos(a) * 26.5, Math.sin(a) * 26.5); } g.closePath(); };
+      return {
+        nome: 'Coleção ' + (k + 1), contorno,
+        desenhar(g, muda) {
+          sombra(g, () => contorno(g), 1.2, 2.4, 0.32);
+          // coroa: facetas em volta da mesa
+          const P = (i, R) => { const a = -Math.PI / 2 + Math.PI / 8 + i * TAU / 8; return [Math.cos(a) * R, Math.sin(a) * R]; };
+          for (let i = 0; i < 8; i++) {
+            const [x1, y1] = P(i, 26.5), [x2, y2] = P(i + 1, 26.5), [x3, y3] = P(i + 1, 17), [x4, y4] = P(i, 17);
+            const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, luz = ((-mx - my) / 40 + 1) / 2;
+            g.fillStyle = c(28 + luz * 52, 60 + luz * 20); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill();
+            g.fillStyle = c(92, 80, 0.25 * luz); g.beginPath(); g.moveTo(x1, y1); g.lineTo(mx * 0.82, my * 0.82); g.lineTo(x4, y4); g.closePath(); g.fill();
+          }
+          g.strokeStyle = c(22, 60, 0.7); g.lineWidth = 0.4; contorno(g); g.stroke();
+          // mesa
+          const mesa = () => { g.beginPath(); for (let i = 0; i < 8; i++) { const [x, y] = P(i, 17); g.lineTo(x, y); } g.closePath(); };
+          const mg = g.createLinearGradient(-14, -16, 14, 16);
+          mg.addColorStop(0, c(88, 85)); mg.addColorStop(0.45, c(62, 75)); mg.addColorStop(1, c(34, 70));
+          g.fillStyle = mg; mesa(); g.fill();
+          g.save(); mesa(); g.clip();
+          const arco = g.createConicGradient(0.6, 4, -4);
+          ['rgba(255,80,80,0.18)', 'rgba(255,220,80,0.18)', 'rgba(80,255,160,0.18)', 'rgba(80,160,255,0.18)', 'rgba(200,90,255,0.18)', 'rgba(255,80,80,0.18)'].forEach((cc, i, l) => arco.addColorStop(i / (l.length - 1), cc));
+          g.globalCompositeOperation = 'screen'; g.fillStyle = arco; g.fillRect(-20, -20, 40, 40); g.globalCompositeOperation = 'source-over';
+          g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 0.3;
+          for (let i = 0; i < 8; i++) { const [x, y] = P(i, 17); g.beginPath(); g.moveTo(x, y); g.lineTo(x * 0.25, y * 0.25); g.stroke(); }
+          pele(g, mistura(corDe(muda), '#ffffff', 0.25), { alfa: 0.9, y: -2, esc: 0.68, contorno: 'rgba(255,255,255,0.55)' });
+          const v = g.createLinearGradient(-16, -18, 0, 0); v.addColorStop(0, 'rgba(255,255,255,0.55)'); v.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = v; g.fillRect(-20, -20, 40, 40);
+          g.restore();
+          g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 0.4; mesa(); g.stroke();
+          numero(g, muda.level, 0, 13.3, { tam: 5.6, cor: c(18, 60), luz: 'rgba(255,255,255,0.7)' });
+          faisca(g, -13, -16, 2.6, 0.95); faisca(g, 16, 12, 1.4, 0.7);
+        },
+      };
+    }
+
+    const ESTILOS = [seda, ambar, prata, ouro, estelar];
+    const estilo = (k) => ESTILOS[k] || cristal(k);
+
+    // espaço vazio: o contorno da medalha que vem, tracejado
+    function vazio(g, st) {
+      g.save(); st.contorno(g);
+      g.fillStyle = 'rgba(140,125,100,0.07)'; g.fill();
+      g.setLineDash([2.2, 2]); g.strokeStyle = 'rgba(140,125,100,0.55)'; g.lineWidth = 0.9; g.stroke();
+      g.restore();
+    }
+
+
+    return { estilo, ESTILOS, desenharEm: (g, k, muda) => estilo(k).desenhar(g, muda, sorteio(((muda.level || 1) * 9301 + k * 49297) | 0)), vazio };
+  })();
+  // medalha de uma muda (muda = { level, type } ou null para o espaço que ainda falta)
+  function desenharMuda(cv, k, muda) {
+    const g = cv.getContext('2d'), S = cv.width;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
+    g.scale(S / 64, S / 64); g.translate(32, 32);
+    if (!muda) { Mudas.vazio(g, Mudas.estilo(k)); return; }
+    Mudas.desenharEm(g, k, muda);
+  }
+  // a medalha da conquista "Coleção ...": a medalha da coleção, pendurada na fita do grupo
+  const COR_DA_PELE = ['#3f9a7c', '#5a2408', '#b23a3a', '#9a2f1f', '#ffd95a'];
+  function desenharColecao(g, c, cor) {
+    fita(g, [cor], true);
+    // a gota de âmbar desce um pouco para a argola ficar escondida atrás do passador
+    g.save(); g.translate(0, c.colecao === 1 ? 5.5 : 1); g.scale(0.76, 0.76);
+    Mudas.desenharEm(g, c.colecao, { level: c.niveis[0], cor: COR_DA_PELE[c.colecao] });
+    g.restore();
+    passador(g, METAL[2]);
+  }
+
   // peças do desenho, para um módulo extra desenhar a medalha dele no mesmo estilo
   const arte = { TAU, METAL, CINZA, PLATINA, abrir, circ, conico, sombraNoPapel, fita, passador, disco, contas, louros, estrela, faisca, reflexo, gravar, brilhoDeVidro, anelDeProgresso, lapidada };
 
   const api = {
     LISTA, GRUPOS, MESTRA, MESTRAS_EXTRA, ICONES, estado, contar, medalhas, porId, texto, desenhar, desenharMestra, desenharSegredo, icone, arte,
-    registrar, traduzir, medalhaVisual, base, totalDe, temMestra,
+    registrar, traduzir, medalhaVisual, desenharMuda, base, totalDe, temMestra,
     get TOTAL() { return totalDe(); },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
