@@ -61,8 +61,8 @@
     .sub { color: var(--suave); font-size: 13.5px; font-weight: 600; }
     .barra { display: none; }
     .barra-legenda { font-size: 12.5px; color: var(--suave); }
-    .agora { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; margin-top: 6px; padding: 2px 12px; border: var(--traco); border-radius: 99px; background: var(--menta); font-size: 13px; font-weight: 700; }
-    .agora::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--verde); animation: pisca 2s ease-in-out infinite; }
+    .agora { display: inline-block; align-self: flex-start; max-width: 100%; margin-top: 6px; padding: 2px 12px; border: var(--traco); border-radius: 99px; background: var(--menta); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .agora::before { content: ''; display: inline-block; vertical-align: 1px; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--verde); animation: pisca 2s ease-in-out infinite; }
     .agora:empty { display: none; }
     @keyframes pisca { 50% { opacity: .25; } }
     .acoes { display: grid; grid-template-columns: auto repeat(2, 44px); gap: 10px; position: relative; align-self: center; }

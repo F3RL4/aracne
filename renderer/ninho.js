@@ -537,7 +537,11 @@
     const nome = s.name || 'Ferlinha';
     document.title = T('nest') + ' · ' + nome;
     acoes(s, nome);
-    $('agora').textContent = data.status || '';
+    // o nome já está grande logo acima: o selo mostra só o que ela faz, numa linha só
+    // (se ainda não couber, termina em "…" e o texto inteiro aparece ao passar o mouse)
+    const agora = String(data.status || ''), pre = nome + ': ';
+    $('agora').textContent = agora.startsWith(pre) ? agora.slice(pre.length) : agora;
+    $('agora').title = agora;
     if (document.activeElement !== $('nome')) $('nome').value = nome;
     const prog = Progresso.progresso(Progresso.xpDe(p));
     $('nivel').textContent = T('level') + ' ' + prog.nivel;
