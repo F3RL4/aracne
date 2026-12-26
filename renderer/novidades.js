@@ -2,6 +2,18 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '1.2.3',
+      pt: [
+        'Os insetos da aba Insetos do Ninho agora se mexem: a mosca dá passinhos e se limpa, a formiga anda e para, o gafanhoto dá pulinhos, a borboleta abre e fecha as asas e os que voam batem as asas de vez em quando. Com os efeitos de animação desligados no Windows, eles ficam parados.',
+      ],
+      en: [
+        'The insects in the Insects tab of the Nest now move: the fly takes little steps and cleans itself, the ant walks and stops, the grasshopper hops, the butterfly opens and closes its wings, and the ones that fly beat their wings now and then. With animation effects turned off in Windows, they stay still.',
+      ],
+      es: [
+        'Los insectos de la pestaña Insectos del Nido ahora se mueven: la mosca da pasitos y se limpia, la hormiga camina y se detiene, el saltamontes da saltitos, la mariposa abre y cierra las alas y los que vuelan baten las alas de vez en cuando. Con los efectos de animación desactivados en Windows, se quedan quietos.',
+      ],
+    },
+    {
       v: '1.2.2',
       pt: [
         'Clique numa medalha da coleção de mudas para vê-la grande, com o dia da troca de pele, o nível a que ela chegou e a cor da pele. As setas passam pelas 7 medalhas da coleção, e dá para abrir pelo teclado também.',

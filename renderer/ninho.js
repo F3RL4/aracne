@@ -452,13 +452,71 @@
         <b>${esc(nomeBicho(k))}</b><span class="rar${rar}">${esc(T('rarities.' + rar))}</span><br>
         ${esc(T('n.guideCaught', { n: b.n }))} · ${esc(T('n.guideNutri', { n: decimal(Insect.nutricao ? Insect.nutricao(k) : 0) }))}<br>${esc(T('n.guideFirst', { date: dataCurta(b.first) }))}</div>`;
     }).join('');
+    guiaBichos = [];
     for (const cv of $('guia').querySelectorAll('canvas')) {
-      const g = cv.getContext('2d');
       const ins = new Insect(cv.dataset.k, 0, 0, 100, 100);
-      ins.x = 0; ins.y = 0; ins.state = 'land'; ins.z = 0; ins.heading = -0.6; ins.t = 1.3; ins.seed = 0;
-      g.save(); g.translate(150, 118); g.scale(7, 7); ins.draw(g); g.restore();
+      ins.x = 0; ins.y = 0; ins.state = 'land'; ins.z = 0; ins.zb = 0; ins.heading = -0.6 + U.rand(-0.5, 0.5); ins.t = U.rand(0, 9);
+      const b = { cv, g: cv.getContext('2d'), ins, andaT: U.rand(0.3, 1.5), anda: false, puloT: U.rand(3, 7), asaT: U.rand(1, 6) };
+      guiaBichos.push(b);
+      desenharBicho(b);
     }
     extGaleria('insetos', $('guia'), st);
+  }
+
+  // ---------- vitrine dos insetos: cada um pousado, com o jeito dele (passinhos, giros, limpeza, asas) ----------
+  // Usa o comportamento de pousado do próprio Insect; o deslocamento é contido para não sair da moldura.
+  let guiaBichos = [];
+  const MUNDO_VITRINE = { W: 1e5, H: 1e5, rects: [{ x: -5e4, y: -5e4, w: 1e5, h: 1e5 }] };
+  const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+  function desenharBicho(b) {
+    const { g, ins } = b;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, b.cv.width, b.cv.height);
+    g.save(); g.translate(150, 118); g.scale(7, 7); ins.draw(g); g.restore();
+  }
+  function animarGuia(dt) {
+    if (menosMovimento.matches || !guiaBichos.length) return;
+    const altura = innerHeight;
+    for (const b of guiaBichos) {
+      const r = b.cv.getBoundingClientRect();
+      if (!r.height || r.bottom < 0 || r.top > altura) continue; // fora da tela: não gasta
+      const ins = b.ins;
+      ins.t += dt; ins.st += dt;
+      ins.asasT = Math.max(0, ins.asasT - dt);
+      if (ins.type === 'cigarra' && ins.cantar) ins.cantar(dt);
+      const x0 = ins.x, y0 = ins.y, longe = Math.hypot(x0, y0) > 2.2, paraCentro = Math.atan2(-y0, -x0);
+      if (ins.hop) {
+        // gafanhoto: pulinho no lugar
+        const h = ins.hop; h.t += dt;
+        const k = Math.min(1, h.t / h.dur);
+        ins.z = Math.sin(Math.PI * k) * 5;
+        if (k >= 1) { ins.hop = null; ins.z = 0; b.puloT = U.rand(4, 9); }
+      } else if (ins.T.walker) {
+        // formiga: anda e para, sempre voltando para o meio
+        b.andaT -= dt;
+        if (b.andaT <= 0) { b.anda = !b.anda; b.andaT = b.anda ? U.rand(0.6, 1.8) : U.rand(0.4, 1.6); }
+        ins.heading += Math.sin(ins.t * 0.9 + ins.seed) * 0.9 * dt + (longe ? U.angDiff(ins.heading, paraCentro) * dt * 3 : 0);
+        ins.walking = b.anda;
+        if (b.anda) {
+          const v = ins.T.speed;
+          ins.x += Math.cos(ins.heading) * v * dt; ins.y += Math.sin(ins.heading) * v * dt;
+          ins.andarPatas(v, dt);
+        }
+      } else {
+        ins.pousado(dt, MUNDO_VITRINE);
+        if (longe && ins.acao === 'anda') ins.girar(U.angDiff(ins.heading, paraCentro));
+        if (ins.T.hopper && (b.puloT -= dt) <= 0) { ins.heading += U.rand(-0.6, 0.6); ins.hop = { t: 0, dur: 0.42 }; }
+        // de vez em quando bate as asas sem sair do lugar
+        else if (ins.acao !== 'limpa' && !ins.asasT && (b.asaT -= dt) <= 0) {
+          ins.asasT = U.rand(0.4, 0.9);
+          b.asaT = ins.type === 'mariposa' ? U.rand(2, 5) : U.rand(4, 10);
+        }
+        // asas lentas (mariposa, borboleta) só batem de verdade se a batida andar
+        if (ins.asasT > 0 && ins.bater) { ins.planaT = 0; ins.bater(dt); }
+      }
+      // o passo de verdade levaria o bicho para fora da moldura: anda só um pouco
+      ins.x = x0 + (ins.x - x0) * 0.12; ins.y = y0 + (ins.y - y0) * 0.12;
+      desenharBicho(b);
+    }
   }
 
   // ---------- álbum ----------
@@ -871,6 +929,7 @@
       g.setTransform(k, 0, 0, k, 0, 0);
       vitrineAranha.draw(g, k);
     }
+    if (abaAtual === 'insetos') animarGuia(dt);
     requestAnimationFrame(quadro);
   }
   requestAnimationFrame(quadro);
