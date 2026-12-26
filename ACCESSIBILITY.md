@@ -81,7 +81,7 @@ pointer rests, turn this off: tray menu → **Play with the pointer when the PC 
 - **In Aracne Plus, the Atelier is easier with a mouse:** its options are buttons, but clicking a part
   of her on the stage to edit it only works with the pointer (the same groups are in the row of buttons).
 - **Some parts of the Nest need a mouse:** picking a look in the Spiders tab (tray menu → **Species**
-  works from the keyboard), opening a photo in the album, and the details of each molt medal, of
+  works from the keyboard), opening a photo in the album, and the details of
   each day in the calendar and of where her nutrition comes from (on the bar under her name), which only
   show on hover. The online guide explains nutrition in text. The calendar shows time together with shades of
   color only.
@@ -144,7 +144,7 @@ Pull requests that change her behavior or the Nest should say how they affect th
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) maintains Aracne and this document, and reviews it
 whenever a release changes how she behaves or the Nest.
 
-Last reviewed: December 2026 (version 1.2.1).
+Last reviewed: December 2026 (version 1.2.2).
 
 ---
 
@@ -232,7 +232,7 @@ parado** → desmarque **Ligado**, ou Ninho → Ajustes → Comportamento.
 - **No Aracne Plus, o Ateliê é mais fácil com mouse:** as opções são botões, mas clicar numa parte
   dela no palco para editar só funciona com o ponteiro (os mesmos grupos estão na fileira de botões).
 - **Algumas partes do Ninho precisam de mouse:** escolher um visual na aba Aranhas (o menu da bandeja
-  → **Espécie** funciona pelo teclado), abrir uma foto do álbum, e os detalhes de cada medalha de muda,
+  → **Espécie** funciona pelo teclado), abrir uma foto do álbum, e os detalhes
   de cada dia do calendário e de onde vem a nutrição dela (na barra embaixo do nome), que só aparecem
   passando o mouse. O guia do site explica a nutrição em texto. O calendário mostra o tempo juntos só
   com tons de cor.
@@ -296,4 +296,4 @@ Pull requests que mudam o comportamento dela ou o Ninho devem contar como afetam
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém o Aracne e este documento, e revisa o texto
 sempre que uma versão muda o jeito dela ou o Ninho.
 
-Última revisão: dezembro de 2026 (versão 1.2.1).
+Última revisão: dezembro de 2026 (versão 1.2.2).

@@ -2,6 +2,21 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '1.2.2',
+      pt: [
+        'Clique numa medalha da coleção de mudas para vê-la grande, com o dia da troca de pele, o nível a que ela chegou e a cor da pele. As setas passam pelas 7 medalhas da coleção, e dá para abrir pelo teclado também.',
+        'Na janelinha das medalhas de coleção das Conquistas, a etiqueta agora diz "Coleção" (antes aparecia "Ouro").',
+      ],
+      en: [
+        'Click a medal in the molt collection to see it up close, with the day of the molt, the level she reached and the color of the skin. The arrows go through the 7 medals of the collection, and it opens from the keyboard too.',
+        'In the window of the collection medals in Achievements, the label now says "Collection" (it used to say "Gold").',
+      ],
+      es: [
+        'Haz clic en una medalla de la colección de mudas para verla en grande, con el día de la muda, el nivel al que llegó y el color de la piel. Las flechas recorren las 7 medallas de la colección, y también se abre con el teclado.',
+        'En la ventanita de las medallas de colección de Logros, la etiqueta ahora dice "Colección" (antes decía "Oro").',
+      ],
+    },
+    {
       v: '1.2.1',
       pt: [
         'Cada coleção de mudas ganhou uma medalha própria: casulo de seda, gota de âmbar com a pele presa dentro, moeda de prata com a teia gravada, sol de ouro, estrela com a pele virando constelação e, da 6ª coleção em diante, cristais lapidados que mudam de cor a cada coleção.',

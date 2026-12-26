@@ -205,9 +205,59 @@
     for (const cv of $('colecao').querySelectorAll('canvas')) {
       const i = +cv.dataset.i, muda = mudas[i];
       Conquistas.desenharMuda(cv, +cv.dataset.k, muda || null);
-      if (muda) cv.title = T('n.medal', { n: i + 1, level: muda.level, date: dataCurta(muda.date) }) + (muda.type ? '\n' + T('n.medalTint', { bug: T('bugs.' + muda.type) }) : '');
+      const dica = muda ? T('n.medal', { n: i + 1, level: muda.level, date: dataCurta(muda.date) }) + (muda.type ? '\n' + T('n.medalTint', { bug: T('bugs.' + muda.type) }) : '') : T('n.med.mudaVem', { n: i + 1 });
+      cv.title = dica; cv.setAttribute('role', 'button'); cv.tabIndex = 0; cv.setAttribute('aria-label', dica.replace('\n', ' · '));
     }
   }
+
+  // ---------- janelinha da muda: a medalha grande, quando foi a troca de pele, o nível e a cor da pele ----------
+  function abrirMuda(idx) {
+    const mudas = (data.pet && data.pet.stats && data.pet.stats.molts) || [], x = T('n.med');
+    const k = Math.floor(idx / 7), cor = Conquistas.GRUPOS.cresce.cor;
+    const conq = Conquistas.LISTA.find((c) => c.colecao === k);
+    const material = (T('n.materials') || [])[k] || T('n.colN', { n: k + 1 });
+    const titulo = conq ? D(conq.nome) : T('n.colN', { n: k + 1 });
+    const fundo = document.createElement('div');
+    fundo.className = 'med-janela'; fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true');
+    const antes = document.activeElement;
+    const fechar = () => { fundo.remove(); document.removeEventListener('keydown', tecla, true); if (antes && antes.focus) antes.focus(); };
+    const tecla = (ev) => {
+      if (ev.key === 'Escape') { ev.stopPropagation(); fechar(); }
+      else if (ev.key === 'ArrowLeft' && idx > k * 7) mostrar(idx - 1);
+      else if (ev.key === 'ArrowRight' && idx < k * 7 + 6) mostrar(idx + 1);
+    };
+    function mostrar(i) {
+      idx = i;
+      const m = mudas[i], t = m && m.date, dias = t ? Math.floor((Date.now() - t) / 864e5) : 0;
+      const dataTxt = t ? new Date(t).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      const quando = !m ? x.mudaFalta : !t ? x.semData : dias < 1 ? x.hoje.replace('{data}', dataTxt) : dias < 2 ? x.ontem.replace('{data}', dataTxt) : x.em.replace('{data}', dataTxt).replace('{n}', dias);
+      const nome = x.muda.replace('{n}', i + 1);
+      fundo.innerHTML = `<div class="med-caixa" style="--g:${cor}">
+        <button class="med-fechar" type="button" aria-label="${esc(x.fechar)}" title="${esc(x.fechar)}">✕</button>
+        <div class="med-palco${m ? '' : ' falta'}"><canvas width="520" height="520" role="img" aria-label="${esc(nome)}"></canvas></div>
+        <div class="med-info">
+          <span class="med-grupo"><i></i>${esc(titulo)}</span>
+          <h2>${esc(nome)}</h2>
+          <span class="med-metal mc">${esc(material)}</span>
+          <dl>
+            <dt>${esc(x.mudaOque)}</dt><dd>${esc(m ? x.mudaTxt.replace('{level}', m.level) : x.mudaVemTxt.replace('{n}', i + 1))}</dd>
+            <dt>${esc(x.quando)}</dt><dd>${esc(quando)}</dd>
+            ${m && m.type ? `<dt>${esc(x.mudaCor)}</dt><dd>${esc(x.mudaCorTxt.replace('{bug}', T('bugs.' + m.type)))}</dd>` : ''}
+          </dl>
+          <div class="med-niveis sete" role="group" aria-label="${esc(x.mudas)}">${Array.from({ length: 7 }, (_, j) => k * 7 + j).map((n) => `<button type="button" data-n="${n}" aria-pressed="${n === i}" class="${mudas[n] ? '' : 'falta'}" title="${esc(x.muda.replace('{n}', n + 1))}"><canvas width="104" height="104"></canvas></button>`).join('')}</div>
+        </div></div>`;
+      Conquistas.desenharMuda(fundo.querySelector('.med-palco canvas'), k, m || null);
+      for (const b of fundo.querySelectorAll('.med-niveis button')) { const n = +b.dataset.n; Conquistas.desenharMuda(b.querySelector('canvas'), k, mudas[n] || null); b.addEventListener('click', () => mostrar(n)); }
+      fundo.querySelector('.med-fechar').addEventListener('click', fechar);
+      (fundo.querySelector('.med-niveis [aria-pressed="true"]') || fundo.querySelector('.med-fechar')).focus();
+    }
+    fundo.addEventListener('click', (ev) => { if (ev.target === fundo) fechar(); });
+    document.addEventListener('keydown', tecla, true);
+    document.body.append(fundo);
+    mostrar(idx);
+  }
+  $('colecao').addEventListener('click', (ev) => { const cv = ev.target.closest('.medalhas canvas'); if (cv) abrirMuda(+cv.dataset.i); });
+  $('colecao').addEventListener('keydown', (ev) => { const cv = ev.target.closest && ev.target.closest('.medalhas canvas'); if (cv && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); cv.click(); } });
 
   // ---------- janelinha da medalha: clicar numa medalha mostra ela grande, por que e quando foi ganha ----------
   // (a data fica em stats.medalDates; medalhas de antes de o Aracne anotar as datas ficam sem)
@@ -217,6 +267,8 @@
     if (!c) return;
     const G = Conquistas.GRUPOS[c.g], e = Conquistas.estado(c, pet);
     const metalDe = (i) => (c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : i);
+    // medalha de coleção de mudas não é de metal: a etiqueta diz "Coleção"
+    const rotulo = (i) => (c.colecao != null ? T('n.tierCol') : T('n.tiersCap')[metalDe(i)]);
     const fmt = (v) => (Number.isInteger(v) ? v : v.toLocaleString(locale, { maximumFractionDigits: 1 }));
     const fundo = document.createElement('div');
     fundo.className = 'med-janela'; fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true');
@@ -239,7 +291,7 @@
         <div class="med-info">
           <span class="med-grupo"><i></i>${esc(D(G.nome))}</span>
           <h2>${esc(D(c.nome))}</h2>
-          <span class="med-metal m${metalDe(i)}">${esc(T('n.tiersCap')[metalDe(i)])}</span>
+          <span class="med-metal ${c.colecao != null ? 'mc' : 'm' + metalDe(i)}">${esc(rotulo(i))}</span>
           <dl>
             <dt>${esc(ganha ? x.porque : x.meta)}</dt><dd>${esc(Conquistas.texto(c, i, lang))}</dd>
             <dt>${esc(x.quando)}</dt><dd>${esc(quando)}</dd>
@@ -288,19 +340,19 @@
       for (const [c, e, idx] of doGrupo) {
         let linha, frac = 1;
         const metalDe = (i) => (c.metal != null ? c.metal : c.niveis.length === 1 ? 2 : i);
+        const rotulo = (i, cap) => (c.colecao != null ? (cap ? T('n.tierCol') : T('n.tierCol').toLocaleLowerCase(lang)) : T(cap ? 'n.tiersCap' : 'n.tiers')[metalDe(i)]);
         if (e.tem >= e.total) {
           // completa: lembra o que foi feito (a meta da última medalha)
           const ult = e.total - 1, desc = Conquistas.texto(c, ult, lang);
           linha = c.niveis.length > 1 ? T('n.achDoneTier', { tier: T('n.tiersCap')[metalDe(ult)], desc }) : T('n.achDoneOne', { desc });
         } else {
-          const metal = metalDe(e.tem);
-          linha = T('n.achNext', { tier: T('n.tiers')[metal], desc: Conquistas.texto(c, e.tem, lang) }) + (c.niveis[e.tem] > 1 ? ` (${fmt(Math.min(e.valor, e.prox))}/${e.prox})` : '');
+          linha = T('n.achNext', { tier: rotulo(e.tem), desc: Conquistas.texto(c, e.tem, lang) }) + (c.niveis[e.tem] > 1 ? ` (${fmt(Math.min(e.valor, e.prox))}/${e.prox})` : '');
           frac = e.frac;
         }
         html += `<div class="conq" id="conq-${c.id}"><div class="meds">`;
         for (let i = 0; i < e.tem; i++) {
           // passar o mouse na medalha mostra o que ela pediu
-          const dica = esc(T('n.achMedal', { tier: T('n.tiersCap')[metalDe(i)], desc: Conquistas.texto(c, i, lang) }));
+          const dica = esc(T('n.achMedal', { tier: rotulo(i, true), desc: Conquistas.texto(c, i, lang) }));
           html += `<canvas width="108" height="108" data-c="${idx}" data-i="${i}" title="${dica}" role="button" tabindex="0" aria-label="${dica}"></canvas>`;
         }
         html += `</div><div style="flex:1"><b>${esc(D(c.nome))}</b>${esc(linha)}${e.tem < e.total ? `<div class="mini"><div style="width:${Math.round(frac * 100)}%;background:${G.cor}"></div></div>` : ''}</div></div>`;

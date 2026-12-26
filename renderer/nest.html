@@ -164,7 +164,11 @@
     .conjunto h3 { font-size: 18px; font-weight: 800; margin: 0 0 10px; display: flex; gap: 10px; align-items: center; }
     .conjunto h3 small { font: 800 11.5px 'Segoe UI', sans-serif; border: 1.5px solid var(--tinta); border-radius: 99px; padding: 0 10px; background: var(--limao); }
     .medalhas { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(4px, 1.4vw, 14px); max-width: 760px; }
-    .medalhas canvas { width: 100%; aspect-ratio: 1; }
+    .medalhas canvas { width: 100%; aspect-ratio: 1; cursor: zoom-in; transition: transform .12s; border-radius: 14px; }
+    .medalhas canvas:hover, .medalhas canvas:focus-visible { transform: translateY(-3px) scale(1.08); }
+    .medalhas canvas:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+    .med-niveis.sete { flex-wrap: wrap; gap: 6px; }
+    .med-niveis.sete button { width: 50px; height: 50px; padding: 2px; border-radius: 14px; }
 
     /* álbum */
     .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; padding-right: 8px; }
@@ -278,7 +282,7 @@
     .med-grupo i { width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid var(--tinta); background: var(--g); }
     .med-info h2 { margin: 0; font-size: clamp(26px, 4vw, 34px); letter-spacing: -1px; line-height: 1.1; }
     .med-metal { font-size: 12.5px; font-weight: 800; padding: 1px 12px; border: var(--traco); border-radius: 99px; color: #1a1814; background: #e0a071; }
-    .med-metal.m1 { background: #dfe3e8; } .med-metal.m2 { background: var(--sol); }
+    .med-metal.m1 { background: #dfe3e8; } .med-metal.m2 { background: var(--sol); } .med-metal.mc { background: var(--lilas); }
     .med-info dl { margin: 12px 0 0; width: 100%; }
     .med-info dt { font-size: 12.5px; font-weight: 700; color: var(--suave); margin-top: 10px; }
     .med-info dd { margin: 1px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
