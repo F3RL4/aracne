@@ -49,7 +49,7 @@ function blocos(lang) {
     const r = Progresso.VISUAIS[k].r, tp = I('n.temper.' + k);
     return `<article class="carta rar${r}" data-r="${r}"><div class="palco"><canvas data-aranha="${k}" role="img" aria-label="${esc(I('palettes.' + k))}"></canvas></div><div class="info"><b>${esc(I('palettes.' + k))}</b><div class="tags">${tag(r)}</div><p>${esc(I('n.lookDesc.' + k))}</p><p class="jeito"><b>${esc(tp[0])}</b> · ${esc(tp[1])}</p></div></article>`;
   }).join('') + P.cartas(T, 'aranhas', base)
-    + `<a class="carta-cta" href="${LOJA}" data-baixar="loja"><b>${esc(T.cartaCta[0])}</b><span>${esc(T.cartaCta[1])}</span><span class="btn prim">${esc(T.baixarGratis)}</span></a>`;
+    + `<a class="carta-cta" href="${LOJA}?cid=site_cartas" data-baixar="loja"><b>${esc(T.cartaCta[0])}</b><span>${esc(T.cartaCta[1])}</span><span class="btn prim">${esc(T.baixarGratis)}</span></a>`;
   const insetos = Insect.ORDEM.map((k) => {
     const r = Insect.TYPES[k].rarity;
     return `<article class="carta rar${r}"><div class="palco"><canvas data-inseto="${k}" role="img" aria-label="${esc(I('bugNames.' + k))}"></canvas></div><div class="info"><b>${esc(I('bugNames.' + k))}</b><div class="tags">${tag(r)}</div><p>${esc(T.bugInfo[k])}</p></div></article>`;
@@ -57,7 +57,7 @@ function blocos(lang) {
   const requisitos = '<dl class="req">' + T.req.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
   const faq = T.faq.map(([p, r]) => `<details class="faq"><summary>${esc(p)}</summary><p>${esc(r)}</p></details>`).join('');
   const passos = T.passos.map(([t, d]) => `<div class="passo rev"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
-  const opcoes = [['optLoja', LOJA, 'loja'], ['optInst', SOLTAS, 'inst'], ['optPort', SOLTAS, 'port']]
+  const opcoes = [['optLoja', LOJA + '?cid=site_instalar', 'loja'], ['optInst', SOLTAS, 'inst'], ['optPort', SOLTAS, 'port']]
     .map(([k, u, b], i) => `<a class="opcao${i ? '' : ' melhor'}" href="${u}" data-baixar="${b}"><strong>${esc(T[k])}</strong><small>${esc(T[k + 'Desc'])}</small></a>`).join('');
   const numeros = T.numeros.map(([n, t]) => `<div class="num"><b data-conta>${esc(n)}</b><span>${esc(t)}</span></div>`).join('');
   const faixa = '<div>' + T.faixa.concat(T.faixa).map((t) => `<span>${esc(t)}</span>`).join('') + '</div>';

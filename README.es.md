@@ -18,7 +18,7 @@ y, cuando dejas la PC, viene a buscar tu puntero.*
 [![Dependabot](https://img.shields.io/badge/Dependabot-activo-025E8C?logo=dependabot&logoColor=white)](https://github.com/F3RL4/aracne/security/dependabot)
 [![Política de seguridad](https://img.shields.io/badge/seguridad-pol%C3%ADtica-2ea44f?logo=github)](SECURITY.md)
 
-**[🌐 Sitio](https://f3rl4.github.io/aracne/es/)** · **[⬇ Microsoft Store](https://apps.microsoft.com/detail/9P8JLPX15J3L)** · **[Descarga directa](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Guía completa](https://f3rl4.github.io/aracne/es/guia.html)**
+**[🌐 Sitio](https://f3rl4.github.io/aracne/es/)** · **[⬇ Microsoft Store](https://apps.microsoft.com/detail/9P8JLPX15J3L?cid=readme_topo)** · **[Descarga directa](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Guía completa](https://f3rl4.github.io/aracne/es/guia.html)**
 
 </div>
 
@@ -53,7 +53,7 @@ Todo está **dibujado con código**, sin ninguna imagen.
 
 ## 📦 Instalar
 
-Descárgala en [**Microsoft Store**](https://apps.microsoft.com/detail/9P8JLPX15J3L) (firmada, se actualiza sola y es donde está Aracne Plus), o descarga la versión gratis en la página de [**Releases**](https://github.com/F3RL4/aracne/releases/latest):
+Descárgala en [**Microsoft Store**](https://apps.microsoft.com/detail/9P8JLPX15J3L?cid=readme_instalar) (firmada, se actualiza sola y es donde está Aracne Plus), o descarga la versión gratis en la página de [**Releases**](https://github.com/F3RL4/aracne/releases/latest):
 
 - **Aracne-Instalador-x.y.z.exe**: se instala, crea un acceso directo, se puede desinstalar desde Windows y **se actualiza solo**.
 - **Aracne-Portatil-x.y.z.exe**: funciona directo, sin instalar.

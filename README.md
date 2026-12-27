@@ -18,7 +18,7 @@ and when you step away from your PC, she comes for your mouse pointer.*
 [![Dependabot](https://img.shields.io/badge/Dependabot-active-025E8C?logo=dependabot&logoColor=white)](https://github.com/F3RL4/aracne/security/dependabot)
 [![Security policy](https://img.shields.io/badge/security-policy-2ea44f?logo=github)](SECURITY.md)
 
-**[🌐 Website](https://f3rl4.github.io/aracne/)** · **[⬇ Microsoft Store](https://apps.microsoft.com/detail/9P8JLPX15J3L)** · **[Direct download](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Full guide](https://f3rl4.github.io/aracne/guia.html)**
+**[🌐 Website](https://f3rl4.github.io/aracne/)** · **[⬇ Microsoft Store](https://apps.microsoft.com/detail/9P8JLPX15J3L?cid=readme_topo)** · **[Direct download](https://github.com/F3RL4/aracne/releases/latest)** · **[📖 Full guide](https://f3rl4.github.io/aracne/guia.html)**
 
 </div>
 
@@ -56,7 +56,7 @@ Everything is **drawn in code**, no images.
 
 ## 📦 Install
 
-Get it from the [**Microsoft Store**](https://apps.microsoft.com/detail/9P8JLPX15J3L) (signed, updates itself, and where Aracne Plus lives), or download the free version from the [**Releases**](https://github.com/F3RL4/aracne/releases/latest) page:
+Get it from the [**Microsoft Store**](https://apps.microsoft.com/detail/9P8JLPX15J3L?cid=readme_instalar) (signed, updates itself, and where Aracne Plus lives), or download the free version from the [**Releases**](https://github.com/F3RL4/aracne/releases/latest) page:
 
 - **Aracne-Instalador-x.y.z.exe**: installer (creates shortcuts, uninstalls through Windows, **updates itself**).
 - **Aracne-Portatil-x.y.z.exe**: portable, just run it.
