@@ -4,6 +4,13 @@
 (function () {
   const api = window.aracne;
   const $ = (id) => document.getElementById(id);
+  // barras deslizantes: a faixa enche até a bolinha (o CSS lê --p, de 0 a 1)
+  const encherFaixa = (el) => {
+    if (!el) return;
+    const min = Number(el.min) || 0, max = Number(el.max) || 100, v = Number(el.value);
+    el.style.setProperty('--p', String(max > min ? Math.min(1, Math.max(0, (v - min) / (max - min))) : 0));
+  };
+  document.addEventListener('input', (e) => { if (e.target && e.target.type === 'range') encherFaixa(e.target); });
   let data = null, albumVersao = -1;
   let T = (k) => k, langAplicado = null, locale = 'pt-BR';
   const L = () => (I18N.LANGS.includes(langAplicado) ? langAplicado : 'pt');
@@ -686,6 +693,7 @@
   }
   function mostrarTamanho(m) {
     $('aj-tam').value = String(Math.round(posDe(m) * 1000));
+    encherFaixa($('aj-tam'));
     const marca = marcaDe(m);
     $('aj-tam-valor').textContent = (marca ? T('sizes')[marca[0]] + ' · ' : '') + Math.round(m * 100) + '%';
     for (const b of $('aj-tam-marcas').querySelectorAll('[data-tam]')) b.classList.toggle('atual', !!marca && Number(b.dataset.tam) === marca[1]);
@@ -709,7 +717,7 @@
   $('aj-tam').addEventListener('change', () => { if (tamPendente != null) enviarTamanho(tamPendente, true); setTimeout(atualizar, 300); });
 
   // ---------- ajustes (os mesmos do menu da bandeja) ----------
-  const PADRAO = { huntCursor: true, playCursor: true, senseScreen: true, senseInput: true, hideFullscreen: true, autoUpdate: true };
+  const PADRAO = { huntCursor: true, playCursor: true, senseScreen: true, senseInput: true, hideFullscreen: true, autoUpdate: true, teiaRasga: true, teiaFisica: true };
   function ajustes(s, sis) {
     for (const el of document.querySelectorAll('.grupos-ajustes [data-k]')) {
       if (document.activeElement === el) continue;
@@ -723,6 +731,8 @@
     $('aj-hideFullscreen').disabled = sis.canFullscreen === false;
     $('linhaAutoUpdate').hidden = sis.canAutoUpdate === false;
     // ajustes de módulos extras e a aba Plus
+    // opções de teia de módulos extras (no grupo Teia)
+    if (window.AracneExt && AracneExt.ajustesTeia) try { AracneExt.ajustesTeia($('ajustesTeiaExtra'), s, sis, data, { T, esc, api, mudou, atualizar, mostrarAba }); } catch (e) { console.error(e); }
     if (window.AracneExt && AracneExt.ajustes) try { AracneExt.ajustes($('ajustesExtra'), s, sis, data, { T, esc, api, mudou, atualizar, mostrarAba }); } catch (e) { console.error(e); }
     galeriaTeia(s);
     if (window.AracneExt && AracneExt.abaTeia) try { AracneExt.abaTeia($('teiaExtra'), s, data, { T, esc, api, mudou, atualizar, mostrarAba, cartaTeia, desenharMiniaturas, cantoTeia: () => cantoTeia, barra: $('teiaBarraExtra') }); } catch (e) { console.error(e); }
@@ -791,6 +801,7 @@
   }
   $('teiaVer').checked = verTecendo;
   $('teiaVel').value = String(velTeia);
+  encherFaixa($('teiaVel'));
   $('teiaVer').addEventListener('change', () => mudarVerTecendo($('teiaVer').checked));
   $('teiaVel').addEventListener('input', () => { velTeia = Number($('teiaVel').value) || 1; try { localStorage.setItem('teia-vel', String(velTeia)); } catch { /* ignora */ } });
   const cartaTeia = (key, valor, atual, rotulo, grande) => `<button class="teia-carta" data-tk="${key}" data-tv="${valor}" aria-pressed="${valor === atual}">`

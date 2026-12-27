@@ -204,7 +204,9 @@
     input[type=checkbox]:checked::before { transform: translateX(22px); background: var(--papel); box-shadow: 0 0 0 2px var(--tinta); }
     input[type=checkbox]:disabled, select:disabled { opacity: .4; cursor: not-allowed; }
     input[type=range] { appearance: none; background: none; height: 28px; margin: 0; cursor: pointer; }
-    input[type=range]::-webkit-slider-runnable-track { height: 12px; border: var(--traco); border-radius: 99px; background: var(--papel); }
+    /* a faixa enche até a bolinha (--p de 0 a 1, posto pelo ninho.js; o centro da bolinha anda de 13px a 100% − 13px) */
+    input[type=range]::-webkit-slider-runnable-track { height: 12px; border: var(--traco); border-radius: 99px;
+      background: linear-gradient(90deg, var(--laranja) calc(13px + (100% - 26px) * var(--p, 0)), var(--papel) 0); }
     input[type=range]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: var(--laranja); border: var(--traco); box-shadow: 2px 2px 0 var(--sombra-cor); }
     .tam-aranha { max-width: 600px; margin: 0 8px 26px 0; }
     .linha-tam { flex-wrap: wrap; row-gap: 2px; }
@@ -435,6 +437,8 @@
     [data-tema="escuro"] .modal { background: rgba(0,0,0,.62); }
     [data-tema="escuro"] ::-webkit-scrollbar { width: 12px; } [data-tema="escuro"] ::-webkit-scrollbar-thumb { background: #4a4238; border-radius: 10px; border: 3px solid var(--creme); } [data-tema="escuro"] ::-webkit-scrollbar-track { background: transparent; }
     input[type=checkbox]:checked::before { background: #fff; }
+    /* os grupos da Plus (Monitores, Utilidades) entram na grade como cartões próprios, com o mesmo espaço entre eles */
+    #ajustesExtra { display: contents; }
     #ajustesExtra:empty { display: none; }
     .linha > span:first-child { font-weight: 600; }
 
@@ -672,6 +676,12 @@
               <div class="linha"><label for="aj-hideFullscreen" data-i18n="hideFullscreen"></label><input type="checkbox" id="aj-hideFullscreen" data-k="hideFullscreen"></div>
               <div class="linha"><label for="aj-hideFromCapture" data-i18n="hideFromCapture"></label><input type="checkbox" id="aj-hideFromCapture" data-k="hideFromCapture"></div>
               <div class="linha"><label for="aj-showStatus" data-i18n="showStatus"></label><input type="checkbox" id="aj-showStatus" data-k="showStatus"></div>
+            </div>
+            <div class="ajustes">
+              <h3><span class="ic" data-ic="teia"></span><span data-i18n="n.grp.teia">Teia</span></h3>
+              <div class="linha"><label for="aj-teiaRasga" data-i18n="teiaRasga"></label><input type="checkbox" id="aj-teiaRasga" data-k="teiaRasga"></div>
+              <div class="linha"><label for="aj-teiaFisica" data-i18n="teiaFisica"></label><input type="checkbox" id="aj-teiaFisica" data-k="teiaFisica"></div>
+              <div id="ajustesTeiaExtra"></div>
             </div>
             <div id="ajustesExtra"></div>
             <div class="ajustes">

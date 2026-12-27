@@ -1,7 +1,7 @@
 // Ponte segura entre o processo principal e a página da aranha.
 const { contextBridge, ipcRenderer } = require('electron');
 
-const CHANNELS = ['cursor', 'input', 'screen', 'settings', 'command', 'idle', 'area', 'web-set', 'web-progress', 'web-pull', 'lang', 'nest-focus', 'photo-compose'];
+const CHANNELS = ['cursor', 'input', 'screen', 'settings', 'command', 'idle', 'area', 'web-set', 'web-progress', 'web-pull', 'web-vento', 'lang', 'nest-focus', 'photo-compose'];
 
 contextBridge.exposeInMainWorld('aracne', {
   init: () => ipcRenderer.invoke('init'),
@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('aracne', {
   // foto com ela escondida das capturas: a página devolve a foto montada (fundo real + ela)
   photoComposed: (id, url) => ipcRenderer.send('photo-composed', Number(id), String(url || '')),
   webPull: (p) => ipcRenderer.send('web-pull', p),
+  webVento: (v) => ipcRenderer.send('web-vento', v),
   nestAlbum: () => ipcRenderer.invoke('nest-album'),
   nestAlbumDelete: (file) => ipcRenderer.invoke('nest-album-delete', String(file || '')),
   // janela pequena que acompanha a aranha

@@ -259,27 +259,56 @@
     if (pulls.length || pullAtivo) api.webPull(pulls);
     pullAtivo = pulls.length > 0;
   }
+  // teia guardada à mostra (Ajustes → "Manter a teia do canto"): só enquanto há uma temporária
+  const guardadaVisivel = () => (world.teiaGuardada && world.settings.teiaManter !== false ? world.teiaGuardada : null);
   function syncWebWindow() {
     syncWebPull();
-    const web = world.web;
-    const id = web ? `${web.seed != null ? web.seed : 'antiga'}:${web.corner}:${web.W}x${web.H}@${web.ox},${web.oy}:${web.marcas ? JSON.stringify(web.marcas) : ''}` : null;
+    const web = world.web, gu = web ? guardadaVisivel() : null;
+    const idDe = (w) => `${w.seed != null ? w.seed : 'antiga'}:${w.corner}:${w.W}x${w.H}@${w.ox},${w.oy}:${w.marcas ? JSON.stringify(w.marcas) : ''}`;
+    const id = web ? idDe(web) + (gu ? '+' + idDe(gu) + ':' + gu.broken.size : '') : null;
     if (id !== webSentId) {
       webSentId = id; webSentKey = '';
-      api.webSet(web ? { data: web.serialize(), W: web.W, H: web.H, bbox: web.bbox } : null);
+      let bbox = web ? web.bbox : null;
+      if (gu) {
+        const a = web.bbox, b = gu.bbox, x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+        bbox = { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+      }
+      api.webSet(web ? { data: web.serialize(), W: web.W, H: web.H, bbox, ...(gu ? { guardada: { data: gu.serialize(), W: gu.W, H: gu.H } } : {}) } : null);
     }
     if (!web) return;
-    const key = `${web.idx}:${web.frac.toFixed(3)}:${web.broken.size}:${web.rfrac.toFixed(3)}`;
+    const fisica = world.settings.teiaFisica !== false;
+    const key = `${web.idx}:${web.frac.toFixed(3)}:${web.broken.size}:${web.rfrac.toFixed(3)}:${web.ri}:${fisica}`;
     if (key !== webSentKey && world.t - webSentT > 1 / 20) {
       webSentKey = key; webSentT = world.t;
-      api.webProgress({ idx: web.idx, frac: web.frac, rfrac: web.rfrac, broken: [...web.broken] });
+      api.webProgress({ idx: web.idx, frac: web.frac, rfrac: web.rfrac, ri: web.ri, rrev: web.rrev, broken: [...web.broken], fisica });
     }
+  }
+  // ponteiro passando rápido perto da teia (movimento dos fios ligado): uma rajada de vento.
+  // No app vai para a janela da teia; na demonstração, direto para a teia desenhada aqui.
+  let ventoT = -1;
+  function ventoNaTeia() {
+    const web = world.web, c = world.cursor;
+    if (!web || !web.bbox || world.settings.teiaFisica === false || !c.present || world.t - ventoT < 1 / 30) return;
+    if (!(c.speed > 450) || world.t - c.lastMove > 0.05) return;
+    const b = web.bbox, m = 30;
+    if (c.x < b.x - m || c.x > b.x + b.w + m || c.y < b.y - m || c.y > b.y + b.h + m) return;
+    ventoT = world.t;
+    if (smallWin) api.webVento({ x: c.x, y: c.y, vx: c.vx, vy: c.vy });
+    else web.soprar(c.x, c.y, c.vx, c.vy);
   }
   addEventListener('resize', resize);
   resize();
 
   // ---------- teia ----------
+  // monitor onde ela tece: o principal, ou o escolhido (settings.teiaMonitor, id do monitor) se ela
+  // anda por ele
+  world.areaTeia = () => {
+    const id = world.settings.teiaMonitor;
+    if (id && id !== 'principal') { const r = world.rects.find((q) => q.id === id); if (r) return r; }
+    return world.primary;
+  };
   function nearestCorner(x, y) {
-    const p = world.primary;
+    const p = world.areaTeia();
     const left = x < p.x + p.w / 2, top = y < p.y + p.h / 2;
     return left ? (top ? 'tl' : 'bl') : (top ? 'tr' : 'br');
   }
@@ -292,7 +321,7 @@
     const corner = opts.corner || (pref === 'auto' ? nearestCorner(sp.x, sp.y)
       // quem descansa pendurada sob a teia prefere os cantos de cima
       : pref === 'random' ? U.pick((Spider.PALETTES[sp.paletteKey] || {}).pendura ? ['tl', 'tr', 'tl', 'tr', 'bl', 'br'] : ['tl', 'tr', 'bl', 'br']) : pref);
-    const p = world.primary;
+    const p = world.areaTeia();
     // cada espécie pode tecer do seu jeito (estilo de teia do visual); um módulo extra pode escolher outro
     let estilo = (Spider.PALETTES[sp.paletteKey] || {}).teia || null;
     // modelo escolhido no Ninho (a orbicular, a de sempre, mantém a teia de cada espécie)
@@ -435,7 +464,16 @@
 
   // ---------- configurações ----------
   function applySettings(s) {
+    const monAntes = world.settings && world.settings.teiaMonitor;
     world.settings = Object.assign({}, world.settings, s);
+    if (spider && monAntes !== undefined && monAntes !== world.settings.teiaMonitor && world.web) {
+      const r = world.areaTeia();
+      if (world.web.ox !== r.x || world.web.oy !== r.y) {
+        world.web = null; world.teiaGuardada = undefined;
+        if (['build', 'home', 'rest'].includes(spider.state)) spider.setState('idle', { dur: 1 });
+        save();
+      }
+    }
     world.webEnabled = world.settings.webCorner !== 'off';
     world.huntCursor = world.settings.huntCursor !== false;
     showStatus = !!world.settings.showStatus;
@@ -872,13 +910,18 @@
       if (!hidden) updateWinRect();
       syncWebWindow();
     }
+    ventoNaTeia();
     syncBugWindows();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, -off.x * dpr, -off.y * dpr);
     if (spider && !hidden) {
       if (world.web && !smallWin) {
-        const pulls = pesosNaTeia(world.web);
+        const gu = guardadaVisivel();
+        if (gu) gu.draw(ctx, dpr);
+        world.web.fisOn = world.settings.teiaFisica !== false;
+        world.web.passoFisica(dt);
+        const pulls = pesosNaTeia(world.web).concat(world.web.pesosVento());
         if (pulls.length) world.web.drawPulled(ctx, pulls); else world.web.draw(ctx, dpr);
       }
       for (const ins of world.insects) if (ins.state !== 'fly' && (!smallWin || naJanelaDela(ins))) ins.draw(ctx);
@@ -931,7 +974,8 @@
   let tearFrom = null;
   function checkWebTear() {
     const c = world.cursor, web = world.web;
-    if (!c.present || !c.down || world.cursorCarry || !web || dragging || press) { tearFrom = null; return; }
+    // Ajustes → "Clicar rasga a teia" desligado: o clique atravessa a teia sem estragar nada
+    if (!c.present || !c.down || world.cursorCarry || !web || dragging || press || world.settings.teiaRasga === false) { tearFrom = null; return; }
     let hits = 0;
     if (!tearFrom) hits = web.tearAt(c.x, c.y, 9);
     else if (c.x !== tearFrom[0] || c.y !== tearFrom[1]) hits = web.tear(tearFrom[0], tearFrom[1], c.x, c.y);
@@ -997,8 +1041,10 @@
       api.on('area', (a) => {
         if (!a) return;
         setArea(a); winRect = null;
-        // monitor principal mudou: a teia é recriada (pela semente) no mesmo canto
-        if (world.web) { const p = world.primary; world.web = Web.from(world.web.serialize(), p.w, p.h, p.x, p.y); }
+        // monitor mudou: a teia é recriada (pela semente) no mesmo canto
+        const p = world.areaTeia();
+        if (world.teiaGuardada) world.teiaGuardada = Web.from(world.teiaGuardada.serialize(), p.w, p.h, p.x, p.y);
+        if (world.web) world.web = Web.from(world.web.serialize(), p.w, p.h, p.x, p.y);
       });
       api.on('cursor', (p) => { world.cursor.down = !!p.b; onCursor(p.x, p.y, p.t != null ? p.t : performance.now() / 1000); });
       api.on('idle', (s) => {
@@ -1038,7 +1084,8 @@
     world.spiders = [spider];
     // no app, as peles velhas ficam em janelinhas paradas (a janela dela anda junto com ela)
     spider.exuviaAparte = smallWin;
-    world.web = Web.from(init.web, P.w, P.h, P.x, P.y);
+    const PT = world.areaTeia();
+    world.web = Web.from(init.web, PT.w, PT.h, PT.x, PT.y);
     if (world.web && world.web.done) world.web.counted = true; // já contada antes
     // quem já usava um visual antes da raridade continua com ele
     if (!demo && !Progresso.liberado(world.settings.palette, spider.stats) && Progresso.VISUAIS[world.settings.palette]) {

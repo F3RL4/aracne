@@ -1,6 +1,6 @@
 # Privacy Policy · Política de privacidade · Política de privacidad
 
-*Last updated / Última atualização / Última actualización: 2026-12-23*
+*Last updated / Última atualização / Última actualización: 2026-12-27*
 
 **English** · [Português](#português) · [Español](#español)
 
@@ -29,7 +29,7 @@ Everything it needs stays on your PC.**
 
 Settings, the spider's progress, her web, the album and a small error log are saved in the app's own folder
 (`%APPDATA%\aracne` for the GitHub version; the app's private folder for the Microsoft Store version).
-Nothing in this folder is uploaded. Uninstalling the Store version removes it; for the GitHub version you can delete the
+Nothing in this folder is uploaded, except the optional crash report described below, and only if you choose to send it. Uninstalling the Store version removes it; for the GitHub version you can delete the
 folder after uninstalling.
 
 ## Internet access
@@ -40,6 +40,11 @@ folder after uninstalling.
   you own Aracne Plus, the app asks the Store about your license; payment is processed entirely by Microsoft, under the
   [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement). The app never sees your payment details.
 - **Aracne Plus license keys** are checked offline, on your PC.
+- **Crash reports (optional).** If Aracne closed because of an error, the next time it opens it asks whether you want
+  to send a report. **Nothing is sent unless you click "Send report"**, and you can view the report first or choose
+  "Don't ask again". The report contains only the Aracne and Windows versions, the reason it closed and the last lines
+  of the app's error log (with your user folder replaced by `~`). It contains no files, screen images, name or email.
+  It goes by email to the developer (through the same Google Apps Script as the support page), only to fix the problem.
 
 ## Support messages
 
@@ -88,7 +93,8 @@ pessoais. Tudo o que ele precisa fica no seu PC.**
 
 Ajustes, o progresso da aranha, a teia, o álbum e um pequeno registro de erros ficam na pasta do próprio app
 (`%APPDATA%\aracne` na versão do GitHub; a pasta particular do app na versão da Microsoft Store). Nada dessa pasta é
-enviado para lugar nenhum. Desinstalar a versão da Store apaga a pasta; na versão do GitHub, você pode apagá-la depois de
+enviado para lugar nenhum, a não ser o relatório de fechamento opcional descrito abaixo, e só se você
+escolher mandar. Desinstalar a versão da Store apaga a pasta; na versão do GitHub, você pode apagá-la depois de
 desinstalar.
 
 ## Acesso à internet
@@ -100,6 +106,12 @@ desinstalar.
   Microsoft, sob a [Política de Privacidade da Microsoft](https://privacy.microsoft.com/pt-br/privacystatement). O app
   nunca vê os seus dados de pagamento.
 - **Chaves de licença do Aracne Plus** são conferidas sem internet, no seu PC.
+- **Relatórios de fechamento (opcionais).** Se o Aracne fechar por causa de um erro, na próxima vez que ele abrir
+  pergunta se você quer mandar um relatório. **Nada é enviado sem o seu clique em "Enviar relatório"**, e dá para ver o
+  relatório antes ou escolher "Não perguntar mais". O relatório tem só a versão do Aracne e do Windows, o motivo do
+  fechamento e as últimas linhas do registro de erros do app (com a sua pasta de usuário trocada por `~`). Não leva
+  arquivos, imagens da tela, nome nem e-mail. Ele vai por e-mail para o desenvolvedor (pelo mesmo Google Apps Script da
+  página de suporte), só para corrigir o problema.
 
 ## Mensagens de suporte
 
@@ -147,7 +159,8 @@ personales. Todo lo que necesita se queda en tu PC.**
 
 Los ajustes, el progreso de la araña, su telaraña, el álbum y un pequeño registro de errores se guardan en la carpeta de
 la propia app (`%APPDATA%\aracne` en la versión de GitHub; la carpeta privada de la app en la versión de Microsoft
-Store). Nada de esa carpeta se envía a ningún lado. Desinstalar la versión de la Store borra la carpeta; en la versión de
+Store). Nada de esa carpeta se envía a ningún lado, salvo el informe de cierre opcional descrito abajo, y solo si eliges
+enviarlo. Desinstalar la versión de la Store borra la carpeta; en la versión de
 GitHub, puedes borrarla después de desinstalar.
 
 ## Acceso a internet
@@ -159,6 +172,12 @@ GitHub, puedes borrarla después de desinstalar.
   la [Declaración de privacidad de Microsoft](https://privacy.microsoft.com/es-es/privacystatement). La app nunca ve tus
   datos de pago.
 - **Las claves de licencia de Aracne Plus** se comprueban sin internet, en tu PC.
+- **Informes de cierre (opcionales).** Si Aracne se cierra por un error, la próxima vez que se abra te pregunta si
+  quieres enviar un informe. **No se envía nada si no haces clic en "Enviar informe"**, y puedes ver el informe antes o
+  elegir "No volver a preguntar". El informe solo contiene las versiones de Aracne y de Windows, el motivo del cierre y
+  las últimas líneas del registro de errores de la app (con tu carpeta de usuario cambiada por `~`). No incluye
+  archivos, imágenes de la pantalla, nombre ni correo. Se envía por correo al desarrollador (mediante el mismo Google
+  Apps Script de la página de soporte), solo para corregir el problema.
 
 ## Mensajes de soporte
 

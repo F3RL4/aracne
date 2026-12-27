@@ -2,7 +2,7 @@
 // cursor global, teclado/cliques globais (uiohook) e percepção de mudanças na tela.
 const {
   app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage,
-  globalShortcut, desktopCapturer, Notification, powerMonitor, dialog, shell, net, nativeTheme,
+  globalShortcut, desktopCapturer, Notification, powerMonitor, dialog, shell, net, nativeTheme, crashReporter,
 } = require('electron');
 const path = require('path');
 const I18N = require('./i18n');
@@ -12,6 +12,7 @@ const Conquistas = require('./renderer/conquistas');
 let LANG = 'en';
 let T = I18N.make(LANG);
 const fs = require('fs');
+const Relatorio = require('./relatorio');
 
 // Ganchos para módulos extras: um build com módulos a mais preenche global.aracneExt antes de
 // carregar este arquivo. Sem módulos, nenhum gancho existe e tudo segue o padrão.
@@ -156,7 +157,10 @@ function restoreSystemCursor() { try { if (sysCursor) sysCursor.restore(); } cat
 // o ponteiro nunca pode ficar sumido: se a página parar de pedir, volta sozinho
 setInterval(() => { if (sysCursor && sysCursor.hidden && Date.now() - sysCursor.beat > 800) restoreSystemCursor(); }, 300);
 process.on('exit', restoreSystemCursor);
-process.on('uncaughtException', (e) => { restoreSystemCursor(); console.error(e); });
+process.on('uncaughtException', (e) => {
+  restoreSystemCursor(); console.error(e);
+  try { Relatorio.anotar(`erro no processo principal: ${(e && (e.stack || e.message)) || e}`, true); } catch { /* ignora */ }
+});
 
 // tamanhos com nome (as marcas da barra do Ninho e as opções do menu); entre eles vale qualquer valor
 const TAMANHOS = { minuscula: 0.5, pequena: 0.75, media: 1, grande: 1.4, gigante: 2 };
@@ -165,8 +169,8 @@ const DEFAULTS = {
   size: 'media', sizeMul: null, palette: 'noturna', webCorner: 'random', teiaModelo: 'orbicular', teiaTroca: 'dias',
   senseScreen: true, senseInput: true, huntCursor: true,
   playCursor: true, playIdleMin: 2, autoUpdate: true,
-  lang: 'auto', hideFullscreen: true, hideFromCapture: false,
-  showStatus: false, hidden: false,
+  lang: 'auto', hideFullscreen: true, hideFromCapture: false, teiaRasga: true, teiaFisica: true,
+  relatorioNaoPerguntar: false, showStatus: false, hidden: false,
   ...(gancho('padroes') || {}),
 };
 const store = { settings: { ...DEFAULTS }, pet: null, web: null, album: [], lastVersion: null, legado: null };
@@ -262,7 +266,8 @@ function computeArea() {
   const x1 = Math.max(...was.map((w) => w.x + w.width)), y1 = Math.max(...was.map((w) => w.y + w.height));
   area = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
   const rel = (w) => ({ x: w.x - x0, y: w.y - y0, w: w.width, h: w.height });
-  return { w: area.width, h: area.height, rects: was.map(rel), primary: rel(prim.workArea) };
+  // cada retângulo leva o id do monitor (a teia pode ser tecida num monitor escolhido)
+  return { w: area.width, h: area.height, rects: ds.map((d) => ({ ...rel(d.workArea), id: String(d.id) })), primary: { ...rel(prim.workArea), id: String(prim.id) } };
 }
 let areaInfo = null;
 
@@ -299,14 +304,17 @@ function applyWebMsg(m) {
   if (!webWin || webWin.isDestroyed()) return;
   if (!m || !m.bbox) {
     webWin.webContents.send('web-set', null);
-    if (webWin.isVisible()) webWin.hide();
+    // espera a teia abandonada despencar (a página anima ~1,6 s) antes de esconder a janela
+    clearTimeout(applyWebMsg.esconder);
+    applyWebMsg.esconder = setTimeout(() => { if (!lastWebMsg && webWin && !webWin.isDestroyed() && webWin.isVisible()) webWin.hide(); }, 1800);
     return;
   }
+  clearTimeout(applyWebMsg.esconder);
   const pad = 40;
   const x = Math.max(0, Math.floor(m.bbox.x - pad)), y = Math.max(0, Math.floor(m.bbox.y - pad));
   const w = Math.min(area.width - x, Math.ceil(m.bbox.w + pad * 2)), h = Math.min(area.height - y, Math.ceil(m.bbox.h + pad * 2));
   webWin.setBounds({ x: area.x + x, y: area.y + y, width: Math.max(1, w), height: Math.max(1, h) });
-  webWin.webContents.send('web-set', { data: m.data, W: m.W, H: m.H, box: { x, y, w, h } });
+  webWin.webContents.send('web-set', { data: m.data, W: m.W, H: m.H, box: { x, y, w, h }, ...(m.guardada ? { guardada: m.guardada } : {}) });
   if (!store.settings.hidden && !fsHidden && !webWin.isVisible()) { webWin.showInactive(); keepOnTop(true); }
 }
 
@@ -602,7 +610,8 @@ function buildMenu() {
       : { label: upd.checking ? T('checking') : T('checkUpdates'), enabled: !upd.checking, click: () => checkUpdatesNow() }]),
     ...(canAutoUpdate() ? [{ label: T('autoUpdate'), type: 'checkbox', checked: S.autoUpdate !== false, click: (i) => setSetting('autoUpdate', i.checked) }] : []),
     { label: T('help'), click: showHelp },
-    { label: T('openLogs'), click: () => shell.openPath(app.getPath('userData')) },
+    // pasta de logs: só rodando do código-fonte (não serve para quem usa o app)
+    ...(app.isPackaged ? [] : [{ label: T('openLogs'), click: () => shell.openPath(app.getPath('userData')) }]),
     // testes: só rodando do código-fonte (npm start); no app instalado ou portátil não aparecem,
     // porque a troca de pele simulada daria XP de verdade
     ...(app.isPackaged ? [] : [{ label: T('tests'), submenu: [
@@ -610,6 +619,7 @@ function buildMenu() {
       { label: T('testLooks'), click: () => send('command', 'unlock-looks-test') },
       { label: T('testMolt'), click: () => send('command', 'debug-molt') },
       { label: T('testWebSwap'), click: () => send('command', 'teste-trocar-teia') },
+      { label: 'Simular fechamento com erro', click: () => { Relatorio.anotar('teste: fechamento simulado'); app.exit(1); } },
     ] }]),
     { label: T('version', { v: app.getVersion() }), enabled: false, id: 'versao' },
     { type: 'separator' },
@@ -791,10 +801,42 @@ ipcMain.handle('nest-album', () => store.album.map((a) => {
 // ---------- tela cheia: some quando um jogo, vídeo em tela cheia ou apresentação está na frente ----------
 let SHQueryUserNotificationState = null;
 try { SHQueryUserNotificationState = require('koffi').load('shell32.dll').func('int __stdcall SHQueryUserNotificationState(_Out_ int *state)'); } catch { SHQueryUserNotificationState = null; }
+// O Windows às vezes fica preso em "ocupado" (2) ou "apresentação" (4) por causa de alguma janela sem
+// borda, e ela sumia sem nada em tela cheia. Nesses dois casos, só esconde se a janela da frente
+// cobrir mesmo o monitor inteiro (a área de trabalho e a barra de tarefas não contam).
+let janelaCobreMonitor = null;
+try {
+  const u32 = require('koffi').load('user32.dll');
+  const GetForegroundWindow = u32.func('void * __stdcall GetForegroundWindow()');
+  const GetClassNameW = u32.func('int __stdcall GetClassNameW(void *hwnd, void *buf, int max)');
+  const GetWindowRect = u32.func('bool __stdcall GetWindowRect(void *hwnd, void *rect)');
+  const MonitorFromWindow = u32.func('void * __stdcall MonitorFromWindow(void *hwnd, uint32 flags)');
+  const GetMonitorInfoW = u32.func('bool __stdcall GetMonitorInfoW(void *mon, void *info)');
+  const DESKTOP = ['Progman', 'WorkerW', 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd'];
+  janelaCobreMonitor = () => {
+    const h = GetForegroundWindow();
+    if (!h) return false;
+    const cls = Buffer.alloc(512);
+    const n = GetClassNameW(h, cls, 256);
+    if (DESKTOP.includes(cls.toString('utf16le', 0, Math.max(0, n) * 2))) return false;
+    const r = Buffer.alloc(16);
+    const mi = Buffer.alloc(40);
+    mi.writeUInt32LE(40, 0);
+    const mon = MonitorFromWindow(h, 2 /* MONITOR_DEFAULTTONEAREST */);
+    if (!GetWindowRect(h, r) || !mon || !GetMonitorInfoW(mon, mi)) return true; // na dúvida, confia no Windows
+    return r.readInt32LE(0) <= mi.readInt32LE(4) && r.readInt32LE(4) <= mi.readInt32LE(8)
+      && r.readInt32LE(8) >= mi.readInt32LE(12) && r.readInt32LE(12) >= mi.readInt32LE(16);
+  };
+} catch { janelaCobreMonitor = null; }
 let fsHidden = false;
 function fullscreenNow() {
   if (!SHQueryUserNotificationState) return false;
-  try { const st = [0]; SHQueryUserNotificationState(st); return st[0] === 2 || st[0] === 3 || st[0] === 4; } catch { return false; }
+  try {
+    const st = [0]; SHQueryUserNotificationState(st);
+    if (st[0] === 3) return true; // jogo (Direct3D) em tela cheia
+    if (st[0] !== 2 && st[0] !== 4) return false;
+    try { return janelaCobreMonitor ? janelaCobreMonitor() : true; } catch { return true; }
+  } catch { return false; }
 }
 function pollFullscreen() {
   const want = store.settings.hideFullscreen !== false && fullscreenNow();
@@ -934,6 +976,17 @@ function openNest(alvo) {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: true },
   });
   nestWin.setMenu(null);
+  // rodando do código-fonte o programa é o electron.exe, e a barra de tarefas mostraria o ícone dele:
+  // aqui a janela leva o ícone da aranha (no app instalado o próprio Aracne.exe já tem esse ícone)
+  // (o Windows só usa o ícone de "reabrir" da janela quando ela tem identificador e comando próprios)
+  if (!app.isPackaged) {
+    try {
+      nestWin.setAppDetails({
+        appId: 'io.github.f3rl4.aracne.dev.ninho', appIconPath: ICONE_ICO, appIconIndex: 0,
+        relaunchCommand: `"${process.execPath}" "${app.getAppPath()}"`, relaunchDisplayName: 'Aracne',
+      });
+    } catch { /* ignora */ }
+  }
   // nada de janela nova nem de sair da página: o que é de fora abre no navegador, pelos botões da aba Ajuda
   nestWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   nestWin.webContents.on('will-navigate', (e) => e.preventDefault());
@@ -959,6 +1012,8 @@ const NEST_KEYS = {
   senseScreen: (v) => typeof v === 'boolean',
   senseInput: (v) => typeof v === 'boolean',
   hideFullscreen: (v) => typeof v === 'boolean',
+  teiaRasga: (v) => typeof v === 'boolean',
+  teiaFisica: (v) => typeof v === 'boolean',
   hideFromCapture: (v) => typeof v === 'boolean',
   autoUpdate: (v) => typeof v === 'boolean',
   startWithWindows: (v) => typeof v === 'boolean',
@@ -1015,6 +1070,7 @@ function placeWin(r) {
 // janela da teia
 ipcMain.on('web-set', (_e, m) => { lastWebMsg = m || null; applyWebMsg(lastWebMsg); });
 ipcMain.on('web-pull', (_e, p) => { if (webWin && !webWin.isDestroyed()) webWin.webContents.send('web-pull', p); });
+ipcMain.on('web-vento', (_e, v) => { if (webWin && !webWin.isDestroyed()) webWin.webContents.send('web-vento', v); });
 ipcMain.on('web-progress', (_e, p) => { if (webWin && !webWin.isDestroyed()) webWin.webContents.send('web-progress', p); });
 ipcMain.on('set-cursor', (_e, p) => {
   if (!SetCursorPos || !win || !store.settings.playCursor || !p) return;
@@ -1050,6 +1106,19 @@ ipcMain.on('menu', () => { if (win) buildMenu().popup({ window: win }); });
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  // relatório de fechamento: abre a sessão e anota falhas da página, da placa de vídeo e de outros processos
+  Relatorio.iniciar({
+    app, dialog, shell, net, crashReporter, log: logLine,
+    settings: () => store.settings, salvar: () => saveStore(), T: () => T,
+    edicao: Object.keys(ext).length ? 'Plus' : 'grátis',
+    podePerguntar: () => !fsHidden,
+  });
+  app.on('render-process-gone', (_e, _wc, det) => {
+    if (det.reason !== 'clean-exit') Relatorio.anotar(`página: ${det.reason} (código ${det.exitCode})`);
+  });
+  app.on('child-process-gone', (_e, det) => {
+    if (det.reason !== 'clean-exit') Relatorio.anotar(`${det.type}${det.name ? ' ' + det.name : ''}: ${det.reason} (código ${det.exitCode})`, det.reason === 'killed');
+  });
   app.on('second-instance', () => {
     if (store.settings.hidden) setHidden(false);
     else if (Notification.isSupported()) new Notification({ title: T('alreadyRunningTitle'), body: T('alreadyRunning'), icon: appIcon(128) }).show();
@@ -1131,7 +1200,12 @@ if (!app.requestSingleInstanceLock()) {
     if (!store.pet && Notification.isSupported()) {
       new Notification({ title: T('arrivedTitle'), body: T('arrived') }).show();
     }
+    // o Windows vai desligar ou sair da conta: é um fechamento normal
+    if (win) win.on('session-end', () => Relatorio.encerrar());
+    // a sessão anterior terminou por um problema? pergunta se pode mandar o relatório
+    setTimeout(() => { Relatorio.perguntarSePreciso().catch((e) => logLine(`[fechamento] ${e.message}`)); }, 8000);
   });
+  app.on('will-quit', () => Relatorio.encerrar());
 
   app.on('before-quit', () => {
     restoreSystemCursor();

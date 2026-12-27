@@ -2,6 +2,39 @@
 (function (root) {
   const NOVIDADES = [
     {
+      v: '1.2.4',
+      pt: [
+        "Teia mais de verdade: quando um fio arrebenta, as duas metades encolhem, caem e ficam balançando até parar, os fios que perderam o apoio cedem, e o rasgo solta uns fiapos e um brilho na seda. Passar o ponteiro rápido perto da teia faz ela balançar com o vento.",
+        "Para consertar, ela vai andando até o fio rompido mais perto, sem pular de um lado para o outro.",
+        "Em Ajustes, um cartão novo, Teia: \"Clicar rasga a teia\" (desligado, os cliques atravessam sem rasgar) e \"Fios se mexem\" (desligado, a teia fica parada).",
+        "Esconder durante apps em tela cheia ficou mais certeiro: ela não some mais sem nada em tela cheia na frente.",
+        "Se o Aracne fechar por causa de um erro, na próxima vez ele pergunta se você quer mandar um relatório (sem nada pessoal; dá para ver antes de mandar e desligar a pergunta).",
+        "As barras de ajuste (tamanho, velocidade) mostram até onde estão cheias.",
+        "Na Plus: escolha em qual monitor fica a teia grande, mantenha a teia do canto enquanto ela tece a grande, e escolha se a teia grande recolhe quando você volta.",
+        "Na Plus: no Ateliê, as abas de partes (base, cores, olhos...) rolam para o lado em janelas estreitas, com a roda do mouse, arrastando ou pelas setas do teclado.",
+      ],
+      en: [
+        "A more real web: when a thread snaps, both halves shrink back, fall and swing until they stop, the threads that lost their support sag, and the tear lets loose a few wisps and a glint on the silk. Moving the pointer fast near the web makes it sway in the breeze.",
+        "To mend it, she walks to the nearest torn thread, without jumping from one side to the other.",
+        "A new Web card in Settings: \"Clicking tears the web\" (off, clicks pass through without tearing) and \"Threads move\" (off, the web stays still).",
+        "Hide during fullscreen apps is more accurate: she no longer disappears when nothing fullscreen is in front.",
+        "If Aracne closes because of an error, the next time it asks whether you want to send a report (nothing personal; you can view it before sending and turn the question off).",
+        "The settings sliders (size, speed) now show how full they are.",
+        "In Plus: choose which monitor the big web goes on, keep the corner web while she weaves the big one, and choose whether the big web is taken down when you come back.",
+        "In Plus: in the Atelier, the part tabs (base, colors, eyes...) scroll sideways in narrow windows, with the mouse wheel, by dragging or with the arrow keys.",
+      ],
+      es: [
+        "Una telaraña más real: cuando un hilo se rompe, las dos mitades se encogen, caen y se balancean hasta detenerse, los hilos que perdieron el apoyo ceden, y la rotura suelta unas hebras y un brillo en la seda. Pasar el puntero rápido cerca de la telaraña la hace balancearse con la brisa.",
+        "Para repararla, va caminando hasta el hilo roto más cercano, sin saltar de un lado a otro.",
+        "Una tarjeta nueva en Ajustes, Telaraña: \"Hacer clic rompe la telaraña\" (desactivada, los clics la atraviesan sin romperla) y \"Los hilos se mueven\" (desactivada, la telaraña se queda quieta).",
+        "Ocultar durante apps a pantalla completa es más preciso: ya no desaparece cuando no hay nada a pantalla completa delante.",
+        "Si Aracne se cierra por un error, la próxima vez pregunta si quieres enviar un informe (nada personal; puedes verlo antes de enviarlo y desactivar la pregunta).",
+        "Las barras de ajuste (tamaño, velocidad) muestran hasta dónde están llenas.",
+        "En Plus: elige en qué monitor va la telaraña grande, mantén la telaraña del rincón mientras teje la grande, y elige si la telaraña grande se recoge cuando vuelves.",
+        "En Plus: en el Taller, las pestañas de partes (base, colores, ojos...) se desplazan hacia el lado en ventanas estrechas, con la rueda del ratón, arrastrando o con las flechas del teclado.",
+      ],
+    },
+    {
       v: '1.2.3',
       pt: [
         'Os insetos da aba Insetos do Ninho agora se mexem: a mosca dá passinhos e se limpa, a formiga anda e para, o gafanhoto dá pulinhos, a borboleta abre e fecha as asas e os que voam batem as asas de vez em quando. Com os efeitos de animação desligados no Windows, eles ficam parados.',

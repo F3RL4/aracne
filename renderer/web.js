@@ -27,6 +27,8 @@
       const ox = p.x - x, oy = p.y - y, d2 = ox * ox + oy * oy;
       if (d2 >= PULL_R * PULL_R) continue;
       const f = (1 - Math.sqrt(d2) / PULL_R) ** 2 * p.s;
+      // rajada de vento (o ponteiro passando rápido): empurra os fios na direção dela
+      if (p.wx != null) { dx += p.wx * f; dy += p.wy * f; continue; }
       dx += ox * 0.35 * f;
       dy += oy * 0.35 * f + CEDE * f;
     }
@@ -41,17 +43,76 @@
   }
   function gota(g, x, y) { g.moveTo(x + 0.75, y); g.arc(x, y, 0.75, 0, TAU); }
 
+  // ---------- cordinha de seda (metade de um fio que arrebentou) ----------
+  // n pontos de (ax, ay), preso, até (mx, my), a ponta solta. A seda estava esticada: o comprimento de
+  // descanso é menor que o atual, então ela encolhe sozinha. Gravidade e o ar seguram o movimento.
+  const CORDA_G = 170, CORDA_AR = 1.8, CORDA_ENCOLHE = 0.96, CORDA_RIGIDEZ = 0.45, CORDA_PASSES = 4;
+  const CORDA_X = new Float64Array(16), CORDA_Y = new Float64Array(16);
+  const QUEDA_T = 2.2; // quanto dura a queda dos fios que perderam o apoio (s)
+  function novaFisica() {
+    return { t: 0, pontas: new Map(), cordas: new Map(), fiapos: [], rajadas: [], brilhos: [], iniciado: false, rasgoEstrutura: -99 };
+  }
+  function novaCorda(ax, ay, mx, my) {
+    const L = Math.hypot(mx - ax, my - ay);
+    const n = clamp(Math.round(L / 7) + 2, 3, 12);
+    const r = { n, x: new Float64Array(n), y: new Float64Array(n), px: new Float64Array(n), py: new Float64Array(n), rest: (L * CORDA_ENCOLHE) / (n - 1), quieta: 0, dorme: false };
+    for (let k = 0; k < n; k++) { const t = k / (n - 1); r.x[k] = r.px[k] = lerp(ax, mx, t); r.y[k] = r.py[k] = lerp(ay, my, t); }
+    return r;
+  }
+  function empurrar(r, dx, dy) {
+    const L = Math.hypot(dx, dy) || 1, v = rand(0.6, 1.2);
+    for (let k = 1; k < r.n; k++) { const t = k / (r.n - 1); r.px[k] += (dx / L) * v * t; r.py[k] += (dy / L) * v * t; }
+  }
+  function passoCorda(r, dt) {
+    // passos pequenos e fixos: estável em qualquer taxa de quadros
+    let resta = Math.min(dt, 0.1);
+    while (resta > 1e-4) {
+      const h = Math.min(resta, 1 / 120);
+      resta -= h;
+      const amort = Math.exp(-CORDA_AR * h);
+      let vmax = 0;
+      for (let k = 1; k < r.n; k++) {
+        const vx = (r.x[k] - r.px[k]) * amort, vy = (r.y[k] - r.py[k]) * amort;
+        r.px[k] = r.x[k]; r.py[k] = r.y[k];
+        r.x[k] += vx; r.y[k] += vy + CORDA_G * h * h;
+        vmax = Math.max(vmax, Math.abs(vx), Math.abs(vy));
+      }
+      for (let it = 0; it < CORDA_PASSES; it++) {
+        for (let k = 0; k < r.n - 1; k++) {
+          const dx = r.x[k + 1] - r.x[k], dy = r.y[k + 1] - r.y[k];
+          const d = Math.hypot(dx, dy) || 1e-6;
+          const c = ((d - r.rest) / d) * CORDA_RIGIDEZ;
+          if (k === 0) { r.x[1] -= dx * c; r.y[1] -= dy * c; } // o primeiro ponto está preso na teia
+          else { r.x[k] += dx * c * 0.5; r.y[k] += dy * c * 0.5; r.x[k + 1] -= dx * c * 0.5; r.y[k + 1] -= dy * c * 0.5; }
+        }
+      }
+      // parou de balançar: dorme (não gasta mais nada até o vento acordar)
+      r.quieta = vmax < (r.assentando ? 0.03 : 0.004) ? r.quieta + h : 0;
+      if (r.quieta > 0.6) { r.dorme = true; for (let k = 0; k < r.n; k++) { r.px[k] = r.x[k]; r.py[k] = r.y[k]; } return; }
+    }
+  }
+  // rompimento que já estava lá: simula até parar (com um limite mais folgado para não pesar ao abrir)
+  function assentar(r) { r.dorme = false; r.assentando = true; for (let k = 0; k < 1500 && !r.dorme; k++) passoCorda(r, 1 / 60); r.assentando = false; r.dorme = true; }
+  function soprarCorda(r, vento, dt) {
+    let toca = false;
+    for (let k = 1; k < r.n; k++) {
+      campo(r.x[k], r.y[k], vento, TMP);
+      if (TMP[0] || TMP[1]) { r.px[k] -= TMP[0] * dt * 2.2; r.py[k] -= TMP[1] * dt * 2.2; toca = true; }
+    }
+    if (toca) { r.dorme = false; r.quieta = 0; }
+  }
+
   // Acrescenta um fio (inteiro, ou só até "upTo", como drawSeg) ao caminho do tipo dele, deformado
   // pelos pesos P. Longe deles: a mesma curva com folga do cache. Perto: pontos a cada ~10 px ao
   // longo da curva, cada um deslocado pelo campo e ligados por curvas suaves; como o campo só
   // depende da posição, as pontas compartilhadas entre fios andam juntas e a malha não se abre.
   // Fio da espiral de captura leva as gotículas de cola, acompanhando a curva deformada.
-  function fioAoVivo(path, gotas, s, upTo, P) {
+  function fioAoVivo(path, gotas, s, upTo, P, folga) {
     const ax = s[0], ay = s[1];
     const ex = (s[2] - s[0]) * upTo, ey = (s[3] - s[1]) * upTo;
     const L = Math.hypot(ex, ey);
     // folga: o meio do fio cai 4·t·(1−t)·L·sag (a curva de strokeThread)
-    const sag = L > 4 ? (s[6] || 0) * upTo : 0;
+    const sag = L > 4 ? (folga != null ? folga : (s[6] || 0)) * upTo : 0;
     const cai = L * sag;
     let perto = false;
     for (let k = 0; k < P.length && !perto; k++) perto = distSeg(P[k].x, P[k].y, ax, ay, ex, ey) < PULL_R + cai;
@@ -122,6 +183,11 @@
       // fios rompidos: índice do segmento -> ponto (0..1) onde partiu
       this.broken = new Map(Array.isArray(data.broken) ? data.broken : []);
       this.rfrac = 0; // progresso do conserto do fio atual
+      // conserto: fio sendo refeito (ri), se ela o refaz do fim para o começo (rrev) e onde terminou o
+      // anterior (rFrom): o próximo é o rompido mais perto dali, e ela anda até ele
+      this.ri = null; this.rrev = false; this.rFrom = null;
+      // física do desenho (pontas soltas, fiapos, vento): fisOn vem do ajuste "Movimento dos fios"
+      this.fis = null; this.fisOn = true;
       this.cache = null;
       this.cachedUpTo = 0;
       this.bbox = null;
@@ -424,11 +490,29 @@
       for (const k of [...this.broken.keys()]) if (k >= this.idx) this.broken.delete(k);
       return p <= 0;
     }
-    // próximo fio a consertar: na mesma ordem em que a teia foi tecida
+    // próximo fio a consertar: o rompido com a ponta mais perto de onde ela terminou o anterior
+    // (no começo, do centro); ela começa pela ponta mais perto
     repairIdx() {
-      let best = Infinity;
-      for (const k of this.broken.keys()) if (k < best) best = k;
+      if (this.ri != null && this.broken.has(this.ri)) return this.ri;
+      const [rx, ry] = this.rFrom || [this.hub.x, this.hub.y];
+      let best = Infinity, bd = Infinity, rev = false;
+      for (const k of this.broken.keys()) {
+        const s = this.segs[k];
+        if (!s) continue;
+        const da = (s[0] - rx) ** 2 + (s[1] - ry) ** 2, db = (s[2] - rx) ** 2 + (s[3] - ry) ** 2;
+        if (da < bd) { bd = da; best = k; rev = false; }
+        if (db < bd) { bd = db; best = k; rev = true; }
+      }
+      if (best === Infinity) { this.ri = null; return best; }
+      if (best !== this.ri) this.rfrac = 0;
+      this.ri = best; this.rrev = rev;
       return best;
+    }
+    // o fio sendo consertado, virado se ela o refaz do fim para o começo
+    segConserto() {
+      const s = this.segs[this.repairIdx()];
+      if (!s || !this.rrev) return s;
+      return [s[2], s[3], s[0], s[1], s[4], s[5], s[6]];
     }
 
     computeBBox() {
@@ -454,7 +538,7 @@
 
     cursor() {
       if (this.repairing) {
-        const s = this.segs[this.repairIdx()];
+        const s = this.segConserto();
         return [s[0] + (s[2] - s[0]) * this.rfrac, s[1] + (s[3] - s[1]) * this.rfrac];
       }
       if (this.done) return [this.hub.x, this.hub.y];
@@ -466,11 +550,16 @@
       // conserto primeiro: refaz o fio rompido de ponta a ponta
       if (this.repairing) {
         const ri = this.repairIdx();
-        const s = this.segs[ri];
+        const s = this.segConserto();
         const L = Math.hypot(s[2] - s[0], s[3] - s[1]) || 1;
         this.rfrac += dist / L;
         const dirR = Math.atan2(s[3] - s[1], s[2] - s[0]);
-        if (this.rfrac >= 1) { this.broken.delete(ri); this.rfrac = 0; this.cache = null; }
+        // terminou este fio: fica na ponta dele (o próximo pode estar longe, e ela anda até lá)
+        if (this.rfrac >= 1) {
+          this.broken.delete(ri); this.rfrac = 0; this.cache = null;
+          this.ri = null; this.rFrom = [s[2], s[3]];
+          return [s[2], s[3], dirR];
+        }
         const [x, y] = this.cursor();
         return [x, y, dirR];
       }
@@ -525,7 +614,7 @@
       g.stroke();
     }
 
-    drawSeg(g, s, upTo = 1, offX = 0, offY = 0, brokenAt = null) {
+    drawSeg(g, s, upTo = 1, offX = 0, offY = 0, brokenAt = null, folga = null) {
       if (!s[5]) return;
       if (brokenAt != null) {
         // fio rompido: as duas pontas ficam penduradas, encolhidas e caídas
@@ -541,7 +630,7 @@
         return;
       }
       const kind = KIND[s[4]];
-      const sag = (s[6] || 0) * upTo;
+      const sag = (folga != null ? folga : (s[6] || 0)) * upTo;
       const ax = s[0] - offX, ay = s[1] - offY;
       const bx = ax + (s[2] - s[0]) * upTo, by = ay + (s[3] - s[1]) * upTo;
       const st = this.styleFor(kind);
@@ -576,15 +665,18 @@
       const upTo = Math.min(this.idx, this.segs.length);
       const paths = KIND.map(() => new Path2D());
       const gotas = new Path2D();
-      const add = (s, ate) => { const p = paths[s[4]]; if (p && s[5]) fioAoVivo(p, gotas, s, ate, P); };
-      for (let i = 0; i < upTo; i++) if (!this.broken.has(i)) add(this.segs[i], 1);
+      const add = (s, ate, i) => { const p = paths[s[4]]; if (p && s[5]) fioAoVivo(p, gotas, s, ate, P, i == null ? null : this.folga(i, true)); };
+      // o mapa de folgas é conferido uma vez por quadro, não uma vez por fio
+      if (this.broken.size) this.mapaFolga();
+      this._folgaFixo = true;
+      try { for (let i = 0; i < upTo; i++) if (!this.broken.has(i)) add(this.segs[i], 1, i); } finally { this._folgaFixo = false; }
       // fio sendo tecido agora (até onde ela chegou) e o que está sendo refeito
       if (!this.done && this.frac > 0) add(this.segs[this.idx], this.frac);
-      if (this.repairing && this.rfrac > 0) { const s = this.segs[this.repairIdx()]; if (s) add(s, this.rfrac); }
+      if (this.repairing && this.rfrac > 0) { const s = this.segConserto(); if (s) add(s, this.rfrac); }
       ctx.save();
       ctx.lineCap = 'round';
       // fios rompidos: pontas penduradas, presas onde a teia estiver agora
-      for (const [i, at] of this.broken) { const s = this.segs[i]; if (s && i < upTo && s[5]) this.drawBrokenLive(ctx, s, at, P); }
+      for (const [i, at] of this.broken) { const s = this.segs[i]; if (s && i < upTo && s[5]) this.drawBrokenLive(ctx, s, at, P, i); }
       // por tipo, na ordem em que são tecidos: sombra sutil (o fio fica um pouco acima da "parede") e o fio
       for (let k = 0; k < paths.length; k++) {
         if (KIND[k] === 'move') continue;
@@ -599,23 +691,201 @@
       ctx.fillStyle = 'rgba(242,245,250,0.55)';
       ctx.fill(gotas);
       ctx.restore();
+      this.drawFiapos(ctx);
       if (EXT.enfeite) EXT.enfeite(ctx, this, P);
     }
-    // fio rompido ao vivo: as duas pontas penduradas (como em drawSeg), presas onde a teia estiver agora
-    drawBrokenLive(ctx, s, at, P) {
+    // fio rompido ao vivo: as duas metades são cordinhas com massa (ver passoFisica), presas onde a teia
+    // estiver agora (pesos e vento também as levam). Sem a simulação, o desenho parado de antes.
+    drawBrokenLive(ctx, s, at, P, i) {
       const st = this.styleFor(KIND[s[4]]);
-      const ax = s[0], ay = s[1], bx = s[2], by = s[3];
-      const mx = lerp(ax, bx, at), my = lerp(ay, by, at);
-      const q = [ax, ay, lerp(ax, mx, 0.7), lerp(ay, my, 0.7) + Math.hypot(mx - ax, my - ay) * 0.25,
-        bx, by, lerp(bx, mx, 0.7), lerp(by, my, 0.7) + Math.hypot(mx - bx, my - by) * 0.25];
-      for (let j = 0; j < 8; j += 2) { campo(q[j], q[j + 1], P, TMP); q[j] += TMP[0]; q[j + 1] += TMP[1]; }
+      const F = this.fis;
+      const c = F && i != null ? F.cordas.get(i) : null;
       ctx.lineWidth = st.w * 0.85;
-      ctx.strokeStyle = 'rgba(236,239,244,0.45)';
-      this.strokeThread(ctx, q[0], q[1], q[2], q[3], 0.12);
-      this.strokeThread(ctx, q[4], q[5], q[6], q[7], 0.12);
+      if (!c) {
+        const ax = s[0], ay = s[1], bx = s[2], by = s[3];
+        const mx = lerp(ax, bx, at), my = lerp(ay, by, at);
+        const La = Math.hypot(mx - ax, my - ay), Lb = Math.hypot(mx - bx, my - by);
+        const q = [ax, ay, lerp(ax, mx, 0.7), lerp(ay, my, 0.7) + La * 0.25, bx, by, lerp(bx, mx, 0.7), lerp(by, my, 0.7) + Lb * 0.25];
+        for (let j = 0; j < 8; j += 2) { campo(q[j], q[j + 1], P, TMP); q[j] += TMP[0]; q[j + 1] += TMP[1]; }
+        ctx.strokeStyle = 'rgba(236,239,244,0.45)';
+        this.strokeThread(ctx, q[0], q[1], q[2], q[3], 0.12);
+        this.strokeThread(ctx, q[4], q[5], q[6], q[7], 0.12);
+        return;
+      }
+      const cola = s[4] === SPIRAL;
+      for (const r of [c.a, c.b]) {
+        if (!r) continue;
+        const n = r.n, X = CORDA_X, Y = CORDA_Y;
+        for (let k = 0; k < n; k++) { campo(r.x[k], r.y[k], P, TMP); X[k] = r.x[k] + TMP[0]; Y[k] = r.y[k] + TMP[1]; }
+        const linha = (dx, dy) => {
+          ctx.beginPath();
+          ctx.moveTo(X[0] + dx, Y[0] + dy);
+          for (let k = 1; k < n - 1; k++) ctx.quadraticCurveTo(X[k] + dx, Y[k] + dy, (X[k] + X[k + 1]) / 2 + dx, (Y[k] + Y[k + 1]) / 2 + dy);
+          ctx.lineTo(X[n - 1] + dx, Y[n - 1] + dy);
+          ctx.stroke();
+        };
+        ctx.strokeStyle = 'rgba(0,0,0,0.1)'; linha(2, 3);
+        ctx.strokeStyle = 'rgba(236,239,244,0.55)'; linha(0, 0);
+        // a ponta solta da espiral de captura junta a cola numa gotinha
+        if (cola) { ctx.fillStyle = 'rgba(242,245,250,0.6)'; ctx.beginPath(); ctx.arc(X[n - 1], Y[n - 1], 1.1, 0, TAU); ctx.fill(); }
+      }
+    }
+
+    // ---------- tensão: fio estrutural rompido deixa os fios presos nele mais frouxos ----------
+    // animado: logo depois de um fio estrutural arrebentar, a folga vai cedendo: os fios que perderam o apoio caem, com um quique no fim
+    folga(i, animado = false) {
+      const s = this.segs[i];
+      const base = s ? s[6] || 0 : 0;
+      if (!this.broken.size) return base;
+      if (!this._folgaFixo) this.mapaFolga();
+      const x = this._folgaX.get(i) || 0;
+      if (!x || !animado || !this.fis || this.fisOn === false) return base + x;
+      const a = this.fis.t - this.fis.rasgoEstrutura;
+      return base + (a < QUEDA_T ? x * (1 - Math.exp(-2.6 * a) * Math.cos(5.5 * a)) : x);
+    }
+    // a folga final de cada fio: recalculada só quando muda o que está rompido ou até onde a teia foi tecida
+    mapaFolga() {
+      const key = Math.min(this.idx, this.segs.length) + ':' + [...this.broken.keys()].join(',');
+      if (key === this._folgaK) return;
+      this._folgaK = key;
+      const X = this._folgaX = new Map();
+      const upTo = Math.min(this.idx, this.segs.length);
+      for (const b of this.broken.keys()) {
+        const sb = this.segs[b];
+        if (!sb || sb[4] === SPIRAL || !sb[5]) continue;
+        const ex = sb[2] - sb[0], ey = sb[3] - sb[1];
+        for (let i = 0; i < upTo; i++) {
+          const s = this.segs[i];
+          if (i === b || !s[5] || this.broken.has(i)) continue;
+          const d = Math.min(distSeg(s[0], s[1], sb[0], sb[1], ex, ey), distSeg(s[2], s[3], sb[0], sb[1], ex, ey));
+          if (d < 2.5) X.set(i, Math.max(X.get(i) || 0, s[4] === SPIRAL ? 0.24 : 0.11));
+        }
+      }
+    }
+
+    // ---------- movimento dos fios (só desenho; cada janela tem o seu relógio) ----------
+    // Cada fio que arrebenta vira duas cordinhas (pontos ligados por "molas" de seda, integração de Verlet):
+    // a seda estava esticada, então ao soltar ela encolhe de repente, a ponta chicoteia, cai com a gravidade
+    // e fica balançando até parar. O rasgo também solta fiapos e um brilho, e os fios que perderam o apoio caem.
+    // Os rompimentos que já estavam lá ao abrir aparecem direto na posição de descanso.
+    passoFisica(dt) {
+      const F = this.fis || (this.fis = novaFisica());
+      F.t += dt;
+      const liga = this.fisOn !== false;
+      for (const [i, at] of this.broken) {
+        if (F.pontas.has(i)) continue;
+        const novo = F.iniciado && liga;
+        F.pontas.set(i, novo ? F.t : -99);
+        const s = this.segs[i];
+        if (!s || !s[5]) continue;
+        const mx = lerp(s[0], s[2], at), my = lerp(s[1], s[3], at);
+        const c = { a: novaCorda(s[0], s[1], mx, my), b: novaCorda(s[2], s[3], mx, my) };
+        F.cordas.set(i, c);
+        if (!novo) { assentar(c.a); assentar(c.b); continue; }
+        // o fio solto dá um tranco: as pontas saem com um empurrão para longe do rasgo
+        empurrar(c.a, s[0] - mx, s[1] - my); empurrar(c.b, s[2] - mx, s[3] - my);
+        const estrutura = s[4] !== SPIRAL;
+        if (estrutura) F.rasgoEstrutura = F.t;
+        for (let k = 0, n = 2 + (Math.random() * 2 | 0); k < n && F.fiapos.length < 30; k++) {
+          F.fiapos.push({ x: mx, y: my, vx: rand(-16, 16), vy: rand(-14, 0), a: rand(0, TAU), va: rand(-4, 4), L: rand(3, 8), vida: rand(1.8, 3.2), fase: rand(0, TAU) });
+        }
+        for (let k = 0; k < 5 && F.brilhos.length < 30; k++) {
+          const ang = rand(0, TAU), v = rand(20, 60);
+          F.brilhos.push({ x: mx, y: my, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, vida: rand(0.3, 0.55), v0: 0.55 });
+        }
+      }
+      F.iniciado = true;
+      for (const i of [...F.pontas.keys()]) if (!this.broken.has(i)) { F.pontas.delete(i); F.cordas.delete(i); }
+      if (!liga) {
+        F.fiapos.length = 0; F.rajadas.length = 0; F.brilhos.length = 0;
+        for (const i of F.pontas.keys()) F.pontas.set(i, -99);
+        for (const c of F.cordas.values()) { if (!c.a.dorme) assentar(c.a); if (!c.b.dorme) assentar(c.b); }
+        return false;
+      }
+      // vento do ponteiro: acorda e empurra as cordinhas que estão perto
+      const vento = F.rajadas.length ? this.pesosVento() : null;
+      let mexendo = false;
+      for (const c of F.cordas.values()) {
+        for (const r of [c.a, c.b]) {
+          if (vento && vento.length) soprarCorda(r, vento, dt);
+          if (!r.dorme) { passoCorda(r, dt); mexendo = true; }
+        }
+      }
+      for (const f of F.fiapos) {
+        // caem devagar, girando, levados de um lado para o outro
+        f.vy += (12 - f.vy) * Math.min(1, dt * 2);
+        f.vx *= Math.exp(-dt * 1.5);
+        f.x += (f.vx + Math.sin(F.t * 2.3 + f.fase) * 6) * dt;
+        f.y += f.vy * dt;
+        f.a += f.va * dt;
+        f.vida -= dt;
+      }
+      for (const b of F.brilhos) { b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= Math.exp(-dt * 6); b.vy *= Math.exp(-dt * 6); b.vida -= dt; }
+      if (F.fiapos.length) F.fiapos = F.fiapos.filter((f) => f.vida > 0);
+      if (F.brilhos.length) F.brilhos = F.brilhos.filter((b) => b.vida > 0);
+      if (F.rajadas.length) F.rajadas = F.rajadas.filter((r) => F.t - r.t0 < 1.6);
+      return mexendo || F.fiapos.length > 0 || F.brilhos.length > 0 || F.rajadas.length > 0 || F.t - F.rasgoEstrutura < QUEDA_T;
+    }
+    // ponteiro passando rápido perto da teia: uma rajada que empurra os fios e os deixa balançando
+    soprar(x, y, vx, vy) {
+      if (this.fisOn === false) return;
+      const F = this.fis || (this.fis = novaFisica());
+      const v = Math.hypot(vx, vy);
+      if (!(v > 1)) return;
+      const A = clamp(v / 260, 1, 6);
+      const ult = F.rajadas[F.rajadas.length - 1];
+      if (ult && F.t - ult.t0 < 0.12 && Math.hypot(ult.x - x, ult.y - y) < 50) {
+        ult.x = x; ult.y = y; ult.dx = vx / v; ult.dy = vy / v; ult.A = Math.max(ult.A, A);
+        return;
+      }
+      if (F.rajadas.length >= 8) F.rajadas.shift();
+      F.rajadas.push({ x, y, dx: vx / v, dy: vy / v, A, t0: F.t });
+    }
+    // as rajadas como "pesos" que empurram (o mesmo campo dos pesos, sem ceder para baixo)
+    pesosVento() {
+      const F = this.fis;
+      if (!F || !F.rajadas.length) return [];
+      return F.rajadas.map((r) => {
+        const a = F.t - r.t0, o = r.A * Math.exp(-2.6 * a) * Math.sin(10 * a + 0.5);
+        return { x: r.x, y: r.y, s: 1, wx: r.dx * o, wy: r.dy * o * 0.7 };
+      });
+    }
+    drawFiapos(ctx) {
+      const F = this.fis;
+      if (!F || (!F.fiapos.length && !F.brilhos.length)) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 0.7;
+      ctx.strokeStyle = this.styleFor('spiral').c;
+      for (const f of F.fiapos) {
+        ctx.globalAlpha = 0.7 * Math.min(1, f.vida / 0.8);
+        const c = Math.cos(f.a), sn = Math.sin(f.a), h = f.L / 2;
+        ctx.beginPath();
+        ctx.moveTo(f.x - c * h, f.y - sn * h);
+        ctx.quadraticCurveTo(f.x + sn * h * 0.6, f.y - c * h * 0.6, f.x + c * h, f.y + sn * h);
+        ctx.stroke();
+      }
+      // brilho do rasgo: faíscas de luz na seda que se apagam rápido
+      ctx.fillStyle = '#fff';
+      for (const b of F.brilhos) {
+        const k = b.vida / b.v0;
+        ctx.globalAlpha = 0.9 * k;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 0.6 + 1.2 * k, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // logo depois de um fio estrutural arrebentar, os fios vizinhos estão caindo (folga animada)
+    caindo() {
+      const F = this.fis;
+      return !!(F && this.fisOn !== false && this.broken.size && F.t - F.rasgoEstrutura < QUEDA_T);
     }
 
     draw(ctx, dpr) {
+      // os fios vizinhos de um rasgo ainda caindo: desenha ao vivo (o cache só tem a posição final)
+      if (this.caindo()) { this.drawPulled(ctx, this.pesosVento()); return; }
       const b = this.bbox;
       // recolhendo (o progresso voltou): refaz o cache
       if (this.cachedUpTo > this.idx) this.cache = null;
@@ -631,16 +901,26 @@
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.lineCap = 'round';
         for (let i = this.cachedUpTo; i < Math.min(this.idx, this.segs.length); i++) {
-          this.drawSeg(g, this.segs[i], 1, b.x, b.y, this.broken.has(i) ? this.broken.get(i) : null);
+          if (this.broken.has(i)) continue;
+          this.drawSeg(g, this.segs[i], 1, b.x, b.y, null, this.folga(i));
         }
         this.cachedUpTo = this.idx;
       }
       ctx.drawImage(this.cache, b.x, b.y, b.w, b.h);
+      // pontas dos fios rompidos (poucas): ao vivo, para poderem recuar e balançar
+      if (this.broken.size) {
+        const P = this.pesosVento(), upTo = Math.min(this.idx, this.segs.length);
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (const [i, at] of this.broken) { const s = this.segs[i]; if (s && i < upTo && s[5]) this.drawBrokenLive(ctx, s, at, P, i); }
+        ctx.restore();
+      }
+      this.drawFiapos(ctx);
       // fio sendo refeito agora
       if (this.repairing && this.rfrac > 0) {
         ctx.save();
         ctx.lineCap = 'round';
-        this.drawSeg(ctx, this.segs[this.repairIdx()], this.rfrac);
+        this.drawSeg(ctx, this.segConserto(), this.rfrac);
         ctx.restore();
       }
       if (!this.done && this.frac > 0) {

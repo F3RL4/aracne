@@ -54,12 +54,23 @@
   addEventListener('resize', resize);
   resize();
 
+  // teia abandonada (estrago grande): com o movimento dos fios ligado, ela despenca e some em vez
+  // de sumir de uma vez (a janela fica mais uns instantes na tela para isso)
+  let caindo = null, guardada = null;
   api.on('web-set', (m) => {
+    const antes = web, antesBox = box;
     web = m ? Web.from(m.data, m.W, m.H) : null;
+    // teia guardada à mostra junto da temporária (fica parada, desenhada embaixo)
+    guardada = m && m.guardada ? Web.from(m.guardada.data, m.guardada.W, m.guardada.H) : null;
     box = m ? m.box : null;
+    if (web) { web.fisOn = fisOn; web.passoFisica(0); }
+    caindo = !m && antes && antesBox && fisOn && antes.fisOn !== false ? { web: antes, box: antesBox, t: 0 } : null;
     brokenKey = '';
     dirty = true;
   });
+  let fisOn = true;
+  // ponteiro passando rápido perto da teia
+  api.on('web-vento', (v) => { if (web && v && Number.isFinite(v.x) && Number.isFinite(v.y)) web.soprar(v.x, v.y, +v.vx || 0, +v.vy || 0); });
 
   api.on('web-progress', (p) => {
     if (!web || !p) return;
@@ -70,6 +81,9 @@
     web.idx = p.idx;
     web.frac = p.frac || 0;
     web.rfrac = p.rfrac || 0;
+    web.ri = Number.isInteger(p.ri) ? p.ri : null;
+    web.rrev = !!p.rrev;
+    if (p.fisica != null) fisOn = web.fisOn = p.fisica !== false;
     dirty = true;
   });
 
@@ -88,14 +102,32 @@
     // sem notícia dos pesos há um tempo: a teia volta ao lugar
     if (alvo.length && now - alvoT > 400) alvo = [];
     const mexeu = alvo.length || pesos.length ? suavizar(dt) : false;
-    if (!dirty && !mexeu) return;
+    // pontas recuando, fiapos caindo, vento: redesenha enquanto algo se mexe
+    const fis = web ? web.passoFisica(dt) : false;
+    if (!dirty && !mexeu && !fis && !caindo) return;
     dirty = false;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (caindo && !web) {
+      // a teia abandonada despenca: desce acelerando, estica um pouco e some em ~1,6 s
+      caindo.t += dt;
+      const t = caindo.t, a = 1 - t / 1.6;
+      if (a <= 0) { caindo = null; return; }
+      const b = caindo.box, wb = caindo.web.bbox;
+      ctx.setTransform(dpr, 0, 0, dpr, -b.x * dpr, -b.y * dpr);
+      ctx.globalAlpha = a * a;
+      ctx.translate(0, 40 * t * t);
+      ctx.translate(0, wb.y); ctx.scale(1, 1 + 0.12 * t); ctx.translate(0, -wb.y);
+      caindo.web.draw(ctx, dpr);
+      ctx.globalAlpha = 1;
+      return;
+    }
     if (!web || !box) return;
     ctx.setTransform(dpr, 0, 0, dpr, -box.x * dpr, -box.y * dpr);
-    // com peso em cima, ao vivo (já inclui o fio sendo tecido e o conserto); sem peso, o cache
-    if (pesos.length) web.drawPulled(ctx, pesos);
+    if (guardada) guardada.draw(ctx, dpr);
+    // com peso ou vento, ao vivo (já inclui o fio sendo tecido e o conserto); sem eles, o cache
+    const vento = web.pesosVento();
+    if (pesos.length || vento.length) web.drawPulled(ctx, vento.length ? pesos.concat(vento) : pesos);
     else web.draw(ctx, dpr);
   }
   requestAnimationFrame(frame);

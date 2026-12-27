@@ -43,6 +43,12 @@ The settings below are in the tray menu (the spider icon next to the clock) and 
 - Now and then she eats her old web, thread by thread, and weaves a new one, sometimes in another
   corner, which means a few minutes of movement. To keep the same web, set Nest → Web → **New web** to
   **Never**.
+- When a thread tears, its loose ends fall and swing for a few seconds, and moving the pointer fast near
+  her web makes it sway. To keep the web still, turn off Nest → Settings → Web → **Threads move**. To
+  stop clicks from tearing it at all, turn off **Clicking tears the web** in the same place.
+- If Aracne closed because of an error, the next time it opens it asks once, in a standard Windows
+  dialog, whether to send a report. It waits until no fullscreen app is open, and **Don't ask again**
+  turns it off.
 - She makes no sound, and nothing flashes fast.
 
 ### Seeing her better
@@ -144,7 +150,7 @@ Pull requests that change her behavior or the Nest should say how they affect th
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) maintains Aracne and this document, and reviews it
 whenever a release changes how she behaves or the Nest.
 
-Last reviewed: December 2026 (version 1.2.3).
+Last reviewed: December 2026 (version 1.2.4).
 
 ---
 
@@ -192,6 +198,12 @@ Os ajustes abaixo ficam no menu da bandeja (o ícone da aranha perto do relógio
 - De tempos em tempos ela come a teia velha, fio por fio, e tece outra, às vezes em outro canto, o que
   são alguns minutos de movimento. Para ficar sempre com a mesma teia, use Ninho → Teia → **Trocar a
   teia** → **Nunca**.
+- Quando um fio rasga, as pontas soltas caem e balançam por alguns segundos, e mexer o ponteiro rápido
+  perto da teia faz ela balançar. Para a teia ficar parada, desligue Ninho → Ajustes → Teia → **Fios se
+  mexem**. Para os cliques não rasgarem a teia, desligue **Clicar rasga a teia** no mesmo lugar.
+- Se o Aracne fechou por causa de um erro, na próxima vez que abrir ele pergunta uma vez, numa janela
+  padrão do Windows, se você quer mandar um relatório. Ele espera não haver app em tela cheia, e **Não
+  perguntar mais** desliga a pergunta.
 - Ela não faz nenhum som, e nada pisca rápido.
 
 ### Para enxergar melhor
@@ -296,4 +308,4 @@ Pull requests que mudam o comportamento dela ou o Ninho devem contar como afetam
 Edimar Ferla ([@F3RL4](https://github.com/F3RL4)) mantém o Aracne e este documento, e revisa o texto
 sempre que uma versão muda o jeito dela ou o Ninho.
 
-Última revisão: dezembro de 2026 (versão 1.2.3).
+Última revisão: dezembro de 2026 (versão 1.2.4).
