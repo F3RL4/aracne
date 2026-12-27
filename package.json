@@ -94,6 +94,8 @@
   "overrides": {
     "tar": "^8.0.2",
     "minimatch@^9.0.0": "^11.0.12",
-    "minimatch@^10.0.0": "^11.0.12"
+    "minimatch@^10.0.0": "^11.0.12",
+    "electron-updater": { "semver": "^7.8.6" },
+    "app-builder-lib": { "semver@^7.0.0": "^7.8.6" }
   }
 }
