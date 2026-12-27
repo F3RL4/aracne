@@ -21,7 +21,7 @@
       recSub: 'Nada de vídeo em loop: cada passo, salto e pelo é calculado na hora. Ela reage a você e ao que acontece na tela.',
       rec: [
         ['🦗', 'Caça de verdade', 'Espreita, agacha e dá o bote em moscas, mariposas, formigas e até cigarras.'],
-        ['🕸️', 'Tece a teia', 'Escolhe um canto da tela e tece fio por fio, em três desenhos: orbicular, de canto ou irregular. Inseto que encosta, gruda. De tempos em tempos, come a teia velha e tece outra.'],
+        ['🕸️', 'Tece a teia', 'Escolhe um canto da tela e tece fio por fio, em três desenhos: orbicular, de canto ou irregular. Inseto que encosta, gruda. Clicou nela? O fio arrebenta, cai e balança, e ela vem consertar. De tempos em tempos, come a teia velha e tece outra.'],
         ['🐚', 'Cresce trocando de pele', 'Cresce com a nutrição: o que ela come, as medalhas que ganha e as brincadeiras com você. A cada nível troca de pele, e a pele velha vira medalha na coleção.'],
         ['🖱️', 'Brinca com o ponteiro', 'Persegue o cursor, foge se você chegar rápido e até rouba o ponteiro quando o PC fica parado.'],
         ['👀', 'Percebe a tela', 'Janela abrindo perto dela? Susto. Movimento longe? Ela vira e fica olhando.'],
@@ -202,7 +202,7 @@
       recSub: 'No looping videos: every step, leap and hair is computed live. She reacts to you and to what happens on screen.',
       rec: [
         ['🦗', 'Real hunting', 'She stalks, crouches and pounces on flies, moths, ants and even cicadas.'],
-        ['🕸️', 'Weaves her web', 'She picks a screen corner and weaves it thread by thread, in three designs: orb, corner or tangle. Bugs that touch it get stuck. Now and then she eats the old web and weaves a new one.'],
+        ['🕸️', 'Weaves her web', 'She picks a screen corner and weaves it thread by thread, in three designs: orb, corner or tangle. Bugs that touch it get stuck. Click it and the thread snaps, falls and swings, and she comes to mend it. Now and then she eats the old web and weaves a new one.'],
         ['🐚', 'Grows by molting', 'She grows with nutrition: the bugs she eats, the medals she earns and playing with you. Each level she sheds her skin, and the old skin becomes a medal in her collection.'],
         ['🖱️', 'Plays with your pointer', 'She chases the cursor, runs if you rush at her, and even steals the pointer when the PC sits idle.'],
         ['👀', 'Notices the screen', 'A window pops up next to her? Startled. Movement far away? She turns and watches.'],
@@ -383,7 +383,7 @@
       recSub: 'Nada de videos en bucle: cada paso, salto y pelo se calcula en el momento. Reacciona a ti y a lo que pasa en la pantalla.',
       rec: [
         ['🦗', 'Caza de verdad', 'Acecha, se agacha y salta sobre moscas, polillas, hormigas y hasta cigarras.'],
-        ['🕸️', 'Teje su telaraña', 'Elige un rincón de la pantalla y teje hilo por hilo, en tres diseños: orbicular, de esquina o irregular. El insecto que la toca, se queda pegado. De vez en cuando se come la vieja y teje otra.'],
+        ['🕸️', 'Teje su telaraña', 'Elige un rincón de la pantalla y teje hilo por hilo, en tres diseños: orbicular, de esquina o irregular. El insecto que la toca, se queda pegado. ¿Le haces clic? El hilo se rompe, cae y se balancea, y ella viene a repararlo. De vez en cuando se come la vieja y teje otra.'],
         ['🐚', 'Crece mudando de piel', 'Crece con la nutrición: lo que come, las medallas que gana y los juegos contigo. En cada nivel muda de piel, y la piel vieja se convierte en una medalla de la colección.'],
         ['🖱️', 'Juega con el puntero', 'Persigue el cursor, huye si te acercas rápido y hasta te roba el puntero cuando la PC está inactiva.'],
         ['👀', 'Nota la pantalla', '¿Se abre una ventana cerca de ella? Susto. ¿Movimiento lejos? Se gira y se queda mirando.'],
