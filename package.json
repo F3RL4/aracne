@@ -29,11 +29,11 @@
     "site": "node site/gerar.js"
   },
   "devDependencies": {
-    "electron": "^45.6.1",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
   },
   "optionalDependencies": {
-    "koffi": "^3.3.8",
+    "koffi": "^3.5.1",
     "uiohook-napi": "^1.5.4"
   },
   "build": {
@@ -95,7 +95,11 @@
     "tar": "^8.0.2",
     "minimatch@^9.0.0": "^11.0.12",
     "minimatch@^10.0.0": "^11.0.12",
-    "electron-updater": { "semver": "^7.8.6" },
-    "app-builder-lib": { "semver@^7.0.0": "^7.8.6" }
+    "electron-updater": {
+      "semver": "^7.8.6"
+    },
+    "app-builder-lib": {
+      "semver@^7.0.0": "^7.8.6"
+    }
   }
 }
