@@ -505,8 +505,9 @@
   // módulos extras acrescentam os seus textos: I18N.acrescentar('pt', { bugs: { ... } })
   function acrescentar(lang, extra, alvo = DICT[lang] || (DICT[lang] = {})) {
     for (const k of Object.keys(extra)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue; // só chaves de texto
       const v = extra[k];
-      if (v && typeof v === 'object' && !Array.isArray(v) && alvo[k] && typeof alvo[k] === 'object') acrescentar(lang, v, alvo[k]);
+      if (v && typeof v === 'object' && !Array.isArray(v) && Object.prototype.hasOwnProperty.call(alvo, k) && typeof alvo[k] === 'object') acrescentar(lang, v, alvo[k]);
       else alvo[k] = v;
     }
   }

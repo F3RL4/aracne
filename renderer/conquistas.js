@@ -936,7 +936,7 @@
       desenhar(g, muda, r) {
         sombra(g, () => estelar.contorno(g), 1.2, 2.4, 0.34);
         const fase = (i) => ['#ffe1f4', '#d9e6ff', '#fff3cf', '#d6fff0'][i % 4];
-        const borda = lapidada(g, 8, 29, 20, (i, luz) => mistura(i % 2 ? '#7a83b8' : '#aab4e6', fase(i).replace('#', '#'), 0.15 + luz * 0.6));
+        const borda = lapidada(g, 8, 29, 20, (i, luz) => mistura(i % 2 ? '#7a83b8' : '#aab4e6', fase(i), 0.15 + luz * 0.6));
         g.strokeStyle = 'rgba(40,45,90,0.55)'; g.lineWidth = 0.4; borda(); g.stroke();
         for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4; faisca(g, Math.cos(a) * 26.8, Math.sin(a) * 26.8, 1.3, 0.75); }
         // aro furta-cor

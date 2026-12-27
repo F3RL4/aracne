@@ -213,7 +213,7 @@
       const i = +cv.dataset.i, muda = mudas[i];
       Conquistas.desenharMuda(cv, +cv.dataset.k, muda || null);
       const dica = muda ? T('n.medal', { n: i + 1, level: muda.level, date: dataCurta(muda.date) }) + (muda.type ? '\n' + T('n.medalTint', { bug: T('bugs.' + muda.type) }) : '') : T('n.med.mudaVem', { n: i + 1 });
-      cv.title = dica; cv.setAttribute('role', 'button'); cv.tabIndex = 0; cv.setAttribute('aria-label', dica.replace('\n', ' · '));
+      cv.title = dica; cv.setAttribute('role', 'button'); cv.tabIndex = 0; cv.setAttribute('aria-label', dica.replace(/\n/g, ' · '));
     }
   }
 
